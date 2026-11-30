@@ -35,7 +35,32 @@ jobs:
         run: |
           python -m pip install playwright==1.51.0
           python -m playwright install --with-deps chromium
+      - name: Check whether previews need capture
+        id: preview_check
+        env:
+          REFRESH_PREVIEWS: \${{ inputs.refresh_previews || false }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          runs = json.loads(Path("runs/index.json").read_text())["runs"]
+          def valid(path):
+              try:
+                  data = path.read_bytes()
+                  return len(data) > 32 and data[:4] == b"RIFF" and data[8:12] == b"WEBP"
+              except OSError:
+                  return False
+          missing = [(run["run"], prompt) for run in runs for prompt in run["outputs"]
+                     if not all(valid(Path("previews") / run["run"] / prompt / name)
+                                for name in ("desktop.webp", "thumb.webp"))]
+          required = bool(missing) or os.environ.get("REFRESH_PREVIEWS", "").lower() == "true"
+          with open(os.environ["GITHUB_OUTPUT"], "a") as result:
+              result.write(f"required={str(required).lower()}\n")
+          print(f"{len(missing)} project(s) without valid previews; capture required: {required}")
+          PY
       - name: Capture project previews (backfill and new builds)
+        if: steps.preview_check.outputs.required == 'true'
         env:
           REFRESH_PREVIEWS: ${{ inputs.refresh_previews || false }}
         run: |
