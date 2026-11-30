@@ -1,0 +1,422 @@
+[
+  {
+    "id": "web-01",
+    "category": "websites",
+    "difficulty": "medium",
+    "title": "Monochrome architecture portfolio",
+    "prompt": "Build a single-file website for Ferro Studio, a fictional architecture photography studio. Strictly monochrome: only pure black, pure white and exactly five grey steps, no other colours anywhere, including images drawn in code. Use one high-contrast serif for display type and one grotesk for body. Layout is a hairline 12-column grid with a full-bleed hero (a CSS or SVG rendered building facade made of rectangles), a project index that filters by building type with a smooth FLIP animation, a project detail overlay with keyboard navigation, and a contact form with validation. No frameworks, no external images."
+  },
+  {
+    "id": "web-02",
+    "category": "websites",
+    "difficulty": "hard",
+    "title": "Three.js 3D perfume bottle product page",
+    "prompt": "Create a single-file product page for a fictional perfume called Halo No. 9 using Three.js from a CDN. The bottle is built procedurally from LatheGeometry with MeshPhysicalMaterial (transmission, roughness, clearcoat) and an environment map generated at runtime. The user can drag to orbit and scroll to scrub the camera along a path around the bottle while the scent notes fade in as text panels. Include a hotspot system that projects 3D points to 2D labels, a size selector that smoothly scales the model, and a responsive fallback with no WebGL error breaking the page."
+  },
+  {
+    "id": "web-03",
+    "category": "websites",
+    "difficulty": "medium",
+    "title": "Strict colour guide and contrast checker",
+    "prompt": "Build a single-page design system site for a fictional bank called Verdigris. Define exactly 12 colour tokens (primary, secondary, surface, text, and status colours) as CSS custom properties and display each as a swatch showing its hex, RGB, HSL and token name. Click any swatch to copy its hex. Include a live contrast matrix that calculates WCAG 2.1 contrast ratios between every foreground and background pair, marks each cell AA, AAA or fail, and recalculates when a token is edited through a colour input. Add a type scale section showing 6 sizes with their line-height and a spacing scale on a 4px grid. Nothing should be hard-coded outside the token file block."
+  },
+  {
+    "id": "web-04",
+    "category": "websites",
+    "difficulty": "medium",
+    "title": "Scrollytelling deep-sea bioluminescence story",
+    "prompt": "Write a single-file long-scroll editorial about bioluminescence in the deep ocean, in five chapters. Each chapter has a sticky canvas that responds to scroll position: the canvas draws particle plankton that glow in colour that shifts by depth (surface teal to abyssal violet), and a text column that fades and slides in. Use IntersectionObserver and requestAnimationFrame only, no libraries. Respect prefers-reduced-motion by replacing animation with static frames. Include a depth meter in the corner that updates as you scroll and a footer with a quiz of three questions that gives a score on submit."
+  },
+  {
+    "id": "web-05",
+    "category": "websites",
+    "difficulty": "medium",
+    "title": "Tasting-menu restaurant with reservation picker",
+    "prompt": "Build a single-file website for a fictional 14-seat tasting restaurant called Kiln & Ash. Include a hero with a CSS-only animated ember background, a seven-course menu where each course expands on click to show pairing notes, a dietary filter (vegetarian, shellfish-free, nut-free) that dims non-matching courses without reflowing the page, and a reservation widget: a month calendar where past and fully booked days are disabled, a party-size stepper from 1 to 6, a time slot grid, and a confirmation card that generates a booking code. All state lives in JavaScript and survives a page refresh via sessionStorage."
+  },
+  {
+    "id": "web-06",
+    "category": "websites",
+    "difficulty": "medium",
+    "title": "Terminal-style CV with working shell",
+    "prompt": "Make a single-file personal homepage for a fictional backend engineer named Ada Okoro that looks like a full-screen terminal with a blinking cursor, phosphor-green on near-black, and a scanline overlay. It must behave as a real shell: help lists commands, ls shows sections (about, experience, projects, contact), cat prints each section with typed-out output, cd and pwd work on a simple virtual file tree, history is navigable with arrow keys, and tab completes commands and paths. Unknown commands return a realistic error. Mobile input must still work via a visible text field."
+  },
+  {
+    "id": "web-07",
+    "category": "websites",
+    "difficulty": "hard",
+    "title": "Generative particle field art site",
+    "prompt": "Create a single-file generative art website with a full-viewport canvas particle field. Particles follow a 2D curl noise flow field (implement Perlin or Simplex noise yourself), leave trails with alpha fade, and repel from the cursor with a smooth falloff. Provide three presets (Silk, Ember, Frost) switchable from a floating panel with sliders for particle count, noise scale, speed and trail length. Add a seed input that reproduces the same composition, and a Download PNG button that exports the canvas at 2x resolution. Maintain 60fps on a mid-range phone by using an offscreen buffer and limiting draw calls."
+  },
+  {
+    "id": "web-08",
+    "category": "websites",
+    "difficulty": "easy",
+    "title": "SaaS pricing page with animated toggle",
+    "prompt": "Build a single-file pricing page for a fictional project tool called Tidewell with three tiers: Free, Team and Enterprise. A monthly/annual toggle animates each price with a numeric count-up and shows a 20 percent saving badge on annual. Include a feature comparison table with sticky header and row groups, a 'most popular' highlight on Team, and an FAQ accordion where only one item is open at a time. Everything must be keyboard accessible with correct ARIA roles and aria-expanded states. Use CSS grid and no frameworks."
+  },
+  {
+    "id": "web-09",
+    "category": "websites",
+    "difficulty": "hard",
+    "title": "Album release microsite with generated audio",
+    "prompt": "Create a single-file release microsite for a fictional electronic album called Salt Lines. There are no audio files: synthesise four tracks in the browser with the Web Audio API (oscillators, filters and a simple sequencer), with a custom player showing a live waveform from an AnalyserNode, play, pause, seek and volume. Include a countdown timer to release date that switches to 'Out now' with a confetti burst, a tracklist with durations that update as each track loads, and a merch section where selecting a variant updates the displayed price. Audio must only start after a user gesture."
+  },
+  {
+    "id": "web-10",
+    "category": "websites",
+    "difficulty": "hard",
+    "title": "Interactive subway map with route planner",
+    "prompt": "Build a single-file interactive transit map for a fictional city called Port Halden with six coloured lines, 42 stations and interchanges, drawn as inline SVG from a data object you define. Users can pan and zoom, hover a station for its name and lines, and choose a start and end station in a search box with autocomplete. The app computes the fastest route with Dijkstra, counting a 3-minute penalty per interchange, highlights the path on the map, and lists each step with estimated minutes. Include a reset button and keyboard navigation for the station list."
+  },
+  {
+    "id": "game-01",
+    "category": "games",
+    "difficulty": "easy",
+    "title": "Snake with power-ups",
+    "prompt": "Build a single-file Snake game on a canvas. Support arrow keys, WASD, and swipe on touch. Add three power-ups that spawn randomly: speed boost for 5 seconds, ghost mode that lets the snake pass through walls for 4 seconds, and score multiplier for 8 seconds, each with a visible timer bar. Speed increases every 10 food eaten. Keep a session high score and a pause key. Game over screen shows score, length and a restart button."
+  },
+  {
+    "id": "game-02",
+    "category": "games",
+    "difficulty": "medium",
+    "title": "Breakout with procedural levels",
+    "prompt": "Create a single-file Breakout game with five procedurally generated levels from a seeded random function, so each level number always produces the same layout. Bricks have 1 to 3 hits and some drop power-ups (wide paddle, multiball, slow ball). Add particle bursts on brick break, screen shake on life lost, and a level select after clearing each level. Mouse, touch and keyboard controls. Ball physics must reflect off paddle angle, not just flip the vertical direction."
+  },
+  {
+    "id": "game-03",
+    "category": "games",
+    "difficulty": "hard",
+    "title": "Tower defence with three waves",
+    "prompt": "Build a single-file tower defence game on a 16 by 10 grid. The enemy path is a fixed winding route; the player places three tower types (Arrow, Cannon with splash, Frost that slows) on buildable tiles only, and the game must reject placements that would fully block the path, using a pathfinding check. Towers can be upgraded twice with rising costs and sold for 60 percent refund. Three waves with increasing enemy count and a boss at wave three. Show gold, lives and wave number, and support pause and 2x speed."
+  },
+  {
+    "id": "game-04",
+    "category": "games",
+    "difficulty": "hard",
+    "title": "Slingshot physics bird game",
+    "prompt": "Create a single-file slingshot game in the style of Angry Birds with custom 2D physics (no physics library): circles and rectangles, gravity, restitution, friction, and rotation. The player drags a bird back from a slingshot to aim with a trajectory preview dotted line, releases to launch, and must knock down structures made of wood, stone and glass that break at different impact thresholds. Ten levels defined in a JSON array, a star rating from 1 to 3 based on birds used, and a level select screen with locked levels."
+  },
+  {
+    "id": "game-05",
+    "category": "games",
+    "difficulty": "hard",
+    "title": "Roguelike with BSP dungeons and field of view",
+    "prompt": "Build a single-file turn-based roguelike. Generate each floor with binary space partitioning, connect rooms with corridors, and place doors. Implement field of view with shadowcasting so unseen tiles stay dark and remembered tiles are dimmed. Include three enemy types with distinct behaviour (wanderer, chaser, ranged), an inventory of potions and a sword and armour with stat effects, permadeath, and a message log. Seed the run so the same seed gives the same dungeon. Controls: arrows, numpad and vi-keys."
+  },
+  {
+    "id": "game-06",
+    "category": "games",
+    "difficulty": "medium",
+    "title": "Four-lane rhythm game with generated music",
+    "prompt": "Create a single-file rhythm game with four lanes and notes falling toward a hit line. The song is a 120 BPM loop synthesised with the Web Audio API so timing is sample-accurate using AudioContext.currentTime, not setTimeout. Include tap and hold notes, judgement windows for Perfect, Good and Miss, a combo counter, accuracy percentage, and a results screen. Keys D F J K, plus touch zones for mobile. Provide a calibration slider for audio latency offset stored in localStorage."
+  },
+  {
+    "id": "game-07",
+    "category": "games",
+    "difficulty": "easy",
+    "title": "Conway's Life sandbox with rule editor",
+    "prompt": "Build a single-file cellular automaton sandbox. Draw cells with mouse drag, a grid that pans and zooms, and a rule editor accepting Birth/Survival notation such as B3/S23 that validates input. Provide a pattern library with glider, glider gun, pulsar and an R-pentomino that can be stamped with rotation via R key. Include play, pause, step, speed slider, a generation counter, population graph drawn on canvas, and clear and random fill buttons. Use typed arrays for the grid so 300 by 300 runs smoothly."
+  },
+  {
+    "id": "game-08",
+    "category": "games",
+    "difficulty": "easy",
+    "title": "Minesweeper with three difficulties",
+    "prompt": "Create a single-file Minesweeper. Easy, Medium and Hard boards with the standard mine counts. First click is always safe, and mines are placed after that click. Flood fill reveals empty regions. Right click or long press flags, a timer starts on first reveal, and a mine counter shows remaining flags. Chording on a satisfied number reveals neighbours. Best times per difficulty saved in localStorage. Win and loss states show the full board with a clear visual distinction. Keyboard play with arrows, space to reveal, F to flag."
+  },
+  {
+    "id": "game-09",
+    "category": "games",
+    "difficulty": "medium",
+    "title": "Klondike solitaire with undo and auto-complete",
+    "prompt": "Build a single-file Klondike solitaire. Draw one or three cards (toggle in settings). Drag and drop with pointer events for cards and stacks, double-click to send a card to the foundation, and a full undo stack with unlimited depth. Auto-complete activates when every remaining card can go to the foundation. A win plays a bouncing-card animation across the board. Cards are drawn with CSS or SVG, no image files, and the layout must fit a 375px wide phone without horizontal scrolling."
+  },
+  {
+    "id": "game-10",
+    "category": "games",
+    "difficulty": "hard",
+    "title": "Single-screen platformer with coyote time",
+    "prompt": "Create a single-file 2D platformer across three levels defined as ASCII tile maps in the code. The player has double jump, coyote time of about 100ms, jump buffering, variable jump height, and a dash on cooldown. Include moving platforms, spikes, checkpoints, and collectible gems counted per level. Use a fixed timestep game loop with interpolated rendering so it feels identical at 60Hz and 144Hz. Pixel art is drawn procedurally on an offscreen canvas at 1x and scaled up with nearest-neighbour sampling. Show a level-complete screen with time and gem count."
+  },
+  {
+    "id": "vibe-01",
+    "category": "vibe-coding",
+    "difficulty": "easy",
+    "title": "Interactive lava lamp",
+    "prompt": "Make a single-file interactive lava lamp. Blobs are metaballs rendered on a canvas with a smooth threshold field. Blobs rise when heated at the bottom, cool and sink near the top, and merge and split when they touch. Clicking the screen adds a blob at that point. A slider controls heat, and the background colour gradually changes through a palette of four options chosen from a dropdown. Aim for a calm, hypnotic motion with no sudden jumps."
+  },
+  {
+    "id": "vibe-02",
+    "category": "vibe-coding",
+    "difficulty": "medium",
+    "title": "Ant colony simulation",
+    "prompt": "Create a single-file ant colony simulation on a canvas. Ants wander, sense pheromone trails from two channels (food and home), and follow gradients toward food or the nest. Food sources spawn in clusters, the nest is draggable, and pheromones decay each tick. Show live stats for food collected, number of ants and average trip time, and a toggle to visualise pheromone intensity as a heatmap. Use a fixed-size grid for pheromones and expose sliders for ant count, evaporation and sensing radius."
+  },
+  {
+    "id": "vibe-03",
+    "category": "vibe-coding",
+    "difficulty": "easy",
+    "title": "Generative typography poster",
+    "prompt": "Build a single-file tool that generates a typographic poster from a text input. Each character is drawn at a random size and rotation within a grid, with colour pulled from a palette you define, and a Regenerate button that produces a new composition from a seed shown on screen. Export as SVG and as PNG. Provide a font picker limited to three system-safe families and a density slider. The layout must stay legible when the input is a single word or a full paragraph."
+  },
+  {
+    "id": "vibe-04",
+    "category": "vibe-coding",
+    "difficulty": "medium",
+    "title": "Mandelbrot explorer with colour cycling",
+    "prompt": "Create a single-file Mandelbrot explorer. Render with a WebGL fragment shader for speed, supporting smooth colouring with a continuous escape value, pan by dragging, zoom with the wheel and pinch, and a history of views you can step back through. Offer five palettes and a colour cycling toggle that shifts the palette over time without recomputing. Show the current centre and zoom in a corner. Press S to save the current view as a PNG."
+  },
+  {
+    "id": "vibe-05",
+    "category": "vibe-coding",
+    "difficulty": "easy",
+    "title": "Breathing exercise visualiser",
+    "prompt": "Build a single-file breathing exercise app with three patterns (box 4-4-4-4, 4-7-8, and coherent 5.5 breaths per minute). A central shape expands and contracts in sync with the pattern and the phase is labelled with text. Add a session timer, a gentle tone at each phase transition using Web Audio, and a summary after each session showing minutes completed and a streak counter stored in localStorage. Respect prefers-reduced-motion by replacing scale animation with colour fades."
+  },
+  {
+    "id": "vibe-06",
+    "category": "vibe-coding",
+    "difficulty": "medium",
+    "title": "Boids flocking playground",
+    "prompt": "Make a single-file boids playground on a canvas with separation, alignment and cohesion, plus predator and food agents that the boids flee or seek. Use a spatial hash grid so 800 agents run at 60fps. Let the user click to drop food, drag to place a predator, and adjust each rule weight with sliders. Draw boids as triangles oriented to velocity with a faint tail, and show a small inspector that highlights one boid's neighbours when hovered."
+  },
+  {
+    "id": "vibe-07",
+    "category": "vibe-coding",
+    "difficulty": "easy",
+    "title": "Procedural star map",
+    "prompt": "Create a single-file star map viewer. Generate 3000 stars from a seeded random function with realistic magnitude distribution and a faint Milky Way band drawn with layered noise. Users can drag to look around on a spherical projection, scroll to zoom the field of view, and click a star to see a generated name, magnitude and a colour index tag. A search box jumps to a star by name. Provide a constellation overlay toggle that draws lines between any ten pre-defined star pairs."
+  },
+  {
+    "id": "vibe-08",
+    "category": "vibe-coding",
+    "difficulty": "medium",
+    "title": "Reaction-diffusion texture generator",
+    "prompt": "Build a single-file reaction-diffusion texture generator using the Gray-Scott model on a GPU or fast CPU grid. Expose feed and kill rates with a 2D pad control to explore pattern regimes such as spots, stripes and mazes, and presets for each. Users can paint seeds with the mouse, pause, and export the current state as PNG. Map concentration to a gradient the user can choose. Keep the simulation stable at 512 by 512 and throttle updates to maintain interactivity."
+  },
+  {
+    "id": "vibe-09",
+    "category": "vibe-coding",
+    "difficulty": "easy",
+    "title": "Random name and sentence toy",
+    "prompt": "Make a single-file playful generator that creates fantasy place names, character names and one-line stories from combinable word parts defined in arrays. Each result is shown on a card with a rotating tilt and a colour tint derived from a hash of the text, so the same text always gets the same colour. Users can lock fields, regenerate the unlocked ones, copy a card, and pin favourites to a shelf saved in localStorage. Include keyboard shortcut Space to regenerate."
+  },
+  {
+    "id": "vibe-10",
+    "category": "vibe-coding",
+    "difficulty": "hard",
+    "title": "Sorting algorithm race visualiser",
+    "prompt": "Create a single-file visualiser that races bubble, insertion, merge, quick, heap and radix sort on the same shuffled array. Each algorithm runs as a generator so steps can be paused, stepped and sped up. Bars are coloured by the operation (compare, swap, pivot, sorted) and a step counter and elapsed comparisons appear under each lane. Users set array size and distribution (random, nearly sorted, reversed, few unique values) and can share the exact array by copying a seed string."
+  },
+  {
+    "id": "app-01",
+    "category": "applications",
+    "difficulty": "easy",
+    "title": "Pomodoro with task board",
+    "prompt": "Build a single-file productivity app with a Pomodoro timer (25/5/15 defaults, configurable) and a task board with To Do, Doing and Done columns. Tasks are drag-reorderable with pointer events and each task can be assigned a number of pomodoros it should take. Track completed sessions per day and show a bar chart of the last seven days drawn with SVG. Everything persists in localStorage with a clear-data button behind a confirmation. Include a notification sound toggle."
+  },
+  {
+    "id": "app-02",
+    "category": "applications",
+    "difficulty": "medium",
+    "title": "Markdown editor with live preview",
+    "prompt": "Create a single-file markdown editor with a split pane: editor on the left, live preview on the right, and a draggable divider. Support headings, lists, task lists, tables, fenced code with a copy button, and footnotes. Implement a minimal parser yourself rather than using a library. Keyboard shortcuts for bold, italic, link and toggling preview. Export to .md and to a standalone HTML file. Autosave drafts to localStorage with a document list and rename and delete."
+  },
+  {
+    "id": "app-03",
+    "category": "applications",
+    "difficulty": "medium",
+    "title": "Personal expense tracker with CSV",
+    "prompt": "Build a single-file personal expense tracker. Users add expenses with date, amount, category and note, edit or delete them, and filter by month and category. Show totals, a category breakdown as an SVG donut chart, and a month-over-month comparison. Import from CSV with a column-mapping step that handles different header names and date formats, and skip malformed rows with a report. Export the filtered set to CSV. Store everything in IndexedDB, not localStorage, and handle currency with integers of cents."
+  },
+  {
+    "id": "app-04",
+    "category": "applications",
+    "difficulty": "hard",
+    "title": "Kanban board with WIP limits and keyboard drag",
+    "prompt": "Create a single-file kanban board with customisable columns, each having an optional work-in-progress limit that blocks drops when full and shows a warning state. Cards have title, description, labels, due date and an assignee avatar generated from initials. Drag with the mouse or touch, and also keyboard: Space to pick up a card, arrows to move between columns and positions, Space to drop. Include a filter bar and an undo toast for deletes. Persist board state in localStorage and support exporting and importing JSON."
+  },
+  {
+    "id": "app-05",
+    "category": "applications",
+    "difficulty": "easy",
+    "title": "Recipe scaler and shopping list",
+    "prompt": "Build a single-file recipe app. Paste a recipe as free text or fill a structured form with ingredients as quantity, unit and name. The app scales all quantities when the servings change, converts between metric and imperial, and handles fractions nicely (1/2, 1 1/4). Add recipes to a shopping list that merges duplicate ingredients by name and unit, with a checkbox per item and a clear-checked action. Store recipes and the list in localStorage."
+  },
+  {
+    "id": "app-06",
+    "category": "applications",
+    "difficulty": "medium",
+    "title": "Habit tracker with year heatmap",
+    "prompt": "Create a single-file habit tracker where users define habits with a name, colour and frequency (daily, weekdays, or weekly target). Show a GitHub-style 365-day heatmap per habit, computed streaks (current and longest), and a completion percentage for the last 30 days. Tapping a day toggles completion. Add a monthly review view that lists habits by consistency. Store data in localStorage with a schema version number and a migration stub for future changes."
+  },
+  {
+    "id": "app-07",
+    "category": "applications",
+    "difficulty": "medium",
+    "title": "Printable invoice generator",
+    "prompt": "Build a single-file invoice generator. Fields for business and client details, invoice number with auto-increment stored locally, issue and due dates, line items with quantity, unit price and tax rate per line, and a discount that can be a percentage or a fixed amount. Totals must be computed in integer cents to avoid rounding errors. Provide a print stylesheet that produces a clean single-page A4 invoice with no buttons visible. Save and load past invoices and show a running total of outstanding amounts."
+  },
+  {
+    "id": "app-08",
+    "category": "applications",
+    "difficulty": "medium",
+    "title": "Multi-step onboarding form with validation",
+    "prompt": "Create a single-file onboarding wizard with four steps: account (email, password with strength meter), profile (name, date of birth, country with dependent region select), preferences (checkboxes and a notification schedule) and review. Validation runs per field on blur and per step on Next, with an error summary at the top linked to each invalid field. The progress indicator is accessible with aria-current and announces step changes. Back navigation keeps entered values, and a final submit shows a simulated request with loading, success and retry states."
+  },
+  {
+    "id": "app-09",
+    "category": "applications",
+    "difficulty": "hard",
+    "title": "Streaming AI chat interface with mock backend",
+    "prompt": "Build a single-file chat application UI with a mock assistant. Responses stream token by token from a local function that simulates latency and occasional errors, with a stop button that cancels mid-stream and a retry on failure. Render markdown including code blocks with syntax highlighting you implement with a small tokenizer, a copy button per block, and auto-scroll that pauses when the user scrolls up. Conversations list in a sidebar with search, rename and delete, persisted in IndexedDB. Include keyboard shortcuts and a message edit that branches the conversation."
+  },
+  {
+    "id": "app-10",
+    "category": "applications",
+    "difficulty": "hard",
+    "title": "Spaced repetition flashcards with SM-2",
+    "prompt": "Create a single-file flashcard app implementing the SM-2 spaced repetition algorithm exactly as published, with ease factor floor of 1.3, intervals stored per card, and grading buttons Again, Hard, Good and Easy. Decks can be created, renamed, and imported from JSON with front, back and optional image URL fields. Show a daily queue with new card limit and review limit settings, a card statistics panel with retention rate, and a calendar showing upcoming reviews. Store everything in IndexedDB and export progress as JSON."
+  },
+  {
+    "id": "web-11",
+    "category": "websites",
+    "difficulty": "medium",
+    "title": "Brutalist coffee roaster shop",
+    "prompt": "Build a single-file e-commerce site for a fictional coffee roaster called Tallow & Ember. Six products with names, origins and roast levels, each with a CSS-drawn bag illustration. A cart drawer slides in from the right with quantity steppers, subtotal, and a free-shipping progress bar at 50 dollars. Use a raw brutalist style: thick black borders, system fonts, no gradients, one accent colour. Cart state persists in localStorage and the checkout button shows a fake confirmation."
+  },
+  {
+    "id": "web-12",
+    "category": "websites",
+    "difficulty": "hard",
+    "title": "Three.js solar system explorer",
+    "prompt": "Create a single-file interactive solar system in Three.js from a CDN. Sun and eight planets with orbits scaled to relative speeds (not sizes), a starfield, and a slow ambient rotation. Click a planet to animate the camera to it and show a side panel with mean distance, day length and moons. Include a time-scale slider from 0 to 100 days per second and a toggle for orbit lines. Handle window resize and dispose geometries when toggling views."
+  },
+  {
+    "id": "web-13",
+    "category": "websites",
+    "difficulty": "medium",
+    "title": "Accessible government service page",
+    "prompt": "Build a single-file government-style service page for applying for a fictional parking permit. Include a skip link, landmarks, a stepped form with visible labels and hint text, an error summary that receives focus on submit, an aria-live region announcing status changes, and a high-contrast mode toggle that persists. Meets WCAG 2.2 AA for contrast and focus visibility. Keyboard-only use must complete the whole form without a mouse."
+  },
+  {
+    "id": "web-14",
+    "category": "websites",
+    "difficulty": "easy",
+    "title": "Editorial newspaper layout",
+    "prompt": "Create a single-file online newspaper front page for a fictional daily called The Lantern Courier. Use CSS multi-column text for articles, a masthead with date and edition, a lead story with a pull quote, a three-column grid of secondary stories, and a sidebar of market figures. Support light and dark themes via prefers-color-scheme and a manual toggle. Include a print stylesheet that prints a clean single-column version with no navigation."
+  },
+  {
+    "id": "web-15",
+    "category": "websites",
+    "difficulty": "medium",
+    "title": "Glassmorphism weather dashboard",
+    "prompt": "Build a single-file weather dashboard for a fictional city called Verrin with mock data generated from a seeded function. Show current conditions, a 24-hour temperature line chart drawn in SVG with hover tooltips, a 7-day forecast strip, and a precipitation bar row. Use frosted glass cards over an animated gradient background that respects prefers-reduced-motion. Include a unit toggle between Celsius and Fahrenheit that re-renders every chart without reloading."
+  },
+  {
+    "id": "game-11",
+    "category": "games",
+    "difficulty": "medium",
+    "title": "Asteroids with inertia and waves",
+    "prompt": "Create a single-file Asteroids clone on a canvas. The ship has inertia, rotation and screen wraparound. Asteroids split into two smaller pieces when hit, with random velocities. Bullets have a maximum count and lifetime. Add a shield pickup lasting 6 seconds, a particle debris effect on destruction, escalating waves, lives, and a high score saved in localStorage. Keyboard controls and on-screen touch buttons."
+  },
+  {
+    "id": "game-12",
+    "category": "games",
+    "difficulty": "easy",
+    "title": "Pong with three AI difficulties",
+    "prompt": "Build a single-file Pong game with a one-player mode against AI and a two-player local mode. The AI has three difficulties: easy reacts with a 300ms delay and adds prediction error, medium reacts in 120ms with smaller error, hard predicts the ball with bounce simulation and no error. Ball speed increases on each paddle hit, with a cap. Show scores, a first-to-eleven win condition, and a pause key."
+  },
+  {
+    "id": "game-13",
+    "category": "games",
+    "difficulty": "easy",
+    "title": "2048 with undo and best tile",
+    "prompt": "Create a single-file 2048 game. Support arrow keys, WASD and swipe. Tiles slide and merge with smooth CSS transitions, new tiles spawn with a fade in, and the game detects a win at 2048 with an option to continue. Include unlimited undo, a score and best score stored in localStorage, and a best-tile tracker that shows the highest tile reached in each saved game. The board must be playable on a 360px wide screen."
+  },
+  {
+    "id": "game-14",
+    "category": "games",
+    "difficulty": "medium",
+    "title": "Text adventure with a verb-noun parser",
+    "prompt": "Build a single-file text adventure set in a fictional lighthouse with ten rooms. The parser understands verb and noun phrases such as take brass key, open the chest with the key, and go north, handles synonyms (get, grab, pick up), and gives helpful messages for unknown words. Include inventory, locked doors that need items, a hint command, and save and load to localStorage. The room descriptions change once a light puzzle is solved."
+  },
+  {
+    "id": "game-15",
+    "category": "games",
+    "difficulty": "hard",
+    "title": "Hex-grid tactics skirmish",
+    "prompt": "Create a single-file turn-based tactics game on a hex grid of about 10 by 8 tiles. Each side has two units (Scout with high movement, Heavy with high defence) and each unit's movement range is highlighted using a breadth-first search that respects terrain costs. Attacks require line of sight, computed on the hex grid, and damage has randomness from a seeded generator. The AI opponent picks moves that maximise damage dealt minus damage taken. Include an undo for the last move and a turn log."
+  },
+  {
+    "id": "vibe-11",
+    "category": "vibe-coding",
+    "difficulty": "easy",
+    "title": "Wind-swayed fractal tree",
+    "prompt": "Make a single-file fractal tree that draws a recursive branching tree on a canvas. Sliders control branch angle, depth, length ratio and sway strength. Wind is a noise-driven value that makes the tree sway, with leaves drawn at the tips that flutter. Click to plant a new tree at that position, up to ten trees. Include a colour theme switch between autumn, spring and night."
+  },
+  {
+    "id": "vibe-12",
+    "category": "vibe-coding",
+    "difficulty": "medium",
+    "title": "Microphone music visualiser",
+    "prompt": "Build a single-file music visualiser that reads the microphone through getUserMedia and AnalyserNode. Show a circular waveform and a frequency spectrum with logarithmic bars, colour-mapped by loudness. Handle permission denied and no-device states with clear messages, and offer a file upload fallback using an audio element. Include sensitivity and smoothing sliders and a fullscreen toggle. Stop all tracks when the user leaves the page."
+  },
+  {
+    "id": "vibe-13",
+    "category": "vibe-coding",
+    "difficulty": "medium",
+    "title": "Lloyd relaxation Voronoi art",
+    "prompt": "Create a single-file Voronoi art generator. Start with random seeds, compute the Voronoi diagram with Delaunay triangulation or a brute-force nearest-site approach, and animate Lloyd relaxation so cells gradually even out. Fill each cell with a colour from a palette, sampled from a gradient by position. Click to add a seed, shift-click to remove one, and export the final diagram as SVG. Include a button to randomise the palette."
+  },
+  {
+    "id": "vibe-14",
+    "category": "vibe-coding",
+    "difficulty": "medium",
+    "title": "Computer keyboard synthesiser",
+    "prompt": "Build a single-file synthesiser played with the computer keyboard, mapping two rows of keys to chromatic notes. Use Web Audio oscillators with waveform selection, an ADSR envelope with four sliders, a low-pass filter with cutoff and resonance, and a feedback delay. Show a visual keyboard that lights up pressed keys, and support polyphony of at least six voices. Audio starts only after a user gesture, and a master volume is always visible."
+  },
+  {
+    "id": "vibe-15",
+    "category": "vibe-coding",
+    "difficulty": "medium",
+    "title": "Pixel sprite editor",
+    "prompt": "Create a single-file pixel sprite editor. A canvas of adjustable size (8 to 64 pixels square) with pencil, eraser, flood fill and colour picker tools. Support a palette of up to 16 colours that the user can edit, undo and redo with a history of at least 50 steps, and mirror mode horizontal and vertical. Export to PNG at scaled sizes, and export a sprite sheet strip of multiple frames with a frame list and onion-skin preview."
+  },
+  {
+    "id": "app-11",
+    "category": "applications",
+    "difficulty": "medium",
+    "title": "Meeting notes with action items",
+    "prompt": "Build a single-file meeting notes app. Users create meetings with a title, date and attendees, and type free-form notes. Lines starting with TODO or with an @name mention are extracted into an action items list with owner and due date parsed from phrases like by Friday or next Tuesday. Items can be marked done, and a weekly view groups open items by owner. Store everything in IndexedDB and export a meeting as Markdown."
+  },
+  {
+    "id": "app-12",
+    "category": "applications",
+    "difficulty": "medium",
+    "title": "Code snippet manager",
+    "prompt": "Create a single-file code snippet manager. Users paste snippets with a title, language and tags, and get syntax highlighting using a small tokenizer you write for JavaScript, Python and CSS. Include full-text search across titles, tags and bodies, a tag filter sidebar, one-click copy, and a paste-from-clipboard button that guesses the language. Snippets persist in localStorage, and the list supports keyboard navigation with arrows and Enter."
+  },
+  {
+    "id": "app-13",
+    "category": "applications",
+    "difficulty": "medium",
+    "title": "Timezone meeting planner",
+    "prompt": "Build a single-file meeting planner for distributed teams. Users add cities or time zone identifiers and the app renders a 24-hour grid per person showing working hours, with the overlap window highlighted across all selected people. Use the Intl API for all conversions and handle daylight saving transitions correctly. Let the user pick a candidate meeting time, show each person's local time, and copy a formatted invitation text."
+  },
+  {
+    "id": "app-14",
+    "category": "applications",
+    "difficulty": "easy",
+    "title": "Batch image resizer and compressor",
+    "prompt": "Create a single-file image tool. Users drag in multiple images, set a maximum width or height and a JPEG or WebP quality, and see a before and after file size for each using Canvas. Provide a preview slider comparing original and output, a total size saved summary, and individual download buttons. Process files one at a time to keep the page responsive, and show progress. Nothing is uploaded anywhere."
+  },
+  {
+    "id": "app-15",
+    "category": "applications",
+    "difficulty": "hard",
+    "title": "Support ticket triage board",
+    "prompt": "Build a single-file support ticket board. Tickets have subject, customer, priority and status, and priority is auto-suggested from keyword rules that users can edit. Each ticket shows an SLA countdown that turns amber at 75 percent of its window and red when breached, with SLA windows per priority. Include a queue view sorted by urgency, bulk actions for reassigning and closing, and CSV export. Store tickets in IndexedDB and generate a few realistic sample tickets on first run."
+  }
+]

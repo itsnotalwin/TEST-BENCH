@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model Bench</title>
+<style>
+:root{--bg:#fff;--fg:#111;--mut:#666;--line:#ddd;--card:#f5f5f5}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0d0d;--fg:#eee;--mut:#999;--line:#333;--card:#171717}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:20px;margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input,textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+button{cursor:pointer}
+main{display:grid;grid-template-columns:1fr;gap:16px;padding:20px}
+@media(min-width:960px){main{grid-template-columns:2fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.card h3{margin:6px 0 8px;font-size:17px}
+.tag{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-right:6px}
+pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);padding:10px;border-radius:6px;max-height:140px;overflow:auto;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin:8px 0}
+.row label{display:flex;flex-direction:column;font-size:12px;color:var(--mut)}
+.total{font-size:22px;font-weight:600;margin-left:auto}
+.total small{font-size:13px;color:var(--mut);font-weight:400}
+.muted{color:var(--mut);font-size:13px}
+.msg{color:var(--mut);padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Model Bench</h1><div id="stats" class="muted"></div></div>
+  <div class="bar">
+    <input id="model" placeholder="Model name, e.g. claude-opus-5-5" size="26">
+    <select id="cat"><option value="">All categories</option></select>
+    <select id="status"><option value="">All</option><option value="todo">Unrated for this model</option><option value="done">Rated for this model</option></select>
+    <button id="exportJson">Export JSON</button>
+    <button id="exportCsv">Export CSV</button>
+    <button id="importBtn">Import JSON</button>
+    <input type="file" id="importFile" accept=".json" hidden>
+  </div>
+</header>
+<main>
+  <section id="list"><p class="msg">Loading prompts...</p></section>
+  <aside><div class="card"><h3 style="margin-top:0">Leaderboard</h3><div id="board" class="muted">No ratings yet.</div></div></aside>
+</main>
+<script>
+const KEY='modelbench:v1';
+const SUBS=[['Functionality','Core features work as described'],['Spec adherence','Covers every requirement in the prompt'],['Visual design','Matches the requested aesthetic'],['Code quality','Clean single file, sensible structure'],['Polish','No errors, responsive, accessible']];
+let prompts=[];
+let db=loadDb();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function loadDb(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function getR(pid,m){return (db[pid]&&db[pid][m])||null}
+function total(r){if(!r)return null;const v=r.subs.filter(x=>x!==null);return v.length?v.reduce((a,b)=>a+b,0):null}
+function complete(r){return !!r&&r.subs.every(x=>x!==null)}
+
+function filtered(){
+  const cat=$('cat').value, st=$('status').value, m=$('model').value.trim();
+  return prompts.filter(p=>{
+    if(cat&&p.category!==cat)return false;
+    if(st){const done=m?complete(getR(p.id,m)):false;if(st==='done'&&!done)return false;if(st==='todo'&&done)return false;}
+    return true;
+  });
+}
+
+function card(p,i){
+  const m=$('model').value.trim();
+  const r=m?getR(p.id,m):null;
+  const t=total(r);
+  const subs=SUBS.map((s,k)=>`<label title="${esc(s[1])}">${s[0]} (0-2)<select data-pid="${esc(p.id)}" data-k="${k}">
+      <option value=""${r&&r.subs[k]===null||!r?' selected':''}>-</option>
+      ${[0,1,2].map(v=>`<option value="${v}"${r&&r.subs[k]===v?' selected':''}>${v}</option>`).join('')}
+    </select></label>`).join('');
+  return `<div class="card">
+    <div><span class="tag">${esc(p.category)}</span><span class="tag">${esc(p.difficulty)}</span><span class="tag">${esc(p.id)}</span></div>
+    <h3>${esc(p.title)}</h3>
+    <pre>${esc(p.prompt)}</pre>
+    <div class="row">
+      <button data-copy="${i}">Copy prompt</button>
+      <div class="total">${t===null?'&ndash;':t}<small>/10${r&&!complete(r)&&t!==null?' partial':''}</small></div>
+    </div>
+    <div class="row">${subs}</div>
+    <div class="row">
+      <label style="flex:1">Output link or file<input data-pid="${esc(p.id)}" data-field="url" value="${esc(r?.url||'')}" style="width:100%"></label>
+      <label style="flex:2">Notes<input data-pid="${esc(p.id)}" data-field="notes" value="${esc(r?.notes||'')}" style="width:100%"></label>
+    </div>
+  </div>`;
+}
+
+function render(){
+  const list=filtered();
+  $('list').innerHTML=list.length?list.map(p=>card(p,prompts.indexOf(p))).join(''):'<p class="msg">No prompts match these filters.</p>';
+  renderStats();
+  renderBoard();
+}
+
+function renderStats(){
+  let pairs=0;const models=new Set();
+  for(const pid in db)for(const m in db[pid]){models.add(m);if(complete(db[pid][m]))pairs++;}
+  $('stats').textContent=`${prompts.length} prompts | ${models.size} models | ${pairs} complete ratings`;
+}
+
+function renderBoard(){
+  const agg={};
+  for(const pid in db)for(const m in db[pid]){
+    const t=total(db[pid][m]);if(!complete(db[pid][m]))continue;
+    (agg[m]=agg[m]||{sum:0,n:0,cats:{}});agg[m].sum+=t;agg[m].n++;
+  }
+  const rows=Object.entries(agg).map(([m,a])=>({m,avg:a.sum/a.n,n:a.n})).sort((a,b)=>b.avg-a.avg);
+  $('board').innerHTML=rows.length?`<table><tr><th>Model</th><th>Avg /10</th><th>Rated</th></tr>${rows.map(r=>`<tr><td>${esc(r.m)}</td><td>${r.avg.toFixed(1)}</td><td>${r.n}/${prompts.length}</td></tr>`).join('')}</table>`:'No complete ratings yet.';
+}
+
+function update(pid,field,value){
+  const m=$('model').value.trim();
+  if(!m){alert('Enter a model name first.');render();return;}
+  db[pid]=db[pid]||{};
+  db[pid][m]=db[pid][m]||{subs:[null,null,null,null,null],url:'',notes:'',updated:null};
+  if(field==='url'||field==='notes')db[pid][m][field]=value;
+  else db[pid][m].subs[field]=value===''?null:parseInt(value,10);
+  db[pid][m].updated=new Date().toISOString();
+  save();render();
+}
+
+$('list').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.k!==undefined)update(t.dataset.pid,+t.dataset.k,t.value);
+  else if(t.dataset.field)update(t.dataset.pid,t.dataset.field,t.value);
+});
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('[data-copy]');
+  if(b){const p=prompts[+b.dataset.copy];navigator.clipboard.writeText(p.prompt).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy prompt',1200)});}
+});
+['cat','status','model'].forEach(id=>$(id).addEventListener('input',render));
+
+function download(name,text,type){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();
+}
+$('exportJson').onclick=()=>download('results.json',JSON.stringify({version:1,exportedAt:new Date().toISOString(),results:db},null,2),'application/json');
+$('exportCsv').onclick=()=>{
+  const head=['prompt_id','category','model','functionality','spec','visual','code','polish','total','url','notes'];
+  const rows=[];
+  for(const p of prompts)for(const m in (db[p.id]||{})){
+    const r=db[p.id][m];
+    rows.push([p.id,p.category,m,...r.subs.map(x=>x??''),total(r)??'',r.url,r.notes].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
+  }
+  download('results.csv',[head.join(','),...rows].join('\n'),'text/csv');
+};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const data=JSON.parse(await f.text());
+    const incoming=data.results||data;
+    for(const pid in incoming)for(const m in incoming[pid]){
+      db[pid]=db[pid]||{};db[pid][m]=incoming[pid][m];
+    }
+    save();render();alert('Import merged.');
+  }catch(err){alert('Could not read that file: '+err.message);}
+  e.target.value='';
+};
+
+fetch('data/prompts.json')
+  .then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(data=>{
+    prompts=data;
+    const cats=[...new Set(prompts.map(p=>p.category))];
+    $('cat').innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+    render();
+  })
+  .catch(()=>{
+    $('list').innerHTML='<p class="msg">Could not load data/prompts.json. Serve this folder over HTTP, for example: python3 -m http.server</p>';
+  });
+</script>
+</body>
+</html>
