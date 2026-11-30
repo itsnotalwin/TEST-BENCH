@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Silver Salt — Mira Okonkwo is a documentary photographer based in London, working on film in black and white.">
+<title>Silver Salt — Mira Okonkwo, documentary photographer</title>
+<style>
+:root{--bg:#ffffff;--fg:#111111;--muted:#555555;--line:#dddddd;--panel:#f4f4f4}
+*,::before,::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,::before,::after{animation:none!important;transition-duration:0s!important;transition-delay:0s!important}}
+body{background:var(--bg);color:var(--fg);font-family:ui-serif,Georgia,"Times New Roman",Times,serif;font-size:17px;line-height:1.7}
+a{color:inherit;text-decoration:underline}
+a:focus-visible,button:focus-visible,[role="button"]:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+.skip-link{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.skip-link:focus{position:static;width:auto;height:auto;padding:.5rem 1rem;background:#000;color:#fff;font-size:14px;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.site-header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:50}
+.header-inner{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem}
+.brand{font-size:1.4rem;font-weight:700;letter-spacing:.03em;text-decoration:none;text-transform:uppercase}
+.nav-toggle{background:none;border:none;font:inherit;font-size:1rem;cursor:pointer;padding:.5rem .75rem}
+.site-nav{position:fixed;inset:0 0 0 100%;background:var(--bg);border-left:1px solid var(--line);padding:5rem 1.5rem 2rem;overflow-y:auto;transition:transform .3s ease}
+@media (prefers-reduced-motion:reduce){.site-nav{transition:none}}
+.site-nav.open{transform:translateX(-100%)}
+.site-nav ul{list-style:none;font-size:1.05rem;line-height:2.4}
+.site-nav a{text-decoration:none}
+.hero{min-height:82vh;display:grid;grid-template-columns:1fr;padding:3rem 1.5rem;overflow:hidden;position:relative}
+.hero-inner{max-width:32rem;margin:auto;display:grid;align-content:center;min-height:40vh;position:relative;z-index:2}
+.hero .kicker{font-size:.8rem;text-transform:uppercase;letter-spacing:.16em;color:var(--muted)}
+.hero h1{font-size:clamp(2.25rem,9vw,5.5rem);line-height:1.02}
+.hero .dek{margin-top:1rem;color:var(--muted);max-width:26rem;font-size:1.1rem}
+.hero .button{display:inline-block;margin-top:1.75rem;padding:.75rem 1.75rem;border:1px solid var(--fg);text-decoration:none;font-size:1rem}
+.hero-study{position:absolute;inset:0;z-index:1;opacity:.5}
+.hero-study svg{width:100%;height:100%;display:block}
+.section{padding:4rem 1.5rem}
+.section-title{font-size:clamp(1.5rem,4vw,2.25rem);line-height:1.15}
+.section-dek{color:var(--muted);max-width:38rem;margin-top:.75rem;margin-bottom:3rem;font-size:1.05rem}
+.practice{display:grid;grid-template-columns:1fr;gap:3rem;align-items:start}
+.practice-text{max-width:34rem}
+.practice p{margin-bottom:1.25rem}
+.work-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:2rem;max-width:76rem;margin:0 auto}
+.series-card{border:1px solid var(--line);display:flex;flex-direction:column;height:100%}
+.series-link{display:block;text-decoration:none;color:inherit;flex:1;display:flex;flex-direction:column}
+.series-thumb{aspect-ratio:4/5;width:100%;background:var(--panel);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.series-thumb svg{width:100%;height:100%;display:block}
+.series-body{padding:1.25rem;display:flex;flex-direction:column;flex:1}
+.series-title{font-size:1.2rem;margin-bottom:.3rem}
+.series-place{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.14em;margin-bottom:.5rem}
+.series-blurb{font-size:.95rem;color:var(--muted);line-height:1.55;margin-bottom:auto}
+.series-count{font-size:.8rem;color:var(--muted)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:100;display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;pointer-events:none;transition:opacity .3s ease}
+@media (prefers-reduced-motion:reduce){.overlay{transition:none}}
+.overlay.open{opacity:1;pointer-events:auto}
+.overlay-backdrop{position:absolute;inset:0}
+.lb-stage{position:relative;max-width:70rem;max-height:88vh;overflow:hidden;z-index:3}
+.lb-close,.lb-nav{position:absolute;z-index:6;background:none;border:none;color:#fff;font-size:1.75rem;cursor:pointer;padding:.6rem;line-height:1}
+.lb-close{top:1rem;right:1rem}
+.lb-nav{top:50%;transform:translateY(-50%);width:2.5rem;height:2.5rem;display:grid;place-items:center}
+.lb-prev{left:1rem}.lb-next{right:1rem}
+.lb-current{padding:2rem 1rem 1rem;max-width:44rem;margin:0 auto}
+.lb-title{font-size:clamp(1.75rem,5vw,2.75rem);line-height:1.1;margin-bottom:.5rem}
+.lb-meta{color:#999999;margin-bottom:2rem;font-size:.95rem}
+.lb-study{aspect-ratio:4/5;width:100%;background:#0a0a0a;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.lb-study svg{width:100%;height:100%;display:block}
+.lb-thumbs{padding:0 1rem 2rem;max-width:70rem;margin:0 auto;display:flex;gap:1rem;overflow-x:auto;scrollbar-width:none}
+.lb-thumbs::-webkit-scrollbar{display:none}
+.lb-thumb{flex:none;width:72px;height:90px;background:#0a0a0a;border:2px solid transparent;cursor:pointer;opacity:.55;transition:opacity .2s,border-color .2s}
+@media (prefers-reduced-motion:reduce){.lb-thumb{transition:none}}
+.lb-thumb svg{width:100%;height:100%;display:block}
+.lb-thumb:focus-visible,.lb-thumb.active{opacity:1;border-color:#fff}
+footer{border-top:1px solid var(--line);padding:4rem 1.5rem 6rem;font-size:.9rem;color:var(--muted);max-width:42rem;margin:0 auto}
+footer p{margin-bottom:.4rem}
+.form{margin-top:1.5rem;max-width:32rem}
+.form label{display:block;font-size:.85rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.3rem}
+.form input,.form select,.form textarea{width:100%;border:1px solid var(--line);background:transparent;padding:.55rem;font:inherit;font-size:1rem;margin-bottom:1rem}
+.form textarea{min-height:8rem}
+.form button{background:var(--fg);color:#fff;border:none;padding:.7rem 2rem;font:inherit;font-size:1rem;cursor:pointer}
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media (min-width:640px){.hero{grid-template-columns:1fr 1fr}.practice{grid-template-columns:1fr 1fr}}
+@media (min-width:900px){.nav-toggle{display:none !important}.site-nav{position:static;inset:auto;border:none;padding:0;overflow:visible;background:none;box-shadow:none}.site-nav ul{display:flex;gap:2rem;font-size:1rem}.site-nav{margin-left:auto 0}.header-inner{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header" id="header">
+  <div class="header-inner">
+    <a class="brand" href="#hero">Silver Salt</a>
+    <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav">
+      <ul>
+        <li><a href="#hero">Work</a></li>
+        <li><a href="#practice">The practice</a></li>
+        <li><a href="#contact">Enquiries</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" id="hero" aria-labelledby="hero-title">
+  <div class="hero-inner">
+    <div class="kicker">Silver Salt</div>
+    <h1 id="hero-title">Mira Okonkwo</h1>
+    <p class="dek">Documentary photographer working on film in black and white. London.</p>
+    <a href="#work" class="button">View the series</a>
+  </div>
+  <div class="hero-study" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="hero-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#aaaaaa"/><stop offset="100%" stop-color="#333333"/></linearGradient><filter id="hero-grain"><feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.08 0"/><feBlend mode="multiply" in="SourceGraphic"/></filter></defs><rect width="100%" height="100%" fill="url(#hero-grad)"/><rect width="100%" height="100%" fill="#000000" opacity=".18" filter="url(#hero-grain)"/></svg></div>
+</section>
+
+<section class="section reveal" id="practice" aria-labelledby="practice-title">
+  <div class="practice-text">
+    <h2 class="section-title" id="practice-title">The practice</h2>
+    <p class="section-dek">Long-form documentary work, made on film.</p>
+    <p>I work on film, in black and white, and mostly in and around London. My subject is the ordinary city — the docks at last light, the bus queue at quarter to seven, the estuary when the tide has gone out. These are long-form series, made over months and printed in silver gelatin.</p>
+    <p>I make portraits by arrangement and take on commissions. If you have a project in mind, or would like to sit for a portrait, get in touch.</p>
+  </div>
+  <div class="hero-study" style="opacity:.45;position:relative;z-index:1" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 700" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="prac-grad" cx="50%" cy="50%" r="70%"><stop offset="0%" stop-color="#eeeeee"/><stop offset="60%" stop-color="#888888"/><stop offset="100%" stop-color="#222222"/></radialGradient><filter id="prac-grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.10 0"/><feBlend mode="multiply" in="SourceGraphic"/></filter></defs><rect width="100%" height="100%" fill="url(#prac-grad)"/><rect width="100%" height="100%" fill="#000000" opacity=".14" filter="url(#prac-grain)"/><circle cx="30%" cy="35%" r="26%" fill="#ffffff" opacity=".12"/><circle cx="70%" cy="65%" r="22%" fill="#ffffff" opacity=".08"/></svg></div>
+</section>
+
+<section class="section reveal" id="work" aria-labelledby="work-title">
+  <h2 class="section-title" id="work-title">The series</h2>
+  <p class="section-dek">Five bodies of work. Click a series to look through it.</p>
+  <div class="work-grid" id="work-grid"></div>
+</section>
+
+<section class="section reveal" id="contact" aria-labelledby="contact-title">
+  <h2 class="section-title" id="contact-title">Enquiries</h2>
+  <p class="section-dek">Commissions, portrait sittings, prints.</p>
+  <form class="form" id="contact-form" action="mailto:studio@silversalt.com?subject=Enquiry from the Silver Salt website" method="post">
+    <label for="form-name">Name</label>
+    <input id="form-name" name="name" type="text" required>
+    <label for="form-email">Email</label>
+    <input id="form-email" name="email" type="email" required>
+    <label for="form-reason">Reason</label>
+    <select id="form-reason" name="reason">
+      <option>Commission</option>
+      <option>Portrait sitting</option>
+      <option>Print</option>
+      <option>Something else</option>
+    </select>
+    <label for="form-message">Message</label>
+    <textarea id="form-message" name="message" required></textarea>
+    <button type="submit">Send enquiry</button>
+    <p class="section-dek" style="margin-top:1.5rem">Or write directly: studio@silversalt.com</p>
+  </form>
+</section>
+
+</main>
+
+<footer>
+  <p>Silver Salt &middot; Mira Okonkwo &middot; London</p>
+  <p>studio@silversalt.com</p>
+  <p>&copy; 2026 Silver Salt. Works shown are from the series indicated.</p>
+</footer>
+
+<div class="overlay" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title" aria-hidden="true">
+  <div class="overlay-backdrop" aria-hidden="true"></div>
+  <button class="lb-close" id="lb-close" aria-label="Close series">&times;</button>
+  <div class="lb-stage">
+    <button class="lb-nav lb-prev" id="lb-prev" aria-label="Previous work">&#8249;</button>
+    <div class="lb-current">
+      <div class="lb-study" id="lb-study"></div>
+      <div class="lb-caption">
+        <h2 id="lb-title"></h2>
+        <p id="lb-meta"></p>
+      </div>
+    </div>
+    <button class="lb-nav lb-next" id="lb-next" aria-label="Next work">&#8250;</button>
+  </div>
+  <div class="lb-thumbs" id="lb-thumbs"></div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Mobile navigation ---------- */
+  var toggle = document.getElementById('nav-toggle');
+  var nav = document.getElementById('site-nav');
+  if(toggle && nav){
+    toggle.addEventListener('click',function(){
+      var open = nav.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(open));
+    });
+    nav.querySelectorAll('a').forEach(function(a){
+      a.addEventListener('click',function(){
+        nav.classList.remove('open');
+        toggle.setAttribute('aria-expanded','false');
+      });
+    });
+  }
+
+  /* ---------- Deterministic pseudo-random ---------- */
+  function makeRandom(seed){
+    var s = seed >>> 0;
+    return function(){
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return (s >>> 8) / 255;
+    };
+  }
+  function grey(v){
+    var n = Math.round(255*(0.2 + 0.8*v)).toString(16);
+    if(n.length<2) n = '0'+n;
+    return '#'+n+n+n;
+  }
+
+  /* ---------- SVG tonal studies (image stand-ins) ---------- */
+  function svgStudy(type,w,h,seed,label){
+    var r = makeRandom(seed);
+    var fid = 'grain-'+seed;
+    var base = grey(r());
+    var geom = '';
+    var i,n,x,y,hh,rr,op;
+    switch(type){
+      case 'tone':
+        geom = '<defs><linearGradient id="grad-'+seed+'" x1="0" y1="0" x2="'+r().toFixed(2)+'" y2="'+r().toFixed(2)+'"><stop offset="0%" stop-color="'+grey(r())+'"/><stop offset="100%" stop-color="'+grey(r())+'"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#grad-'+seed+')"/>';
+        break;
+      case 'bands':
+        y = 0; n = 4 + Math.floor(r()*5);
+        for(i=0;i<n;i++){
+          hh = 6 + r()*18;
+          geom += '<rect y="'+y.toFixed(1)+'" height="'+hh.toFixed(1)+'" fill="'+grey(r())+'"/>';
+          y += hh;
+        }
+        geom += '<rect y="'+y.toFixed(1)+'" height="'+Math.max(1,h-y).toFixed(1)+'" fill="'+grey(r())+'"/>';
+        break;
+      case 'blocks':
+        for(i=0;i<8+Math.floor(r()*6);i++){
+          geom += '<rect x="'+(r()*w).toFixed(1)+'" y="'+(r()*h).toFixed(1)+'" width="'+(12+r()*42).toFixed(1)+'" height="'+(12+r()*42).toFixed(1)+'" fill="'+grey(r())+'"/>';
+        }
+        break;
+      case 'orbs':
+        for(i=0;i<6+Math.floor(r()*5);i++){
+          geom += '<circle cx="'+(r()*w).toFixed(1)+'" cy="'+(r()*h).toFixed(1)+'" r="'+(6+r()*28).toFixed(1)+'" fill="'+grey(r())+'" opacity="'+(0.3+r()*0.6).toFixed(2)+'"/>';
+        }
+        break;
+      case 'grain':
+        geom = '<rect width="100%" height="100%" fill="'+base+'"/>';
+        break;
+      case 'portrait':
+        geom += '<circle cx="'+(w*0.35+r()*w*0.3).toFixed(1)+'" cy="'+(h*0.32+r()*h*0.2).toFixed(1)+'" r="'+(12+r()*16).toFixed(1)+'" fill="'+grey(r())+'"/>';
+        geom += '<rect x="'+(r()*w*0.25).toFixed(1)+'" y="'+(h*0.55).toFixed(1)+'" width="'+(34+r()*38).toFixed(1)+'" height="'+(h*0.4).toFixed(1)+'" fill="'+grey(r())+'"/>';
+        break;
+    }
+    var filter = '<filter id="'+fid+'"><feTurbulence type="fractalNoise" baseFrequency="'+(0.4+r()*1.0)+'" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.10 0"/><feBlend mode="multiply" in="SourceGraphic"/></filter>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" role="img" aria-label="'+label+'"><title>'+label+'</title><defs>'+filter+'</defs><rect width="100%" height="100%" fill="'+base+'"/><g filter="url(#'+fid+')" opacity=".5">'+geom+'</g></svg>';
+  }
+
+  /* ---------- Series data ---------- */
+  var series = [
+    {
+      slug:'last-light',title:'Last Light',place:'Tilbury Docks',date:'2024',
+      note:'6×7 · Kodak Tri-X 400',
+      blurb:'The docks at the turn of the tide, when the cranes go quiet and the river holds the last light.',
+      works:[
+        {t:'Crane silhouette',p:'Tilbury Docks',d:'2024',n:'6×7 · Kodak Tri-X 400',type:'blocks'},
+        {t:'River at low tide',p:'Tilbury Docks',d:'2024',n:'6×7 · Kodak Tri-X 400',type:'tone'},
+        {t:'Gantry',p:'Tilbury Docks',d:'2024',n:'6×7 · Kodak Tri-X 400',type:'blocks'},
+        {t:'Reflection',p:'Tilbury Docks',d:'2024',n:'6×7 · Kodak Tri-X 400',type:'tone'},
+        {t:'Warehouse wall',p:'Tilbury Docks',d:'2024',n:'6×7 · Kodak Tri-X 400',type:'bands'},
+        {t:'Empty quay',p:'Tilbury Docks',d:'2024',n:'6×7 · Kodak Tri-X 400',type:'grain'}
+      ]
+    },
+    {
+      slug:'the-queue',title:'The Queue',place:'London bus stops &amp; platforms',date:'2023',
+      note:'35mm · Ilford HP5',
+      blurb:'People waiting. A bus stop at quarter to seven, a platform after the last train — the city standing still.',
+      works:[
+        {t:'6:45 am, Dalston',p:'London',d:'2023',n:'35mm · Ilford HP5',type:'portrait'},
+        {t:'Platform after midnight',p:'London',d:'2023',n:'35mm · Ilford HP5',type:'tone'},
+        {t:'Rainshield',p:'London',d:'2023',n:'35mm · Ilford HP5',type:'blocks'},
+        {t:'Ticket hall',p:'London',d:'2023',n:'35mm · Ilford HP5',type:'blocks'},
+        {t:'Night bus',p:'London',d:'2023',n:'35mm · Ilford HP5',type:'bands'},
+        {t:'Escalator',p:'London',d:'2023',n:'35mm · Ilford HP5',type:'orbs'},
+        {t:'Waiting',p:'London',d:'2023',n:'35mm · Ilford HP5',type:'portrait'},
+        {t:'Final stop',p:'London',d:'2023',n:'35mm · Ilford HP5',type:'tone'}
+      ]
+    },
+    {
+      slug:'salt-marsh',title:'Salt Marsh',place:'Essex estuary',date:'2024',
+      note:'6×7 · Kodak Tri-X 400',
+      blurb:'Flat land, wide sky. The estuary at low tide, where the mud holds the shape of the water.',
+      works:[
+        {t:'Mudflats',p:'Essex estuary',d:'2024',n:'6×7 · Kodak Tri-X 400',type:'bands'},
+        {t:'Creek',p:'Essex estuary',d:'2024',n:'6×7 · Kodak Tri-X 400',type:'tone'},
+        {t:'Sea wall',p:'Essex estuary',d:'2024',n:'6×7 · Kodak Tri-X 400',type:'blocks'},
+        {t:'Reed bed',p:'Essex estuary',d:'2024',n:'6×7 · Kodak Tri-X 400',type:'orbs'},
+        {t:'Tide line',p:'Essex estuary',d:'2024',n:'6×7 · Kodak Tri-X 400',type:'grain'}
+      ]
+    },
+    {
+      slug:'night-shift',title:'The Night Shift',place:'Offices after dark, London',date:'2023&ndash;24',
+      note:'35mm · Ilford HP5',
+      blurb:'Cleaners, security guards, night porters — the city&rsquo;s second shift, unseen by day.',
+      works:[
+        {t:'Security desk',p:'London',d:'2023&ndash;24',n:'35mm · Ilford HP5',type:'blocks'},
+        {t:'Corridor',p:'London',d:'2023&ndash;24',n:'35mm · Ilford HP5',type:'blocks'},
+        {t:'Stairwell',p:'London',d:'2023&ndash;24',n:'35mm · Ilford HP5',type:'bands'},
+        {t:'Lobby at 3 a.m.',p:'London',d:'2023&ndash;24',n:'35mm · Ilford HP5',type:'tone'},
+        {t:'Kitchen',p:'London',d:'2023&ndash;24',n:'35mm · Ilford HP5',type:'orbs'},
+        {t:'Lift',p:'London',d:'2023&ndash;24',n:'35mm · Ilford HP5',type:'blocks'},
+        {t:'Empty floor',p:'London',d:'2023&ndash;24',n:'35mm · Ilford HP5',type:'grain'}
+      ]
+    },
+    {
+      slug:'family-sittings',title:'Family Sittings',place:'Homes in south London',date:'2025',
+      note:'Large format · Ilford FP4',
+      blurb:'Portraits made at the kitchen table, in the front room, on the doorstep — people in their own light.',
+      works:[
+        {t:'Front room',p:'South London',d:'2025',n:'Large format · Ilford FP4',type:'portrait'},
+        {t:'Kitchen table',p:'South London',d:'2025',n:'Large format · Ilford FP4',type:'blocks'},
+        {t:'Doorstep',p:'South London',d:'2025',n:'Large format · Ilford FP4',type:'bands'},
+        {t:'Garden chair',p:'South London',d:'2025',n:'Large format · Ilford FP4',type:'orbs'},
+        {t:'Hallway',p:'South London',d:'2025',n:'Large format · Ilford FP4',type:'blocks'},
+        {t:'Sofa',p:'South London',d:'2025',n:'Large format · Ilford FP4',type:'tone'}
+      ]
+    }
+  ];
+
+  var types = ['tone','bands','blocks','orbs','grain','portrait'];
+  series.forEach(function(s){
+    s.works.forEach(function(w,i){
+      w.type = types[(i + s.works.length) % types.length];
+    });
+  });
+
+  /* ---------- Render series grid ---------- */
+  function renderGrid(){
+    var grid = document.getElementById('work-grid');
+    series.forEach(function(s){
+      var first = s.works[0];
+      var thumb = svgStudy('tone',320,400,1000+s.charCodeAt(0),'Series thumbnail — '+s.title+', '+s.place);
+      var card = document.createElement('article');
+      card.className = 'series-card reveal';
+      card.innerHTML = '<a class="series-link" href="#" data-slug="'+s.slug+'">'+
+        '<div class="series-thumb">'+thumb+'</div>'+
+        '<div class="series-body">'+
+        '<h3 class="series-title">'+s.title+'</h3>'+
+        '<p class="series-place">'+s.place+' &middot; '+s.date+'</p>'+
+        '<p class="series-blurb">'+s.blurb+'</p>'+
+        '<p class="series-count">'+s.works.length+' works</p>'+
+        '</div>'+
+        '</a>';
+      grid.appendChild(card);
+    });
+    if(!reduced){
+      var io = new IntersectionObserver(function(ents){
+        ents.forEach(function(e){
+          if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+        });
+      },{threshold:0.1});
+      grid.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+    }else{
+      grid.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('in'); });
+    }
+    grid.querySelectorAll('.series-link').forEach(function(link){
+      link.addEventListener('click',function(e){
+        e.preventDefault();
+        openLightbox(link.getAttribute('data-slug'));
+      });
+    });
+  }
+
+  /* ---------- Lightbox ---------- */
+  var lb = document.getElementById('lightbox');
+  var lbClose = document.getElementById('lb-close');
+  var lbPrev = document.getElementById('lb-prev');
+  var lbNext = document.getElementById('lb-next');
+  var lbStudy = document.getElementById('lb-study');
+  var lbTitle = document.getElementById('lb-title');
+  var lbMeta = document.getElementById('lb-meta');
+  var lbThumbs = document.getElementById('lb-thumbs');
+  var lbSlug = null, lbIdx = 0, lbWorks = [];
+
+  function openLightbox(slug){
+    lbSlug = slug;
+    var s = series.find(function(x){ return x.slug === slug; });
+    if(!s) return;
+    lbWorks = s.works;
+    lbIdx = 0;
+    document.body.style.overflow = 'hidden';
+    lb.setAttribute('aria-hidden','false');
+    lb.classList.add('open');
+    showWork(0);
+    lbClose.focus();
+  }
+  function closeLightbox(){
+    document.body.style.overflow = '';
+    lb.classList.remove('open');
+    lb.setAttribute('aria-hidden','true');
+  }
+  function showWork(idx){
+    idx = ((idx % lbWorks.length) + lbWorks.length) % lbWorks.length;
+    lbIdx = idx;
+    var w = lbWorks[idx];
+    var s = series.find(function(x){ return x.slug === lbSlug; });
+    var label = 'Work — '+w.t+', '+s.title;
+    lbStudy.innerHTML = svgStudy(w.type,700,875,20000+idx,label);
+    lbTitle.textContent = s.title + ' &mdash; ' + w.t;
+    lbMeta.innerHTML = w.p + ' &middot; ' + w.d + ' &middot; ' + w.n;
+    var thumbs = lbThumbs.querySelectorAll('.lb-thumb');
+    thumbs.forEach(function(th,i){
+      th.classList.toggle('active', i === idx);
+      th.setAttribute('aria-current', i === idx ? 'true' : 'false');
+    });
+  }
+  function renderThumbs(){
+    lbThumbs.innerHTML = '';
+    lbWorks.forEach(function(w,i){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lb-thumb';
+      b.setAttribute('aria-label','Work '+(i+1)+': '+w.t);
+      b.setAttribute('aria-current','false');
+      b.innerHTML = svgStudy(w.type,72,90,30000+i,'Thumbnail — '+w.t);
+      b.addEventListener('click',function(){ showWork(i); });
+      lbThumbs.appendChild(b);
+    });
+  }
+  lbClose.addEventListener('click',closeLightbox);
+  lbPrev.addEventListener('click',function(e){ e.preventDefault(); showWork(lbIdx-1); });
+  lbNext.addEventListener('click',function(e){ e.preventDefault(); showWork(lbIdx+1); });
+  lb.addEventListener('click',function(e){
+    if(e.target === lb || e.target === document.querySelector('.overlay-backdrop')) closeLightbox();
+  });
+  document.addEventListener('keydown',function(e){
+    if(lb.getAttribute('aria-hidden') === 'false'){
+      if(e.key === 'Escape'){ e.preventDefault(); closeLightbox(); }
+      else if(e.key === 'ArrowLeft'){ e.preventDefault(); showWork(lbIdx-1); }
+      else if(e.key === 'ArrowRight'){ e.preventDefault(); showWork(lbIdx+1); }
+    }
+  });
+
+  /* ---------- Contact form (mailto, no backend) ---------- */
+  var form = document.getElementById('contact-form');
+  if(form){
+    form.addEventListener('submit',function(e){
+      var fd = new FormData(form);
+      var subject = 'Enquiry from the Silver Salt website — '+fd.get('reason');
+      var body = 'Name: '+fd.get('name')+'\nEmail: '+fd.get('email')+'\nReason: '+fd.get('reason')+'\n\n'+fd.get('message');
+      location.href = 'mailto:studio@silversalt.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    });
+  }
+
+  renderGrid();
+})();
+</script>
+</body>
+</html>

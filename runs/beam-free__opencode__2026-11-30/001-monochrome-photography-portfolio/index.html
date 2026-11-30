@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INTERVAL — Mira Voss, Documentary Photography</title>
+<meta name="description" content="INTERVAL is the documentary photography practice of Mira Voss: long-form studies of transitional spaces — waiting rooms, transit halls, factory floors, the architecture of in-between.">
+<meta name="theme-color" content="#0a0a0a">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --bg-2: #111111;
+    --surface: #161616;
+    --line: #262626;
+    --line-2: #3a3a3a;
+    --muted: #7a7a7a;
+    --muted-2: #a0a0a0;
+    --fg: #e8e8e8;
+    --fg-strong: #f5f5f5;
+    --white: #ffffff;
+    --black: #000000;
+    --maxw: 1280px;
+    --gutter: clamp(20px, 4vw, 56px);
+    --radius: 0px;
+    --ease: cubic-bezier(.2,.7,.2,1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+    font-size: 17px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+  /* sans for UI */
+  .sans, nav, button, input, textarea, select, .mono, .caption, .label, .btn, .nav-link, .form-field label, .meta {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .mono { font-family: "SF Mono", Consolas, "Liberation Mono", Menlo, monospace; }
+  a { color: inherit; text-decoration: none; }
+  img, canvas { display: block; max-width: 100%; }
+  button { font: inherit; cursor: pointer; background: none; border: none; color: inherit; }
+  input, textarea, select { font: inherit; color: inherit; background: transparent; border: none; }
+
+  /* focus */
+  :focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
+  ::selection { background: var(--white); color: var(--black); }
+
+  /* skip link */
+  .skip { position: absolute; left: -9999px; top: 0; background: var(--white); color: var(--black); padding: 12px 18px; z-index: 1000; }
+  .skip:focus { left: 12px; top: 12px; }
+
+  /* header */
+  header.site {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px var(--gutter);
+    background: linear-gradient(to bottom, rgba(10,10,10,.85), rgba(10,10,10,0));
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .brand { display: flex; align-items: baseline; gap: 14px; }
+  .brand-mark { font-family: system-ui, sans-serif; font-weight: 700; letter-spacing: .18em; font-size: 13px; }
+  .brand-sub { font-size: 12px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+  nav.primary { display: flex; gap: 28px; }
+  .nav-link { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted-2); position: relative; padding: 4px 0; transition: color .2s var(--ease); }
+  .nav-link:hover, .nav-link.active { color: var(--white); }
+  .nav-link.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px; background: var(--white); }
+  .nav-toggle { display: none; }
+
+  /* mobile nav */
+  @media (max-width: 720px) {
+    nav.primary { position: fixed; inset: 0; background: var(--bg); flex-direction: column; align-items: center; justify-content: center; gap: 32px; transform: translateX(100%); transition: transform .35s var(--ease); }
+    nav.primary.open { transform: translateX(0); }
+    .nav-link { font-size: 18px; }
+    .nav-toggle { display: block; width: 32px; height: 32px; position: relative; }
+    .nav-toggle span { position: absolute; left: 4px; right: 4px; height: 1px; background: var(--white); transition: .25s var(--ease); }
+    .nav-toggle span:nth-child(1){top:9px;} .nav-toggle span:nth-child(2){top:16px;} .nav-toggle span:nth-child(3){top:23px;}
+    .nav-toggle.open span:nth-child(1){top:16px; transform:rotate(45deg);}
+    .nav-toggle.open span:nth-child(2){opacity:0;}
+    .nav-toggle.open span:nth-child(3){top:16px; transform:rotate(-45deg);}
+  }
+
+  main { padding-top: 0; }
+
+  /* view transitions */
+  .view { display: none; animation: fadein .5s var(--ease) both; }
+  .view.active { display: block; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .view { animation: none; }
+    * { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  }
+
+  /* hero */
+  .hero { min-height: 100vh; position: relative; display: grid; grid-template-rows: 1fr auto; padding: var(--gutter); }
+  .hero-media { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+  .hero-media canvas, .hero-media img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05); }
+  .hero-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,10,10,.9) 0%, rgba(10,10,10,.35) 40%, rgba(10,10,10,.55) 100%); }
+  .hero-content { position: relative; z-index: 1; align-self: end; max-width: var(--maxw); width: 100%; margin: 0 auto; padding-bottom: 40px; display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: end; }
+  .hero h1 { font-size: clamp(48px, 11vw, 168px); line-height: .92; letter-spacing: -.02em; font-weight: 400; margin: 0 0 18px; }
+  .hero h1 em { font-style: italic; color: var(--muted-2); }
+  .hero .kicker { font-family: system-ui, sans-serif; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted-2); margin-bottom: 22px; }
+  .hero .lede { max-width: 46ch; font-size: clamp(16px, 1.4vw, 20px); color: var(--muted-2); line-height: 1.5; }
+  .hero-meta { text-align: right; font-family: system-ui, sans-serif; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); line-height: 1.9; }
+  .scroll-hint { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); font-family: system-ui, sans-serif; font-size: 10px; letter-spacing: .25em; text-transform: uppercase; color: var(--muted); z-index: 1; animation: bob 2.2s ease-in-out infinite; }
+  @keyframes bob { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(6px)} }
+
+  /* sections */
+  .section { padding: clamp(60px, 9vw, 140px) var(--gutter); max-width: var(--maxw); margin: 0 auto; }
+  .section-head { display: grid; grid-template-columns: 1fr 2fr; gap: 40px; margin-bottom: clamp(32px, 5vw, 64px); align-items: end; border-top: 1px solid var(--line); padding-top: 24px; }
+  .section-head .num { font-family: system-ui, sans-serif; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+  .section-head h2 { font-size: clamp(32px, 5vw, 64px); line-height: 1; font-weight: 400; margin: 0; letter-spacing: -.01em; }
+  .section-head p { color: var(--muted-2); max-width: 52ch; margin: 0; font-size: 16px; }
+
+  /* featured grid */
+  .featured { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+  .featured .tile { position: relative; overflow: hidden; background: var(--surface); cursor: pointer; }
+  .featured .tile canvas { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05); transition: transform .6s var(--ease), filter .6s var(--ease); }
+  .featured .tile:hover canvas { transform: scale(1.04); filter: grayscale(1) contrast(1.15); }
+  .featured .tile .cap { position: absolute; left: 14px; bottom: 12px; font-family: system-ui, sans-serif; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--white); mix-blend-mode: difference; }
+  .t-1 { grid-column: span 7; aspect-ratio: 4/3; }
+  .t-2 { grid-column: span 5; aspect-ratio: 3/4; }
+  .t-3 { grid-column: span 4; aspect-ratio: 1/1; }
+  .t-4 { grid-column: span 4; aspect-ratio: 1/1; }
+  .t-5 { grid-column: span 4; aspect-ratio: 1/1; }
+  @media (max-width: 720px) {
+    .featured { grid-template-columns: 1fr 1fr; }
+    .t-1,.t-2,.t-3,.t-4,.t-5 { grid-column: span 2; aspect-ratio: 4/3; }
+  }
+
+  /* series list */
+  .series-list { display: grid; gap: 0; }
+  .series-row { display: grid; grid-template-columns: 80px 1fr auto; gap: 32px; align-items: center; padding: 28px 0; border-top: 1px solid var(--line); cursor: pointer; transition: background .2s var(--ease); }
+  .series-row:last-child { border-bottom: 1px solid var(--line); }
+  .series-row:hover { background: var(--bg-2); }
+  .series-row .idx { font-family: system-ui, sans-serif; font-size: 11px; letter-spacing: .2em; color: var(--muted); }
+  .series-row h3 { font-size: clamp(24px, 3vw, 36px); font-weight: 400; margin: 0; letter-spacing: -.01em; }
+  .series-row .desc { color: var(--muted); font-size: 14px; margin-top: 4px; font-family: system-ui, sans-serif; }
+  .series-row .arrow { font-family: system-ui, sans-serif; font-size: 18px; color: var(--muted); transition: transform .2s var(--ease), color .2s; }
+  .series-row:hover .arrow { transform: translateX(6px); color: var(--white); }
+  @media (max-width: 720px) {
+    .series-row { grid-template-columns: 48px 1fr auto; gap: 16px; }
+  }
+
+  /* series view */
+  .series-hero { padding: clamp(80px, 12vw, 160px) var(--gutter) 40px; max-width: var(--maxw); margin: 0 auto; }
+  .series-hero .crumb { font-family: system-ui, sans-serif; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); margin-bottom: 24px; cursor: pointer; }
+  .series-hero .crumb:hover { color: var(--white); }
+  .series-hero h1 { font-size: clamp(40px, 7vw, 96px); line-height: .95; font-weight: 400; margin: 0 0 20px; letter-spacing: -.02em; }
+  .series-hero .meta { display: flex; gap: 32px; flex-wrap: wrap; font-family: system-ui, sans-serif; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); border-top: 1px solid var(--line); padding-top: 20px; }
+  .series-hero .meta span strong { color: var(--muted-2); font-weight: 400; }
+  .series-hero .intro { max-width: 62ch; margin-top: 32px; color: var(--muted-2); font-size: 18px; line-height: 1.6; }
+
+  .gallery { padding: 0 var(--gutter) clamp(60px,8vw,120px); max-width: var(--maxw); margin: 0 auto; columns: 2 320px; column-gap: 16px; }
+  .gallery .gitem { break-inside: avoid; margin-bottom: 16px; position: relative; overflow: hidden; background: var(--surface); cursor: zoom-in; }
+  .gallery .gitem canvas { width: 100%; height: auto; display: block; filter: grayscale(1) contrast(1.05); transition: filter .4s var(--ease), transform .6s var(--ease); }
+  .gallery .gitem:hover canvas { filter: grayscale(1) contrast(1.15); transform: scale(1.02); }
+  .gallery .gitem .cap { position: absolute; left: 12px; bottom: 10px; font-family: system-ui, sans-serif; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--white); mix-blend-mode: difference; pointer-events: none; }
+  @media (max-width: 720px) { .gallery { columns: 1; } }
+
+  /* lightbox */
+  .lightbox { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.96); display: none; align-items: center; justify-content: center; flex-direction: column; padding: 24px; }
+  .lightbox.open { display: flex; }
+  .lightbox img, .lightbox canvas { max-width: 92vw; max-height: 80vh; object-fit: contain; filter: grayscale(1) contrast(1.05); }
+  .lightbox .lb-bar { width: 100%; max-width: 92vw; display: flex; justify-content: space-between; align-items: center; margin-top: 18px; font-family: system-ui, sans-serif; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted-2); }
+  .lightbox .lb-close, .lightbox .lb-nav { background: none; border: 1px solid var(--line-2); color: var(--fg); width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; transition: background .2s, border-color .2s; }
+  .lightbox .lb-close:hover, .lightbox .lb-nav:hover { background: var(--white); color: var(--black); border-color: var(--white); }
+  .lb-controls { display: flex; gap: 8px; }
+
+  /* about */
+  .about-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: clamp(32px,5vw,80px); }
+  .about-grid .portrait { aspect-ratio: 3/4; background: var(--surface); position: relative; overflow: hidden; }
+  .about-grid .portrait canvas { width:100%; height:100%; filter: grayscale(1) contrast(1.1); }
+  .about-grid .portrait .label { position: absolute; left: 14px; bottom: 12px; font-family: system-ui, sans-serif; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--white); mix-blend-mode: difference; }
+  .about-body h3 { font-size: clamp(22px,2.4vw,30px); font-weight: 400; margin: 0 0 16px; }
+  .about-body p { color: var(--muted-2); margin: 0 0 18px; max-width: 60ch; }
+  .about-body .list { list-style: none; padding: 0; margin: 24px 0 0; border-top: 1px solid var(--line); }
+  .about-body .list li { display: grid; grid-template-columns: 160px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); font-family: system-ui, sans-serif; font-size: 13px; }
+  .about-body .list li .k { color: var(--muted); letter-spacing: .12em; text-transform: uppercase; font-size: 11px; }
+  .about-body .list li .v { color: var(--fg); }
+  @media (max-width: 720px) { .about-grid { grid-template-columns: 1fr; } }
+
+  /* contact */
+  .contact-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(32px,5vw,80px); align-items: start; }
+  .contact-info h3 { font-size: clamp(28px,3.5vw,44px); font-weight: 400; margin: 0 0 16px; line-height: 1.1; }
+  .contact-info p { color: var(--muted-2); max-width: 46ch; }
+  .contact-info .details { margin-top: 32px; border-top: 1px solid var(--line); }
+  .contact-info .details div { padding: 16px 0; border-bottom: 1px solid var(--line); font-family: system-ui, sans-serif; font-size: 13px; display: grid; grid-template-columns: 120px 1fr; gap: 16px; }
+  .contact-info .details .k { color: var(--muted); letter-spacing: .14em; text-transform: uppercase; font-size: 11px; }
+  .form { display: grid; gap: 22px; }
+  .form-field { display: grid; gap: 8px; }
+  .form-field label { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  .form-field input, .form-field textarea, .form-field select {
+    border-bottom: 1px solid var(--line-2); padding: 10px 0; font-size: 16px; transition: border-color .2s;
+  }
+  .form-field input:focus, .form-field textarea:focus, .form-field select:focus { border-color: var(--white); outline: none; }
+  .form-field textarea { resize: vertical; min-height: 120px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  @media (max-width: 720px) { .form-row { grid-template-columns: 1fr; } .contact-grid { grid-template-columns: 1fr; } }
+  .btn { display: inline-flex; align-items: center; gap: 12px; padding: 14px 26px; border: 1px solid var(--white); font-family: system-ui, sans-serif; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; transition: background .2s var(--ease), color .2s var(--ease); }
+  .btn:hover { background: var(--white); color: var(--black); }
+  .btn.solid { background: var(--white); color: var(--black); }
+  .btn.solid:hover { background: transparent; color: var(--white); }
+  .form-status { font-family: system-ui, sans-serif; font-size: 13px; color: var(--muted-2); min-height: 20px; }
+  .form-status.ok { color: var(--white); }
+  .form-status.err { color: #c0c0c0; }
+
+  /* footer */
+  footer.site { border-top: 1px solid var(--line); padding: 40px var(--gutter); max-width: var(--maxw); margin: 0 auto; display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; font-family: system-ui, sans-serif; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  footer.site .links { display: flex; gap: 24px; }
+  footer.site .links a:hover { color: var(--white); }
+  @media (max-width: 720px) { footer.site { grid-template-columns: 1fr; } }
+
+  /* statement band */
+  .band { padding: clamp(80px,12vw,160px) var(--gutter); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .band .inner { max-width: var(--maxw); margin: 0 auto; }
+  .band blockquote { margin: 0; font-size: clamp(26px, 4vw, 48px); line-height: 1.2; font-weight: 400; letter-spacing: -.01em; max-width: 22ch; }
+  .band blockquote::before { content: "“"; color: var(--muted); }
+  .band .attr { margin-top: 24px; font-family: system-ui, sans-serif; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+
+  /* texture overlay */
+  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: .04; mix-blend-mode: overlay; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site">
+  <div class="brand">
+    <span class="brand-mark">INTERVAL</span>
+    <span class="brand-sub">Mira Voss</span>
+  </div>
+  <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false" id="navToggle"><span></span><span></span><span></span></button>
+  <nav class="primary" id="primaryNav" aria-label="Primary">
+    <a class="nav-link" href="#/" data-route="/">Home</a>
+    <a class="nav-link" href="#/work" data-route="/work">Work</a>
+    <a class="nav-link" href="#/about" data-route="/about">About</a>
+    <a class="nav-link" href="#/contact" data-route="/contact">Contact</a>
+  </nav>
+</header>
+
+<main id="main">
+  <!-- HOME -->
+  <section class="view" id="view-home" data-view="home">
+    <div class="hero">
+      <div class="hero-media"><canvas id="heroCanvas" width="1600" height="900"></canvas></div>
+      <div class="hero-content">
+        <div>
+          <div class="kicker">Documentary photography · Porto · Est. 2014</div>
+          <h1>INTERVAL<br><em>between</em><br>moments.</h1>
+          <p class="lede">Long-form studies of transitional spaces — waiting rooms, transit halls, factory floors, the architecture of in-between. Black and white, always.</p>
+        </div>
+        <div class="hero-meta">
+          <div>Series · 05</div>
+          <div>Frames · 064</div>
+          <div>Prints · available</div>
+        </div>
+      </div>
+      <div class="scroll-hint">Scroll</div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div><div class="num">01 — Selected work</div></div>
+        <div><h2>Frames from the current edit.</h2></div>
+        <div><p>Five series in progress. Each is built slowly, over months, in places most people pass through without stopping.</p></div>
+      </div>
+      <div class="featured" id="featuredGrid"></div>
+    </div>
+
+    <div class="band">
+      <div class="inner">
+        <blockquote>Photography is not about the moment. It is about the pause just before and just after — the interval where a place becomes visible.</blockquote>
+        <div class="attr">— Mira Voss, from the notebook, 2023</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div><div class="num">02 — Series</div></div>
+        <div><h2>The work, by series.</h2></div>
+        <div><p>Each series is a sustained attention to one kind of in-between place. Click through to view the full edit.</p></div>
+      </div>
+      <div class="series-list" id="seriesListHome"></div>
+    </div>
+  </section>
+
+  <!-- WORK -->
+  <section class="view" id="view-work" data-view="work">
+    <div class="series-hero">
+      <div class="crumb" data-nav="/">← Back to home</div>
+      <h1>Work</h1>
+      <div class="meta"><span>Index of series · <strong>05</strong></span><span>Frames · <strong>064</strong></span><span>Years · <strong>2014 — present</strong></span></div>
+      <p class="intro">A practice built on return visits. Each series grows across years, not weeks. The edits below are the current state — they will change.</p>
+    </div>
+    <div class="section" style="padding-top:0">
+      <div class="series-list" id="seriesListWork"></div>
+    </div>
+  </section>
+
+  <!-- SERIES DETAIL -->
+  <section class="view" id="view-series" data-view="series">
+    <div class="series-hero" id="seriesHero"></div>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="view" id="view-about" data-view="about">
+    <div class="series-hero">
+      <div class="crumb" data-nav="/">← Back to home</div>
+      <h1>About</h1>
+    </div>
+    <div class="section" style="padding-top:0">
+      <div class="about-grid">
+        <div class="portrait"><canvas id="portraitCanvas" width="600" height="800"></canvas><span class="label">Mira Voss · Porto, 2025</span></div>
+        <div class="about-body">
+          <h3>Mira Voss</h3>
+          <p>I photograph places people move through without noticing — the corridor between the platform and the street, the waiting room before the appointment, the factory floor after the shift ends. The work is slow. I return to the same places across seasons and years.</p>
+          <p>I work in black and white because colour is a distraction from structure. A grey scale forces the eye to read space, light and proportion. Every frame is made on a 6×7 medium-format camera with a single 80mm lens. No zoom, no cropping in post.</p>
+          <p>INTERVAL is the name of the practice and of the recurring question behind it: what does a place look like when no one is performing for it?</p>
+          <ul class="list">
+            <li><span class="k">Born</span><span class="v">1986, Braga, Portugal</span></li>
+            <li><span class="k">Based</span><span class="v">Porto, Portugal</span></li>
+            <li><span class="k">Camera</span><span class="v">Mamiya 7 · 80mm f/4</span></li>
+            <li><span class="k">Process</span><span class="v">Silver gelatin, hand printed</span></li>
+            <li><span class="k">Representation</span><span class="v">Galeria Nave, Lisbon</span></li>
+            <li><span class="k">Exhibitions</span><span class="v">Porto (2019), Lisbon (2022), Madrid (2024)</span></li>
+            <li><span class="k">Books</span><span class="v">"Threshold" (2021), "Interval" (2025)</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="view" id="view-contact" data-view="contact">
+    <div class="series-hero">
+      <div class="crumb" data-nav="/">← Back to home</div>
+      <h1>Contact</h1>
+    </div>
+    <div class="section" style="padding-top:0">
+      <div class="contact-grid">
+        <div class="contact-info">
+          <h3>Enquiries, commissions and print orders.</h3>
+          <p>For editorial and commercial commissions, exhibition proposals, or print purchases, send a message. I reply within five working days.</p>
+          <div class="details">
+            <div><span class="k">Email</span><span class="v">studio@interval.pt</span></div>
+            <div><span class="k">Studio</span><span class="v">Rua de Cedofeita 112, Porto</span></div>
+            <div><span class="k">Hours</span><span class="v">By appointment</span></div>
+            <div><span class="k">Prints</span><span class="v">Signed, numbered, 1–15</span></div>
+          </div>
+        </div>
+        <form class="form" id="enquiryForm" novalidate>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="f-name">Name</label>
+              <input id="f-name" name="name" type="text" required autocomplete="name">
+            </div>
+            <div class="form-field">
+              <label for="f-email">Email</label>
+              <input id="f-email" name="email" type="email" required autocomplete="email">
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="f-type">Enquiry type</label>
+            <select id="f-type" name="type" required>
+              <option value="">Select…</option>
+              <option>Editorial commission</option>
+              <option>Commercial commission</option>
+              <option>Exhibition proposal</option>
+              <option>Print purchase</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="f-msg">Message</label>
+            <textarea id="f-msg" name="message" required rows="5"></textarea>
+          </div>
+          <div style="display:flex; align-items:center; gap:24px; flex-wrap:wrap;">
+            <button type="submit" class="btn solid">Send enquiry</button>
+            <span class="form-status" id="formStatus" role="status" aria-live="polite"></span>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div>© 2026 INTERVAL · Mira Voss · All rights reserved</div>
+  <div class="links">
+    <a href="#/work">Work</a>
+    <a href="#/about">About</a>
+    <a href="#/contact">Contact</a>
+  </div>
+</footer>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+  <canvas id="lbCanvas" width="1200" height="800"></canvas>
+  <div class="lb-bar">
+    <span id="lbCaption">—</span>
+    <div class="lb-controls">
+      <button class="lb-nav" id="lbPrev" aria-label="Previous image">←</button>
+      <button class="lb-nav" id="lbNext" aria-label="Next image">→</button>
+      <button class="lb-close" id="lbClose" aria-label="Close viewer">✕</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- data ---------- */
+const SERIES = [
+  { slug: "threshold", title: "Threshold", year: "2021 —", count: 14, desc: "Hospital corridors, waiting rooms and the spaces just before the appointment.", intro: "Made over three years in three hospitals in northern Portugal. The rooms are empty because the people have just left or have not yet arrived. What remains is the furniture, the light and the architecture of waiting." },
+  { slug: "transit", title: "Transit", year: "2018 —", count: 12, desc: "Bus stations, ferry terminals and the choreography of departure.", intro: "Transit spaces exist to be left. This series looks at them when they are between surges — early morning, late night — and the architecture is the only thing performing." },
+  { slug: "after-hours", title: "After Hours", year: "2020 —", count: 11, desc: "Empty commercial interiors photographed between midnight and four.", intro: "Shops, offices and showrooms after closing. The lighting is left on for security. The spaces are staged for no one. I photograph them as found." },
+  { slug: "last-shift", title: "The Last Shift", year: "2016 — 2022", count: 16, desc: "Closing factories in the industrial north, before and after decommission.", intro: "A six-year project following four factories through closure. Made with the agreement of the workers, who are never in the frame. Only the tools and the light remain." },
+  { slug: "common-ground", title: "Common Ground", year: "2019 —", count: 11, desc: "Public squares at dawn, before the city arrives.", intro: "The square as stage set, photographed in the twenty minutes before the first vendor arrives. Each image is made from the same position, over many mornings." }
+];
+
+/* ---------- PRNG ---------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+function seedFrom(str){let h=2166136261>>>0;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h;}
+
+/* ---------- canvas generator ---------- */
+function genImage(canvas, seedKey, variant) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const rng = mulberry32(seedFrom(seedKey));
+  // base gradient
+  const g = ctx.createLinearGradient(0,0, W* (0.3+rng()*0.4), H);
+  const tones = [0.05,0.12,0.22,0.35,0.5,0.65,0.8];
+  const t0 = tones[Math.floor(rng()*tones.length)];
+  const t1 = tones[Math.floor(rng()*tones.length)];
+  g.addColorStop(0, `rgb(${Math.round(t0*255)},${Math.round(t0*255)},${Math.round(t0*255)})`);
+  g.addColorStop(1, `rgb(${Math.round(t1*255)},${Math.round(t1*255)},${Math.round(t1*255)})`);
+  ctx.fillStyle = g;
+  ctx.fillRect(0,0,W,H);
+
+  // optional: geometric forms
+  const nShapes = 3 + Math.floor(rng()*6);
+  for (let i=0;i<nShapes;i++){
+    const x = rng()*W, y = rng()*H;
+    const w = 40 + rng()* (W*0.6), h = 40 + rng()*(H*0.5);
+    const tone = Math.floor(rng()*255);
+    ctx.globalAlpha = 0.15 + rng()*0.5;
+    ctx.fillStyle = `rgb(${tone},${tone},${tone})`;
+    if (rng() < 0.5) {
+      ctx.fillRect(x,y,w,h);
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(x,y);
+      ctx.lineTo(x+w, y + rng()*h);
+      ctx.lineTo(x + rng()*w, y+h);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  // perspective lines
+  ctx.strokeStyle = `rgba(255,255,255,${0.05 + rng()*0.12})`;
+  ctx.lineWidth = 1;
+  const nLines = 4 + Math.floor(rng()*8);
+  for (let i=0;i<nLines;i++){
+    ctx.beginPath();
+    ctx.moveTo(rng()*W, rng()*H);
+    ctx.lineTo(rng()*W, rng()*H);
+    ctx.stroke();
+  }
+
+  // dark bands (corridors)
+  if (rng() < 0.7) {
+    ctx.globalAlpha = 0.35 + rng()*0.3;
+    const bandY = rng()*H*0.6;
+    const bandH = 20 + rng()*80;
+    const bg = ctx.createLinearGradient(0, bandY, 0, bandY+bandH);
+    bg.addColorStop(0, 'rgba(0,0,0,0.6)');
+    bg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, bandY, W, bandH);
+    ctx.globalAlpha = 1;
+  }
+
+  // noise
+  const imgData = ctx.getImageData(0,0,W,H);
+  const d = imgData.data;
+  for (let i=0;i<d.length;i+=4){
+    const n = (rng()-0.5)*40;
+    d[i] = Math.max(0, Math.min(255, d[i]+n));
+    d[i+1] = d[i];
+    d[i+2] = d[i];
+  }
+  ctx.putImageData(imgData,0,0);
+
+  // vignette
+  const vg = ctx.createRadialGradient(W/2,H/2, Math.min(W,H)*0.3, W/2,H/2, Math.max(W,H)*0.75);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(1, 'rgba(0,0,0,0.55)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0,0,W,H);
+}
+
+/* image cache: data urls keyed by seed */
+const imgCache = new Map();
+function getImageDataURL(key, w, h) {
+  if (imgCache.has(key)) return imgCache.get(key);
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  genImage(c, key);
+  const url = c.toDataURL('image/jpeg', 0.85);
+  imgCache.set(key, url);
+  return url;
+}
+
+/* render canvas directly (for hero etc) */
+function paintCanvas(canvas, key) {
+  genImage(canvas, key);
+}
+
+/* ---------- routing ---------- */
+const views = document.querySelectorAll('.view');
+function showView(name) {
+  views.forEach(v => v.classList.toggle('active', v.dataset.view === name));
+  // nav active
+  document.querySelectorAll('.nav-link').forEach(l => {
+    const r = l.dataset.route;
+    let active = false;
+    if (name === 'home' && r === '/') active = true;
+    if (name === 'work' && r === '/work') active = true;
+    if (name === 'about' && r === '/about') active = true;
+    if (name === 'contact' && r === '/contact') active = true;
+    if (name === 'series' && r === '/work') active = true;
+    l.classList.toggle('active', active);
+  });
+  window.scrollTo(0,0);
+}
+
+function parseHash() {
+  const h = location.hash.replace(/^#/, '') || '/';
+  return h;
+}
+
+let currentSeries = null;
+let currentImages = [];
+let lbIndex = 0;
+
+function render() {
+  const path = parseHash();
+  if (path === '/' || path === '') { showView('home'); return; }
+  if (path === '/work') { showView('work'); return; }
+  if (path === '/about') { showView('about'); return; }
+  if (path === '/contact') { showView('contact'); return; }
+  const m = path.match(/^\/work\/(.+)$/);
+  if (m) {
+    const slug = m[1];
+    const s = SERIES.find(x => x.slug === slug);
+    if (s) { openSeries(s); return; }
+  }
+  // default
+  location.hash = '#/';
+}
+
+function openSeries(s) {
+  currentSeries = s;
+  currentImages = Array.from({length: s.count}, (_,i) => `${s.slug}-${i+1}`);
+  const hero = document.getElementById('seriesHero');
+  hero.innerHTML = `
+    <div class="crumb" data-nav="/work">← Back to work</div>
+    <h1>${s.title}</h1>
+    <div class="meta"><span>Series · <strong>${s.slug.toUpperCase()}</strong></span><span>Frames · <strong>${s.count}</strong></span><span>Years · <strong>${s.year}</strong></span></div>
+    <p class="intro">${s.intro}</p>
+  `;
+  const gal = document.getElementById('gallery');
+  gal.innerHTML = '';
+  currentImages.forEach((key,i) => {
+    const item = document.createElement('div');
+    item.className = 'gitem';
+    const canvas = document.createElement('canvas');
+    const w = 800, h = 600 + (i%3)*120;
+    canvas.width = w; canvas.height = h;
+    genImage(canvas, key);
+    const cap = document.createElement('span');
+    cap.className = 'cap';
+    cap.textContent = `${s.title.toUpperCase()} · ${String(i+1).padStart(2,'0')}`;
+    item.appendChild(canvas);
+    item.appendChild(cap);
+    item.addEventListener('click', () => openLightbox(i));
+    gal.appendChild(item);
+  });
+  showView('series');
+}
+
+/* ---------- featured grid on home ---------- */
+function buildFeatured() {
+  const grid = document.getElementById('featuredGrid');
+  const picks = [
+    { series: 'threshold', idx: 0, cls: 't-1', label: 'Threshold · 01' },
+    { series: 'transit', idx: 2, cls: 't-2', label: 'Transit · 03' },
+    { series: 'after-hours', idx: 4, cls: 't-3', label: 'After Hours · 05' },
+    { series: 'last-shift', idx: 7, cls: 't-4', label: 'Last Shift · 08' },
+    { series: 'common-ground', idx: 1, cls: 't-5', label: 'Common Ground · 02' },
+  ];
+  picks.forEach(p => {
+    const s = SERIES.find(x=>x.slug===p.series);
+    const tile = document.createElement('div');
+    tile.className = 'tile ' + p.cls;
+    const c = document.createElement('canvas');
+    c.width = 900; c.height = 700;
+    genImage(c, `${p.series}-${p.idx+1}`);
+    const cap = document.createElement('span');
+    cap.className = 'cap';
+    cap.textContent = p.label;
+    tile.appendChild(c);
+    tile.appendChild(cap);
+    tile.addEventListener('click', () => { location.hash = `#/work/${s.slug}`; });
+    grid.appendChild(tile);
+  });
+}
+
+function buildSeriesList(container) {
+  container.innerHTML = '';
+  SERIES.forEach((s,i) => {
+    const row = document.createElement('div');
+    row.className = 'series-row';
+    row.innerHTML = `
+      <span class="idx">${String(i+1).padStart(2,'0')}</span>
+      <div><h3>${s.title}</h3><div class="desc">${s.desc}</div></div>
+      <span class="arrow">→</span>
+    `;
+    row.addEventListener('click', () => { location.hash = `#/work/${s.slug}`; });
+    container.appendChild(row);
+  });
+}
+
+/* ---------- lightbox ---------- */
+const lb = document.getElementById('lightbox');
+const lbCanvas = document.getElementById('lbCanvas');
+const lbCaption = document.getElementById('lbCaption');
+
+function openLightbox(i) {
+  lbIndex = i;
+  drawLb();
+  lb.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('lbClose').focus();
+}
+function closeLightbox() {
+  lb.classList.remove('open');
+  document.body.style.overflow = '';
+}
+function drawLb() {
+  const key = currentImages[lbIndex];
+  const s = currentSeries;
+  lbCanvas.width = 1200; lbCanvas.height = 800;
+  genImage(lbCanvas, key);
+  lbCaption.textContent = `${s.title.toUpperCase()} · ${String(lbIndex+1).padStart(2,'0')} / ${String(currentImages.length).padStart(2,'0')}`;
+}
+function lbNav(dir) {
+  lbIndex = (lbIndex + dir + currentImages.length) % currentImages.length;
+  drawLb();
+}
+
+document.getElementById('lbClose').addEventListener('click', closeLightbox);
+document.getElementById('lbPrev').addEventListener('click', () => lbNav(-1));
+document.getElementById('lbNext').addEventListener('click', () => lbNav(1));
+lb.addEventListener('click', (e) => { if (e.target === lb) closeLightbox(); });
+
+/* ---------- nav ---------- */
+const navToggle = document.getElementById('navToggle');
+const primaryNav = document.getElementById('primaryNav');
+navToggle.addEventListener('click', () => {
+  const open = primaryNav.classList.toggle('open');
+  navToggle.classList.toggle('open', open);
+  navToggle.setAttribute('aria-expanded', String(open));
+});
+primaryNav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  primaryNav.classList.remove('open');
+  navToggle.classList.remove('open');
+  navToggle.setAttribute('aria-expanded','false');
+}));
+document.querySelectorAll('[data-nav]').forEach(el => {
+  el.addEventListener('click', () => { location.hash = '#' + el.dataset.nav; });
+});
+
+/* ---------- form ---------- */
+const form = document.getElementById('enquiryForm');
+const status = document.getElementById('formStatus');
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  status.className = 'form-status';
+  const name = form.name.value.trim();
+  const email = form.email.value.trim();
+  const type = form.type.value;
+  const msg = form.message.value.trim();
+  if (!name || !email || !type || !msg) {
+    status.textContent = 'Please complete all fields.';
+    status.classList.add('err');
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    status.textContent = 'Please enter a valid email address.';
+    status.classList.add('err');
+    return;
+  }
+  // simulate submission
+  const btn = form.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  btn.textContent = 'Sending…';
+  setTimeout(() => {
+    btn.disabled = false;
+    btn.textContent = 'Send enquiry';
+    form.reset();
+    status.textContent = 'Thank you. Your enquiry has been received — I will reply within five working days.';
+    status.classList.add('ok');
+  }, 900);
+});
+
+/* ---------- keyboard ---------- */
+document.addEventListener('keydown', (e) => {
+  if (lb.classList.contains('open')) {
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') lbNav(-1);
+    if (e.key === 'ArrowRight') lbNav(1);
+  }
+});
+
+/* ---------- init ---------- */
+window.addEventListener('hashchange', render);
+paintCanvas(document.getElementById('heroCanvas'), 'hero');
+paintCanvas(document.getElementById('portraitCanvas'), 'portrait');
+buildFeatured();
+buildSeriesList(document.getElementById('seriesListHome'));
+buildSeriesList(document.getElementById('seriesListWork'));
+render();
+</script>
+</body>
+</html>

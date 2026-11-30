@@ -1,0 +1,2252 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidebound — Nell Avery, intertidal photography</title>
+<meta name="description" content="Tidebound is Nell Avery’s long-term photographic record of the Aldon estuary: four series made between 2018 and 2026, and commissions built around the tide.">
+<meta name="theme-color" content="#f2f2f2">
+<meta property="og:title" content="Tidebound — Nell Avery">
+<meta property="og:description" content="A photographic record of the Aldon estuary. Four series, 2018—2026.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20fill='%230b0b0b'/%3E%3Cpath%20d='M9%2041c7-9%2013%209%2020%200s13%209%2020%200%206%202%206%202'%20fill='none'%20stroke='%23f2f2f2'%20stroke-width='3'/%3E%3Cpath%20d='M9%2030h46'%20stroke='%236f6f6f'%20stroke-width='1'/%3E%3C/svg%3E">
+<style>
+/* ---------------------------------------------------------------
+   TIDEBOUND — type, paper, water
+   Monochrome only. System faces, no requests, no build.
+---------------------------------------------------------------- */
+:root{
+  --paper:#f2f2f2;
+  --paper-deep:#e7e7e7;
+  --ink:#0c0c0c;
+  --text:#262626;
+  --muted:#5d5d5d;
+  --faint:#8b8b8b;
+  --line:#c7c7c7;
+  --dark:#0a0a0a;
+  --dark-2:#121212;
+  --dark-line:#2c2c2c;
+  --light:#f3f3f3;
+  --light-muted:#a8a8a8;
+  --serif:"Bodoni MT","Didot","Iowan Old Style","Palatino Linotype","Book Antiqua",Georgia,serif;
+  --sans:"Helvetica Neue",Helvetica,Arial,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:ui-monospace,"SF Mono","Roboto Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --pad:clamp(1.15rem,4.2vw,4.5rem);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--text);font-family:var(--sans);font-size:clamp(.94rem,.35vw + .87rem,1.0625rem);line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body.is-locked{overflow:hidden}
+canvas,img,svg{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none}
+a{color:inherit}
+::selection{background:var(--ink);color:var(--paper)}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+section[id]{scroll-margin-top:82px}
+
+.container{width:100%;max-width:1680px;margin-inline:auto;padding-inline:var(--pad)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip-link{position:fixed;left:1rem;top:-6rem;z-index:300;background:#0c0c0c;color:#f2f2f2;padding:.8rem 1rem;font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;transition:top .2s ease}
+.skip-link:focus{top:1rem}
+.eyebrow{font-family:var(--mono);font-size:.6rem;letter-spacing:.155em;text-transform:uppercase;line-height:1.4;margin:0}
+.display{font-family:var(--serif);font-weight:400;font-size:clamp(2.55rem,5.8vw,5.75rem);line-height:.94;letter-spacing:-.045em;margin:0;max-width:17ch}
+.section{padding-block:clamp(3.9rem,8vw,8.5rem)}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:2rem;border-top:1px solid var(--line);padding-top:.9rem;margin-bottom:clamp(2.3rem,5vw,4.6rem)}
+.sec-head .eyebrow{color:var(--muted)}
+.sec-side{font-family:var(--mono);font-size:.57rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);text-align:right;line-height:1.6}
+.intro-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:clamp(2rem,6vw,7rem);align-items:end;margin-bottom:clamp(2.6rem,5vw,4.6rem)}
+.intro-copy{max-width:37ch;margin:0;color:#474747;line-height:1.66}
+.text-link{font-family:var(--mono);font-size:.62rem;letter-spacing:.13em;text-transform:uppercase;display:inline-flex;align-items:center;gap:.5rem;border:0;border-bottom:1px solid currentColor;padding:0 0 .3rem;cursor:pointer;text-decoration:none;background:none}
+.text-link span{transition:transform .35s ease}
+.text-link:hover span{transform:translate(2px,-2px)}
+
+/* ---------- header ---------- */
+.site-head{position:sticky;top:0;z-index:80;background:rgba(242,242,242,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.head-inner{display:flex;align-items:center;justify-content:space-between;gap:2rem;min-height:64px}
+.brand{display:flex;align-items:baseline;gap:.8rem;text-decoration:none;white-space:nowrap}
+.brand-word{font-family:var(--serif);font-size:1.55rem;letter-spacing:-.04em;line-height:1}
+.brand-sub{font-family:var(--mono);font-size:.53rem;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.nav{display:flex;align-items:center;gap:clamp(1.2rem,2.6vw,2.8rem)}
+.nav a{font-family:var(--mono);font-size:.59rem;letter-spacing:.145em;text-transform:uppercase;text-decoration:none;padding:.45rem 0;position:relative}
+.nav a::after{content:"";position:absolute;left:0;right:0;bottom:.15rem;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.nav a:hover::after,.nav a:focus-visible::after{transform:scaleX(1)}
+.head-right{display:flex;align-items:center;gap:1.6rem}
+.head-loc{font-family:var(--mono);font-size:.54rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.menu-btn{display:none;font-family:var(--mono);font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--line);padding:.55rem .7rem;cursor:pointer;min-height:38px}
+.menu-btn:hover{border-color:var(--ink)}
+
+/* ---------- cover ---------- */
+.cover{position:relative;display:flex;min-height:min(960px,calc(100svh - 64px));background:#111;color:var(--light);overflow:hidden;isolation:isolate}
+#cover-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.cover::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,.08) 34%,rgba(0,0,0,.1) 53%,rgba(0,0,0,.84) 100%)}
+.cover-inner{position:relative;z-index:2;width:100%;display:flex;flex-direction:column;justify-content:space-between;padding-block:1.5rem clamp(1.7rem,3.6vw,3rem)}
+.cover-top{display:flex;justify-content:space-between;gap:2rem;font-family:var(--mono);font-size:.57rem;letter-spacing:.16em;text-transform:uppercase;color:#d2d2d2}
+.cover-title{font-family:var(--serif);font-weight:400;font-size:clamp(3.45rem,12.8vw,12.5rem);line-height:.78;letter-spacing:-.055em;margin:0 0 clamp(1.4rem,3vw,2.6rem) -.04em}
+.cover-bottom{display:block}
+.cover-lede-row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(2rem,6vw,7rem);align-items:end;border-top:1px solid rgba(255,255,255,.3);padding-top:1.35rem}
+.cover-lede{max-width:45ch;margin:0;font-size:clamp(1rem,1.3vw,1.2rem);line-height:1.47;color:#ededed}
+.cover-meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.32rem 1.1rem;margin:0;font-family:var(--mono);font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;line-height:1.65;color:#bdbdbd}
+.cover-meta dt{color:#858585}
+.cover-meta dd{margin:0;color:#dcdcdc}
+.cover-caption{display:flex;justify-content:space-between;gap:1.5rem;margin-top:1.05rem;font-family:var(--mono);font-size:.54rem;letter-spacing:.12em;text-transform:uppercase;color:#9c9c9c}
+
+/* ---------- colophon ---------- */
+.colophon{border-bottom:1px solid var(--line);padding-block:1.35rem}
+.colophon-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.colophon-item{border-left:1px solid var(--line);padding-inline:clamp(1rem,2.6vw,2.4rem)}
+.colophon-item:first-child{border-left:0;padding-left:0}
+.colophon-item .eyebrow{color:var(--muted);display:block;margin-bottom:.45rem}
+.colophon-item p{margin:0;font-family:var(--serif);font-size:clamp(.98rem,1.2vw,1.15rem);letter-spacing:-.015em;line-height:1.35}
+
+/* ---------- series index ---------- */
+.series-list{border-top:1px solid var(--line)}
+.series-row{display:grid;grid-template-columns:2.6rem minmax(0,1fr) 6.5rem 4.2rem 8.5rem 1.4rem;gap:clamp(1rem,2.2vw,2.2rem);align-items:center;width:100%;padding:clamp(1.15rem,2.4vw,1.9rem) 0;border:0;border-bottom:1px solid var(--line);text-align:left;color:inherit;cursor:pointer;transition:background .4s ease}
+.series-row:hover{background:rgba(0,0,0,.035)}
+.series-main{display:block;min-width:0}
+.series-no,.series-years,.series-count{font-family:var(--mono);font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);line-height:1.5}
+.series-title{display:block;font-family:var(--serif);font-size:clamp(1.9rem,4vw,3.65rem);line-height:.95;letter-spacing:-.04em;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.series-row:hover .series-title{transform:translateX(.55rem)}
+.series-desc{display:block;font-size:.82rem;line-height:1.5;color:#5a5a5a;max-width:52ch;margin-top:.45rem}
+.series-meta-mobile{display:none;font-family:var(--mono);font-size:.57rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:.5rem}
+.series-thumb{width:100%;aspect-ratio:3/2;overflow:hidden;background:#d7d7d7}
+.series-thumb canvas{width:100%;height:100%;opacity:.78;transition:opacity .4s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.series-row:hover .series-thumb canvas{opacity:1;transform:scale(1.03)}
+.series-arrow{justify-self:end;font-size:1.05rem;transition:transform .4s ease}
+.series-row:hover .series-arrow{transform:translateX(.35rem)}
+
+/* ---------- viewer ---------- */
+.viewer{background:var(--dark);color:var(--light);border-top:1px solid var(--dark);border-bottom:1px solid var(--dark)}
+.viewer .sec-head{border-color:var(--dark-line)}
+.viewer .sec-head .eyebrow,.viewer .sec-side{color:#8e8e8e}
+.viewer .intro-copy{color:#ababab}
+.series-tabs{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:clamp(1.4rem,3vw,2.2rem)}
+.tab{font-family:var(--mono);font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:#a8a8a8;border:1px solid #353535;padding:.62rem 1rem;cursor:pointer;transition:background .3s ease,color .3s ease,border-color .3s ease}
+.tab:hover{border-color:#8c8c8c;color:#fff}
+.tab[aria-pressed="true"]{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+.series-caption{margin:-.35rem 0 1.8rem;font-family:var(--serif);font-style:italic;font-size:clamp(1rem,1.35vw,1.18rem);line-height:1.5;letter-spacing:-.01em;color:#c6c6c6;max-width:64ch}
+.series-caption .meta{font-family:var(--mono);font-style:normal;font-size:.53rem;letter-spacing:.11em;text-transform:uppercase;color:#818181;margin-right:.8rem;white-space:nowrap}
+.viewer-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.75fr);gap:clamp(1.6rem,4.5vw,4.8rem);align-items:start}
+.viewer-main{min-width:0}
+.plate-stage{background:#101010;border:1px solid #242424;padding:clamp(.5rem,1.2vw,1rem);display:flex;justify-content:center;min-width:0}
+.plate-canvas-wrap{position:relative;width:min(100%,calc(73svh * var(--ar,1.5)));max-width:100%;aspect-ratio:var(--ar,1.5);background:#1b1b1b;overflow:hidden}
+#plate-canvas{width:100%;height:100%}
+.plate-bar{display:flex;justify-content:space-between;gap:1rem;padding-top:.7rem;font-family:var(--mono);font-size:.54rem;letter-spacing:.11em;text-transform:uppercase;color:#8f8f8f}
+.plate-info{border-top:1px solid #363636;padding-top:1rem;position:sticky;top:88px}
+.plate-count{font-family:var(--mono);font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;color:#8e8e8e;margin:0}
+.plate-title{font-family:var(--serif);font-weight:400;font-size:clamp(1.85rem,3.2vw,3rem);line-height:.96;letter-spacing:-.035em;margin:.55rem 0 1.35rem;color:#f4f4f4}
+.plate-data{border-top:1px solid #333;margin:0 0 1.3rem}
+.plate-data>div{display:grid;grid-template-columns:5.2rem minmax(0,1fr);gap:.8rem;border-bottom:1px solid #242424;padding:.52rem 0}
+.plate-data dt{font-family:var(--mono);font-size:.54rem;letter-spacing:.11em;text-transform:uppercase;color:#898989;align-self:center}
+.plate-data dd{margin:0;font-size:.87rem;line-height:1.45;color:#d8d8d8}
+.plate-note{margin:0 0 1.7rem;font-size:.92rem;line-height:1.62;color:#b4b4b4}
+.plate-controls{display:flex;gap:.45rem;align-items:stretch}
+.icon-btn{width:46px;height:46px;border:1px solid #454545;color:#efefef;cursor:pointer;display:grid;place-items:center;font-size:1rem;transition:background .25s,color .25s,border-color .25s;flex:none}
+.icon-btn:hover{background:#f2f2f2;color:#0a0a0a;border-color:#f2f2f2}
+.expand-btn{flex:1;border:1px solid #454545;color:#efefef;font-family:var(--mono);font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;justify-content:space-between;padding:0 .9rem;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.expand-btn:hover{background:#f2f2f2;color:#0a0a0a;border-color:#f2f2f2}
+.key-hint{margin:.8rem 0 0;font-family:var(--mono);font-size:.51rem;letter-spacing:.1em;text-transform:uppercase;color:#8f8f8f}
+.filmstrip{display:flex;gap:.5rem;overflow-x:auto;margin-top:1.3rem;padding:.2rem 0 .9rem;border-top:1px solid #262626;scrollbar-width:thin;scrollbar-color:#555 #111}
+.filmstrip::-webkit-scrollbar{height:4px}
+.filmstrip::-webkit-scrollbar-thumb{background:#555}
+.film-item{flex:none;width:clamp(64px,7.2vw,92px);aspect-ratio:3/2;border:1px solid transparent;padding:0;cursor:pointer;overflow:hidden;opacity:.48;transition:opacity .3s ease,border-color .3s ease;background:#1a1a1a}
+.film-item canvas{width:100%;height:100%;object-fit:cover}
+.film-item:hover{opacity:.85}
+.film-item[aria-current="true"]{opacity:1;border-color:#f2f2f2}
+.viewer-noscript{color:#aaa;font-size:.9rem;margin-top:1.2rem}
+
+/* ---------- practice ---------- */
+.practice-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(1.5rem,4vw,4rem);align-items:start}
+.portrait-figure{grid-column:1/6;margin:0}
+.portrait-frame{border:1px solid var(--line);padding:clamp(.5rem,1vw,.8rem);background:#eaeaea}
+#practice-canvas{width:100%;aspect-ratio:4/5;height:auto}
+.portrait-figure figcaption{margin-top:.65rem;font-family:var(--mono);font-size:.53rem;letter-spacing:.1em;text-transform:uppercase;line-height:1.6;color:var(--muted);max-width:34ch}
+.practice-copy{grid-column:7/13}
+.practice-copy .display{margin-bottom:1.6rem}
+.lead{font-size:clamp(1.08rem,1.5vw,1.28rem);line-height:1.5;color:#2e2e2e;margin:0 0 1.2rem;max-width:48ch}
+.practice-copy p{max-width:48ch}
+.practice-copy .lead{max-width:44ch}
+blockquote{margin:clamp(2rem,4vw,3rem) 0;border-left:1px solid var(--ink);padding-left:clamp(1rem,2vw,1.6rem);font-family:var(--serif);font-style:italic;font-size:clamp(1.4rem,2.5vw,2.1rem);line-height:1.16;letter-spacing:-.025em;max-width:20ch;color:#161616}
+.subhead{font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:2.4rem 0 1rem;padding-top:.9rem;border-top:1px solid var(--line)}
+.method{list-style:none;margin:0;padding:0;counter-reset:method}
+.method li{counter-increment:method;display:grid;grid-template-columns:2.1rem minmax(0,1fr);gap:.6rem;padding:.7rem 0;border-bottom:1px solid var(--line);font-size:.86rem;line-height:1.5;color:#4b4b4b;max-width:52ch}
+.method li::before{content:counter(method,decimal-leading-zero);font-family:var(--mono);font-size:.55rem;letter-spacing:.08em;color:var(--muted);padding-top:.22rem}
+.method strong{color:#1b1b1b;font-weight:600;display:block}
+.cv{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(1rem,3vw,2.5rem)}
+.cv li{display:flex;gap:.7rem;padding:.55rem 0;border-bottom:1px solid var(--line);font-size:.8rem;line-height:1.45;color:#4b4b4b}
+.cv .yr{font-family:var(--mono);font-size:.55rem;letter-spacing:.07em;color:var(--muted);padding-top:.12rem;flex:none}
+.editions{margin-top:2.6rem;border-top:1px solid var(--line);padding-top:.9rem}
+.edition-row{display:grid;grid-template-columns:minmax(0,1.4fr) 4rem 1fr auto;gap:.8rem;align-items:center;padding:.75rem 0;border-bottom:1px solid var(--line);font-size:.78rem;color:#4b4b4b}
+.edition-row .name{font-family:var(--serif);font-size:1rem;letter-spacing:-.01em;color:#1a1a1a}
+.edition-row .yr,.edition-row .size{font-family:var(--mono);font-size:.53rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.edition-row .enq{font-family:var(--mono);font-size:.53rem;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid currentColor;padding-bottom:.18rem;cursor:pointer;color:#222}
+.edition-row .enq:hover{color:#000}
+
+/* ---------- diary ---------- */
+.diary{background:var(--paper-deep);border-top:1px solid var(--line)}
+.diary-grid{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:clamp(2rem,6vw,6rem);align-items:start}
+.diary-copy .display{margin-bottom:1.4rem}
+.diary-copy p{max-width:46ch}
+.next-steps{list-style:none;margin:2rem 0 1.6rem;padding:0;counter-reset:step;border-top:1px solid var(--line)}
+.next-steps li{counter-increment:step;display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.6rem;border-bottom:1px solid var(--line);padding:.72rem 0;font-size:.84rem;line-height:1.5;color:#4f4f4f}
+.next-steps li::before{content:counter(step,decimal-leading-zero);font-family:var(--mono);font-size:.54rem;color:var(--muted);padding-top:.18rem}
+.diary-note{font-family:var(--mono);font-size:.55rem;letter-spacing:.08em;line-height:1.7;text-transform:uppercase;color:var(--muted);max-width:44ch;margin-top:1.5rem}
+.calendar-panel{background:var(--paper);border:1px solid var(--line);padding:clamp(1rem,2.4vw,2rem)}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--line);padding-bottom:1rem;margin-bottom:1rem}
+.cal-head .eyebrow{color:var(--muted);margin-bottom:.25rem}
+.cal-month{font-family:var(--serif);font-size:clamp(1.55rem,2.6vw,2.1rem);line-height:1;letter-spacing:-.03em;margin:0;font-weight:400}
+.cal-nav{display:flex;gap:.35rem}
+.cal-nav button{width:38px;height:38px;border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;font-size:.95rem;transition:background .2s,color .2s,border-color .2s}
+.cal-nav button:hover:not(:disabled){background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.cal-nav button:disabled{opacity:.3;cursor:not-allowed}
+.cal-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.3rem;margin-bottom:.35rem}
+.cal-weekdays span{font-family:var(--mono);font-size:.5rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center;padding:.2rem 0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.3rem}
+.cal-day{position:relative;min-height:41px;display:grid;place-items:center;font-family:var(--mono);font-size:.62rem;line-height:1;border:1px solid transparent;color:var(--faint);background:none}
+button.cal-day{cursor:pointer;color:var(--text)}
+button.cal-day.is-available{border-color:#bcbcbc}
+button.cal-day.is-available:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+button.cal-day.is-selected{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+span.cal-day.is-booked{color:var(--faint);text-decoration:line-through;text-decoration-thickness:1px}
+span.cal-day.is-booked::after{content:"";position:absolute;bottom:6px;width:3px;height:3px;border-radius:50%;background:#9a9a9a}
+span.cal-day.is-closed{color:#696969}
+.cal-legend{display:flex;flex-wrap:wrap;gap:.75rem 1.2rem;margin-top:1rem;border-top:1px solid var(--line);padding-top:.8rem;font-family:var(--mono);font-size:.5rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cal-legend span{display:inline-flex;align-items:center;gap:.4rem}
+.legend-mark{width:10px;height:10px;border:1px solid #aaa;display:inline-block}
+.legend-mark.filled{background:var(--ink);border-color:var(--ink)}
+.legend-mark.struck{width:14px;height:1px;background:#9a9a9a;border:0}
+.cal-selected{margin-top:1rem;border-top:1px solid var(--line);padding-top:1rem}
+.cal-selected .eyebrow{color:var(--muted);margin-bottom:.3rem}
+.cal-date{font-family:var(--serif);font-size:1.25rem;line-height:1.1;margin:0 0 .8rem;letter-spacing:-.02em}
+.cal-hint{font-family:var(--mono);font-size:.52rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:.8rem 0 0;line-height:1.65}
+
+/* ---------- enquiry ---------- */
+.enquire{background:var(--dark);color:var(--light);color-scheme:dark}
+.enquire .sec-head{border-color:var(--dark-line)}
+.enquire .sec-head .eyebrow,.enquire .sec-side{color:#8c8c8c}
+.enquire-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.75fr);gap:clamp(2.2rem,6vw,6.5rem);align-items:start}
+.enquire-main .display{max-width:14ch;margin-bottom:1.4rem}
+.enquire-lede{max-width:44ch;color:#b2b2b2;margin:0 0 2.4rem}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem 1.6rem}
+.field{display:flex;flex-direction:column;min-width:0}
+.field-full{grid-column:1/-1;margin-top:.3rem}
+.field label,.field-label{font-family:var(--mono);font-size:.55rem;letter-spacing:.13em;text-transform:uppercase;color:#a2a2a2;margin-bottom:.55rem;display:block}
+.field input[type=text],.field input[type=email],.field input[type=date],.field select,.field textarea{width:100%;background:transparent;border:0;border-bottom:1px solid #454545;border-radius:0;color:#f3f3f3;padding:.7rem 0;font-size:1rem;line-height:1.4;-webkit-appearance:none;appearance:none;transition:border-color .25s}
+.field textarea{resize:vertical;min-height:112px}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-bottom-color:#f2f2f2}
+.field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible{outline:1px solid #f2f2f2;outline-offset:4px}
+.field select{background-image:linear-gradient(45deg,transparent 50%,#aaa 50%),linear-gradient(135deg,#aaa 50%,transparent 50%);background-position:calc(100% - 13px) 1.15rem,calc(100% - 8px) 1.15rem;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:2rem}
+.field select option{background:#111;color:#f2f2f2}
+.field input::placeholder,.field textarea::placeholder{color:#8f8f8f;opacity:1}
+.field.invalid input,.field.invalid select,.field.invalid textarea{border-bottom-color:#f2f2f2;box-shadow:0 1px 0 #f2f2f2}
+.field-error{font-family:var(--mono);font-size:.55rem;letter-spacing:.07em;line-height:1.5;text-transform:uppercase;color:#e6e6e6;margin:.45rem 0 0;min-height:0}
+.field-error:empty{display:none}
+.hint{font-family:var(--mono);font-size:.5rem;letter-spacing:.06em;text-transform:uppercase;color:#8f8f8f;margin:.45rem 0 0;line-height:1.6}
+.consent{display:grid;grid-template-columns:18px minmax(0,1fr);gap:.7rem;align-items:start;margin-top:1.8rem;cursor:pointer}
+.consent input{width:15px;height:15px;margin:.25rem 0 0;accent-color:#f2f2f2;cursor:pointer}
+.consent span{font-size:.8rem;line-height:1.5;color:#a6a6a6}
+.consent.invalid span{color:#fff}
+.form-foot{margin-top:2rem;display:flex;flex-wrap:wrap;align-items:center;gap:1.2rem;justify-content:space-between}
+.submit{background:var(--paper);color:var(--ink);border:1px solid var(--paper);font-family:var(--mono);font-size:.61rem;letter-spacing:.13em;text-transform:uppercase;padding:1rem 1.25rem;display:inline-flex;align-items:center;justify-content:space-between;gap:2.2rem;cursor:pointer;min-width:240px;transition:background .25s,color .25s}
+.submit:hover{background:transparent;color:var(--paper)}
+.form-note{font-family:var(--mono);font-size:.5rem;letter-spacing:.06em;line-height:1.6;text-transform:uppercase;color:#8f8f8f;margin:0;max-width:30ch}
+.success{border:1px solid #3a3a3a;padding:clamp(1.3rem,3vw,2.2rem);background:#101010}
+.success h3{font-family:var(--serif);font-weight:400;font-size:clamp(1.8rem,3vw,2.5rem);line-height:1;letter-spacing:-.03em;margin:.4rem 0 1rem}
+.success p{color:#b2b2b2;max-width:46ch;margin:0 0 1.4rem}
+.success-summary{display:grid;grid-template-columns:6rem minmax(0,1fr);gap:.35rem .9rem;border-top:1px solid #333;padding-top:1rem;margin:0 0 1.6rem;font-size:.82rem;line-height:1.5}
+.success-summary dt{font-family:var(--mono);font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;color:#858585;padding-top:.15rem}
+.success-summary dd{margin:0;color:#d9d9d9;overflow-wrap:anywhere}
+.success-actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.btn{background:var(--paper);color:var(--ink);border:1px solid var(--paper);font-family:var(--mono);font-size:.57rem;letter-spacing:.11em;text-transform:uppercase;padding:.85rem 1rem;text-decoration:none;display:inline-block;cursor:pointer}
+.btn:hover{background:transparent;color:var(--paper)}
+.btn-ghost{background:transparent;color:#f2f2f2;border:1px solid #4a4a4a;font-family:var(--mono);font-size:.57rem;letter-spacing:.11em;text-transform:uppercase;padding:.85rem 1rem;cursor:pointer}
+.btn-ghost:hover{border-color:#f2f2f2}
+.copy-status{font-family:var(--mono);font-size:.53rem;letter-spacing:.08em;text-transform:uppercase;color:#a8a8a8;margin:.8rem 0 0!important;min-height:1rem}
+.copy-fallback{width:100%;min-height:130px;margin-top:.7rem;padding:.7rem;background:#080808;color:#d8d8d8;border:1px solid #444;font-family:var(--mono);font-size:.72rem;line-height:1.6;resize:vertical}
+.enquire-aside{border-top:1px solid #333;padding-top:1rem;position:sticky;top:88px}
+.enquire-aside .eyebrow{color:#8c8c8c}
+.email-link{display:inline-block;font-family:var(--serif);font-size:clamp(1.15rem,2vw,1.55rem);letter-spacing:-.02em;text-decoration:none;border-bottom:1px solid #666;padding-bottom:.18rem;margin:.45rem 0 1.8rem;color:#f2f2f2;overflow-wrap:anywhere}
+.email-link:hover{border-color:#f2f2f2}
+.aside-data{display:grid;grid-template-columns:5rem minmax(0,1fr);gap:.6rem .8rem;margin:0;font-size:.8rem;line-height:1.6;color:#b5b5b5}
+.aside-data dt{font-family:var(--mono);font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;color:#7f7f7f;padding-top:.15rem}
+.aside-data dd{margin:0}
+.aside-note{font-family:var(--mono);font-size:.52rem;letter-spacing:.07em;line-height:1.7;text-transform:uppercase;color:#7d7d7d;border-top:1px solid #262626;margin-top:1.6rem;padding-top:1rem;max-width:36ch}
+
+/* ---------- footer ---------- */
+.site-foot{background:var(--dark);color:#d9d9d9;border-top:1px solid #242424;padding-block:clamp(2.5rem,5vw,4rem) 1.6rem}
+.foot-grid{display:grid;grid-template-columns:1.5fr .8fr .8fr auto;gap:clamp(1.6rem,4vw,4rem);align-items:start}
+.foot-word{font-family:var(--serif);font-size:clamp(2.1rem,3.4vw,3rem);line-height:1;letter-spacing:-.04em;margin:0 0 .5rem;color:#f2f2f2}
+.foot-sub{font-family:var(--mono);font-size:.54rem;letter-spacing:.11em;text-transform:uppercase;color:#8c8c8c;margin:0;line-height:1.7}
+.foot-col .eyebrow{color:#7e7e7e;margin-bottom:.6rem}
+.foot-col p{font-size:.78rem;line-height:1.65;color:#b5b5b5;margin:0}
+.foot-col a{text-decoration:none;border-bottom:1px solid #555;padding-bottom:.1rem}
+.foot-col a:hover{border-color:#f2f2f2;color:#fff}
+.foot-end{text-align:right;font-family:var(--mono);font-size:.53rem;letter-spacing:.1em;text-transform:uppercase;color:#8b8b8b;line-height:1.8}
+.foot-end a{text-decoration:none;border-bottom:1px solid #444;padding-bottom:.12rem}
+.foot-end a:hover{color:#fff;border-color:#fff}
+.foot-end p{margin:1rem 0 0}
+.foot-base{margin-top:clamp(2.5rem,5vw,4rem);border-top:1px solid #242424;padding-top:1rem;display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;font-family:var(--mono);font-size:.5rem;letter-spacing:.08em;text-transform:uppercase;color:#929292;line-height:1.7}
+
+/* ---------- dialogs ---------- */
+dialog{border:0;padding:0;background:var(--dark);color:var(--light)}
+dialog::backdrop{background:rgba(4,4,4,.9)}
+#lightbox{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0}
+.lb{display:flex;flex-direction:column;height:100dvh;padding:clamp(.8rem,2.4vw,1.8rem)}
+.lb-head{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;border-bottom:1px solid #2b2b2b;padding-bottom:.8rem}
+.lb-head .eyebrow{color:#9a9a9a}
+.lb-close{font-family:var(--mono);font-size:.57rem;letter-spacing:.12em;text-transform:uppercase;border:1px solid #444;padding:.55rem .8rem;cursor:pointer;min-height:38px}
+.lb-close:hover{background:#f2f2f2;color:#0a0a0a;border-color:#f2f2f2}
+.lb-body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:clamp(.8rem,2vw,1.6rem) 0}
+.lb-canvas{width:auto;height:auto;max-width:92vw;max-height:calc(100dvh - 220px)}
+.lb-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem;border-top:1px solid #2b2b2b;padding-top:.8rem}
+.lb-caption{font-size:.84rem;color:#c7c7c7;line-height:1.5;max-width:58ch;margin:0}
+.lb-caption strong{display:block;font-family:var(--serif);font-size:1.15rem;font-weight:400;letter-spacing:-.01em;color:#f2f2f2;margin-bottom:.15rem}
+.lb-controls{display:flex;gap:.4rem;flex:none}
+.lb-controls button{width:42px;height:42px;border:1px solid #454545;display:grid;place-items:center;cursor:pointer;font-size:.95rem}
+.lb-controls button:hover{background:#f2f2f2;color:#0a0a0a}
+.menu{position:fixed;inset:0;width:100%;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;background:#0b0b0b;color:#f2f2f2}
+.menu-panel{display:flex;flex-direction:column;justify-content:space-between;height:100%;padding:1.2rem var(--pad) 2rem}
+.menu-top{display:flex;justify-content:space-between;align-items:center}
+.menu-word{font-family:var(--serif);font-size:1.5rem;letter-spacing:-.04em}
+.menu-close{font-family:var(--mono);font-size:.57rem;letter-spacing:.12em;text-transform:uppercase;border:1px solid #444;padding:.55rem .8rem;cursor:pointer;min-height:38px}
+.menu-links{display:flex;flex-direction:column;margin-top:2rem}
+.menu-links a{font-family:var(--serif);font-size:clamp(2.5rem,10vw,5rem);line-height:1.1;letter-spacing:-.04em;text-decoration:none;padding:.5rem 0;border-bottom:1px solid #242424;display:flex;justify-content:space-between;align-items:baseline}
+.menu-links a span{font-family:var(--mono);font-size:.55rem;letter-spacing:.1em;color:#7a7a7a}
+.menu-links a:hover{color:#a8a8a8}
+.menu-meta{font-family:var(--mono);font-size:.55rem;letter-spacing:.09em;text-transform:uppercase;line-height:1.9;color:#8c8c8c;margin-top:2rem}
+
+/* ---------- responsive ---------- */
+@media (max-width:1120px){
+  .series-row{grid-template-columns:2.2rem minmax(0,1fr) 5.5rem 3.8rem 7rem 1.2rem;gap:1.2rem}
+  .foot-grid{grid-template-columns:1.4fr 1fr 1fr}
+  .foot-end{text-align:left;grid-column:1/-1;display:flex;gap:2rem;align-items:center;margin-top:.5rem}
+  .foot-end p{margin:0}
+}
+@media (max-width:980px){
+  .viewer-grid{grid-template-columns:minmax(0,1fr);gap:2rem}
+  .plate-info{position:static;border-top:2px solid #3b3b3b;padding-top:1.2rem}
+  .plate-canvas-wrap{width:min(100%,calc(64svh * var(--ar,1.5)))}
+  .enquire-grid{grid-template-columns:1fr;gap:3rem}
+  .enquire-aside{position:static;max-width:38rem}
+  .practice-grid{gap:2rem}
+  .portrait-figure{grid-column:1/6}
+  .practice-copy{grid-column:6/13}
+  .diary-grid{grid-template-columns:1fr;gap:2.5rem}
+  .diary-copy{max-width:42rem}
+  .calendar-panel{max-width:38rem}
+  .head-loc{display:none}
+}
+@media (max-width:860px){
+  .series-row{grid-template-columns:2rem minmax(0,1fr) 1.2rem;gap:1rem;padding-block:1.25rem}
+  .series-thumb,.series-years,.series-count{display:none}
+  .series-meta-mobile{display:block}
+  .series-title{font-size:clamp(1.75rem,7vw,2.8rem)}
+  .series-desc{max-width:44ch}
+  .colophon-grid{grid-template-columns:1fr;gap:.9rem}
+  .colophon-item{border-left:0;border-top:1px solid var(--line);padding:.9rem 0 0}
+  .colophon-item:first-child{padding-top:0;border-top:0}
+  .intro-grid{grid-template-columns:1fr;gap:1.4rem;align-items:start}
+  .display{max-width:15ch}
+  .practice-grid{grid-template-columns:1fr}
+  .portrait-figure{grid-column:1/-1;max-width:26rem}
+  .practice-copy{grid-column:1/-1}
+  .foot-grid{grid-template-columns:1fr 1fr;gap:1.8rem}
+  .foot-grid>div:first-child{grid-column:1/-1}
+  .nav{display:none}
+  .menu-btn{display:inline-block}
+}
+@media (max-width:700px){
+  .cover-top span:last-child{display:none}
+  .cover-lede-row{grid-template-columns:1fr;gap:1.1rem}
+  .cover-caption span:last-child{display:none}
+  .cover-meta{grid-template-columns:5.5rem 1fr}
+  .form-grid{grid-template-columns:1fr;gap:1.35rem}
+  .field-full{grid-column:1}
+  .cv{grid-template-columns:1fr}
+  .edition-row{grid-template-columns:1fr auto;grid-template-areas:"name enq" "yr yr" "size size";gap:.2rem .8rem}
+  .edition-row .name{grid-area:name}
+  .edition-row .enq{grid-area:enq}
+  .edition-row .yr{grid-area:yr}
+  .edition-row .size{grid-area:size}
+  .lb-foot{flex-direction:column;align-items:flex-start;gap:.8rem}
+  .lb-controls{align-self:flex-end}
+  .lb-caption{font-size:.76rem}
+  .plate-data>div{grid-template-columns:4.4rem minmax(0,1fr)}
+  .section{padding-block:clamp(3.2rem,9vw,5rem)}
+  .sec-head{margin-bottom:2rem}
+  .sec-side{display:none}
+}
+@media (max-width:430px){
+  .brand-sub{display:none}
+  .cover{min-height:min(780px,calc(100svh - 64px))}
+  .cover-title{font-size:clamp(3.1rem,16vw,4.6rem)}
+  .cal-day{min-height:37px;font-size:.58rem}
+  .cal-grid,.cal-weekdays{gap:.2rem}
+  .calendar-panel{padding:.8rem}
+  .plate-controls{flex-wrap:wrap}
+  .expand-btn{min-height:46px;order:3;flex-basis:100%}
+  .foot-grid{grid-template-columns:1fr}
+  .foot-end{grid-column:1}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .reveal{opacity:1!important;transform:none!important}
+}
+/* progressive reveal — content is visible without JS */
+.js .reveal{opacity:0;transform:translateY(16px);transition:opacity .75s cubic-bezier(.2,.65,.2,1),transform .75s cubic-bezier(.2,.65,.2,1)}
+.js .reveal.is-in{opacity:1;transform:none}
+</style>
+</head>
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="container head-inner">
+    <a class="brand" href="#top">
+      <span class="brand-word">Tidebound</span>
+      <span class="brand-sub">Nell Avery</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#work">Work</a>
+      <a href="#practice">Practice</a>
+      <a href="#diary">Diary</a>
+      <a href="#enquire">Enquire</a>
+    </nav>
+    <div class="head-right">
+      <span class="head-loc">Aldon Wick · East Coast</span>
+      <button class="menu-btn" id="menu-open" aria-haspopup="dialog" aria-expanded="false">Menu</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ======================= COVER ======================= -->
+<section class="cover" aria-label="Cover: Tidebound by Nell Avery">
+  <canvas id="cover-canvas" role="img" aria-label="A wide monochrome estuary at low water, with a pale sky and a dark band of water on the horizon."></canvas>
+  <div class="cover-inner container">
+    <div class="cover-top">
+      <span>Aldon Estuary · 51°52′N 1°19′E</span>
+      <span>A photographic record · 2018—2026</span>
+    </div>
+    <div class="cover-bottom">
+      <h1 class="cover-title">Tidebound</h1>
+      <div class="cover-lede-row">
+        <p class="cover-lede">Nell Avery works the twelve hours between one high water and the next, photographing the estuary as the tide uncovers it and gives it back.</p>
+        <dl class="cover-meta">
+          <dt>Practice</dt><dd>Intertidal documentary</dd>
+          <dt>Series</dt><dd>Four · 2018—2026</dd>
+          <dt>Cover</dt><dd>Neap, plate 04</dd>
+        </dl>
+      </div>
+      <div class="cover-caption">
+        <span>Cover: Oyster Row, 08:10 · 12 seconds at f/22</span>
+        <span>Scroll ↓</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="colophon">
+  <div class="container colophon-grid">
+    <div class="colophon-item">
+      <span class="eyebrow">Practice</span>
+      <p>Documentary photography of the intertidal zone.</p>
+    </div>
+    <div class="colophon-item">
+      <span class="eyebrow">Method</span>
+      <p>Medium format, silver gelatine, made on foot.</p>
+    </div>
+    <div class="colophon-item">
+      <span class="eyebrow">Based</span>
+      <p>The Sail Loft, Pill Hard, Aldon Wick.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= WORK ======================= -->
+<section class="section" id="work">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">01 / Series</span>
+      <span class="sec-side">Four series · 43 plates</span>
+    </div>
+    <div class="intro-grid">
+      <h2 class="display reveal">Four long looks at one estuary.</h2>
+      <p class="intro-copy reveal">The tide sets the method: arrive early, work the same ground, leave when the water returns. Each series is shown as a sequence, because a single frame tells you very little about a place that changes twice a day.</p>
+    </div>
+    <div class="series-list" id="series-list">
+      <!-- series rows are built by script; static fallback links below -->
+      <noscript>
+        <p class="intro-copy">The series index needs JavaScript to open the plate viewer. Write directly to <a href="mailto:studio@tidebound.photo">studio@tidebound.photo</a>.</p>
+      </noscript>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= VIEWER ======================= -->
+<section class="section viewer" id="plates">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">02 / Plates</span>
+      <span class="sec-side">Sequence viewer · 43 plates</span>
+    </div>
+    <div class="intro-grid">
+      <h2 class="display reveal">The sequence is the work.</h2>
+      <p class="intro-copy reveal">Choose a series, then move through the plates in order. Every frame carries the hour it was made and the height of the tide, so the sequence can be read as a clock. Any plate can be opened full frame.</p>
+    </div>
+
+    <div class="series-tabs" id="series-tabs" aria-label="Choose a series"></div>
+    <p class="series-caption" id="series-caption" aria-live="polite"></p>
+
+    <div class="viewer-grid">
+      <div class="viewer-main">
+        <div class="plate-stage">
+          <div class="plate-canvas-wrap" id="plate-wrap">
+            <canvas id="plate-canvas" role="img" aria-label="Intertidal photograph"></canvas>
+          </div>
+        </div>
+        <div class="plate-bar">
+          <span id="plate-bar-title">Neap · Plate 01</span>
+          <span id="plate-bar-count">01 / 12</span>
+        </div>
+        <div class="filmstrip" id="filmstrip" aria-label="Plates in this series"></div>
+        <noscript><p class="viewer-noscript">The plate viewer requires JavaScript. All enquiries can still be made by email: <a href="mailto:studio@tidebound.photo">studio@tidebound.photo</a>.</p></noscript>
+      </div>
+
+      <aside class="plate-info" aria-label="Plate information">
+        <p class="plate-count" id="plate-count">Plate 01 / 12</p>
+        <h3 class="plate-title" id="plate-title">Slack water</h3>
+        <dl class="plate-data">
+          <div><dt>Place</dt><dd id="plate-place">Thornsea Ness · 04:02</dd></div>
+          <div><dt>Tide</dt><dd id="plate-tide">0.94 m</dd></div>
+          <div><dt>Exposure</dt><dd id="plate-exp">40 s at f/22</dd></div>
+          <div><dt>Negative</dt><dd>Ilford FP4+ · 6×7</dd></div>
+        </dl>
+        <p class="plate-note" id="plate-note">The tide had stopped. Nothing moved except the last of the wind crossing the mud.</p>
+        <div class="plate-controls">
+          <button class="icon-btn" id="plate-prev" type="button" aria-label="Previous plate">←</button>
+          <button class="icon-btn" id="plate-next" type="button" aria-label="Next plate">→</button>
+          <button class="expand-btn" id="plate-expand" type="button">Full frame <span aria-hidden="true">↗</span></button>
+        </div>
+        <p class="key-hint">Use ← → while the viewer is focused</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= PRACTICE ======================= -->
+<section class="section" id="practice">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">03 / Practice</span>
+      <span class="sec-side">Nell Avery · b. 1986, Hull</span>
+    </div>
+    <div class="practice-grid">
+      <figure class="portrait-figure reveal">
+        <div class="portrait-frame">
+          <canvas id="practice-canvas" role="img" aria-label="Monochrome view from the studio window: a pale estuary under rain, the horizon almost dissolved."></canvas>
+        </div>
+        <figcaption>Low water from the studio window, December 2025. Four minutes at f/32.</figcaption>
+      </figure>
+      <div class="practice-copy">
+        <h2 class="display reveal">Working between the marks.</h2>
+        <p class="lead reveal">Nell Avery has photographed the intertidal zone of the Aldon estuary since 2018.</p>
+        <p class="reveal">She works alone, on foot, within two hours either side of the tide. The camera is a Mamiya RB67 on a wooden tripod; the film is Ilford FP4+, developed by hand in the loft above the studio. Exposures run from a quarter of a second to four minutes. Nothing is composited. If the light does not arrive, she goes back the next day and waits again.</p>
+        <p class="reveal">Tidebound gathers four series made across eight years, alongside a continuing commission practice documenting estuaries, harbours and the people who keep them working. The work is held in the Aldon Town Collection and in private collections in the UK and the Netherlands.</p>
+        <blockquote class="reveal">The tide is a reliable editor. It takes away everything that does not need to be there.</blockquote>
+
+        <h3 class="subhead">Method</h3>
+        <ol class="method reveal">
+          <li><span><strong>Read the tide.</strong>A place is only photographable for a window — often forty minutes.</span></li>
+          <li><span><strong>Walk the line.</strong>The same route, in the dark, until the ground is known by foot.</span></li>
+          <li><span><strong>Wait.</strong>The camera is set before the light arrives; most of the work is standing still.</span></li>
+          <li><span><strong>Print.</strong>Contact sheets, then one or two prints. A frame that only works at scale is printed large.</span></li>
+        </ol>
+
+        <h3 class="subhead">Selected exhibitions &amp; publications</h3>
+        <ul class="cv reveal">
+          <li><span class="yr">2026</span><span>“Low Water”, Customs House, Aldon Wick — solo</span></li>
+          <li><span class="yr">2025</span><span><em>Tidebound</em>, Quay Editions, 96pp, ed. 400</span></li>
+          <li><span class="yr">2024</span><span>“Saltmarsh”, The Exchange, Norwich — group</span></li>
+          <li><span class="yr">2023</span><span>“Neap”, Quay Gallery, Brighton — solo</span></li>
+          <li><span class="yr">2022</span><span><em>Neap</em>, Fold Press, 48pp, ed. 250</span></li>
+          <li><span class="yr">2021</span><span>“Hardstanding”, Side Room, Newcastle — group</span></li>
+        </ul>
+
+        <div class="editions reveal">
+          <div style="display:flex;justify-content:space-between;gap:1rem;align-items:baseline;margin-bottom:.4rem">
+            <span class="eyebrow" style="color:var(--muted)">Editions</span>
+            <span class="eyebrow" style="color:var(--muted)">Silver gelatine · ed. of 5</span>
+          </div>
+          <div class="edition-row">
+            <span class="name">Neap I</span><span class="yr">2020</span><span class="size">50 × 40 cm · £680</span>
+            <button class="enq" type="button" data-print="Neap I">Enquire</button>
+          </div>
+          <div class="edition-row">
+            <span class="name">Hardstanding III</span><span class="yr">2021</span><span class="size">40 × 50 cm · £720</span>
+            <button class="enq" type="button" data-print="Hardstanding III">Enquire</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= DIARY ======================= -->
+<section class="section diary" id="diary">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">04 / Diary</span>
+      <span class="sec-side">Field days · February—May 2027</span>
+    </div>
+    <div class="diary-grid">
+      <div class="diary-copy">
+        <h2 class="display reveal">Book a field day.</h2>
+        <p class="lead reveal">Commissions are built around the tide, not the calendar.</p>
+        <p class="reveal">A place record usually takes two visits — one at low water, one at high — and begins with a conversation about what the place is and who it is for. I photograph harbours, estuaries, estates, workshops and the people who maintain them.</p>
+        <p class="reveal">Field days run Monday to Thursday, February to May 2027. Choose an available day and it will carry through to your enquiry; the exact tide window is confirmed once we have spoken.</p>
+        <ol class="next-steps reveal">
+          <li><span>You send a note: the place, the reason, and any deadline.</span></li>
+          <li><span>I reply within two working days with a tide window, a fee and a plan for the visit.</span></li>
+          <li><span>We meet on the ground, at the hour the water allows.</span></li>
+        </ol>
+        <p class="diary-note">Print viewings at the Sail Loft by appointment. No fee is charged until a tide window is agreed.</p>
+      </div>
+
+      <div class="calendar-panel" aria-label="Commission diary calendar">
+        <div class="cal-head">
+          <div>
+            <p class="eyebrow">Commission diary</p>
+            <h3 class="cal-month" id="cal-month">December 2026</h3>
+          </div>
+          <div class="cal-nav">
+            <button type="button" id="cal-prev" aria-label="Previous month">←</button>
+            <button type="button" id="cal-next" aria-label="Next month">→</button>
+          </div>
+        </div>
+        <div class="cal-weekdays" aria-hidden="true">
+          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="cal-legend" aria-hidden="true">
+          <span><i class="legend-mark"></i>Available</span>
+          <span><i class="legend-mark filled"></i>Selected</span>
+          <span><i class="legend-mark struck"></i>Booked</span>
+        </div>
+        <p class="cal-hint">Days not shown as available are closed for printing, travel or existing commissions.</p>
+        <div class="cal-selected" id="cal-selected" hidden>
+          <p class="eyebrow">Selected field day</p>
+          <p class="cal-date" id="selected-date"></p>
+          <button class="text-link" type="button" id="cal-continue">Take this date to the enquiry <span aria-hidden="true">↓</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ENQUIRY ======================= -->
+<section class="section enquire" id="enquire">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">05 / Enquiry</span>
+      <span class="sec-side">Reply within two working days</span>
+    </div>
+    <div class="enquire-grid">
+      <div class="enquire-main">
+        <h2 class="display reveal">Tell me about the place.</h2>
+        <p class="enquire-lede reveal">For commissions, prints, licensing or a conversation about a place. Write as much or as little as you like — I answer every enquiry myself, usually within two working days.</p>
+
+        <form id="enquiry-form" novalidate action="mailto:studio@tidebound.photo" method="post" enctype="text/plain">
+          <div class="form-grid">
+            <div class="field" id="field-name">
+              <label for="name">Name</label>
+              <input type="text" id="name" name="name" autocomplete="name" placeholder="Your name" required minlength="2" aria-describedby="name-error">
+              <p class="field-error" id="name-error" aria-live="polite"></p>
+            </div>
+            <div class="field" id="field-email">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" autocomplete="email" placeholder="you@example.com" required aria-describedby="email-error">
+              <p class="field-error" id="email-error" aria-live="polite"></p>
+            </div>
+            <div class="field" id="field-type">
+              <label for="type">Enquiry type</label>
+              <select id="type" name="type" required aria-describedby="type-error">
+                <option value="" selected>Choose one</option>
+                <option value="Commission — tidal survey">Commission — tidal survey</option>
+                <option value="Commission — place record">Commission — place record</option>
+                <option value="Print edition">Print edition</option>
+                <option value="Licensing &amp; publication">Licensing &amp; publication</option>
+                <option value="Something else">Something else</option>
+              </select>
+              <p class="field-error" id="type-error" aria-live="polite"></p>
+            </div>
+            <div class="field" id="field-datefield">
+              <label for="field-date">Preferred field day <span style="color:#9a9a9a">— optional</span></label>
+              <input type="date" id="field-date" name="field-date" min="2027-02-01" max="2027-05-31" aria-describedby="date-hint date-error">
+              <p class="field-error" id="date-error" aria-live="polite"></p>
+              <p class="hint" id="date-hint">Choose a date in the diary above or enter one.</p>
+            </div>
+            <div class="field field-full" id="field-message">
+              <label for="message">The place, and what you need</label>
+              <textarea id="message" name="message" rows="4" required minlength="20" placeholder="A sentence is enough to begin." aria-describedby="message-error"></textarea>
+              <p class="field-error" id="message-error" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <label class="consent" id="field-consent">
+            <input type="checkbox" id="consent" name="consent" required aria-describedby="consent-error">
+            <span>I’m happy for Nell to reply to this enquiry by email.</span>
+          </label>
+          <p class="field-error" id="consent-error" aria-live="polite"></p>
+
+          <div class="form-foot">
+            <button class="submit" type="submit">Prepare enquiry <span aria-hidden="true">↗</span></button>
+            <p class="form-note">Your enquiry is composed in your own email app. Nothing is stored on this site.</p>
+          </div>
+        </form>
+
+        <div class="success" id="enquiry-success" hidden tabindex="-1" role="status">
+          <p class="eyebrow" style="color:#8c8c8c">Enquiry ready</p>
+          <h3>One more step.</h3>
+          <p>Your note has been laid out below. Open it in your email app to send, or copy the details into a message of your own.</p>
+          <dl class="success-summary" id="success-summary"></dl>
+          <div class="success-actions">
+            <a class="btn" id="mailto-link" href="mailto:studio@tidebound.photo">Open in email app ↗</a>
+            <button class="btn-ghost" id="copy-btn" type="button">Copy details</button>
+            <button class="text-link" id="edit-btn" type="button" style="color:#f2f2f2">Edit enquiry</button>
+          </div>
+          <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <aside class="enquire-aside reveal">
+        <p class="eyebrow">Direct</p>
+        <a class="email-link" href="mailto:studio@tidebound.photo">studio@tidebound.photo</a>
+        <dl class="aside-data">
+          <dt>Studio</dt><dd>The Sail Loft<br>Pill Hard, Aldon Wick<br>AL3 7QN</dd>
+          <dt>Hours</dt><dd>Monday to Thursday,<br>by appointment</dd>
+          <dt>Prints</dt><dd>Sent tracked and insured<br>within the UK; international<br>shipping quoted on request.</dd>
+        </dl>
+        <p class="aside-note">Commissions begin with a tide window. If your date is fixed, say so and I will tell you honestly whether the water will allow it.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="container">
+    <div class="foot-grid">
+      <div>
+        <p class="foot-word">Tidebound</p>
+        <p class="foot-sub">A photographic record<br>of the Aldon estuary</p>
+      </div>
+      <div class="foot-col">
+        <p class="eyebrow">Studio</p>
+        <p>The Sail Loft<br>Pill Hard, Aldon Wick<br>AL3 7QN</p>
+      </div>
+      <div class="foot-col">
+        <p class="eyebrow">Contact</p>
+        <p><a href="mailto:studio@tidebound.photo">studio@tidebound.photo</a><br>By appointment</p>
+      </div>
+      <div class="foot-end">
+        <a href="#top">Back to top ↑</a>
+        <p>© 2026 Nell Avery</p>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>Tidebound · Four series, 2018—2026</span>
+      <span>Site: Marram Office · Type: system serif &amp; mono</span>
+      <span>No cookies, no tracking</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ======================= LIGHTBOX ======================= -->
+<dialog id="lightbox" aria-label="Full frame plate viewer">
+  <div class="lb">
+    <div class="lb-head">
+      <span class="eyebrow" id="lb-series">Neap</span>
+      <button class="lb-close" id="lb-close" type="button">Close ×</button>
+    </div>
+    <div class="lb-body">
+      <canvas class="lb-canvas" id="lb-canvas" role="img" aria-label="Full frame photograph"></canvas>
+    </div>
+    <div class="lb-foot">
+      <p class="lb-caption" id="lb-caption"><strong>Slack water</strong>Thornsea Ness · 04:02</p>
+      <div class="lb-controls">
+        <button id="lb-prev" type="button" aria-label="Previous plate">←</button>
+        <button id="lb-next" type="button" aria-label="Next plate">→</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- ======================= MOBILE MENU ======================= -->
+<dialog id="menu" class="menu" aria-label="Site menu">
+  <div class="menu-panel">
+    <div class="menu-top">
+      <span class="menu-word">Tidebound</span>
+      <button class="menu-close" id="menu-close" type="button">Close ×</button>
+    </div>
+    <nav class="menu-links" aria-label="Mobile">
+      <a href="#work">Work <span>01</span></a>
+      <a href="#plates">Plates <span>02</span></a>
+      <a href="#practice">Practice <span>03</span></a>
+      <a href="#diary">Diary <span>04</span></a>
+      <a href="#enquire">Enquire <span>05</span></a>
+    </nav>
+    <p class="menu-meta">Nell Avery · Intertidal photography<br>Aldon Wick, East Coast<br>studio@tidebound.photo</p>
+  </div>
+</dialog>
+
+<script>
+(function () {
+'use strict';
+
+document.documentElement.classList.add('js');
+
+const $ = (sel, ctx = document) => ctx.querySelector(sel);
+const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const pad = (n) => String(n).padStart(2, '0');
+const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = () => motionQuery.matches;
+
+/* ------------------------------------------------------------------
+   The work. Four invented series, 43 plates. All metadata is part of
+   the fiction: places, hours and tide heights belong to the Aldon.
+------------------------------------------------------------------- */
+const SERIES = [
+  {
+    id: 'neap', no: '01', name: 'Neap', years: '2019—2022', count: 12,
+    aspect: 3 / 2, seed: 11,
+    line: 'Twelve frames, one an hour, from high water to high water on the smallest tides of the year. A study of slackness: the estuary holding its breath.',
+    statement: 'One frame an hour, for twelve hours, on the smallest tides of the year.',
+    plates: [
+      { title: 'Slack water', place: 'Thornsea Ness', time: '04:02', tide: '0.94 m', exp: '40 s at f/22', note: 'The tide had stopped. Nothing moved except the last of the wind crossing the mud.' },
+      { title: 'The Bight', place: 'The Bight', time: '05:41', tide: '0.81 m', exp: '25 s at f/22', note: 'A pale seam of light under cloud, the water still holding the shape of the previous tide.' },
+      { title: 'Pill Hard', place: 'Pill Hard', time: '06:58', tide: '0.66 m', exp: '55 s at f/16', note: 'Two hours after low water, the channel began to fill from the east. You could hear it before you could see it.' },
+      { title: 'Oyster Row', place: 'Oyster Row', time: '08:10', tide: '0.52 m', exp: '12 s at f/22', note: 'An old line of posts, half-swallowed. The estuary gives back one relic at a time.' },
+      { title: 'Blackwater Bank', place: 'Blackwater Bank', time: '09:33', tide: '0.38 m', exp: '90 s at f/32', note: 'Long exposure, no wind. The water turned to a single grey sheet and the bank disappeared into it.' },
+      { title: 'Noon', place: 'Thornsea Ness', time: '12:04', tide: '0.29 m', exp: '8 s at f/22', note: 'Neap low water at midday: the least dramatic light of the year, and the most honest.' },
+      { title: 'The causeway', place: 'Aldon Wick', time: '13:26', tide: '0.33 m', exp: '30 s at f/22', note: 'A track of stones across the mud, laid before the war. At this height it is walkable for forty minutes.' },
+      { title: 'Reed line', place: 'The Bight', time: '14:51', tide: '0.47 m', exp: '1/4 s at f/16', note: 'The wind returned from the west and the reeds began to draw themselves across the frame.' },
+      { title: 'Mud glint', place: 'Oyster Row', time: '16:07', tide: '0.61 m', exp: '20 s at f/22', note: 'Just enough water to hold the sky. The mud took the light and gave back a thin white line.' },
+      { title: 'Turn of the water', place: 'Pill Hard', time: '17:18', tide: '0.74 m', exp: '2 s at f/16', note: 'The tide turned without ceremony. One frame, then the whole surface started to move.' },
+      { title: 'Last light', place: 'Blackwater Bank', time: '18:36', tide: '0.86 m', exp: '15 s at f/11', note: 'Cloud closed in from the sea. The last band of light sat on the water like a lid.' },
+      { title: 'High water', place: 'Thornsea Ness', time: '19:49', tide: '0.94 m', exp: '60 s at f/22', note: 'Back where it began. The same frame as the first, twelve hours later, with nothing in the same place.' }
+    ]
+  },
+  {
+    id: 'hardstanding', no: '02', name: 'Hardstanding', years: '2018—2021', count: 10,
+    aspect: 4 / 5, seed: 23,
+    line: 'What the water reaches at its highest: groynes, outfalls and the last working quay. Structures built to outlast a tide, photographed at the edge of their usefulness.',
+    statement: 'Concrete, oak and iron at the limit of the water’s reach.',
+    plates: [
+      { title: 'Groyne 14', place: 'Pill Hard', time: '06:12', tide: '1.02 m', exp: '1/8 s at f/16', note: 'The northernmost groyne, built in 1953, now mostly a suggestion of itself beneath the sand.' },
+      { title: 'Outfall', place: 'Thornsea Ness', time: '07:44', tide: '0.98 m', exp: '30 s at f/22', note: 'A concrete pipe the colour of the sky. The water had undercut two metres of bank since the last survey.' },
+      { title: 'The old quay', place: 'Aldon Wick', time: '09:03', tide: '1.10 m', exp: '1/2 s at f/16', note: 'The last working quay closed in 1987. Its iron rings still take the weight of a line.' },
+      { title: 'Pilings', place: 'Blackwater Bank', time: '10:21', tide: '0.92 m', exp: '4 s at f/22', note: 'A row of oak posts marking a channel that no longer runs here.' },
+      { title: 'Black hut', place: 'Oyster Row', time: '11:39', tide: '1.04 m', exp: '1/15 s at f/11', note: 'The hut has been empty for eleven years. Its paint has gone the way of everything else: slowly, into the water.' },
+      { title: 'Slipway', place: 'Aldon Wick', time: '13:02', tide: '1.14 m', exp: '2 s at f/16', note: 'Low water reveals the full length of the slip. At high water only the top three steps remain.' },
+      { title: 'Chain', place: 'Pill Hard', time: '14:44', tide: '0.88 m', exp: '1/30 s at f/8', note: 'A mooring chain, fixed to the wall in 1961, polished by the tide into a shape it was not made to be.' },
+      { title: 'The Vesta', place: 'Thornsea Ness', time: '16:10', tide: '1.00 m', exp: '20 s at f/22', note: 'The hull of a wooden boat, abandoned above the reach of all but the spring tides.' },
+      { title: 'Marker post', place: 'The Bight', time: '17:27', tide: '1.08 m', exp: '1/5 s at f/11', note: 'A red post, photographed in black and white as it is not red in winter. The tide line sits forty centimetres below the cap.' },
+      { title: 'Lowest brace', place: 'Aldon Wick', time: '18:45', tide: '1.12 m', exp: '35 s at f/22', note: 'The lowest timber of the old pier, exposed for eleven minutes. It is the only part of the structure not painted.' }
+    ]
+  },
+  {
+    id: 'saltmarsh', no: '03', name: 'Saltmarsh', years: '2022—2024', count: 12,
+    aspect: 1, seed: 37,
+    line: 'Twelve fixed positions on the upper marsh, revisited each winter for four years. The vegetation is moving inland; the photographs are an attempt to keep up.',
+    statement: 'Twelve fixed positions, four winters, one slow migration inland.',
+    plates: [
+      { title: 'Position 01', place: 'Upper marsh · grid A', time: '09:12', tide: '2.42 m', exp: '1/2 s at f/16', note: 'Spartina at the creek head. Bare, then flooded, then bare again.' },
+      { title: 'Position 02', place: 'Upper marsh · grid A', time: '10:26', tide: '2.31 m', exp: '1/4 s at f/11', note: 'A new channel, eight metres east of where it was last winter.' },
+      { title: 'Position 03', place: 'Upper marsh · grid B', time: '11:41', tide: '2.48 m', exp: '1 s at f/16', note: 'The pan froze for six days. Salt crystals held the light like broken glass.' },
+      { title: 'Position 04', place: 'Upper marsh · grid B', time: '12:54', tide: '2.22 m', exp: '1/8 s at f/11', note: 'A full winter of growth, measured against a survey peg that is now half under water.' },
+      { title: 'Position 05', place: 'Upper marsh · grid C', time: '14:08', tide: '2.57 m', exp: '1/2 s at f/16', note: 'The marsh is moving inland at about a metre a year. The fence line marks where it began.' },
+      { title: 'Position 06', place: 'Upper marsh · grid C', time: '15:22', tide: '2.44 m', exp: '2 s at f/22', note: 'A heron, present for four frames, then gone. The frame kept after it left is the one that works.' },
+      { title: 'Position 07', place: 'Upper marsh · grid D', time: '08:39', tide: '2.71 m', exp: '1/4 s at f/11', note: 'Low cloud. The creek read as a bright wire drawn across the mud.' },
+      { title: 'Position 08', place: 'Upper marsh · grid D', time: '09:51', tide: '2.51 m', exp: '1/2 s at f/16', note: 'Sea lavender, seed heads, and a single shoe. The estuary collects what the town loses.' },
+      { title: 'Position 09', place: 'Upper marsh · grid E', time: '11:04', tide: '2.33 m', exp: '1 s at f/16', note: 'A breach in the outer wall, opened by the December storm. By March it was a channel.' },
+      { title: 'Position 10', place: 'Upper marsh · grid E', time: '12:16', tide: '2.62 m', exp: '1/8 s at f/11', note: 'From above, the marsh looks like a lung. This is the closest I have come to photographing breathing.' },
+      { title: 'Position 11', place: 'Upper marsh · grid F', time: '13:29', tide: '2.21 m', exp: '1/2 s at f/16', note: 'The last light of the year on the upper marsh. Nothing in the frame will be in the same place next winter.' },
+      { title: 'Position 12', place: 'Upper marsh · grid F', time: '14:43', tide: '2.40 m', exp: '1/4 s at f/11', note: 'Twelve positions, four winters. The grid is complete and already out of date.' }
+    ]
+  },
+  {
+    id: 'waterline', no: '04', name: 'Waterline', years: '2025—', count: 9,
+    aspect: 3 / 2, seed: 51,
+    line: 'One horizon, photographed at every state of tide and every hour of the day. The estuary used as a clock.',
+    statement: 'A single horizon, revisited at every state of the tide.',
+    plates: [
+      { title: '−1.4 m', place: 'Blackwater Bank', time: '06:40', tide: '−1.4 m', exp: '1/125 s at f/11', note: 'The lowest water of the year. The horizon is mud, then water, then sky.' },
+      { title: '−1.1 m', place: 'The Bight', time: '07:52', tide: '−1.1 m', exp: '1/60 s at f/11', note: 'A single post interrupts the line. At this height it stands clear of the water by a metre.' },
+      { title: '−0.8 m', place: 'Pill Hard', time: '09:05', tide: '−0.8 m', exp: '1/30 s at f/16', note: 'Cloud sitting on the far shore. No seam between water and sky.' },
+      { title: '−0.5 m', place: 'Thornsea Ness', time: '10:18', tide: '−0.5 m', exp: '1/15 s at f/16', note: 'The horizon moves up the frame as the water rises. I keep the camera level and let it.' },
+      { title: '−0.2 m', place: 'Oyster Row', time: '11:31', tide: '−0.2 m', exp: '1/8 s at f/22', note: 'Flat calm. The surface becomes a second sky, slightly less certain.' },
+      { title: '0.0 m', place: 'Blackwater Bank', time: '12:44', tide: '0.0 m', exp: '1/4 s at f/22', note: 'Mean water. The marker disappears. The line is now a rumour.' },
+      { title: '+0.4 m', place: 'Aldon Wick', time: '13:57', tide: '+0.4 m', exp: '1/2 s at f/16', note: 'A ship crossing at the edge of the frame, four kilometres out. It takes ninety seconds to leave.' },
+      { title: '+0.8 m', place: 'The Bight', time: '15:10', tide: '+0.8 m', exp: '1 s at f/22', note: 'Rain. The horizon dissolved and the frame became one grey field.' },
+      { title: '+1.2 m', place: 'Pill Hard', time: '16:23', tide: '+1.2 m', exp: '4 s at f/22', note: 'High water. The slipway is gone and the wall is the only edge in the picture.' }
+    ]
+  }
+];
+
+/* ------------------------------------------------------------------
+   Procedural plates. Each canvas is drawn from a fixed seed, so the
+   "photographs" are stable across reloads. No bitmaps are loaded.
+------------------------------------------------------------------- */
+function rngFor(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const shade = (v, a) => {
+  const n = clamp(Math.round(v), 0, 255);
+  return a === undefined ? 'rgb(' + n + ',' + n + ',' + n + ')' : 'rgba(' + n + ',' + n + ',' + n + ',' + clamp(a, 0, 1) + ')';
+};
+
+function addGrain(ctx, w, h, amount, seed) {
+  if (!amount) return;
+  const gw = Math.max(90, Math.round(w / 2.3));
+  const gh = Math.max(90, Math.round(h / 2.3));
+  const grain = document.createElement('canvas');
+  grain.width = gw; grain.height = gh;
+  const gc = grain.getContext('2d');
+  const img = gc.createImageData(gw, gh);
+  const d = img.data;
+  const r = rngFor(seed);
+  for (let i = 0; i < d.length; i += 4) {
+    const n = 128 + (r() * 2 - 1) * 96;
+    d[i] = d[i + 1] = d[i + 2] = n;
+    d[i + 3] = 255;
+  }
+  gc.putImageData(img, 0, 0);
+  ctx.save();
+  ctx.globalCompositeOperation = 'overlay';
+  ctx.globalAlpha = amount;
+  ctx.drawImage(grain, 0, 0, w, h);
+  ctx.restore();
+}
+
+function finishPlate(ctx, w, h, rng, vig) {
+  const grad = ctx.createRadialGradient(w * 0.5, h * 0.44, Math.min(w, h) * 0.16, w * 0.5, h * 0.52, Math.max(w, h) * 0.73);
+  grad.addColorStop(0, 'rgba(0,0,0,0)');
+  grad.addColorStop(0.62, 'rgba(0,0,0,0.045)');
+  grad.addColorStop(1, 'rgba(0,0,0,' + (vig === undefined ? 0.38 : vig) + ')');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+  addGrain(ctx, w, h, 0.11, Math.floor(rng() * 1e9));
+}
+
+function softCloud(ctx, cx, cy, rx, ry, tone, alpha) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(1, ry / rx);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+  g.addColorStop(0, shade(tone, alpha));
+  g.addColorStop(0.55, shade(tone, alpha * 0.45));
+  g.addColorStop(1, shade(tone, 0));
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, rx, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+/* --- Neap: long exposures, soft horizontals, a held breath ---------- */
+function ellipseGlow(c, x, y, rx, ry, inner, outer) {
+  c.save();
+  c.translate(x, y);
+  c.scale(1, ry / rx);
+  const g = c.createRadialGradient(0, 0, 0, 0, 0, rx);
+  g.addColorStop(0, inner);
+  g.addColorStop(0.45, inner.replace(/[\d.]+\)$/, '0.4)'));
+  g.addColorStop(1, outer);
+  c.fillStyle = g;
+  c.beginPath();
+  c.arc(0, 0, rx, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
+}
+
+function neapScene(c, w, h, rng, index) {
+  const horizon = h * (0.5 + rng() * 0.11);
+  const exposure = rng();
+  const skyTop = 198 + exposure * 24;
+  const skyLow = 150 + exposure * 18;
+
+  const sky = c.createLinearGradient(0, 0, 0, horizon);
+  sky.addColorStop(0, shade(skyTop));
+  sky.addColorStop(0.55, shade(skyTop * 0.94));
+  sky.addColorStop(0.85, shade(skyLow + 8));
+  sky.addColorStop(1, shade(skyLow));
+  c.fillStyle = sky;
+  c.fillRect(0, 0, w, horizon + 2);
+
+  // high cloud masses, kept very soft so the sky never bands
+  for (let i = 0; i < 12; i++) {
+    const cx = w * (rng() * 1.25 - 0.12);
+    const cy = horizon * (0.04 + rng() * 0.7);
+    const rx = w * (0.18 + rng() * 0.4);
+    const ry = h * (0.03 + rng() * 0.075);
+    const light = rng() > 0.38;
+    softCloud(c, cx, cy, rx, ry, light ? 246 : 58, 0.02 + rng() * 0.05);
+  }
+
+  // thin weather bands
+  for (let i = 0; i < 36; i++) {
+    const y = horizon * (0.05 + rng() * 0.9);
+    const light = rng() > 0.45;
+    c.fillStyle = light ? 'rgba(250,250,250,' + (0.008 + rng() * 0.025) + ')' : 'rgba(30,30,30,' + (0.006 + rng() * 0.02) + ')';
+    const bw = w * (0.25 + rng() * 0.8);
+    c.fillRect(w * rng() - bw * 0.4, y, bw, 1 + rng() * 3);
+  }
+
+  // low sun behind cloud
+  const glowX = w * (0.2 + rng() * 0.6);
+  const glow = c.createRadialGradient(glowX, horizon - h * 0.03, 0, glowX, horizon, w * 0.6);
+  glow.addColorStop(0, 'rgba(250,250,250,' + (0.13 + rng() * 0.14) + ')');
+  glow.addColorStop(0.3, 'rgba(244,244,244,0.06)');
+  glow.addColorStop(1, 'rgba(244,244,244,0)');
+  c.fillStyle = glow;
+  c.fillRect(0, horizon - h * 0.36, w, h * 0.58);
+
+  // horizon haze
+  const haze = c.createLinearGradient(0, horizon - h * 0.08, 0, horizon + h * 0.02);
+  haze.addColorStop(0, 'rgba(240,240,240,0)');
+  haze.addColorStop(0.72, 'rgba(240,240,240,0.1)');
+  haze.addColorStop(1, 'rgba(230,230,230,0)');
+  c.fillStyle = haze;
+  c.fillRect(0, horizon - h * 0.1, w, h * 0.14);
+
+  const water = c.createLinearGradient(0, horizon, 0, h);
+  water.addColorStop(0, shade(150 + exposure * 12));
+  water.addColorStop(0.08, shade(112 + exposure * 8));
+  water.addColorStop(0.28, shade(64));
+  water.addColorStop(0.62, shade(32));
+  water.addColorStop(1, shade(11));
+  c.fillStyle = water;
+  c.fillRect(0, horizon, w, h - horizon);
+
+  // soft reflected light: wide and shallow, so there is no seam
+  ellipseGlow(c, glowX, horizon + h * 0.025, w * 0.42, h * 0.07, 'rgba(246,246,246,' + (0.11 + rng() * 0.07) + ')', 'rgba(246,246,246,0)');
+  ellipseGlow(c, glowX + (rng() - 0.5) * w * 0.08, horizon + h * 0.05, w * 0.2, h * 0.035, 'rgba(252,252,252,0.12)', 'rgba(252,252,252,0)');
+
+  if (rng() > 0.42) {
+    c.fillStyle = shade(58 + rng() * 26);
+    c.beginPath();
+    c.moveTo(0, horizon);
+    const steps = 11;
+    for (let i = 0; i <= steps; i++) {
+      const x = (w * i) / steps;
+      const y = horizon - h * (0.002 + Math.abs(Math.sin(i * 1.7 + rng() * 0.8)) * 0.008);
+      c.lineTo(x, y);
+    }
+    c.lineTo(w, horizon);
+    c.closePath();
+    c.fill();
+  }
+
+  // fine ripple field, clustered toward the reflected light
+  const rippleCount = Math.round(w * 0.62);
+  for (let i = 0; i < rippleCount; i++) {
+    const p = Math.pow(rng(), 0.68);
+    const y = horizon + p * (h - horizon);
+    const len = w * (0.008 + rng() * 0.2) * (0.4 + p * 1.2);
+    const nearLight = rng() > 0.55;
+    const x = nearLight
+      ? glowX + (rng() - 0.5) * w * (0.18 + p * 0.35) - len * 0.5
+      : rng() * w - len * 0.5;
+    const light = rng() > 0.5;
+    const a = (0.006 + rng() * 0.038) * (1 - p * 0.3);
+    c.strokeStyle = light ? 'rgba(246,246,246,' + a + ')' : 'rgba(0,0,0,' + a + ')';
+    c.lineWidth = 0.5 + rng() * 1.3;
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(x + len, y + (rng() - 0.5) * 1.2);
+    c.stroke();
+  }
+
+  // brighter glints immediately under the horizon
+  for (let i = 0; i < 90; i++) {
+    const y = horizon + Math.pow(rng(), 1.8) * h * 0.22;
+    const len = w * (0.002 + rng() * 0.025);
+    c.strokeStyle = 'rgba(255,255,255,' + (0.03 + rng() * 0.1) + ')';
+    c.lineWidth = 0.6 + rng() * 1.1;
+    c.beginPath();
+    c.moveTo(glowX + (rng() - 0.5) * w * 0.38, y);
+    c.lineTo(glowX + (rng() - 0.5) * w * 0.38 + len, y);
+    c.stroke();
+  }
+
+  c.strokeStyle = 'rgba(14,14,14,' + (0.25 + rng() * 0.18) + ')';
+  c.lineWidth = 1;
+  c.beginPath();
+  c.moveTo(0, horizon);
+  c.lineTo(w, horizon);
+  c.stroke();
+
+  // motifs: each plate has one small fact in it
+  if (index === 2) {
+    const px = w * (0.66 + rng() * 0.16);
+    const ph = h * (0.018 + rng() * 0.024);
+    const pw = Math.max(1.2, w * 0.0018);
+    c.fillStyle = 'rgba(18,18,18,0.78)';
+    c.fillRect(px, horizon - ph, pw, ph);
+    c.fillStyle = 'rgba(18,18,18,0.22)';
+    c.fillRect(px, horizon, pw, ph * 0.7);
+  }
+
+  if (index === 3) {
+    // Oyster Row: the old line of posts
+    const count = 6;
+    for (let k = 0; k < count; k++) {
+      const x = w * (0.16 + k * 0.055 + rng() * 0.008);
+      const ph = h * (0.012 + rng() * 0.022);
+      const pw = Math.max(1, w * (0.0018 + rng() * 0.0012));
+      c.fillStyle = 'rgba(12,12,12,' + (0.55 + rng() * 0.3) + ')';
+      c.fillRect(x, horizon - ph, pw, ph);
+      c.fillStyle = 'rgba(220,220,220,0.12)';
+      c.fillRect(x, horizon - ph, pw, Math.max(1, ph * 0.12));
+      c.fillStyle = 'rgba(12,12,12,0.18)';
+      c.fillRect(x, horizon, pw * 0.9, ph * 1.2);
+    }
+  }
+
+  if (index === 6) {
+    // The causeway: stones stepping out into low water
+    for (let k = 0; k < 20; k++) {
+      const t = k / 19;
+      const x = lerp(w * 0.14, w * 0.53, t) + (rng() - 0.5) * w * 0.035;
+      const y = lerp(h * 0.96, horizon + h * 0.018, t) + (rng() - 0.5) * h * 0.016;
+      const rx = lerp(w * 0.024, w * 0.0026, Math.pow(t, 0.8)) * (0.7 + rng() * 0.6);
+      const ry = rx * (0.32 + rng() * 0.18);
+      c.fillStyle = 'rgba(14,14,14,' + (0.28 + rng() * 0.38) + ')';
+      c.beginPath();
+      c.ellipse(x, y, rx, ry, (rng() - 0.5) * 0.4, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = 'rgba(225,225,225,0.08)';
+      c.lineWidth = Math.max(0.6, rx * 0.08);
+      c.beginPath();
+      c.ellipse(x, y - ry * 0.28, rx * 0.86, ry * 0.55, 0, Math.PI * 0.9, Math.PI * 1.9);
+      c.stroke();
+    }
+  }
+
+  if (index === 7) {
+    // Reed line: the west wind drawing across the frame
+    for (let k = 0; k < 42; k++) {
+      const x = w * (0.02 + rng() * 0.28);
+      const y = h * (0.62 + rng() * 0.4);
+      const len = h * (0.05 + rng() * 0.24);
+      const bend = (rng() - 0.5) * w * 0.055;
+      const light = rng() > 0.74;
+      c.strokeStyle = light ? 'rgba(228,228,228,0.18)' : 'rgba(8,8,8,0.42)';
+      c.lineWidth = 0.7 + rng() * 1.7;
+      c.beginPath();
+      c.moveTo(x, y);
+      c.quadraticCurveTo(x + bend * 0.3, y - len * 0.55, x + bend, y - len);
+      c.stroke();
+      if (rng() > 0.7) {
+        c.fillStyle = 'rgba(20,20,20,0.6)';
+        c.beginPath();
+        c.ellipse(x + bend, y - len, Math.max(1, w * 0.0035), Math.max(1, h * 0.006), 0, 0, Math.PI * 2);
+        c.fill();
+      }
+    }
+  }
+
+  if (index % 4 === 1) {
+    const mx = w * (0.64 + rng() * 0.14);
+    const my = h * (0.1 + rng() * 0.08);
+    const mr = Math.min(w, h) * (0.006 + rng() * 0.004);
+    const mg = c.createRadialGradient(mx, my, 0, mx, my, mr * 9);
+    mg.addColorStop(0, 'rgba(252,252,252,0.95)');
+    mg.addColorStop(0.14, 'rgba(248,248,248,0.45)');
+    mg.addColorStop(0.5, 'rgba(240,240,240,0.08)');
+    mg.addColorStop(1, 'rgba(240,240,240,0)');
+    c.fillStyle = mg;
+    c.fillRect(mx - mr * 9, my - mr * 9, mr * 18, mr * 18);
+    c.fillStyle = 'rgba(255,255,255,0.9)';
+    c.beginPath();
+    c.arc(mx, my, mr, 0, Math.PI * 2);
+    c.fill();
+  }
+}
+
+/* --- Hardstanding: structures, high contrast, mud and iron --------- */
+function hardstandingScene(c, w, h, rng, index) {
+  const horizon = h * (0.56 + rng() * 0.07);
+
+  const sky = c.createLinearGradient(0, 0, 0, horizon);
+  sky.addColorStop(0, shade(237));
+  sky.addColorStop(0.55, shade(219));
+  sky.addColorStop(1, shade(191));
+  c.fillStyle = sky;
+  c.fillRect(0, 0, w, horizon + 2);
+
+  for (let i = 0; i < 13; i++) {
+    softCloud(c, w * (rng() * 1.1 - 0.05), horizon * (0.1 + rng() * 0.85), w * (0.16 + rng() * 0.3), h * (0.006 + rng() * 0.02), rng() > 0.5 ? 250 : 120, 0.03 + rng() * 0.06);
+  }
+
+  const water = c.createLinearGradient(0, horizon, 0, h);
+  water.addColorStop(0, shade(166));
+  water.addColorStop(0.2, shade(120));
+  water.addColorStop(0.58, shade(57));
+  water.addColorStop(1, shade(24));
+  c.fillStyle = water;
+  c.fillRect(0, horizon, w, h - horizon);
+
+  const distant = shade(96 + rng() * 34);
+  c.fillStyle = distant;
+  c.beginPath();
+  c.moveTo(0, horizon);
+  for (let i = 0; i <= 12; i++) {
+    c.lineTo((w * i) / 12, horizon - h * (0.002 + Math.abs(Math.sin(i * 2.1)) * 0.008 + rng() * 0.005));
+  }
+  c.lineTo(w, horizon);
+  c.closePath();
+  c.fill();
+
+  for (let i = 0; i < Math.round(w * 0.32); i++) {
+    const p = Math.pow(rng(), 0.8);
+    const y = horizon + p * (h - horizon);
+    const len = w * (0.01 + rng() * 0.2);
+    const x = rng() * w;
+    const light = rng() > 0.56;
+    c.strokeStyle = light ? 'rgba(240,240,240,' + (0.02 + rng() * 0.07) + ')' : 'rgba(0,0,0,' + (0.02 + rng() * 0.08) + ')';
+    c.lineWidth = 0.6 + rng() * 1.5;
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(x + len, y + (rng() - 0.5) * 1.4);
+    c.stroke();
+  }
+
+  c.strokeStyle = 'rgba(24,24,24,0.3)';
+  c.lineWidth = 1;
+  c.beginPath();
+  c.moveTo(0, horizon);
+  c.lineTo(w, horizon);
+  c.stroke();
+
+  const haze = c.createLinearGradient(0, horizon - h * 0.04, 0, horizon + h * 0.1);
+  haze.addColorStop(0, 'rgba(238,238,238,0)');
+  haze.addColorStop(0.45, 'rgba(238,238,238,0.12)');
+  haze.addColorStop(1, 'rgba(238,238,238,0)');
+  c.fillStyle = haze;
+  c.fillRect(0, horizon - h * 0.05, w, h * 0.16);
+
+  const variant = index % 3;
+
+  function reflection(x, width, depth) {
+    const g = c.createLinearGradient(0, horizon, 0, horizon + depth);
+    g.addColorStop(0, 'rgba(0,0,0,0.34)');
+    g.addColorStop(0.55, 'rgba(0,0,0,0.12)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g;
+    c.fillRect(x, horizon, width, depth);
+    for (let k = 0; k < 9; k++) {
+      const y = horizon + rng() * depth;
+      c.strokeStyle = 'rgba(220,220,220,' + (0.02 + rng() * 0.05) + ')';
+      c.lineWidth = 0.7 + rng();
+      c.beginPath();
+      c.moveTo(x - width * 0.2, y);
+      c.lineTo(x + width * 1.2, y);
+      c.stroke();
+    }
+  }
+
+  if (variant === 1) {
+    const apexX = w * (0.62 + rng() * 0.08);
+    const apexY = horizon + h * 0.004;
+    const bottomY = h * 1.04;
+    const leftBottom = -w * 0.08;
+    const rightBottom = w * (0.4 + rng() * 0.1);
+    const planks = 13;
+    for (let i = 0; i < planks; i++) {
+      const t0 = i / planks;
+      const t1 = (i + 1) / planks;
+      const lx0 = lerp(leftBottom, apexX, Math.pow(t0, 0.9));
+      const rx0 = lerp(rightBottom, apexX, Math.pow(t0, 0.9));
+      const lx1 = lerp(leftBottom, apexX, Math.pow(t1, 0.9));
+      const rx1 = lerp(rightBottom, apexX, Math.pow(t1, 0.9));
+      const y0 = lerp(bottomY, apexY, Math.pow(t0, 0.9));
+      const y1 = lerp(bottomY, apexY, Math.pow(t1, 0.9));
+      c.fillStyle = shade(13 + rng() * 24);
+      c.beginPath();
+      c.moveTo(lx0, y0);
+      c.lineTo(rx0, y0);
+      c.lineTo(rx1, y1);
+      c.lineTo(lx1, y1);
+      c.closePath();
+      c.fill();
+      c.strokeStyle = 'rgba(215,215,215,' + (0.04 + rng() * 0.08) + ')';
+      c.lineWidth = 0.7;
+      c.beginPath();
+      c.moveTo(lx1, y1);
+      c.lineTo(rx1, y1);
+      c.stroke();
+      if (i < planks - 2 && i % 2 === 0) {
+        const t = t0;
+        const px = lerp(leftBottom, apexX, Math.pow(t, 0.9));
+        const py = lerp(bottomY, apexY, Math.pow(t, 0.9));
+        const ph = h * (0.045 - t * 0.03);
+        c.fillStyle = 'rgba(12,12,12,0.9)';
+        c.fillRect(px - w * 0.004, py - ph, w * 0.007, ph);
+      }
+    }
+    for (let i = 0; i < 28; i++) {
+      const t = rng();
+      const x = lerp(leftBottom, apexX, t);
+      const y = lerp(bottomY, apexY, t);
+      c.strokeStyle = 'rgba(225,225,225,' + (0.04 + rng() * 0.1) + ')';
+      c.lineWidth = 0.6;
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(x + w * (0.02 + rng() * 0.12), y - h * 0.002);
+      c.stroke();
+    }
+  } else {
+    const count = variant === 2 ? 3 : 4 + Math.floor(rng() * 2);
+    for (let i = 0; i < count; i++) {
+      const x = w * (0.1 + (i + 0.35 + rng() * 0.35) * (0.82 / count));
+      const top = h * (0.12 + rng() * 0.28);
+      const width = w * (0.011 + rng() * 0.016);
+      const lean = (rng() - 0.5) * 0.07;
+      const base = horizon + h * (0.03 + rng() * 0.07);
+      c.save();
+      c.translate(x, base);
+      c.rotate(lean);
+      c.fillStyle = shade(9 + rng() * 16);
+      c.fillRect(-width / 2, -(base - top), width, base - top);
+      c.fillStyle = 'rgba(220,220,220,0.09)';
+      c.fillRect(-width / 2.6, -(base - top), Math.max(1, width * 0.12), base - top);
+      c.fillStyle = 'rgba(255,255,255,0.07)';
+      c.fillRect(-width / 2, -(base - top), width, Math.max(1, h * 0.003));
+      c.restore();
+
+      // contact shadow and wet base
+      c.save();
+      c.translate(x, base);
+      c.scale(1, 0.22);
+      const baseG = c.createRadialGradient(0, 0, 0, 0, 0, width * 3.2);
+      baseG.addColorStop(0, 'rgba(0,0,0,0.55)');
+      baseG.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = baseG;
+      c.beginPath();
+      c.arc(0, 0, width * 3.2, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+
+      reflection(x, width * 2.2, h * (0.18 + rng() * 0.12));
+    }
+
+    if (variant === 2) {
+      const sx = w * (0.12 + rng() * 0.5);
+      const sy = horizon - h * (0.022 + rng() * 0.022);
+      const sw = w * (0.08 + rng() * 0.09);
+      c.fillStyle = 'rgba(14,14,14,0.92)';
+      c.fillRect(sx, sy, sw, Math.max(2, h * 0.007));
+      c.fillRect(sx + sw * 0.56, sy - h * 0.018, sw * 0.19, h * 0.018);
+      c.fillRect(sx + sw * 0.12, sy - h * 0.034, Math.max(1, w * 0.0025), h * 0.034);
+      c.fillRect(sx + sw * 0.82, sy - h * 0.026, Math.max(1, w * 0.002), h * 0.026);
+    }
+  }
+
+  const mud = c.createLinearGradient(0, h * 0.74, 0, h);
+  mud.addColorStop(0, 'rgba(0,0,0,0)');
+  mud.addColorStop(0.55, 'rgba(0,0,0,0.16)');
+  mud.addColorStop(1, 'rgba(0,0,0,0.5)');
+  c.fillStyle = mud;
+  c.fillRect(0, h * 0.7, w, h * 0.3);
+
+  for (let i = 0; i < Math.round(w * 0.9); i++) {
+    const y = h * (0.72 + Math.pow(rng(), 0.45) * 0.3);
+    const x = rng() * w;
+    const v = rng() > 0.5 ? 220 : 10;
+    c.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',' + (0.03 + rng() * 0.12) + ')';
+    const s = 0.5 + rng() * 2;
+    c.fillRect(x, y, s, s);
+  }
+}
+
+/* --- Saltmarsh: aerial creek systems, grass, sediment -------------- */
+function saltmarshScene(c, w, h, rng, index) {
+  const mood = 78 + rng() * 18;
+  const base = c.createLinearGradient(0, 0, w * 0.4, h);
+  base.addColorStop(0, shade(mood + 16));
+  base.addColorStop(0.35, shade(mood + 2));
+  base.addColorStop(0.7, shade(mood - 14));
+  base.addColorStop(1, shade(mood - 32));
+  c.fillStyle = base;
+  c.fillRect(0, 0, w, h);
+
+  // broad sediment pans and vegetation masses
+  for (let i = 0; i < 44; i++) {
+    const x = rng() * w, y = rng() * h;
+    const rad = Math.min(w, h) * (0.05 + rng() * 0.28);
+    const g = c.createRadialGradient(x, y, 0, x, y, rad);
+    const light = rng() > 0.48;
+    const tone = light ? 185 : 24;
+    g.addColorStop(0, shade(tone, 0.025 + rng() * 0.065));
+    g.addColorStop(1, shade(tone, 0));
+    c.fillStyle = g;
+    c.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+
+  function creek(width, alpha, x0) {
+    const pts = [];
+    let x = w * (x0 === undefined ? 0.2 + rng() * 0.6 : x0);
+    const steps = 11;
+    const drift = (rng() - 0.5) * 0.5;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      x += (rng() - 0.5) * w * 0.12 + drift * w * 0.025;
+      x = clamp(x, w * 0.03, w * 0.97);
+      pts.push({ x, y: -h * 0.06 + t * h * 1.12 });
+    }
+    function trace() {
+      c.beginPath();
+      c.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length - 1; i++) {
+        const mx = (pts[i].x + pts[i + 1].x) / 2;
+        const my = (pts[i].y + pts[i + 1].y) / 2;
+        c.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+      }
+      c.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+    }
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.save();
+    if ('filter' in c) c.filter = 'blur(' + Math.max(2, w * 0.006) + 'px)';
+    c.strokeStyle = 'rgba(18,18,18,' + (0.24 * alpha) + ')';
+    c.lineWidth = w * width * 2.3;
+    trace(); c.stroke();
+    c.restore();
+
+    c.strokeStyle = 'rgba(196,196,196,' + (0.38 * alpha) + ')';
+    c.lineWidth = w * width;
+    trace(); c.stroke();
+
+    c.strokeStyle = 'rgba(228,228,228,' + (0.22 * alpha) + ')';
+    c.lineWidth = w * width * 0.34;
+    trace(); c.stroke();
+    return pts;
+  }
+
+  function branch(start, dir, width, alpha) {
+    const pts = [{ x: start.x, y: start.y }];
+    for (let i = 0; i < 7; i++) {
+      const last = pts[pts.length - 1];
+      pts.push({
+        x: clamp(last.x + dir * w * (0.012 + rng() * 0.026) + (rng() - 0.5) * w * 0.012, w * 0.02, w * 0.98),
+        y: last.y + h * (0.025 + rng() * 0.025)
+      });
+    }
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.beginPath();
+    c.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mx = (pts[i].x + pts[i + 1].x) / 2;
+      const my = (pts[i].y + pts[i + 1].y) / 2;
+      c.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+    }
+    c.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+    c.save();
+    if ('filter' in c) c.filter = 'blur(' + Math.max(1.5, w * 0.004) + 'px)';
+    c.strokeStyle = 'rgba(18,18,18,' + (0.22 * alpha) + ')';
+    c.lineWidth = w * width * 2.1;
+    c.stroke();
+    c.restore();
+    c.strokeStyle = 'rgba(198,198,198,' + (0.32 * alpha) + ')';
+    c.lineWidth = w * width;
+    c.stroke();
+    c.strokeStyle = 'rgba(226,226,226,' + (0.16 * alpha) + ')';
+    c.lineWidth = w * width * 0.3;
+    c.stroke();
+  }
+
+  const main = creek(0.024, 0.9, 0.4 + rng() * 0.2);
+  const branches = 3 + Math.floor(rng() * 2);
+  for (let i = 0; i < branches; i++) {
+    const p = main[2 + Math.floor(rng() * (main.length - 4))];
+    const dir = p.x > w * 0.5 ? -1 : 1;
+    branch(p, rng() > 0.3 ? dir : -dir, 0.006 + rng() * 0.006, 0.55 + rng() * 0.3);
+  }
+
+  // grass and rushes in clumps, then a loose overall field
+  const clumps = 46 + Math.floor(rng() * 20);
+  for (let k = 0; k < clumps; k++) {
+    const cx = rng() * w, cy = rng() * h;
+    const spread = Math.min(w, h) * (0.012 + rng() * 0.085);
+    const n = 45 + Math.floor(rng() * 70);
+    for (let i = 0; i < n; i++) {
+      const x = cx + (rng() - 0.5) * spread * 2;
+      const y = cy + (rng() - 0.5) * spread * 2;
+      const len = Math.min(w, h) * (0.0015 + rng() * 0.009);
+      const ang = Math.PI / 2 + (rng() - 0.5) * 1.5;
+      const light = rng() > 0.55;
+      const tone = light ? 140 + rng() * 95 : 15 + rng() * 45;
+      c.strokeStyle = shade(tone, 0.1 + rng() * 0.3);
+      c.lineWidth = 0.45 + rng() * 0.85;
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+      c.stroke();
+    }
+  }
+
+  const loose = Math.round((w * h) / 210);
+  for (let i = 0; i < loose; i++) {
+    const x = rng() * w, y = rng() * h;
+    const len = 2 + rng() * (Math.min(w, h) * 0.011);
+    const ang = Math.PI / 2 + (rng() - 0.5) * 1.7;
+    const light = rng() > 0.58;
+    const tone = light ? 150 + rng() * 90 : 15 + rng() * 52;
+    c.strokeStyle = shade(tone, 0.08 + rng() * 0.28);
+    c.lineWidth = 0.45 + rng() * 0.75;
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+    c.stroke();
+  }
+
+  // shallow pools holding the sky
+  for (let i = 0; i < 18; i++) {
+    const x = rng() * w, y = rng() * h;
+    const rx = Math.min(w, h) * (0.008 + rng() * 0.04);
+    const ry = rx * (0.4 + rng() * 0.55);
+    const g = c.createRadialGradient(x, y, 0, x, y, rx);
+    const light = rng() > 0.3;
+    g.addColorStop(0, light ? 'rgba(218,218,218,0.45)' : 'rgba(8,8,8,0.5)');
+    g.addColorStop(0.62, light ? 'rgba(200,200,200,0.14)' : 'rgba(8,8,8,0.2)');
+    g.addColorStop(1, 'rgba(128,128,128,0)');
+    c.save();
+    c.translate(x, y);
+    c.scale(1, ry / rx);
+    c.fillStyle = g;
+    c.beginPath();
+    c.arc(0, 0, rx, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+  }
+
+  // debris line, stones and the small things the tide leaves
+  if (index % 3 === 0) {
+    const lineY = h * (0.28 + rng() * 0.4);
+    c.strokeStyle = 'rgba(18,18,18,0.2)';
+    c.lineWidth = Math.max(1, h * 0.002);
+    c.beginPath();
+    c.moveTo(0, lineY);
+    for (let i = 1; i <= 9; i++) c.lineTo((w * i) / 9, lineY + (rng() - 0.5) * h * 0.02);
+    c.stroke();
+  }
+  for (let i = 0; i < 60; i++) {
+    const x = rng() * w, y = rng() * h;
+    c.fillStyle = 'rgba(10,10,10,' + (0.18 + rng() * 0.5) + ')';
+    const s = Math.min(w, h) * (0.0008 + rng() * 0.004);
+    c.fillRect(x, y, s, s * (0.6 + rng()));
+  }
+
+  // a last quiet tributary over the texture
+  branch(main[3 + Math.floor(rng() * 3)], rng() > 0.5 ? -1 : 1, 0.0065, 0.34);
+  finishPlate(c, w, h, rng, 0.4);
+}
+
+/* --- Waterline: near-minimal horizons, high key or low ------------- */
+function waterlineScene(c, w, h, rng, index) {
+  const horizon = h * (0.4 + rng() * 0.22);
+  const dark = index % 4 === 0;
+  const toneShift = (rng() - 0.5) * 12;
+
+  const sky = c.createLinearGradient(0, 0, 0, horizon);
+  sky.addColorStop(0, shade(dark ? 42 + toneShift : 245 + toneShift));
+  sky.addColorStop(0.7, shade(dark ? 68 : 226));
+  sky.addColorStop(1, shade(dark ? 96 : 202));
+  c.fillStyle = sky;
+  c.fillRect(0, 0, w, horizon + 2);
+
+  for (let i = 0; i < 18; i++) {
+    const cy = horizon * (0.05 + rng() * 0.9);
+    const cx = w * (rng() * 1.15 - 0.05);
+    const rx = w * (0.14 + rng() * 0.44);
+    softCloud(c, cx, cy, rx, h * (0.004 + rng() * 0.022), dark ? (rng() > 0.5 ? 130 : 15) : (rng() > 0.45 ? 252 : 150), 0.03 + rng() * 0.07);
+  }
+
+  const water = c.createLinearGradient(0, horizon, 0, h);
+  water.addColorStop(0, shade(dark ? 94 : 198));
+  water.addColorStop(0.25, shade(dark ? 62 : 174));
+  water.addColorStop(0.7, shade(dark ? 26 : 132));
+  water.addColorStop(1, shade(dark ? 8 : 96));
+  c.fillStyle = water;
+  c.fillRect(0, horizon, w, h - horizon);
+
+  const glow = c.createRadialGradient(w * (0.3 + rng() * 0.4), horizon, 0, w * 0.5, horizon, w * 0.7);
+  glow.addColorStop(0, dark ? 'rgba(230,230,230,0.08)' : 'rgba(255,255,255,0.24)');
+  glow.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = glow;
+  c.fillRect(0, horizon - h * 0.2, w, h * 0.42);
+
+  for (let i = 0; i < Math.round(w * 0.42); i++) {
+    const p = Math.pow(rng(), 0.65);
+    const y = horizon + p * (h - horizon);
+    const len = w * (0.01 + rng() * 0.22);
+    const x = rng() * w;
+    const light = (rng() > 0.5) !== dark;
+    c.strokeStyle = light ? 'rgba(248,248,248,' + (0.01 + rng() * 0.04) + ')' : 'rgba(0,0,0,' + (0.01 + rng() * 0.04) + ')';
+    c.lineWidth = 0.5 + rng() * 1.1;
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(x + len, y);
+    c.stroke();
+  }
+
+  c.strokeStyle = dark ? 'rgba(225,225,225,0.36)' : 'rgba(30,30,30,0.42)';
+  c.lineWidth = 1;
+  c.beginPath();
+  c.moveTo(0, horizon);
+  c.lineTo(w, horizon);
+  c.stroke();
+
+  if (index % 3 === 1) {
+    const px = w * (0.2 + rng() * 0.6);
+    const ph = h * (0.018 + rng() * 0.055);
+    const pw = Math.max(1.4, w * (0.0018 + rng() * 0.0016));
+    c.fillStyle = dark ? 'rgba(235,235,235,0.82)' : 'rgba(14,14,14,0.88)';
+    c.fillRect(px, horizon - ph, pw, ph);
+    c.fillRect(px - pw * 2.5, horizon - ph * 0.45, pw * 6, Math.max(1, ph * 0.1));
+    const g = c.createLinearGradient(0, horizon, 0, horizon + ph * 0.8);
+    g.addColorStop(0, dark ? 'rgba(235,235,235,0.2)' : 'rgba(20,20,20,0.25)');
+    g.addColorStop(1, 'rgba(20,20,20,0)');
+    c.fillStyle = g;
+    c.fillRect(px - pw * 2, horizon, pw * 5, ph * 0.8);
+  }
+
+  if (index % 5 === 2) {
+    const sx = w * (0.1 + rng() * 0.7);
+    c.fillStyle = dark ? 'rgba(8,8,8,0.8)' : 'rgba(35,35,35,0.85)';
+    c.fillRect(sx, horizon - h * 0.006, w * (0.04 + rng() * 0.05), Math.max(1, h * 0.004));
+  }
+
+  if (index % 6 === 3) {
+    c.fillStyle = shade(dark ? 18 : 80);
+    c.beginPath();
+    c.moveTo(0, horizon);
+    for (let i = 0; i <= 8; i++) {
+      c.lineTo((w * i) / 8, horizon - h * (0.002 + Math.abs(Math.sin(i * 1.7)) * 0.006));
+    }
+    c.lineTo(w, horizon);
+    c.closePath();
+    c.fill();
+  }
+
+  finishPlate(c, w, h, rng, dark ? 0.42 : 0.2);
+}
+
+const SCENES = { neap: neapScene, hardstanding: hardstandingScene, saltmarsh: saltmarshScene, waterline: waterlineScene };
+
+function renderPlate(canvas, series, index, opts) {
+  opts = opts || {};
+  const ar = opts.ar || series.aspect;
+  const width = opts.w || (ar >= 1 ? 1180 : 980);
+  const height = Math.round(width / ar);
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  const rng = rngFor(series.seed * 7919 + index * 131 + (opts.shift || 0));
+  const off = document.createElement('canvas');
+  off.width = width; off.height = height;
+  const octx = off.getContext('2d');
+  SCENES[series.id](octx, width, height, rng, index);
+
+  ctx.save();
+  const blur = series.id === 'neap' ? 0.9 : series.id === 'waterline' ? 0.7 : series.id === 'saltmarsh' ? 0.3 : 0.12;
+  if ('filter' in ctx) ctx.filter = 'blur(' + blur + 'px)';
+  ctx.drawImage(off, 0, 0);
+  ctx.restore();
+
+  if (series.id === 'saltmarsh') {
+    // saltmarshScene already finished itself; add only a whisper of grain
+    addGrain(ctx, width, height, 0.035, (series.seed + index) * 991);
+  } else {
+    finishPlate(ctx, width, height, rng, series.id === 'hardstanding' ? 0.5 : series.id === 'neap' ? 0.42 : 0.24);
+  }
+  return canvas;
+}
+
+/* ------------------------------------------------------------------
+   Cover
+------------------------------------------------------------------- */
+const cover = $('.cover');
+const coverCanvas = $('#cover-canvas');
+let coverTimer = 0;
+
+function drawCover() {
+  if (!cover || !coverCanvas) return;
+  const rect = cover.getBoundingClientRect();
+  const ar = clamp(rect.width / Math.max(rect.height, 1), 0.62, 2.7);
+  renderPlate(coverCanvas, SERIES[0], 3, { ar: ar, w: rect.width > 900 ? 1680 : 1100, shift: 17 });
+  coverCanvas.setAttribute('aria-label', 'Wide monochrome view of Oyster Row at low water, 08:10, with a pale sky and a dark band of water on the horizon.');
+}
+drawCover();
+
+let coverResize;
+window.addEventListener('resize', function () {
+  clearTimeout(coverResize);
+  coverResize = setTimeout(drawCover, 220);
+});
+
+/* ------------------------------------------------------------------
+   Series index, tabs, viewer
+------------------------------------------------------------------- */
+const seriesList = $('#series-list');
+const tabs = $('#series-tabs');
+const plateCanvas = $('#plate-canvas');
+const plateWrap = $('#plate-wrap');
+const filmstrip = $('#filmstrip');
+const viewerSection = $('#plates');
+const viewerLive = document.createElement('p');
+viewerLive.className = 'sr-only';
+viewerLive.setAttribute('aria-live', 'polite');
+viewerSection.appendChild(viewerLive);
+
+let activeSeries = 0;
+let activePlate = 0;
+
+SERIES.forEach(function (s, si) {
+  const row = document.createElement('button');
+  row.type = 'button';
+  row.className = 'series-row';
+
+  const no = document.createElement('span'); no.className = 'series-no'; no.textContent = s.no;
+  const main = document.createElement('span'); main.className = 'series-main';
+  const title = document.createElement('span'); title.className = 'series-title'; title.textContent = s.name;
+  const desc = document.createElement('span'); desc.className = 'series-desc'; desc.textContent = s.line;
+  const metaMob = document.createElement('span'); metaMob.className = 'series-meta-mobile'; metaMob.textContent = s.years + ' · ' + s.count + ' plates';
+  main.appendChild(title); main.appendChild(desc); main.appendChild(metaMob);
+
+  const years = document.createElement('span'); years.className = 'series-years'; years.textContent = s.years;
+  const count = document.createElement('span'); count.className = 'series-count'; count.textContent = pad(s.count) + ' plates';
+  const thumb = document.createElement('span'); thumb.className = 'series-thumb';
+  const thumbCanvas = document.createElement('canvas');
+  thumb.appendChild(thumbCanvas);
+  const arrow = document.createElement('span'); arrow.className = 'series-arrow'; arrow.setAttribute('aria-hidden', 'true'); arrow.textContent = '→';
+
+  row.appendChild(no); row.appendChild(main); row.appendChild(years); row.appendChild(count); row.appendChild(thumb); row.appendChild(arrow);
+  seriesList.appendChild(row);
+
+  renderPlate(thumbCanvas, s, 0, { ar: 3 / 2, w: 300, shift: 3 });
+
+  row.addEventListener('click', function () {
+    setSeries(si);
+    viewerSection.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+  });
+
+  const tab = document.createElement('button');
+  tab.type = 'button';
+  tab.className = 'tab';
+  tab.textContent = s.name;
+  tab.setAttribute('aria-pressed', si === 0 ? 'true' : 'false');
+  tab.addEventListener('click', function () { setSeries(si); });
+  tabs.appendChild(tab);
+});
+
+const tabButtons = $$('.tab', tabs);
+
+function setSeries(si) {
+  activeSeries = si;
+  activePlate = 0;
+  tabButtons.forEach(function (b, i) { b.setAttribute('aria-pressed', i === si ? 'true' : 'false'); });
+  const s = SERIES[si];
+  const caption = $('#series-caption');
+  caption.innerHTML = '';
+  const meta = document.createElement('span');
+  meta.className = 'meta';
+  meta.textContent = s.years + ' · ' + s.count + ' plates';
+  caption.appendChild(meta);
+  caption.appendChild(document.createTextNode(s.statement));
+  buildFilmstrip();
+  updatePlate(0);
+}
+
+function buildFilmstrip() {
+  filmstrip.innerHTML = '';
+  const s = SERIES[activeSeries];
+  s.plates.forEach(function (p, pi) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'film-item';
+    b.dataset.index = String(pi);
+    b.setAttribute('aria-label', 'Plate ' + (pi + 1) + ': ' + p.title + ', ' + p.place);
+    b.setAttribute('aria-current', pi === activePlate ? 'true' : 'false');
+    const cv = document.createElement('canvas');
+    b.appendChild(cv);
+    b.addEventListener('click', function () { updatePlate(pi); });
+    filmstrip.appendChild(b);
+    renderPlate(cv, s, pi, { ar: 3 / 2, w: 210, shift: 5 });
+  });
+}
+
+function updatePlate(pi) {
+  const s = SERIES[activeSeries];
+  const total = s.plates.length;
+  activePlate = (pi + total) % total;
+  const p = s.plates[activePlate];
+  const ar = s.aspect;
+  plateWrap.style.setProperty('--ar', String(ar));
+  renderPlate(plateCanvas, s, activePlate, { ar: ar, w: ar >= 1 ? 1180 : 980 });
+
+  plateCanvas.setAttribute('aria-label', s.name + ', plate ' + (activePlate + 1) + ': ' + p.title + ', ' + p.place + ', ' + p.time + '. Monochrome intertidal photograph.');
+  $('#plate-count').textContent = 'Plate ' + pad(activePlate + 1) + ' / ' + pad(total);
+  $('#plate-title').textContent = p.title;
+  $('#plate-place').textContent = p.place + ' · ' + p.time;
+  $('#plate-tide').textContent = p.tide;
+  $('#plate-exp').textContent = p.exp;
+  $('#plate-note').textContent = p.note;
+  $('#plate-bar-title').textContent = s.name + ' · Plate ' + pad(activePlate + 1);
+  $('#plate-bar-count').textContent = pad(activePlate + 1) + ' / ' + pad(total);
+  viewerLive.textContent = s.name + ', plate ' + (activePlate + 1) + ' of ' + total + ': ' + p.title + '.';
+
+  const items = $$('.film-item', filmstrip);
+  items.forEach(function (b, i) {
+    if (i === activePlate) b.setAttribute('aria-current', 'true');
+    else b.removeAttribute('aria-current');
+  });
+  const activeBtn = items[activePlate];
+  if (activeBtn) {
+    // scroll only the filmstrip, never the page
+    const target = activeBtn.offsetLeft - (filmstrip.clientWidth - activeBtn.offsetWidth) / 2;
+    if (typeof filmstrip.scrollTo === 'function') {
+      filmstrip.scrollTo({ left: Math.max(0, target), behavior: reduced() ? 'auto' : 'smooth' });
+    } else {
+      filmstrip.scrollLeft = Math.max(0, target);
+    }
+  }
+
+  if ($('#lightbox').open) renderLightbox();
+}
+$('#plate-prev').addEventListener('click', function () { updatePlate(activePlate - 1); });
+$('#plate-next').addEventListener('click', function () { updatePlate(activePlate + 1); });
+
+plateWrap.tabIndex = 0;
+plateWrap.setAttribute('aria-label', 'Plate viewer. Use left and right arrow keys to move through the series.');
+
+viewerSection.addEventListener('keydown', function (e) {
+  if ($('#lightbox').open) return;
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  e.preventDefault();
+  updatePlate(activePlate + (e.key === 'ArrowRight' ? 1 : -1));
+});
+
+/* ------------------------------------------------------------------
+   Lightbox
+------------------------------------------------------------------- */
+const lightbox = $('#lightbox');
+const lbCanvas = $('#lb-canvas');
+
+function renderLightbox() {
+  const s = SERIES[activeSeries];
+  const p = s.plates[activePlate];
+  renderPlate(lbCanvas, s, activePlate, { ar: s.aspect, w: s.aspect >= 1 ? 1500 : 1250 });
+  lbCanvas.setAttribute('aria-label', s.name + ', plate ' + (activePlate + 1) + ': ' + p.title + ', ' + p.place + '. Full frame.');
+  $('#lb-series').textContent = s.name + ' · Plate ' + pad(activePlate + 1) + ' / ' + pad(s.plates.length);
+  const cap = $('#lb-caption');
+  cap.innerHTML = '';
+  const strong = document.createElement('strong');
+  strong.textContent = p.title;
+  cap.appendChild(strong);
+  cap.appendChild(document.createTextNode(p.place + ' · ' + p.time + ' · tide ' + p.tide));
+}
+
+$('#plate-expand').addEventListener('click', function () {
+  renderLightbox();
+  lightbox.showModal();
+  document.body.classList.add('is-locked');
+  $('#lb-close').focus();
+});
+
+lightbox.addEventListener('close', function () {
+  document.body.classList.remove('is-locked');
+});
+$('#lb-close').addEventListener('click', function () { lightbox.close(); });
+$('#lb-prev').addEventListener('click', function () { updatePlate(activePlate - 1); });
+$('#lb-next').addEventListener('click', function () { updatePlate(activePlate + 1); });
+lightbox.addEventListener('click', function (e) { if (e.target === lightbox) lightbox.close(); });
+lightbox.addEventListener('keydown', function (e) {
+  if (e.key === 'ArrowLeft') { e.preventDefault(); updatePlate(activePlate - 1); }
+  if (e.key === 'ArrowRight') { e.preventDefault(); updatePlate(activePlate + 1); }
+});
+
+/* initial viewer state */
+setSeries(0);
+
+/* Practice window */
+const practiceCanvas = $('#practice-canvas');
+if (practiceCanvas) {
+  renderPlate(practiceCanvas, SERIES[3], 7, { ar: 4 / 5, w: 760, shift: 9 });
+  practiceCanvas.setAttribute('aria-label', 'Monochrome view from the studio window: a pale estuary under rain, the horizon almost dissolved.');
+}
+
+/* ------------------------------------------------------------------
+   Mobile menu
+------------------------------------------------------------------- */
+const menu = $('#menu');
+const menuOpen = $('#menu-open');
+menuOpen.addEventListener('click', function () {
+  menu.showModal();
+  document.body.classList.add('is-locked');
+  menuOpen.setAttribute('aria-expanded', 'true');
+  $('#menu-close').focus();
+});
+$('#menu-close').addEventListener('click', function () { menu.close(); });
+menu.addEventListener('close', function () {
+  document.body.classList.remove('is-locked');
+  menuOpen.setAttribute('aria-expanded', 'false');
+});
+menu.addEventListener('click', function (e) { if (e.target === menu) menu.close(); });
+$$('.menu-links a', menu).forEach(function (a) { a.addEventListener('click', function () { menu.close(); }); });
+
+/* ------------------------------------------------------------------
+   Commission diary
+------------------------------------------------------------------- */
+const MONTHS = [
+  { y: 2026, m: 11 }, { y: 2027, m: 0 }, { y: 2027, m: 1 },
+  { y: 2027, m: 2 }, { y: 2027, m: 3 }, { y: 2027, m: 4 }
+];
+const BOOKED = new Set([
+  '2027-02-08', '2027-02-09', '2027-02-22',
+  '2027-03-02', '2027-03-03', '2027-03-16',
+  '2027-04-07', '2027-04-13', '2027-04-14',
+  '2027-05-11', '2027-05-12'
+]);
+let calMonth = 0;
+let selectedDate = null;
+const calGrid = $('#cal-grid');
+const calMonthLabel = $('#cal-month');
+const calPrev = $('#cal-prev');
+const calNext = $('#cal-next');
+const calSelected = $('#cal-selected');
+const selectedDateEl = $('#selected-date');
+const dateInput = $('#field-date');
+const calHint = $('.cal-hint');
+const defaultHint = calHint.textContent;
+
+function iso(y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); }
+function prettyDate(y, m, d) {
+  return new Date(Date.UTC(y, m, d)).toLocaleDateString('en-GB', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
+  }).replace(',', '');
+}
+
+function buildCalendar() {
+  const cfg = MONTHS[calMonth];
+  const y = cfg.y, m = cfg.m;
+  calMonthLabel.textContent = new Date(Date.UTC(y, m, 1)).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  calGrid.innerHTML = '';
+  const firstDow = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7;
+  const days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+
+  for (let i = 0; i < firstDow; i++) {
+    const spacer = document.createElement('span');
+    spacer.className = 'cal-day';
+    spacer.setAttribute('aria-hidden', 'true');
+    calGrid.appendChild(spacer);
+  }
+
+  let available = 0;
+  for (let d = 1; d <= days; d++) {
+    const dIso = iso(y, m, d);
+    const dow = new Date(Date.UTC(y, m, d)).getUTCDay();
+    const isFuture = y === 2027 && m >= 1 && m <= 4;
+    const isAvailable = isFuture && dow >= 1 && dow <= 4 && !BOOKED.has(dIso);
+    const label = prettyDate(y, m, d);
+
+    if (isAvailable) {
+      available++;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cal-day is-available';
+      b.textContent = String(d);
+      b.dataset.date = dIso;
+      b.setAttribute('aria-label', label + ' — available field day');
+      b.setAttribute('aria-pressed', selectedDate === dIso ? 'true' : 'false');
+      if (selectedDate === dIso) b.classList.add('is-selected');
+      b.addEventListener('click', function () { selectDate(dIso); });
+      calGrid.appendChild(b);
+    } else if (BOOKED.has(dIso)) {
+      const s = document.createElement('span');
+      s.className = 'cal-day is-booked';
+      s.textContent = String(d);
+      s.setAttribute('aria-label', label + ' — booked');
+      calGrid.appendChild(s);
+    } else {
+      const s = document.createElement('span');
+      s.className = 'cal-day is-closed';
+      s.textContent = String(d);
+      s.setAttribute('aria-label', label + ' — unavailable');
+      calGrid.appendChild(s);
+    }
+  }
+
+  calPrev.disabled = calMonth === 0;
+  calNext.disabled = calMonth === MONTHS.length - 1;
+
+  if (available === 0) {
+    calHint.textContent = 'Closed for printing and travel. Field days resume on 1 February 2027.';
+  } else {
+    calHint.textContent = available + (available === 1 ? ' field day' : ' field days') + ' available this month. ' + defaultHint;
+  }
+}
+
+function selectDate(dIso) {
+  selectedDate = dIso;
+  const parts = dIso.split('-').map(Number);
+  const label = prettyDate(parts[0], parts[1] - 1, parts[2]);
+  selectedDateEl.textContent = label;
+  calSelected.hidden = false;
+  dateInput.value = dIso;
+  clearError('date');
+  $$('.cal-day', calGrid).forEach(function (b) {
+    if (b.dataset.date === dIso) {
+      b.classList.add('is-selected');
+      b.setAttribute('aria-pressed', 'true');
+    } else {
+      b.classList.remove('is-selected');
+      if (b.dataset.date) b.setAttribute('aria-pressed', 'false');
+    }
+  });
+}
+
+calPrev.addEventListener('click', function () { if (calMonth > 0) { calMonth--; buildCalendar(); } });
+calNext.addEventListener('click', function () { if (calMonth < MONTHS.length - 1) { calMonth++; buildCalendar(); } });
+$('#cal-continue').addEventListener('click', function () {
+  $('#enquire').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+  setTimeout(function () { $('#name').focus({ preventScroll: true }); }, reduced() ? 40 : 520);
+});
+buildCalendar();
+
+/* ------------------------------------------------------------------
+   Enquiry form
+------------------------------------------------------------------- */
+const form = $('#enquiry-form');
+const success = $('#enquiry-success');
+const fields = {
+  name: $('#name'), email: $('#email'), type: $('#type'), date: $('#field-date'),
+  message: $('#message'), consent: $('#consent')
+};
+const fieldIds = { name: 'field-name', email: 'field-email', type: 'field-type', date: 'field-datefield', message: 'field-message', consent: 'field-consent' };
+let copyText = '';
+
+function setError(key, msg) {
+  const wrap = document.getElementById(fieldIds[key]);
+  if (wrap) wrap.classList.add('invalid');
+  const input = fields[key];
+  if (input) input.setAttribute('aria-invalid', 'true');
+  const err = document.getElementById(key + '-error');
+  if (err) err.textContent = msg;
+}
+function clearError(key) {
+  const wrap = document.getElementById(fieldIds[key]);
+  if (wrap) wrap.classList.remove('invalid');
+  const input = fields[key];
+  if (input) input.removeAttribute('aria-invalid');
+  const err = document.getElementById(key + '-error');
+  if (err) err.textContent = '';
+}
+Object.keys(fields).forEach(function (key) {
+  const el = fields[key];
+  if (!el) return;
+  el.addEventListener('input', function () { clearError(key); });
+  el.addEventListener('change', function () { clearError(key); });
+});
+
+fields.message.addEventListener('blur', function () {
+  if (fields.message.value.trim().length > 0 && fields.message.value.trim().length < 20) {
+    setError('message', 'A little more detail, please — at least twenty characters.');
+  }
+});
+
+function validate() {
+  let first = null;
+  function bad(key, msg) {
+    setError(key, msg);
+    if (!first) first = fields[key];
+  }
+  if (fields.name.value.trim().length < 2) bad('name', 'Please enter your name.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(fields.email.value.trim())) bad('email', 'Please enter a valid email address.');
+  if (!fields.type.value) bad('type', 'Please choose an enquiry type.');
+  if (fields.date.value) {
+    if (fields.date.value < '2027-02-01' || fields.date.value > '2027-05-31') bad('date', 'Field days run February to May 2027.');
+  }
+  if (fields.message.value.trim().length < 20) bad('message', 'At least twenty characters, please — a sentence is enough.');
+  if (!fields.consent.checked) {
+    const wrap = document.getElementById(fieldIds.consent);
+    if (wrap) wrap.classList.add('invalid');
+    fields.consent.setAttribute('aria-invalid', 'true');
+    document.getElementById('consent-error').textContent = 'Please confirm that Nell may reply to you.';
+    if (!first) first = fields.consent;
+  }
+  return first;
+}
+
+function compose() {
+  const name = fields.name.value.trim();
+  const email = fields.email.value.trim();
+  const type = fields.type.value;
+  const date = fields.date.value;
+  const datePretty = date ? new Date(date + 'T00:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).replace(',', '') : '';
+  const message = fields.message.value.trim();
+  const subject = 'Tidebound enquiry — ' + name;
+  const lines = [
+    'Hello Nell,',
+    '',
+    message,
+    '',
+    '—',
+    'Name: ' + name,
+    'Email: ' + email,
+    'Enquiry: ' + type
+  ];
+  if (datePretty) lines.push('Preferred field day: ' + datePretty);
+  lines.push('', 'Sent from tidebound.photo');
+  const body = lines.join('\n');
+  copyText = 'To: studio@tidebound.photo\nSubject: ' + subject + '\n\n' + body;
+  return { name: name, email: email, type: type, date: datePretty, message: message, subject: subject, body: body };
+}
+
+form.addEventListener('submit', function (e) {
+  e.preventDefault();
+  Object.keys(fields).forEach(clearError);
+  const firstBad = validate();
+  if (firstBad) {
+    firstBad.focus();
+    return;
+  }
+  const data = compose();
+  const summary = $('#success-summary');
+  summary.innerHTML = '';
+  [
+    ['Name', data.name], ['Email', data.email], ['Enquiry', data.type],
+    ['Field day', data.date || 'To be agreed'], ['Note', data.message]
+  ].forEach(function (pair) {
+    const dt = document.createElement('dt'); dt.textContent = pair[0];
+    const dd = document.createElement('dd'); dd.textContent = pair[1];
+    summary.appendChild(dt); summary.appendChild(dd);
+  });
+  $('#mailto-link').href = 'mailto:studio@tidebound.photo?subject=' + encodeURIComponent(data.subject) + '&body=' + encodeURIComponent(data.body);
+  form.hidden = true;
+  success.hidden = false;
+  $('#copy-status').textContent = '';
+  if (fallbackText) fallbackText.hidden = true;
+  success.focus();
+});
+
+$('#edit-btn').addEventListener('click', function () {
+  success.hidden = true;
+  form.hidden = false;
+  $('#copy-status').textContent = '';
+  fields.name.focus();
+});
+
+let fallbackText = null;
+
+function showCopyFallback(status) {
+  if (!fallbackText) {
+    fallbackText = document.createElement('textarea');
+    fallbackText.className = 'copy-fallback';
+    fallbackText.readOnly = true;
+    fallbackText.setAttribute('aria-label', 'Enquiry text to copy');
+    success.appendChild(fallbackText);
+  }
+  fallbackText.value = copyText;
+  fallbackText.hidden = false;
+  fallbackText.focus();
+  fallbackText.select();
+  status.textContent = 'Copying is blocked here. The details are selected below — press Ctrl/Cmd + C.';
+}
+
+$('#copy-btn').addEventListener('click', function () {
+  const status = $('#copy-status');
+  function done() {
+    if (fallbackText) fallbackText.hidden = true;
+    status.textContent = 'Copied. Paste it into your email app.';
+  }
+  function failed() { showCopyFallback(status); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(copyText).then(done).catch(function () { legacyCopy(done, failed); });
+  } else {
+    legacyCopy(done, failed);
+  }
+});
+
+function legacyCopy(done, failed) {
+  const ta = document.createElement('textarea');
+  ta.value = copyText;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.left = '-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+  document.body.removeChild(ta);
+  if (ok) done(); else failed();
+}
+
+/* Edition enquiries */
+$$('[data-print]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    fields.type.value = 'Print edition';
+    clearError('type');
+    const name = btn.getAttribute('data-print');
+    const line = 'I’m interested in the print “' + name + '”. Please could you tell me more about availability and shipping?';
+    if (!fields.message.value.trim() || fields.message.dataset.preset === 'true') {
+      fields.message.value = line;
+      fields.message.dataset.preset = 'true';
+    }
+    $('#enquire').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+    setTimeout(function () { fields.name.focus({ preventScroll: true }); }, reduced() ? 40 : 540);
+  });
+});
+
+/* ------------------------------------------------------------------
+   Reveal on scroll
+------------------------------------------------------------------- */
+const revealEls = $$('.reveal');
+function showAll() { revealEls.forEach(function (el) { el.classList.add('is-in'); }); }
+if (!('IntersectionObserver' in window) || reduced()) {
+  showAll();
+} else {
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -7% 0px' });
+  revealEls.forEach(function (el) { io.observe(el); });
+  motionQuery.addEventListener('change', function (e) { if (e.matches) showAll(); });
+}
+
+})();
+</script>
+</body>
+</html>
