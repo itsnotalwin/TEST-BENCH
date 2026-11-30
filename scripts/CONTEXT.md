@@ -8,3 +8,5 @@ Ingest validates metadata and safely extracts ZIPs; builds the catalog from prom
 Browser regression also explicitly tests one model submitted via two harnesses and ensures filters, coverage, and rankings never conflate the two identities. The refresh-previews workflow dispatch input must be a valid GitHub Actions expression (no leading escape character).
 
 The ZIP importer safely normalizes Windows `\\` separators to `/` after validating the complete normalized member list; traversal, absolute paths, symlinks, encrypted entries and duplicate normalized paths remain rejected. `test_windows_zip_separators` covers successful recovery and malicious path/collision cases. Never relax these checks.
+
+The Gemini harness `gemini-chat` is an organizer-confirmed legacy alias for Neon's `gemini-web`. The importer canonicalizes run names and stored meta.json, and legacy scores filenames are accepted for the canonical run; all other harnesses stay distinct. Regression test: `test_canonical_gemini_harness`.

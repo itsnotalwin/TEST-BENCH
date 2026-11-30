@@ -47,3 +47,6 @@ Model and harness remain separate fields supplied by each ZIP's meta.json; never
 Harness-regression coverage includes a synthetic **same model on two different harnesses** test. Browser CI verifies both projects stay separately visible in Runs and Leaderboard, and both cells appear in the model × harness matrix. The manual screenshot recapture workflow input uses the proper GitHub Actions boolean expression.
 
 Windows-created archives whose members contain literal `\\` path separators are safely normalized by the importer; neither path traversal nor colliding normalized paths is accepted. The initial rejected Beam, Nemotron Super VL and Particle archives were re-queued for automated recovery on 2026-11-30; existing GPT-5.6 Sol run is a duplicate and must not be overwritten or silently version-bumped.
+
+## Gemini harness canonicalization (2026-12-01)
+Use **`gemini-web`**, the harness of Gemini 4 Neon, for Gemini submissions. The historical `gemini-chat` label is an accepted alias that the importer normalizes to `gemini-web`; it is not a second independent environment. Hydrogen Thinking has been migrated without changing the project's HTML or screenshots. Existing draft ratings and bookmarks are carried to the new run identity in the dashboard. Legacy score exports are accepted. Other harnesses remain independent.

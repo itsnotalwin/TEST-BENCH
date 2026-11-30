@@ -24,6 +24,14 @@ if(labOnly)document.body.classList.add('lab-only');
 const key='test-bench:ratings:v2';
 let local={};try{local=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
 
+const canonicalGeminiRun=id=>typeof id==='string'?id.replace('__gemini-chat__','__gemini-web__'):id;
+selected=canonicalGeminiRun(selected);compareA=canonicalGeminiRun(compareA);compareB=canonicalGeminiRun(compareB);
+for(const original of Object.keys(local)){const normalized=canonicalGeminiRun(original);if(normalized!==original)local[normalized]={...local[original],...(local[normalized]||{})}}
+try{localStorage.setItem(key,JSON.stringify(local))}catch{}
+for(const original of Object.keys(favorites)){const normalized=canonicalGeminiRun(original);if(normalized!==original)favorites[normalized]??=favorites[original]}
+try{localStorage.setItem('test-bench:saved:v1',JSON.stringify(favorites))}catch{}
+
+
 const categories={monochrome:'Monochrome',website:'Websites',css:'CSS',game2d:'2D games',game3d:'3D games',scene3d:'3D scenes',app:'Applications',dataviz:'Data visualisation',saas:'SaaS',audio:'Audio',simulation:'Simulation',code:'Code'};
 const catName=c=>categories[c]||c;
 const getRun=id=>runs.find(r=>r.run===id);

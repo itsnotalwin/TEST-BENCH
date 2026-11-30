@@ -92,6 +92,37 @@ class Intake(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     ingest_zip(bad, runs, {pid})
             self.assertFalse((root / "escape.txt").exists())
+    def test_canonical_gemini_harness(self):
+        """Gemini aliases share a harness but not model identities or scores."""
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            runs = root / "runs"
+            runs.mkdir()
+            pid = "001-monochrome-photography-portfolio"
+            meta = {"schema_version":1,"model":"hydrogen-thinking","harness":"gemini-chat",
+                    "date":"2026-11-30","version":1,"entry":"index.html","prompt":pid}
+            archive = root / "old-label.zip"
+            with zipfile.ZipFile(archive, "w") as z:
+                z.writestr("index.html", "<!doctype html><title>Hydrogen</title>")
+                z.writestr("meta.json", json.dumps(meta))
+            ingest_zip(archive, runs, {pid})
+            canonical = "hydrogen-thinking__gemini-web__2026-11-30"
+            project = runs / canonical / pid
+            self.assertTrue((project / "index.html").is_file())
+            self.assertEqual(json.loads((project / "meta.json").read_text())["harness"], "gemini-web")
+            self.assertEqual(build_index(runs,{pid})[0]["harness"], "gemini-web")
+            meta["harness"] = "gemini-web"
+            duplicate = root / "duplicate.zip"
+            with zipfile.ZipFile(duplicate, "w") as z:
+                z.writestr("index.html", "<!doctype html><title>Duplicate</title>")
+                z.writestr("meta.json", json.dumps(meta))
+            with self.assertRaises(ValueError):
+                ingest_zip(duplicate, runs, {pid})
+            legacy_scores = root / "hydrogen-thinking__gemini-chat__2026-11-30.scores.json"
+            write(legacy_scores, {"scores": {pid: {"subs":[2,2,2,2,2]}}})
+            ingest_scores(legacy_scores, runs, {pid})
+            self.assertEqual(build_index(runs,{pid})[0]["legacy_scored"], 1)
+
     def test_traversal(self):
         with tempfile.TemporaryDirectory() as t:
             root=Path(t)

@@ -16,6 +16,11 @@ RUN_RE = re.compile(r"^[a-z0-9][a-z0-9.-]{0,99}__[a-z0-9][a-z0-9.-]{0,99}__\d{4}
 PID_RE = re.compile(r"^\d{3}-[a-z0-9]+(?:-[a-z0-9]+)*$")
 SLUG = re.compile(r"^[a-z0-9][a-z0-9.-]{0,99}$")
 SKIP = {"__MACOSX", ".DS_Store"}
+
+# Explicit organizer alias: gemini-chat is the same harness as gemini-web.
+def canonical_harness(value):
+    return "gemini-web" if value == "gemini-chat" else value
+
 RUBRIC_IDS = tuple(a['id'] for a in json.loads((Path(__file__).resolve().parents[1] / 'data/rubric.json').read_text(encoding='utf-8'))['axes'])
 
 
@@ -93,6 +98,7 @@ def metadata(source, ids):
         raise ValueError("index.html must be at project root")
     if "scores" in m or (source / "scores.json").exists():
         raise ValueError("scores are organizer-owned")
+    harness = canonical_harness(harness)
     name = f"{model}__{harness}__{date}" + (f"__r{version}" if version > 1 else "")
     return name, pid, {"run": name, "model": model, "harness": harness, "date": date, "rep": version}
 
@@ -113,6 +119,11 @@ def ingest_zip(path, runs, ids):
             raise ValueError("output already exists; choose a new version for a rerun")
         run.mkdir(exist_ok=True)
         shutil.copytree(source, dest, ignore=shutil.ignore_patterns(*SKIP))
+        # Canonicalize metadata only; project code and assets remain byte-identical.
+        saved_meta = read(dest / "meta.json")
+        if saved_meta["harness"] != info["harness"]:
+            saved_meta["harness"] = info["harness"]
+            write(dest / "meta.json", saved_meta)
         if not (run / "run.json").exists():
             write(run / "run.json", info)
 
@@ -148,7 +159,10 @@ def build_title(path):
 
 def ingest_scores(path, runs, ids):
     name = path.name[:-len(".scores.json")]
-    if not RUN_RE.fullmatch(name) or not (runs / name / "run.json").is_file():
+    if not RUN_RE.fullmatch(name):
+        raise ValueError("unknown run for score file")
+    name = name.replace("__gemini-chat__", "__gemini-web__")
+    if not (runs / name / "run.json").is_file():
         raise ValueError("unknown run for score file")
     run = runs / name
     data = read(path)
