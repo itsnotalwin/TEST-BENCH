@@ -1,0 +1,1896 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SUMI — Architecture Studio · Copenhagen</title>
+<meta name="description" content="SUMI is an architecture studio in Copenhagen working with space, light, material and restraint. Houses, halls and rooms that keep quiet.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='black'/><rect x='5' y='5' width='6' height='6' fill='white'/></svg>">
+<script>
+(function(){try{if(localStorage.getItem('sumi-theme')==='night')document.documentElement.classList.add('night');}catch(e){}document.documentElement.classList.add('js');})();
+</script>
+<style>
+:root{
+  --bg:#fafafa;
+  --bg-2:#f0f0f0;
+  --ink:#111111;
+  --ink-2:#3d3d3d;
+  --ink-3:#6b6b6b;
+  --hair:#d4d4d4;
+  --hair-2:#e6e6e6;
+  --shadow:#c9c9c9;
+  --font-sans:"Helvetica Neue",Helvetica,"Segoe UI",Arial,sans-serif;
+  --font-mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --font-serif:Georgia,"Times New Roman",Times,serif;
+  --pad:clamp(20px,4vw,64px);
+}
+html.night{
+  --bg:#0e0e0e;
+  --bg-2:#161616;
+  --ink:#f2f2f2;
+  --ink-2:#cfcfcf;
+  --ink-3:#a6a6a6;
+  --hair:#2c2c2c;
+  --hair-2:#212121;
+  --shadow:#313131;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font-sans);
+  font-size:16px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+::selection{background:var(--ink);color:var(--bg)}
+img,svg,canvas{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+button{font:inherit}
+
+/* ---------- utilities ---------- */
+.wrap{max-width:1440px;margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
+.visually-hidden{
+  position:absolute;width:1px;height:1px;margin:-1px;padding:0;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;
+}
+.skip{
+  position:fixed;top:8px;left:8px;z-index:200;
+  background:var(--ink);color:var(--bg);
+  font:600 12px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;
+  padding:12px 16px;text-decoration:none;transform:translateY(-200%);transition:transform .2s;
+}
+.skip:focus{transform:none}
+
+/* monospace micro-label */
+.micro{
+  font-family:var(--font-mono);
+  font-size:10px;font-weight:600;
+  letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink-3);
+}
+
+/* ---------- header ---------- */
+.site-header{
+  position:sticky;top:0;z-index:60;
+  background:var(--bg);
+  border-bottom:1px solid var(--hair);
+}
+.header-inner{
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+  max-width:1440px;margin:0 auto;
+  padding:0 var(--pad);min-height:64px;
+}
+.wordmark{
+  display:flex;align-items:baseline;gap:10px;
+  text-decoration:none;color:var(--ink);
+}
+.wordmark .mark-sq{width:10px;height:10px;background:var(--ink);align-self:center;flex:none}
+.wordmark .mark-name{font-size:17px;font-weight:700;letter-spacing:.34em}
+.wordmark .mark-sub{font-family:var(--font-mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3)}
+.nav{display:flex;align-items:center;gap:26px}
+.nav a{
+  font-family:var(--font-mono);font-size:11px;font-weight:600;
+  letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink-2);text-decoration:none;
+  padding:6px 0;position:relative;white-space:nowrap;
+}
+.nav a::after{
+  content:"";position:absolute;left:0;bottom:0;height:1px;width:0;
+  background:var(--ink);transition:width .25s ease;
+}
+.nav a:hover,.nav a:focus-visible{color:var(--ink)}
+.nav a:hover::after,.nav a[aria-current]::after{width:100%}
+.theme-toggle{
+  display:inline-flex;align-items:center;gap:8px;
+  background:transparent;border:1px solid var(--hair);color:var(--ink-2);
+  font-family:var(--font-mono);font-size:10px;font-weight:600;
+  letter-spacing:.16em;text-transform:uppercase;
+  padding:8px 12px;cursor:pointer;transition:border-color .2s,color .2s;
+}
+.theme-toggle:hover{border-color:var(--ink);color:var(--ink)}
+.theme-toggle svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.5}
+
+/* ---------- hero ---------- */
+.hero{border-bottom:1px solid var(--hair)}
+.hero-grid{
+  display:grid;grid-template-columns:5fr 7fr;
+  grid-template-columns:minmax(0,5fr) minmax(0,7fr);
+  gap:clamp(28px,4vw,72px);
+  align-items:center;
+  padding-top:clamp(48px,8vh,110px);
+  padding-bottom:clamp(48px,8vh,110px);
+}
+.kicker{
+  display:flex;align-items:center;gap:12px;
+  font-family:var(--font-mono);font-size:11px;font-weight:600;
+  letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3);
+  margin:0 0 32px;
+}
+.kicker::before{content:"";width:9px;height:9px;background:var(--ink);flex:none}
+.display{
+  margin:0 0 36px;
+  font-weight:200;
+  font-size:clamp(52px,7.6vw,122px);
+  line-height:.98;letter-spacing:-.025em;
+}
+.display span{display:block}
+.display .l3{margin-left:.55em}
+.display .amp{font-family:var(--font-serif);font-style:italic;font-weight:400;letter-spacing:0}
+.lede{
+  margin:0;max-width:44ch;
+  font-size:clamp(16px,1.4vw,19px);line-height:1.65;color:var(--ink-2);
+}
+.lede::after{
+  content:"";display:block;width:64px;height:1px;background:var(--ink);
+  margin-top:32px;
+}
+
+/* ---------- sheet component ---------- */
+.sheet{border:1px solid var(--hair);background:var(--bg)}
+.sheet-head{
+  display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:10px 14px;border-bottom:1px solid var(--hair);
+  font-family:var(--font-mono);font-size:10px;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);
+}
+.sheet-body{padding:clamp(12px,1.6vw,24px)}
+.sheet-foot{
+  padding:10px 14px;border-top:1px solid var(--hair);
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;
+  color:var(--ink-3);
+}
+
+/* shadow study */
+.study-body{padding:0}
+#heroStudy{width:100%;aspect-ratio:4/3;height:auto;min-width:0;max-width:100%;touch-action:pan-y;cursor:ew-resize}
+.study-controls{
+  display:flex;align-items:center;gap:16px;
+  padding:12px 14px;border-top:1px solid var(--hair);
+}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;
+  flex:1;min-width:0;height:24px;
+  background:transparent;cursor:ew-resize;
+}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--hair)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:14px;height:14px;margin-top:-6.5px;
+  background:var(--ink);border:none;border-radius:0;
+}
+input[type=range]::-moz-range-track{height:1px;background:var(--hair)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--ink);border:none;border-radius:0}
+.readout{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;
+  color:var(--ink-2);white-space:nowrap;min-width:15ch;text-align:right;
+}
+.btn{
+  font-family:var(--font-mono);font-size:11px;font-weight:600;
+  letter-spacing:.16em;text-transform:uppercase;
+  padding:10px 16px;border:1px solid var(--ink);border-radius:0;
+  background:transparent;color:var(--ink);cursor:pointer;
+  transition:background .18s ease,color .18s ease;
+}
+.btn:hover,.btn:focus-visible{background:var(--ink);color:var(--bg)}
+.btn-small{padding:7px 12px;font-size:10px}
+.noscript-note{
+  margin:0;padding:18px 14px;
+  font-family:var(--font-mono);font-size:11px;color:var(--ink-3);
+}
+
+/* ---------- sections ---------- */
+.section{border-top:1px solid var(--hair);padding:clamp(72px,11vh,150px) 0}
+.section-head{
+  display:flex;justify-content:space-between;align-items:baseline;gap:20px;
+  margin-bottom:clamp(44px,7vh,84px);
+}
+.section-head .no{font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:.22em;color:var(--ink-3)}
+.section-title{
+  margin:6px 0 0;
+  font-weight:200;font-size:clamp(34px,4.4vw,62px);
+  letter-spacing:-.02em;line-height:1.05;
+}
+.section-code{font-family:var(--font-mono);font-size:10px;letter-spacing:.2em;color:var(--ink-3);white-space:nowrap}
+
+/* philosophy */
+.manifesto{
+  margin:0 0 clamp(48px,7vh,84px);
+  max-width:62ch;
+  font-size:clamp(19px,2vw,26px);line-height:1.5;font-weight:300;
+  color:var(--ink);
+}
+.pull{
+  margin:0 0 clamp(56px,8vh,96px);
+  padding-left:28px;border-left:2px solid var(--ink);
+  font-family:var(--font-serif);font-style:italic;
+  font-size:clamp(19px,2.2vw,27px);line-height:1.45;color:var(--ink-2);
+  max-width:44ch;
+}
+.principles{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:clamp(24px,3vw,48px);
+}
+.principle{border-top:2px solid var(--ink);padding-top:20px}
+.principle .p-no{font-family:var(--font-mono);font-size:10px;letter-spacing:.2em;color:var(--ink-3)}
+.principle h3{
+  margin:10px 0 12px;
+  font-size:17px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;
+}
+.principle p{margin:0;font-size:14px;line-height:1.7;color:var(--ink-2)}
+
+/* ---------- work ---------- */
+.work-intro{
+  margin:0 0 clamp(40px,6vh,72px);max-width:56ch;
+  font-size:clamp(16px,1.5vw,19px);color:var(--ink-2);
+}
+.project{
+  display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);
+  gap:clamp(28px,4vw,80px);align-items:center;
+  padding:clamp(44px,7vh,92px) 0;
+  border-top:1px solid var(--hair);
+}
+.project>*,.contact-grid>*{min-width:0}
+.project.flip .project-drawing{order:2}
+.project-drawing .dwg{width:100%;height:auto}
+.project-text .p-index{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.22em;color:var(--ink-3);
+}
+.project-text h3{
+  margin:10px 0 22px;
+  font-weight:200;font-size:clamp(28px,3vw,42px);
+  letter-spacing:-.015em;line-height:1.08;
+}
+.meta{margin:0 0 24px;border-top:1px solid var(--hair)}
+.meta-row{
+  display:flex;justify-content:space-between;gap:16px;
+  padding:9px 0;border-bottom:1px solid var(--hair);
+}
+.meta-row dt{
+  font-family:var(--font-mono);font-size:10px;font-weight:600;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);
+  padding-top:2px;flex:none;
+}
+.meta-row dd{margin:0;font-size:13.5px;color:var(--ink);text-align:right}
+.project-text p{margin:0 0 20px;font-size:15px;line-height:1.7;color:var(--ink-2);max-width:52ch}
+.arrow-link{
+  display:inline-flex;align-items:baseline;gap:10px;
+  font-family:var(--font-mono);font-size:11px;font-weight:600;
+  letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink);text-decoration:none;
+  border:0;background:none;padding:0 0 4px;cursor:pointer;
+  border-bottom:1px solid var(--ink);
+}
+.arrow-link .arr{transition:transform .2s ease;display:inline-block}
+.arrow-link:hover .arr,.arrow-link:focus-visible .arr{transform:translateX(6px)}
+
+/* svg drawing shared */
+.dwg text{font-family:var(--font-mono);letter-spacing:.1em}
+.dwg .lbl{font-size:9px;font-weight:600;fill:var(--ink-3);text-transform:uppercase}
+.dwg .lbl-c{fill:var(--ink-2)}
+.dwg .poche{fill:var(--ink)}
+.dwg .low-wall{fill:var(--ink-3)}
+.dwg .ln{stroke:var(--ink);stroke-width:1.5;fill:none}
+.dwg .thin{stroke:var(--ink-3);stroke-width:.9;fill:none}
+.dwg .hair{stroke:var(--hair);stroke-width:.9;fill:none}
+.dwg .dash{stroke-dasharray:5 5}
+.dwg .glass{stroke:var(--ink-3);stroke-width:.8;fill:none}
+.pat-line{stroke:var(--ink-3);stroke-width:1;fill:none}
+.dwg .shadowfill{fill:var(--shadow)}
+
+/* ---------- method ---------- */
+.method-row{
+  display:grid;grid-template-columns:90px 230px 1fr 72px;
+  gap:clamp(16px,2.5vw,40px);align-items:start;
+  padding:34px 0;border-top:1px solid var(--hair);
+}
+.method-row:last-of-type{border-bottom:1px solid var(--hair)}
+.step-no{
+  font-weight:200;font-size:clamp(34px,3.4vw,48px);
+  letter-spacing:-.02em;color:var(--ink-3);line-height:1;
+}
+.method-row h3{
+  margin:6px 0 0;
+  font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+}
+.method-row p{margin:4px 0 0;font-size:14px;line-height:1.7;color:var(--ink-2);max-width:64ch}
+.method-row .diag{justify-self:end}
+.method-row .diag svg{width:64px;height:64px}
+
+/* ---------- people ---------- */
+.people-note{
+  margin:0 0 clamp(40px,6vh,64px);max-width:56ch;
+  font-size:clamp(16px,1.5vw,19px);color:var(--ink-2);
+}
+.people-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:1px;background:var(--hair);border:1px solid var(--hair);
+}
+.person{background:var(--bg);padding:26px 24px 30px}
+.person .monogram{
+  font-size:54px;font-weight:200;letter-spacing:-.02em;line-height:1;
+  margin-bottom:18px;
+}
+.person h3{margin:0 0 4px;font-size:16px;font-weight:600;letter-spacing:.02em}
+.person .role{
+  font-family:var(--font-mono);font-size:9.5px;font-weight:600;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);
+  margin:0 0 16px;
+}
+.person p{margin:0;font-size:13px;line-height:1.65;color:var(--ink-2)}
+
+/* ---------- contact ---------- */
+.contact-grid{
+  display:grid;grid-template-columns:7fr 5fr;
+  gap:clamp(32px,5vw,90px);align-items:start;
+}
+.contact-grid h3{
+  margin:0 0 28px;font-weight:200;
+  font-size:clamp(30px,3.6vw,52px);letter-spacing:-.02em;line-height:1.1;
+}
+.contact-mail{
+  font-family:var(--font-mono);font-size:clamp(17px,2vw,24px);
+  letter-spacing:.04em;color:var(--ink);text-decoration:none;
+  border-bottom:1px solid var(--ink);padding-bottom:4px;
+  word-break:break-all;
+}
+.contact-mail:hover,.contact-mail:focus-visible{background:var(--ink);color:var(--bg)}
+.contact-note{margin:32px 0 0;font-size:14px;color:var(--ink-2);max-width:46ch}
+.contact-facts{border-top:1px solid var(--hair)}
+.fact-row{padding:14px 0;border-bottom:1px solid var(--hair)}
+.fact-row .k{
+  font-family:var(--font-mono);font-size:10px;font-weight:600;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);
+  margin:0 0 6px;
+}
+.fact-row .v{margin:0;font-size:14.5px;color:var(--ink);line-height:1.55}
+
+/* ---------- footer ---------- */
+.site-footer{border-top:1px solid var(--hair)}
+.titleblock{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));
+  gap:1px;background:var(--hair);
+}
+.tb-cell{background:var(--bg);padding:16px 18px}
+.tb-cell .k{
+  font-family:var(--font-mono);font-size:9px;font-weight:600;
+  letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3);margin:0 0 7px;
+}
+.tb-cell .v{margin:0;font-size:12.5px;color:var(--ink);line-height:1.5}
+.footer-end{
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:20px 0 28px;
+}
+
+/* ---------- overlay ---------- */
+.overlay{
+  position:fixed;inset:0;z-index:100;
+  background:var(--bg);overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.overlay[hidden]{display:none}
+.overlay-head{
+  position:sticky;top:0;z-index:2;
+  background:var(--bg);border-bottom:1px solid var(--hair);
+}
+.overlay-head-inner{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  max-width:1440px;margin:0 auto;padding:0 var(--pad);min-height:64px;
+}
+.overlay-code{font-family:var(--font-mono);font-size:10px;letter-spacing:.2em;color:var(--ink-3);text-transform:uppercase}
+.overlay-inner{
+  max-width:1160px;margin:0 auto;
+  padding:clamp(36px,6vh,80px) var(--pad) 120px;
+}
+.overlay-inner h2{
+  margin:0 0 8px;font-weight:200;
+  font-size:clamp(36px,5vw,72px);letter-spacing:-.02em;line-height:1.02;
+}
+.overlay-inner .ov-index{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.22em;
+  color:var(--ink-3);margin:0 0 26px;display:block;
+}
+.ov-meta{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1px;background:var(--hair);border:1px solid var(--hair);
+  margin:0 0 clamp(36px,5vh,60px);
+}
+.ov-meta .meta-cell{background:var(--bg);padding:12px 14px}
+.ov-meta .k{
+  font-family:var(--font-mono);font-size:9px;font-weight:600;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 5px;
+}
+.ov-meta .v{margin:0;font-size:13px;color:var(--ink)}
+.ov-body p{margin:0 0 22px;font-size:16px;line-height:1.75;color:var(--ink-2);max-width:68ch}
+.ov-drawing{margin:clamp(36px,5vh,60px) 0}
+.ov-strip{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:clamp(12px,1.6vw,24px);
+  margin:clamp(36px,5vh,60px) 0;
+}
+.shadow-cell canvas{width:100%;aspect-ratio:5/3;height:auto;min-width:0;max-width:100%}
+
+/* ---------- reveal ---------- */
+.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.js .reveal.in{opacity:1;transform:none}
+
+/* ---------- responsive ---------- */
+@media (max-width:1080px){
+  .principles{grid-template-columns:repeat(2,1fr)}
+  .method-row{grid-template-columns:64px 190px 1fr 64px}
+}
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:minmax(0,1fr)}
+  .project,.project.flip{grid-template-columns:minmax(0,1fr)}
+  .project.flip .project-drawing{order:0}
+  .contact-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+  .header-inner{flex-wrap:wrap;padding-top:14px;row-gap:0}
+  .nav{order:3;width:100%;overflow-x:auto;padding:12px 0 14px;gap:16px;-webkit-overflow-scrolling:touch}
+  .nav a{font-size:10px;letter-spacing:.12em}
+  .theme-toggle{margin-left:auto}
+  .principles{grid-template-columns:1fr}
+  .method-row{grid-template-columns:1fr;gap:10px}
+  .method-row .diag{display:none}
+  .ov-strip{grid-template-columns:1fr}
+  .ov-meta{grid-template-columns:repeat(2,1fr)}
+  .section-head{flex-wrap:wrap}
+}
+
+/* ---------- reduced motion ---------- */
+@media (max-width:480px){
+  .ov-meta{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .js .reveal{opacity:1;transform:none;transition:none}
+  .nav a::after{transition:none}
+  #playCycle{display:none}
+  .arrow-link .arr{transition:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- shared hatch patterns -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="p-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" class="pat-line"/>
+    </pattern>
+    <pattern id="p-water" width="16" height="9" patternUnits="userSpaceOnUse">
+      <path d="M0 4.5 q4 -4 8 0 t8 0" class="pat-line"/>
+    </pattern>
+  </defs>
+</svg>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="wordmark" href="#top" aria-label="SUMI — back to top">
+      <span class="mark-sq" aria-hidden="true"></span>
+      <span class="mark-name">SUMI</span>
+      <span class="mark-sub">Arkitektstudio</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#philosophy">Philosophy</a>
+      <a href="#work">Work</a>
+      <a href="#method">Method</a>
+      <a href="#people">People</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 0v2.4M8 13.6V16M0 8h2.4M13.6 8H16M2.3 2.3l1.7 1.7M12 12l1.7 1.7M13.7 2.3L12 4M4 12l-1.7 1.7"/></svg>
+      <span class="toggle-label">Night</span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="kicker">SUMI · Arkitektstudio · København · Est. 2011</p>
+      <h1 class="display" id="hero-title">
+        <span>Space,</span>
+        <span>light <em class="amp">&amp;</em></span>
+        <span class="l3">restraint.</span>
+      </h1>
+      <p class="lede">
+        SUMI is an architecture studio in Copenhagen. We design houses, halls
+        and rooms that keep quiet — buildings measured by the light they hold,
+        not the noise they make.
+      </p>
+    </div>
+
+    <figure class="sheet study-sheet" style="margin:0">
+      <div class="sheet-head">
+        <span>Shadow study — Threshold House</span>
+        <span>56.04°N · Midsummer</span>
+      </div>
+      <div class="sheet-body study-body">
+        <canvas id="heroStudy" role="img" aria-label="Shadow study of Threshold House"></canvas>
+        <noscript>
+          <p class="noscript-note">This study needs JavaScript. The printed sheets below tell the same story in ink.</p>
+        </noscript>
+      </div>
+      <div class="study-controls">
+        <label class="visually-hidden" for="timeRange">Time of day</label>
+        <input type="range" id="timeRange" min="4.5" max="21" step="0.25" value="17.25">
+        <span id="timeReadout" class="readout" aria-live="polite">17:15</span>
+        <button id="playCycle" class="btn btn-small" type="button" aria-pressed="false">Cycle day</button>
+      </div>
+      <figcaption class="sheet-foot">
+        Drag the sun across a midsummer day at 56°N. The house turns its long
+        face south; the court cuts the evening light. Drawn live, in code.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= 01 PHILOSOPHY ================= -->
+<section class="section" id="philosophy" aria-labelledby="philosophy-title">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <span class="no">01 — Philosophy</span>
+        <h2 class="section-title" id="philosophy-title">The room comes first.</h2>
+      </div>
+      <span class="section-code">S-01</span>
+    </div>
+
+    <p class="manifesto reveal">
+      A building should be finished before the first wall is drawn — finished
+      in the mind, in section, in light. What remains afterwards is only
+      construction. We work from silence toward form: first the void, then the
+      volume, then — only if it is earned — the detail.
+    </p>
+
+    <blockquote class="pull reveal">
+      “Space is not what remains when the walls are built.
+      Space is what the walls are built for.”
+    </blockquote>
+
+    <div class="principles">
+      <article class="principle reveal">
+        <span class="p-no">P—1</span>
+        <h3>Space</h3>
+        <p>
+          Begin with the void. We draw the room before the building: the place
+          you will stand when it rains, the seat that gets the winter sun.
+          Plans are agreements about emptiness; walls come later, and they come
+          thin.
+        </p>
+      </article>
+      <article class="principle reveal">
+        <span class="p-no">P—2</span>
+        <h3>Light</h3>
+        <p>
+          Every project begins with a shadow study. We model a full year of sun
+          on the site — solstice to solstice — and let the geometry of daylight
+          decide where the mass sits, where the openings fall, and what the
+          plan is allowed to be.
+        </p>
+      </article>
+      <article class="principle reveal">
+        <span class="p-no">P—3</span>
+        <h3>Material</h3>
+        <p>
+          Brick that is brick. Pine that will silver. Concrete placed in one
+          pour and left alone. We allow a short list of materials per building
+          and spend our care on the junctions — the places where two honest
+          materials meet.
+        </p>
+      </article>
+      <article class="principle reveal">
+        <span class="p-no">P—4</span>
+        <h3>Restraint</h3>
+        <p>
+          Every line on our drawings must defend itself. We remove until
+          removal would damage the architecture, then we stop. What survives is
+          load-bearing — structurally or emotionally. Nothing decorative
+          crosses this table twice.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 02 WORK ================= -->
+<section class="section" id="work" aria-labelledby="work-title">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <span class="no">02 — Selected work</span>
+        <h2 class="section-title" id="work-title">Drawn, not photographed.</h2>
+      </div>
+      <span class="section-code">S-02</span>
+    </div>
+
+    <p class="work-intro reveal">
+      We document our buildings the way we design them — in plan, section and
+      shadow. What follows are five projects, each shown as the drawing that
+      explains it best. Open a project for its full sheet set.
+    </p>
+
+    <!-- 01 Threshold House -->
+    <article class="project reveal" id="p-threshold" aria-labelledby="t-threshold">
+      <div class="project-drawing">
+        <figure class="sheet" style="margin:0">
+          <div class="sheet-head"><span>A-101 — Ground floor plan</span><span>1 : 100</span></div>
+          <div class="sheet-body">
+            <svg class="dwg" id="dwg-threshold" viewBox="0 0 640 480" role="img" aria-label="Ground floor plan of Threshold House showing a roofless court, a living hall and a quiet bedroom wing">
+              <!-- court garden wall (low) -->
+              <rect class="low-wall" x="100" y="100" width="90" height="4"/>
+              <rect class="low-wall" x="100" y="336" width="90" height="4"/>
+              <rect class="low-wall" x="100" y="100" width="4" height="240"/>
+              <!-- poché walls -->
+              <rect class="poche" x="190" y="100" width="55" height="9"/>
+              <rect class="poche" x="335" y="100" width="165" height="9"/>
+              <rect class="poche" x="190" y="331" width="40" height="9"/>
+              <rect class="poche" x="330" y="331" width="75" height="9"/>
+              <rect class="poche" x="470" y="331" width="30" height="9"/>
+              <rect class="poche" x="190" y="100" width="9" height="100"/>
+              <rect class="poche" x="190" y="240" width="9" height="100"/>
+              <rect class="poche" x="491" y="100" width="9" height="240"/>
+              <rect class="poche" x="379" y="100" width="9" height="30"/>
+              <rect class="poche" x="379" y="168" width="9" height="82"/>
+              <rect class="poche" x="379" y="250" width="9" height="40"/>
+              <rect class="poche" x="379" y="288" width="9" height="52"/>
+              <rect class="poche" x="388" y="224" width="103" height="9"/>
+              <rect class="poche" x="444" y="100" width="9" height="92"/>
+              <!-- glazing -->
+              <line class="glass" x1="245" y1="101.5" x2="335" y2="101.5"/>
+              <line class="glass" x1="245" y1="104.5" x2="335" y2="104.5"/>
+              <line class="glass" x1="245" y1="107.5" x2="335" y2="107.5"/>
+              <line class="glass" x1="230" y1="333" x2="330" y2="333"/>
+              <line class="glass" x1="230" y1="338" x2="330" y2="338"/>
+              <line class="glass" x1="405" y1="332.5" x2="470" y2="332.5"/>
+              <line class="glass" x1="405" y1="336" x2="470" y2="336"/>
+              <line class="glass" x1="405" y1="339.5" x2="470" y2="339.5"/>
+              <!-- doors -->
+              <line class="ln" x1="199" y1="200" x2="239" y2="200"/>
+              <path class="thin" d="M199,240 A40,40 0 0 0 239,200"/>
+              <line class="ln" x1="388" y1="130" x2="426" y2="130"/>
+              <path class="thin" d="M388,168 A38,38 0 0 0 426,130"/>
+              <line class="ln" x1="388" y1="250" x2="426" y2="250"/>
+              <path class="thin" d="M388,288 A38,38 0 0 0 426,250"/>
+              <line class="ln" x1="453" y1="192" x2="483" y2="192"/>
+              <path class="thin" d="M453,222 A30,30 0 0 0 483,192"/>
+              <!-- furniture -->
+              <rect class="thin" x="302" y="113" width="73" height="55" stroke-dasharray="4 4"/>
+              <rect class="ln" x="314" y="126" width="44" height="26"/>
+              <rect class="ln" x="212" y="112" width="74" height="26"/>
+              <line class="thin" x1="237" y1="112" x2="237" y2="138"/>
+              <line class="thin" x1="260" y1="112" x2="260" y2="138"/>
+              <rect class="ln" x="234" y="180" width="44" height="30"/>
+              <circle class="ln" cx="352" cy="286" r="16"/>
+              <rect class="ln" x="398" y="246" width="64" height="48"/>
+              <line class="thin" x1="398" y1="260" x2="462" y2="260"/>
+              <path class="poche" d="M398,294 L410,294 L398,282 Z"/>
+              <rect class="ln" x="468" y="238" width="20" height="96"/>
+              <rect class="ln" x="396" y="150" width="44" height="16"/>
+              <circle class="thin" cx="418" cy="178" r="5"/>
+              <rect class="ln" x="458" y="106" width="28" height="28"/>
+              <line class="thin" x1="458" y1="106" x2="486" y2="134"/>
+              <line class="thin" x1="486" y1="106" x2="458" y2="134"/>
+              <ellipse class="ln" cx="466" cy="170" rx="8" ry="11"/>
+              <rect class="thin" x="472" y="158" width="10" height="24"/>
+              <circle class="ln" cx="466" cy="204" r="7"/>
+              <!-- court tree + paving -->
+              <circle class="ln" cx="145" cy="150" r="20"/>
+              <circle class="thin" cx="145" cy="150" r="12" stroke-dasharray="3 3"/>
+              <circle class="poche" cx="145" cy="150" r="3"/>
+              <line class="hair" x1="104" y1="240" x2="186" y2="240"/>
+              <!-- labels -->
+              <text class="lbl" x="145" y="232" text-anchor="middle">Court</text>
+              <text class="lbl" x="268" y="235" text-anchor="middle">Living</text>
+              <text class="lbl" x="338" y="144" text-anchor="middle" font-size="8">Kitchen</text>
+              <text class="lbl" x="416" y="208" text-anchor="middle" font-size="8">Study</text>
+              <text class="lbl" x="472" y="165" text-anchor="middle" font-size="8" transform="rotate(-90 472 165)">Bath</text>
+              <text class="lbl" x="439" y="318" text-anchor="middle">Bed 01</text>
+              <!-- dimensions -->
+              <line class="thin" x1="100" y1="392" x2="190" y2="392"/>
+              <line class="thin" x1="190" y1="392" x2="379" y2="392"/>
+              <line class="thin" x1="379" y1="392" x2="500" y2="392"/>
+              <line class="thin" x1="96" y1="396" x2="104" y2="388"/>
+              <line class="thin" x1="186" y1="396" x2="194" y2="388"/>
+              <line class="thin" x1="375" y1="396" x2="383" y2="388"/>
+              <line class="thin" x1="496" y1="396" x2="504" y2="388"/>
+              <text class="lbl" x="145" y="386" text-anchor="middle" font-size="8">3.60</text>
+              <text class="lbl" x="284" y="386" text-anchor="middle" font-size="8">7.60</text>
+              <text class="lbl" x="439" y="386" text-anchor="middle" font-size="8">4.80</text>
+              <line class="thin" x1="100" y1="414" x2="500" y2="414"/>
+              <line class="thin" x1="96" y1="418" x2="104" y2="410"/>
+              <line class="thin" x1="496" y1="418" x2="504" y2="410"/>
+              <text class="lbl" x="300" y="408" text-anchor="middle" font-size="8">16.00</text>
+              <line class="thin" x1="66" y1="100" x2="66" y2="340"/>
+              <line class="thin" x1="62" y1="104" x2="70" y2="96"/>
+              <line class="thin" x1="62" y1="344" x2="70" y2="336"/>
+              <text class="lbl" x="58" y="220" text-anchor="middle" font-size="8" transform="rotate(-90 58 220)">9.60</text>
+              <!-- north arrow -->
+              <g transform="translate(566,150)">
+                <circle class="thin" cx="0" cy="0" r="16"/>
+                <path class="poche" d="M0,-13 L-5,4 L0,1 L5,4 Z"/>
+                <text class="lbl" x="0" y="-22" text-anchor="middle">N</text>
+              </g>
+              <!-- scale bar + caption -->
+              <rect class="poche" x="100" y="444" width="25" height="6"/>
+              <rect class="ln" x="125" y="444" width="25" height="6"/>
+              <rect class="poche" x="150" y="444" width="25" height="6"/>
+              <rect class="ln" x="175" y="444" width="25" height="6"/>
+              <text class="lbl" x="100" y="462" text-anchor="middle" font-size="8">0</text>
+              <text class="lbl" x="125" y="462" text-anchor="middle" font-size="8">1</text>
+              <text class="lbl" x="150" y="462" text-anchor="middle" font-size="8">2</text>
+              <text class="lbl" x="175" y="462" text-anchor="middle" font-size="8">3</text>
+              <text class="lbl" x="200" y="462" text-anchor="middle" font-size="8">4 m</text>
+              <text class="lbl" x="500" y="452" text-anchor="end">A-101 — Ground floor plan</text>
+            </svg>
+          </div>
+        </figure>
+      </div>
+      <div class="project-text">
+        <span class="p-index">No. 01 — 2023</span>
+        <h3 id="t-threshold">Threshold House</h3>
+        <dl class="meta">
+          <div class="meta-row"><dt>Location</dt><dd>Tisvildeleje, Denmark</dd></div>
+          <div class="meta-row"><dt>Program</dt><dd>Private house</dd></div>
+          <div class="meta-row"><dt>Area</dt><dd>212 m²</dd></div>
+          <div class="meta-row"><dt>Structure</dt><dd>CLT on insulated slab</dd></div>
+        </dl>
+        <p>
+          A year-round house for a family of five, set a hundred metres from the
+          sea behind a low brick garden wall. The plan is a sequence of
+          thresholds — court, hall, quiet wing — and the court is the first
+          room: roofless, floored in the same brick as the house, so inside and
+          out are divided by light, not by material.
+        </p>
+        <button class="arrow-link" type="button" data-project="threshold">View project sheets <span class="arr" aria-hidden="true">→</span></button>
+      </div>
+    </article>
+
+    <!-- 02 Kiln Hall -->
+    <article class="project flip reveal" id="p-kiln" aria-labelledby="t-kiln">
+      <div class="project-drawing">
+        <figure class="sheet" style="margin:0">
+          <div class="sheet-head"><span>A-301 — Section A–A</span><span>1 : 50</span></div>
+          <div class="sheet-body">
+            <svg class="dwg" id="dwg-kiln" viewBox="0 0 640 480" role="img" aria-label="Cross section of Kiln Hall showing the tall hall, the domed kiln, a clerestory and two scale figures">
+              <line class="ln" x1="40" y1="380" x2="600" y2="380" stroke-width="2"/>
+              <rect x="40" y="381" width="560" height="17" fill="url(#p-hatch)"/>
+              <rect class="poche" x="141" y="380" width="40" height="30"/>
+              <rect class="poche" x="140" y="372" width="292" height="8"/>
+              <rect class="poche" x="140" y="170" width="9" height="202"/>
+              <rect class="poche" x="423" y="258" width="9" height="114"/>
+              <polygon class="poche" points="131,161 441,201 441,212 131,172"/>
+              <path class="poche" d="M280,372 L280,306 Q280,252 320,252 Q360,252 360,306 L360,372 Z"/>
+              <rect class="poche" x="306" y="140" width="28" height="116"/>
+              <line class="glass" x1="424.5" y1="212" x2="424.5" y2="256"/>
+              <line class="glass" x1="427.5" y1="212" x2="427.5" y2="256"/>
+              <line class="glass" x1="430.5" y1="212" x2="430.5" y2="256"/>
+              <!-- work table + pots -->
+              <rect class="ln" x="180" y="352" width="80" height="8"/>
+              <line class="thin" x1="188" y1="360" x2="188" y2="372"/>
+              <line class="thin" x1="252" y1="360" x2="252" y2="372"/>
+              <circle class="ln" cx="200" cy="344" r="7"/>
+              <circle class="ln" cx="222" cy="340" r="9"/>
+              <circle class="ln" cx="246" cy="346" r="5"/>
+              <!-- figures -->
+              <circle class="ln" cx="200" cy="321.5" r="5"/>
+              <path class="ln" d="M200,326.5 V348 M200,348 L192,372 M200,348 L208,372 M200,332 L190,342 M200,332 L210,342"/>
+              <circle class="ln" cx="390" cy="324" r="4.5"/>
+              <path class="ln" d="M390,328.5 V348 M390,348 L383,372 M390,348 L397,372 M390,334 L381,342 M390,334 L399,342"/>
+              <!-- north light rays -->
+              <path class="thin dash" d="M423,214 L368,269 M423,236 L368,291 M423,258 L368,313"/>
+              <circle class="ln" cx="560" cy="130" r="11"/>
+              <path class="thin" d="M573,130 h6 M560,143 v6 M547,130 h-6 M560,117 v-6 M569.2,139.2 l4.3,4.3 M550.8,139.2 l-4.3,4.3 M550.8,120.8 l-4.3,-4.3 M569.2,120.8 l4.3,-4.3"/>
+              <text class="lbl" x="560" y="166" text-anchor="middle">N — Clerestory light</text>
+              <!-- annotations -->
+              <text class="lbl" x="60" y="128">Glulam rafters</text>
+              <line class="hair" x1="100" y1="132" x2="148" y2="178"/>
+              <circle class="poche" cx="150" cy="180" r="1.5"/>
+              <text class="lbl" x="470" y="182">Clerestory glazing</text>
+              <line class="hair" x1="466" y1="186" x2="430" y2="226"/>
+              <circle class="poche" cx="428" cy="228" r="1.5"/>
+              <text class="lbl" x="452" y="300">Fired-clay kiln</text>
+              <line class="hair" x1="448" y1="304" x2="364" y2="316"/>
+              <circle class="poche" cx="362" cy="317" r="1.5"/>
+              <text class="lbl" x="470" y="398">Ground slab</text>
+              <line class="hair" x1="466" y1="394" x2="302" y2="378"/>
+              <circle class="poche" cx="300" cy="377" r="1.5"/>
+              <!-- dimensions -->
+              <line class="thin" x1="580" y1="210" x2="580" y2="372"/>
+              <line class="thin" x1="576" y1="214" x2="584" y2="206"/>
+              <line class="thin" x1="576" y1="376" x2="584" y2="368"/>
+              <text class="lbl" x="572" y="291" text-anchor="middle" font-size="8" transform="rotate(-90 572 291)">6.00</text>
+              <line class="thin" x1="140" y1="96" x2="432" y2="96"/>
+              <line class="thin" x1="136" y1="100" x2="144" y2="92"/>
+              <line class="thin" x1="428" y1="100" x2="436" y2="92"/>
+              <text class="lbl" x="286" y="90" text-anchor="middle" font-size="8">10.80</text>
+              <text class="lbl" x="600" y="444" text-anchor="end">A-301 — Section A–A · 1:50</text>
+            </svg>
+          </div>
+        </figure>
+      </div>
+      <div class="project-text">
+        <span class="p-index">No. 02 — 2021</span>
+        <h3 id="t-kiln">Kiln Hall</h3>
+        <dl class="meta">
+          <div class="meta-row"><dt>Location</dt><dd>Vejle, Denmark</dd></div>
+          <div class="meta-row"><dt>Program</dt><dd>Ceramics workshop &amp; gallery</dd></div>
+          <div class="meta-row"><dt>Area</dt><dd>480 m²</dd></div>
+          <div class="meta-row"><dt>Client</dt><dd>Vejle Municipality</dd></div>
+        </dl>
+        <p>
+          A public ceramics workshop built around a wood-fired kiln of two
+          hundred tonnes of fired clay — hearth, column and radiator in one.
+          North light falls on the racking benches; the kiln's heat dries the
+          ware, warms the slab, and sets the building's rhythm. Firing week is
+          a quiet week.
+        </p>
+        <button class="arrow-link" type="button" data-project="kiln">View project sheets <span class="arr" aria-hidden="true">→</span></button>
+      </div>
+    </article>
+
+    <!-- 03 The Reading Ring -->
+    <article class="project reveal" id="p-ring" aria-labelledby="t-ring">
+      <div class="project-drawing">
+        <figure class="sheet" style="margin:0">
+          <div class="sheet-head"><span>A-201 — Plan</span><span>1 : 100</span></div>
+          <div class="sheet-body">
+            <svg class="dwg" id="dwg-ring" viewBox="0 0 480 520" role="img" aria-label="Plan of the Reading Ring: a circular library with concentric shelf rings around a central oculus">
+              <!-- radial guides -->
+              <line class="hair" x1="211.7" y1="268.3" x2="126.9" y2="353.1" stroke-dasharray="3 4"/>
+              <line class="hair" x1="211.7" y1="211.7" x2="126.9" y2="126.9" stroke-dasharray="3 4"/>
+              <line class="hair" x1="268.3" y1="211.7" x2="353.1" y2="126.9" stroke-dasharray="3 4"/>
+              <line class="hair" x1="268.3" y1="268.3" x2="353.1" y2="353.1" stroke-dasharray="3 4"/>
+              <!-- circular wall with entry gap -->
+              <path class="ln" style="stroke-width:10" d="M210.5,407.4 A170,170 0 1 1 269.5,407.4"/>
+              <!-- door -->
+              <line class="ln" x1="210.5" y1="407.4" x2="210.5" y2="466.4"/>
+              <path class="thin" d="M210.5,466.4 A59,59 0 0 0 269.5,407.4"/>
+              <!-- shelf rings -->
+              <path class="ln" style="stroke-width:7" d="M110.3,287.2 A138,138 0 0 1 216.0,104.1"/>
+              <path class="ln" style="stroke-width:7" d="M264.0,104.1 A138,138 0 0 1 369.7,287.2"/>
+              <path class="ln" style="stroke-width:7" d="M148.2,293.0 A106,106 0 0 1 203.7,140.4"/>
+              <path class="ln" style="stroke-width:7" d="M230.8,134.4 A106,106 0 0 1 345.6,230.8"/>
+              <!-- bench -->
+              <path class="ln" style="stroke-width:6" d="M185.6,265.4 A60,60 0 0 1 185.6,214.6"/>
+              <!-- reading carrels -->
+              <circle class="ln" cx="164.8" cy="212.6" r="5.5"/>
+              <circle class="ln" cx="200" cy="170.7" r="5.5"/>
+              <circle class="ln" cx="280" cy="170.7" r="5.5"/>
+              <circle class="ln" cx="315.2" cy="212.6" r="5.5"/>
+              <!-- centre table + oculus -->
+              <circle class="ln" cx="240" cy="240" r="36"/>
+              <circle class="thin" cx="240" cy="240" r="28" stroke-dasharray="4 4"/>
+              <circle class="thin" cx="240" cy="240" r="14" stroke-dasharray="3 3"/>
+              <circle class="poche" cx="240" cy="240" r="2"/>
+              <path class="thin" d="M240,222.5 V217.5 M240,257.5 V262.5 M222.5,240 H217.5 M257.5,240 H262.5"/>
+              <!-- diameter dimension -->
+              <line class="thin" x1="70" y1="240" x2="410" y2="240"/>
+              <line class="thin" x1="66" y1="244" x2="74" y2="236"/>
+              <line class="thin" x1="406" y1="244" x2="414" y2="236"/>
+              <rect x="206" y="222" width="68" height="13" style="fill:var(--bg)"/>
+              <text class="lbl lbl-c" x="240" y="232" text-anchor="middle">Ø 13.60 m</text>
+              <!-- labels + leaders -->
+              <text class="lbl" x="240" y="300" text-anchor="middle" font-size="8">Oculus — open sky</text>
+              <text class="lbl" x="240" y="492" text-anchor="middle">Entry</text>
+              <text class="lbl" x="402" y="316" font-size="8">Shelves</text>
+              <line class="hair" x1="400" y1="312" x2="367" y2="299"/>
+              <circle class="poche" cx="365" cy="298" r="1.5"/>
+              <text class="lbl" x="58" y="96" font-size="8">Oak ribs</text>
+              <line class="hair" x1="60" y1="102" x2="124" y2="126"/>
+              <circle class="poche" cx="126" cy="127" r="1.5"/>
+              <!-- north arrow -->
+              <g transform="translate(424,56)">
+                <circle class="thin" cx="0" cy="0" r="14"/>
+                <path class="poche" d="M0,-11 L-4.5,3.5 L0,1 L4.5,3.5 Z"/>
+                <text class="lbl" x="0" y="-20" text-anchor="middle">N</text>
+              </g>
+              <!-- scale bar + caption -->
+              <rect class="poche" x="70" y="462" width="25" height="6"/>
+              <rect class="ln" x="95" y="462" width="25" height="6"/>
+              <rect class="poche" x="120" y="462" width="25" height="6"/>
+              <rect class="ln" x="145" y="462" width="25" height="6"/>
+              <text class="lbl" x="70" y="480" text-anchor="middle" font-size="8">0</text>
+              <text class="lbl" x="95" y="480" text-anchor="middle" font-size="8">1</text>
+              <text class="lbl" x="120" y="480" text-anchor="middle" font-size="8">2</text>
+              <text class="lbl" x="145" y="480" text-anchor="middle" font-size="8">3</text>
+              <text class="lbl" x="170" y="480" text-anchor="middle" font-size="8">4 m</text>
+              <text class="lbl" x="410" y="480" text-anchor="end">A-201 — Plan · 1:100</text>
+            </svg>
+          </div>
+        </figure>
+      </div>
+      <div class="project-text">
+        <span class="p-index">No. 03 — 2022</span>
+        <h3 id="t-ring">The Reading Ring</h3>
+        <dl class="meta">
+          <div class="meta-row"><dt>Location</dt><dd>Aarhus, Denmark</dd></div>
+          <div class="meta-row"><dt>Program</dt><dd>Branch library</dd></div>
+          <div class="meta-row"><dt>Area</dt><dd>640 m²</dd></div>
+          <div class="meta-row"><dt>Client</dt><dd>Aarhus Libraries</dd></div>
+        </dl>
+        <p>
+          A one-room branch library with no corridors and no closed stacks: a
+          circle of shelves around a reading court open to the sky. Rain on the
+          oculus is the loudest thing in the building. Readers sit with their
+          backs to the light, the way monks do.
+        </p>
+        <button class="arrow-link" type="button" data-project="ring">View project sheets <span class="arr" aria-hidden="true">→</span></button>
+      </div>
+    </article>
+
+    <!-- 04 Badstuen -->
+    <article class="project flip reveal" id="p-badstuen" aria-labelledby="t-badstuen">
+      <div class="project-drawing">
+        <figure class="sheet" style="margin:0">
+          <div class="sheet-head"><span>A-401 — Section B–B</span><span>1 : 50</span></div>
+          <div class="sheet-body">
+            <svg class="dwg" id="dwg-badstuen" viewBox="0 0 640 480" role="img" aria-label="Cross section of Badstuen showing the sauna, changing gallery, harbour water and low winter sun">
+              <line class="ln" x1="40" y1="330" x2="364" y2="330" stroke-width="2"/>
+              <rect x="40" y="331" width="324" height="16" fill="url(#p-hatch)"/>
+              <rect x="372" y="340" width="268" height="18" fill="url(#p-water)"/>
+              <line class="thin" x1="372" y1="340" x2="640" y2="340"/>
+              <rect class="poche" x="364" y="330" width="8" height="28"/>
+              <!-- harbour steps + ladder -->
+              <rect class="ln" x="372" y="330" width="24" height="8"/>
+              <rect class="ln" x="372" y="338" width="24" height="8"/>
+              <rect class="ln" x="372" y="346" width="24" height="8"/>
+              <path class="thin" d="M536,330 V368 M548,330 V368 M536,336 h12 M536,344 h12 M536,352 h12 M536,360 h12"/>
+              <!-- building -->
+              <rect class="poche" x="80" y="170" width="8" height="160"/>
+              <rect class="poche" x="72" y="162" width="208" height="10"/>
+              <rect class="poche" x="306" y="162" width="58" height="10"/>
+              <line class="glass" x1="281" y1="164.5" x2="305" y2="164.5"/>
+              <line class="glass" x1="281" y1="167" x2="305" y2="167"/>
+              <line class="glass" x1="281" y1="169.5" x2="305" y2="169.5"/>
+              <rect class="poche" x="72" y="140" width="8" height="22"/>
+              <rect class="poche" x="356" y="140" width="8" height="22"/>
+              <rect class="poche" x="356" y="240" width="8" height="26"/>
+              <rect class="poche" x="356" y="300" width="8" height="30"/>
+              <!-- sauna mass + door + benches -->
+              <rect class="poche" x="120" y="240" width="70" height="90"/>
+              <rect x="176" y="284" width="12" height="46" style="fill:var(--bg)"/>
+              <rect class="low-wall" x="92" y="256" width="28" height="4"/>
+              <rect class="low-wall" x="92" y="290" width="28" height="4"/>
+              <rect class="poche" x="146" y="150" width="12" height="90"/>
+              <!-- winter sun + rays -->
+              <path class="thin dash" d="M598,150 L300,330 M598,172 L322,330 M598,194 L344,330"/>
+              <circle class="ln" cx="600" cy="126" r="11"/>
+              <path class="thin" d="M613,126 h6 M600,139 v6 M587,126 h-6 M600,113 v-6 M609.2,135.2 l4.3,4.3 M590.8,135.2 l-4.3,4.3 M590.8,116.8 l-4.3,-4.3 M609.2,116.8 l4.3,-4.3"/>
+              <text class="lbl" x="596" y="166" text-anchor="end">09:00 — January</text>
+              <!-- figures -->
+              <circle class="ln" cx="330" cy="283" r="4.5"/>
+              <path class="ln" d="M330,287.5 V308 M330,308 L323,330 M330,308 L337,330 M330,293 L321,301 M330,293 L339,301"/>
+              <circle class="ln" cx="500" cy="334" r="4.5"/>
+              <path class="ln" d="M495,336 L462,344 M484,337 L476,330"/>
+              <!-- annotations -->
+              <text class="lbl" x="155" y="210" text-anchor="middle">Sauna — charred pine</text>
+              <line class="hair" x1="155" y1="216" x2="155" y2="244"/>
+              <circle class="poche" cx="155" cy="246" r="1.5"/>
+              <text class="lbl" x="255" y="226" text-anchor="middle">Changing gallery</text>
+              <line class="hair" x1="255" y1="232" x2="252" y2="280"/>
+              <circle class="poche" cx="252" cy="282" r="1.5"/>
+              <text class="lbl" x="500" y="300" text-anchor="middle">Harbour pool</text>
+              <line class="hair" x1="500" y1="306" x2="500" y2="334"/>
+              <circle class="poche" cx="500" cy="336" r="1.5"/>
+              <!-- dimensions -->
+              <line class="thin" x1="80" y1="120" x2="364" y2="120"/>
+              <line class="thin" x1="76" y1="124" x2="84" y2="116"/>
+              <line class="thin" x1="360" y1="124" x2="368" y2="116"/>
+              <text class="lbl" x="222" y="114" text-anchor="middle" font-size="8">11.20</text>
+              <line class="thin" x1="56" y1="172" x2="56" y2="330"/>
+              <line class="thin" x1="52" y1="176" x2="60" y2="168"/>
+              <line class="thin" x1="52" y1="334" x2="60" y2="326"/>
+              <text class="lbl" x="48" y="251" text-anchor="middle" font-size="8" transform="rotate(-90 48 251)">6.00</text>
+              <!-- scale bar + caption -->
+              <rect class="poche" x="100" y="414" width="25" height="6"/>
+              <rect class="ln" x="125" y="414" width="25" height="6"/>
+              <rect class="poche" x="150" y="414" width="25" height="6"/>
+              <rect class="ln" x="175" y="414" width="25" height="6"/>
+              <text class="lbl" x="100" y="432" text-anchor="middle" font-size="8">0</text>
+              <text class="lbl" x="125" y="432" text-anchor="middle" font-size="8">0.5</text>
+              <text class="lbl" x="150" y="432" text-anchor="middle" font-size="8">1</text>
+              <text class="lbl" x="175" y="432" text-anchor="middle" font-size="8">1.5</text>
+              <text class="lbl" x="200" y="432" text-anchor="middle" font-size="8">2 m</text>
+              <text class="lbl" x="600" y="424" text-anchor="end">A-401 — Section B–B · 1:50</text>
+            </svg>
+          </div>
+        </figure>
+      </div>
+      <div class="project-text">
+        <span class="p-index">No. 04 — 2024</span>
+        <h3 id="t-badstuen">Badstuen</h3>
+        <dl class="meta">
+          <div class="meta-row"><dt>Location</dt><dd>Nordhavn, Copenhagen</dd></div>
+          <div class="meta-row"><dt>Program</dt><dd>Harbour bath &amp; sauna</dd></div>
+          <div class="meta-row"><dt>Area</dt><dd>310 m²</dd></div>
+          <div class="meta-row"><dt>Client</dt><dd>By &amp; Havn</dd></div>
+        </dl>
+        <p>
+          A sauna and winter-bathing gallery on the old freight quay in
+          Nordhavn: a black box of charred pine under a concrete lid, and a cut
+          in the harbour wall for the bravest kind of swimming. In January the
+          sun clears the parapet for four hours; the building is arranged so
+          those hours land on the benches.
+        </p>
+        <button class="arrow-link" type="button" data-project="badstuen">View project sheets <span class="arr" aria-hidden="true">→</span></button>
+      </div>
+    </article>
+
+    <!-- 05 Meridian Gallery -->
+    <article class="project reveal" id="p-meridian" aria-labelledby="t-meridian">
+      <div class="project-drawing">
+        <figure class="sheet" style="margin:0">
+          <div class="sheet-head"><span>A-501 — Long section</span><span>1 : 200</span></div>
+          <div class="sheet-body">
+            <svg class="dwg" id="dwg-meridian" viewBox="0 0 720 400" role="img" aria-label="Long section of Meridian Gallery showing the existing wall, four light wells and three scale figures">
+              <line class="ln" x1="60" y1="310" x2="680" y2="310" stroke-width="2"/>
+              <rect x="60" y="311" width="620" height="16" fill="url(#p-hatch)"/>
+              <rect class="poche" x="60" y="90" width="8" height="220"/>
+              <rect class="poche" x="68" y="150" width="612" height="10"/>
+              <!-- light wells -->
+              <rect x="170" y="150" width="30" height="10" style="fill:var(--bg)"/>
+              <rect x="300" y="150" width="30" height="10" style="fill:var(--bg)"/>
+              <rect x="430" y="150" width="30" height="10" style="fill:var(--bg)"/>
+              <rect x="560" y="150" width="30" height="10" style="fill:var(--bg)"/>
+              <line class="thin" x1="171" y1="151" x2="199" y2="159"/>
+              <line class="thin" x1="301" y1="151" x2="329" y2="159"/>
+              <line class="thin" x1="431" y1="151" x2="459" y2="159"/>
+              <line class="thin" x1="561" y1="151" x2="589" y2="159"/>
+              <!-- light columns + pools -->
+              <path class="thin" stroke-dasharray="3 5" d="M180,162 V306 M190,162 V306 M310,162 V306 M320,162 V306 M440,162 V306 M450,162 V306 M570,162 V306 M580,162 V306"/>
+              <ellipse class="shadowfill" cx="185" cy="307" rx="34" ry="5"/>
+              <ellipse class="shadowfill" cx="315" cy="307" rx="34" ry="5"/>
+              <ellipse class="shadowfill" cx="445" cy="307" rx="34" ry="5"/>
+              <ellipse class="shadowfill" cx="575" cy="307" rx="34" ry="5"/>
+              <!-- partitions + art -->
+              <rect class="ln" x="240" y="230" width="8" height="80"/>
+              <rect class="thin" x="252" y="250" width="18" height="26"/>
+              <rect class="ln" x="500" y="230" width="8" height="80"/>
+              <rect class="thin" x="472" y="252" width="20" height="24"/>
+              <!-- figures -->
+              <circle class="ln" cx="130" cy="254" r="5"/>
+              <path class="ln" d="M130,259 V282 M130,282 L122,310 M130,282 L138,310 M130,265 L120,275 M130,265 L140,275"/>
+              <circle class="ln" cx="350" cy="258.5" r="4.5"/>
+              <path class="ln" d="M350,263 V284 M350,284 L343,310 M350,284 L357,310 M350,269 L341,277 M350,269 L359,277"/>
+              <circle class="ln" cx="640" cy="256" r="4.5"/>
+              <path class="ln" d="M640,260.5 V284 M640,284 L632,310 M640,284 L648,310 M640,266 L631,274 M640,266 L649,274"/>
+              <!-- annotations -->
+              <text class="lbl" x="185" y="114" text-anchor="middle">Light wells — 4 no.</text>
+              <line class="hair" x1="185" y1="120" x2="185" y2="148"/>
+              <circle class="poche" cx="185" cy="151" r="1.5"/>
+              <text class="lbl" x="100" y="130">Existing wall — 1897</text>
+              <line class="hair" x1="96" y1="134" x2="66" y2="180"/>
+              <circle class="poche" cx="64" cy="182" r="1.5"/>
+              <!-- dimensions -->
+              <line class="thin" x1="68" y1="80" x2="680" y2="80"/>
+              <line class="thin" x1="64" y1="84" x2="72" y2="76"/>
+              <line class="thin" x1="676" y1="84" x2="684" y2="76"/>
+              <text class="lbl" x="374" y="74" text-anchor="middle" font-size="8">42.00</text>
+              <line class="thin" x1="32" y1="160" x2="32" y2="310"/>
+              <line class="thin" x1="28" y1="164" x2="36" y2="156"/>
+              <line class="thin" x1="28" y1="314" x2="36" y2="306"/>
+              <text class="lbl" x="24" y="235" text-anchor="middle" font-size="8" transform="rotate(-90 24 235)">5.60</text>
+              <!-- scale bar + caption -->
+              <rect class="poche" x="100" y="352" width="25" height="6"/>
+              <rect class="ln" x="125" y="352" width="25" height="6"/>
+              <rect class="poche" x="150" y="352" width="25" height="6"/>
+              <rect class="ln" x="175" y="352" width="25" height="6"/>
+              <text class="lbl" x="100" y="370" text-anchor="middle" font-size="8">0</text>
+              <text class="lbl" x="125" y="370" text-anchor="middle" font-size="8">1</text>
+              <text class="lbl" x="150" y="370" text-anchor="middle" font-size="8">2</text>
+              <text class="lbl" x="175" y="370" text-anchor="middle" font-size="8">3</text>
+              <text class="lbl" x="200" y="370" text-anchor="middle" font-size="8">4 m</text>
+              <text class="lbl" x="680" y="372" text-anchor="end">A-501 — Long section · 1:200</text>
+            </svg>
+          </div>
+        </figure>
+      </div>
+      <div class="project-text">
+        <span class="p-index">No. 05 — 2020</span>
+        <h3 id="t-meridian">Meridian Gallery</h3>
+        <dl class="meta">
+          <div class="meta-row"><dt>Location</dt><dd>Odense, Denmark</dd></div>
+          <div class="meta-row"><dt>Program</dt><dd>Museum extension</dd></div>
+          <div class="meta-row"><dt>Area</dt><dd>1,120 m²</dd></div>
+          <div class="meta-row"><dt>Client</dt><dd>Fyns Museum</dd></div>
+        </dl>
+        <p>
+          A forty-two metre gallery welded to the blind east wall of the 1897
+          museum: no windows, four measured light wells, one existing wall.
+          Light falls the same way at noon and in March, because it is admitted
+          by calculation, not by luck. The floor seams mark structure and
+          nothing else.
+        </p>
+        <button class="arrow-link" type="button" data-project="meridian">View project sheets <span class="arr" aria-hidden="true">→</span></button>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ================= 03 METHOD ================= -->
+<section class="section" id="method" aria-labelledby="method-title">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <span class="no">03 — Method</span>
+        <h2 class="section-title" id="method-title">Five moves, in order.</h2>
+      </div>
+      <span class="section-code">S-03</span>
+    </div>
+
+    <div class="method-row reveal">
+      <span class="step-no" aria-hidden="true">01</span>
+      <h3>Survey</h3>
+      <p>
+        We measure the site twice: once with instruments, once on foot through
+        a full day. Where the morning light lands, where the wind funnels,
+        which tree the client loves. The survey is a drawing of conditions —
+        not a drawing of a building.
+      </p>
+      <div class="diag" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><path d="M4,16 C14,8 20,24 32,16 S50,8 60,16 M4,30 C14,22 20,38 32,30 S50,22 60,30 M4,44 C14,36 20,52 32,44 S50,36 60,44 M4,58 C14,50 20,66 32,58" class="thin"/></svg>
+      </div>
+    </div>
+    <div class="method-row reveal">
+      <span class="step-no" aria-hidden="true">02</span>
+      <h3>Massing</h3>
+      <p>
+        We test volumes in clay and card at 1:200 — placing, removing, turning
+        — until the mass sits quietly on its site and the daylight accepts it.
+        No plans yet. A plan is a promise; massing is a hypothesis.
+      </p>
+      <div class="diag" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><rect class="ln" x="8" y="28" width="20" height="20"/><rect class="ln" x="30" y="18" width="16" height="30"/><rect class="ln" x="48" y="34" width="10" height="14"/></svg>
+      </div>
+    </div>
+    <div class="method-row reveal">
+      <span class="step-no" aria-hidden="true">03</span>
+      <h3>Light studies</h3>
+      <p>
+        A full year of sun, hour by hour, on every scheme. Shadow studies
+        decide the section: where the building opens, where it turns a blind
+        wall, which room gets the evening. If a room never receives good
+        light, the room moves.
+      </p>
+      <div class="diag" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><path d="M8,46 A24,24 0 0 1 56,46" class="thin dash"/><circle cx="32" cy="14" r="3" class="poche"/><rect class="ln" x="22" y="46" width="16" height="8"/><path class="shadowfill" d="M22,54 h16 l8,8 h-24 Z"/></svg>
+      </div>
+    </div>
+    <div class="method-row reveal">
+      <span class="step-no" aria-hidden="true">04</span>
+      <h3>Drawings</h3>
+      <p>
+        Plans at 1:50, sections at 1:20, junctions at 1:5. We draw to build,
+        not to persuade: every drawing we issue could be built from. Details
+        are where restraint is kept or lost.
+      </p>
+      <div class="diag" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><rect x="10" y="40" width="44" height="8" class="poche"/><rect x="40" y="14" width="8" height="34" class="poche"/><circle cx="44" cy="44" r="5" style="fill:var(--bg);stroke:var(--ink);stroke-width:1.5"/></svg>
+      </div>
+    </div>
+    <div class="method-row reveal">
+      <span class="step-no" aria-hidden="true">05</span>
+      <h3>Return</h3>
+      <p>
+        Every completed building is revisited each season for five years —
+        kettle on, notebook out — recording how the light actually behaves, so
+        the next building inherits evidence, not theory.
+      </p>
+      <div class="diag" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><circle class="ln" cx="32" cy="20" r="10"/><rect class="poche" x="30" y="30" width="4" height="20"/><rect class="poche" x="34" y="38" width="10" height="4"/><rect class="poche" x="34" y="46" width="8" height="4"/></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 PEOPLE ================= -->
+<section class="section" id="people" aria-labelledby="people-title">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <span class="no">04 — People</span>
+        <h2 class="section-title" id="people-title">Five people, one table.</h2>
+      </div>
+      <span class="section-code">S-04</span>
+    </div>
+
+    <p class="people-note reveal">
+      We do not publish portraits — the buildings are the portraits. Coffee
+      is at 08:15; decisions are made before it is finished.
+    </p>
+
+    <div class="people-grid">
+      <article class="person reveal">
+        <div class="monogram" aria-hidden="true">AK</div>
+        <h3>Aya Kuroda</h3>
+        <p class="role">Founding partner</p>
+        <p>
+          Born in Kyoto, trained in Copenhagen. Keeps the studio's shadow
+          models and its silence. Leads every light study personally, and has
+          been known to move a window fifty millimetres, then wait a season to
+          see if it was right.
+        </p>
+      </article>
+      <article class="person reveal">
+        <div class="monogram" aria-hidden="true">JR</div>
+        <h3>Jonas Reuter</h3>
+        <p class="role">Founding partner</p>
+        <p>
+          Born in Aarhus; a structural engineer by first education. Believes
+          junctions are the architecture. Can read a building's honesty from
+          its details, and frequently does, out loud.
+        </p>
+      </article>
+      <article class="person reveal">
+        <div class="monogram" aria-hidden="true">ES</div>
+        <h3>Elin Sattler</h3>
+        <p class="role">Architect</p>
+        <p>
+          Joined in 2016 from a Berlin practice. Ran the acoustic studies for
+          the Reading Ring and now runs the studio library. Draws sections
+          first and plans only under protest.
+        </p>
+      </article>
+      <article class="person reveal">
+        <div class="monogram" aria-hidden="true">TF</div>
+        <h3>Tomás Ferreira</h3>
+        <p class="role">Architect</p>
+        <p>
+          Joined in 2019. Builds every massing model twice: once to test, once
+          to keep. Responsible for the fired-clay palette of Kiln Hall, and
+          for the fact that it still stands.
+        </p>
+      </article>
+      <article class="person reveal">
+        <div class="monogram" aria-hidden="true">MV</div>
+        <h3>Mira Voss</h3>
+        <p class="role">Studio &amp; models</p>
+        <p>
+          Joined in 2018. Keeps the drawings, the contracts and the 1:1
+          door-handle mock-ups in order. If a detail sheet leaves this studio
+          correct, it passed her table.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 05 CONTACT ================= -->
+<section class="section" id="contact" aria-labelledby="contact-title">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <span class="no">05 — Contact</span>
+        <h2 class="section-title" id="contact-title">Write to us.</h2>
+      </div>
+      <span class="section-code">S-05</span>
+    </div>
+
+    <div class="contact-grid">
+      <div class="reveal">
+        <h3>
+          We take on three to five commissions a year — houses, rooms for
+          public life, and the occasional building with no brief at all.
+        </h3>
+        <a class="contact-mail" href="mailto:studio@sumi.dk">studio@sumi.dk</a>
+        <p class="contact-note">
+          Models and drawings can be seen in the studio by appointment. We
+          reply within a week; in July, in September. Bring a site, a
+          photograph of the sky at noon, or nothing but a question.
+        </p>
+      </div>
+      <div class="contact-facts reveal">
+        <div class="fact-row">
+          <p class="k">Studio</p>
+          <p class="v">SUMI · Sankt Annæ Gade 12, 2. tv<br>1250 København K, Denmark</p>
+        </div>
+        <div class="fact-row">
+          <p class="k">Telephone</p>
+          <p class="v"><a href="tel:+4531440815">+45 31 44 08 15</a></p>
+        </div>
+        <div class="fact-row">
+          <p class="k">Hours</p>
+          <p class="v">Mon–Thu 08:15–17:00<br>Fri 08:15–15:00 · Site visits only</p>
+        </div>
+        <div class="fact-row">
+          <p class="k">Coordinates</p>
+          <p class="v">55.6805°N · 12.5920°E</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= FOOTER — sheet title block ================= -->
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="titleblock" role="presentation">
+      <div class="tb-cell"><p class="k">Project</p><p class="v">SUMI — Arkitektstudio<br>Sankt Annæ Gade 12, København K</p></div>
+      <div class="tb-cell"><p class="k">Sheet</p><p class="v">S-00 — Website</p></div>
+      <div class="tb-cell"><p class="k">Scale</p><p class="v">1 : 1</p></div>
+      <div class="tb-cell"><p class="k">Date</p><p class="v">2026-11-30</p></div>
+      <div class="tb-cell"><p class="k">Drawn</p><p class="v">By code — no photography</p></div>
+      <div class="tb-cell"><p class="k">Palette</p><p class="v">Black · white · grey</p></div>
+    </div>
+    <div class="footer-end">
+      <span class="micro">© 2011–2026 SUMI</span>
+      <span class="micro">Set in system type · Drawings &amp; shadow studies generated in code</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= PROJECT OVERLAY ================= -->
+<div class="overlay" id="projectOverlay" role="dialog" aria-modal="true" aria-labelledby="ovTitle" hidden>
+  <div class="overlay-head">
+    <div class="overlay-head-inner">
+      <span class="overlay-code" id="ovCode">Sheet</span>
+      <button class="btn btn-small" type="button" id="ovClose">Close ✕</button>
+    </div>
+  </div>
+  <div class="overlay-inner">
+    <span class="ov-index" id="ovIndex"></span>
+    <h2 id="ovTitle"></h2>
+    <div class="ov-meta" id="ovMeta"></div>
+    <div class="ov-body" id="ovBody"></div>
+
+    <div class="ov-drawing">
+      <figure class="sheet" style="margin:0">
+        <div class="sheet-head"><span id="ovSheetLabel"></span><span>Working set</span></div>
+        <div class="sheet-body" id="ovDrawing"></div>
+      </figure>
+    </div>
+
+    <div>
+      <p class="micro" style="margin:0 0 14px" id="ovShadowLabel"></p>
+      <div class="ov-strip" id="ovStrip"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+var root = document.documentElement;
+var D2R = Math.PI/180, R2D = 180/Math.PI;
+
+function qs(s,c){ return (c||document).querySelector(s); }
+function qsa(s,c){ return Array.prototype.slice.call((c||document).querySelectorAll(s)); }
+
+/* ============ theme ============ */
+var themeBtn = qs('#themeToggle');
+function palette(){
+  var cs = getComputedStyle(root);
+  function v(n){ return cs.getPropertyValue(n).trim(); }
+  return { bg:v('--bg'), ink:v('--ink'), ink3:v('--ink-3'), hair:v('--hair'), hair2:v('--hair-2'), shadow:v('--shadow') };
+}
+function syncThemeButton(){
+  if(!themeBtn) return;
+  var night = root.classList.contains('night');
+  themeBtn.setAttribute('aria-pressed', String(night));
+  var lbl = qs('.toggle-label', themeBtn);
+  if(lbl) lbl.textContent = night ? 'Day' : 'Night';
+}
+if(themeBtn){
+  syncThemeButton();
+  themeBtn.addEventListener('click', function(){
+    root.classList.toggle('night');
+    try{ localStorage.setItem('sumi-theme', root.classList.contains('night') ? 'night' : 'day'); }catch(e){}
+    syncThemeButton();
+    qsa('canvas[data-study]').forEach(function(c){ if(c.__study) c.__study.render(); });
+  });
+}
+
+/* ============ solar geometry ============ */
+/* Sun altitude/azimuth for a given hour, latitude and declination. */
+function solar(hour, latDeg, decDeg){
+  var phi = latDeg*D2R, dec = decDeg*D2R, H = (hour-12)*15*D2R;
+  var sinAlt = Math.sin(phi)*Math.sin(dec) + Math.cos(phi)*Math.cos(dec)*Math.cos(H);
+  var alt = Math.asin(Math.max(-1, Math.min(1, sinAlt)));
+  var cosA = (Math.sin(dec) - Math.sin(alt)*Math.sin(phi)) / ((Math.cos(alt)*Math.cos(phi)) || 1e-9);
+  var azi = Math.acos(Math.max(-1, Math.min(1, cosA)));
+  if(Math.sin(H) > 0) azi = 2*Math.PI - azi; /* afternoon: west */
+  return { alt:alt, azi:azi };
+}
+function dayBounds(latDeg, decDeg){
+  var c = -Math.tan(latDeg*D2R)*Math.tan(decDeg*D2R);
+  var H0 = Math.acos(Math.max(-1, Math.min(1, c)));
+  return { rise: 12 - (H0/R2D)/15, set: 12 + (H0/R2D)/15 };
+}
+/* Andrew's monotone chain convex hull. */
+function hull(pts){
+  var p = pts.slice().sort(function(a,b){ return a[0]-b[0] || a[1]-b[1]; });
+  function cr(o,a,b){ return (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0]); }
+  var lo=[], i, up=[];
+  for(i=0;i<p.length;i++){ while(lo.length>=2 && cr(lo[lo.length-2],lo[lo.length-1],p[i])<=0) lo.pop(); lo.push(p[i]); }
+  for(i=p.length-1;i>=0;i--){ while(up.length>=2 && cr(up[up.length-2],up[up.length-1],p[i])<=0) up.pop(); up.push(p[i]); }
+  lo.pop(); up.pop();
+  return lo.concat(up);
+}
+
+/* ============ sites (metres, plan-north-up) ============ */
+var DEC = 23.44; /* midsummer declination */
+var SITES = {
+  threshold: { lat:56.04, w:30, h:28, shapes:[
+    { type:'rect',   x:2.5, y:5,   w:0.8, d:13,  h:1.9 },
+    { type:'rect',   x:8,   y:3,   w:13,  d:10.5,h:6.4 },
+    { type:'rect',   x:21,  y:3,   w:4.6, d:10.5,h:5.3 },
+    { type:'rect',   x:8,   y:16.5,w:5,   d:3.5, h:3.0 },
+    { type:'circle', x:5,   y:21.5,r:1.7, h:7 },
+    { type:'circle', x:25,  y:18.5,r:2.1, h:8 }
+  ]},
+  kiln: { lat:55.71, w:26, h:22, shapes:[
+    { type:'rect',   x:4,  y:4.5,w:15,  d:12, h:7.2 },
+    { type:'rect',   x:9,  y:8,  w:4.5, d:4,  h:10 },
+    { type:'rect',   x:21, y:5,  w:0.7, d:11, h:2.2 },
+    { type:'circle', x:22, y:19, r:1.6, h:6 }
+  ]},
+  ring: { lat:56.16, w:20, h:18, shapes:[
+    { type:'rect',   x:1.5, y:8.5, w:3.5, d:0.8, h:1.4 },
+    { type:'circle', x:10,  y:9,   r:6.8, h:6.2 }
+  ]},
+  badstuen: { lat:55.70, w:26, h:16, shapes:[
+    { type:'rect', x:2,   y:3,  w:14.5,d:8,  h:5.6 },
+    { type:'rect', x:4.5, y:4.2,w:4.2, d:4,  h:7.0 },
+    { type:'rect', x:17.5,y:9.5,w:7.5, d:0.8,h:1.3 }
+  ]},
+  meridian: { lat:55.40, w:46, h:16, shapes:[
+    { type:'rect', x:3,   y:4, w:8,  d:9, h:11 },
+    { type:'rect', x:12.5,y:4.5,w:30,d:8, h:6.4 }
+  ]}
+};
+
+/* ============ shadow study renderer ============ */
+function Study(canvas, site, initialTime){
+  var ctx = canvas.getContext('2d');
+  var time = initialTime;
+  var bounds = dayBounds(site.lat, DEC);
+  var SUN_H = 108, PAD = 16, FOOT = 26;
+
+  function footprint(sh){
+    var pts = [], i;
+    if(sh.type === 'circle'){
+      for(i=0;i<14;i++){
+        var a = i/14*2*Math.PI;
+        pts.push([sh.x + Math.cos(a)*sh.r, sh.y + Math.sin(a)*sh.r]);
+      }
+    } else {
+      pts.push([sh.x, sh.y], [sh.x+sh.w, sh.y], [sh.x+sh.w, sh.y+sh.d], [sh.x, sh.y+sh.d]);
+    }
+    return pts;
+  }
+
+  function render(){
+    var cw = canvas.clientWidth;
+    var ch = canvas.clientHeight;
+    if(!cw || !ch){ /* fall back to parent width with set ratio */
+      cw = (canvas.parentElement && canvas.parentElement.clientWidth) || 0;
+      ch = Math.round(cw * 0.75);
+      if(!cw) return;
+    }
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(cw*dpr);
+    canvas.height = Math.round(ch*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+
+    var P = palette();
+    var gw = cw - PAD*2, gh = ch - SUN_H - FOOT - PAD;
+    var s = Math.min(gw/site.w, gh/site.h);
+    var ox = PAD + (gw - site.w*s)/2;
+    var oy = SUN_H + PAD + (gh - site.h*s)/2;
+    function X(x){ return ox + x*s; }
+    function Y(y){ return oy + y*s; }
+
+    ctx.fillStyle = P.bg;
+    ctx.fillRect(0,0,cw,ch);
+
+    /* 4 m site grid, ground band only */
+    var step = s*4;
+    if(step > 14){
+      ctx.strokeStyle = P.hair2; ctx.lineWidth = 1;
+      ctx.beginPath();
+      for(var gx = X(0) + step; gx < X(site.w); gx += step){ ctx.moveTo(Math.round(gx)+.5, SUN_H); ctx.lineTo(Math.round(gx)+.5, ch-FOOT); }
+      for(var gy = Y(0) + step; gy < Y(site.h); gy += step){ ctx.moveTo(PAD, Math.round(gy)+.5); ctx.lineTo(cw-PAD, Math.round(gy)+.5); }
+      ctx.stroke();
+    }
+
+    /* site boundary */
+    ctx.strokeStyle = P.hair; ctx.lineWidth = 1;
+    ctx.setLineDash([5,5]);
+    ctx.strokeRect(X(0), Y(0), site.w*s, site.h*s);
+    ctx.setLineDash([]);
+
+    /* separator between sky band and plan */
+    ctx.beginPath(); ctx.moveTo(PAD, SUN_H-6.5); ctx.lineTo(cw-PAD, SUN_H-6.5); ctx.stroke();
+
+    /* sun path */
+    function sunXY(t){
+      var p = solar(t, site.lat, DEC);
+      var altD = p.alt*R2D;
+      var f = (t - bounds.rise) / (bounds.set - bounds.rise);
+      f = Math.max(0, Math.min(1, f));
+      var x = PAD+8 + f*(cw - 2*PAD - 16);
+      var y = 22 + (1 - Math.max(0,altD)/62) * (SUN_H-46);
+      return { x:x, y:y, altD:altD, aziD:p.azi*R2D };
+    }
+    var t0 = Math.ceil(bounds.rise), t1 = Math.floor(bounds.set), t, pt;
+    ctx.fillStyle = P.ink3;
+    for(t=t0; t<=t1; t++){
+      pt = sunXY(t);
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, 1.4, 0, 7); ctx.fill();
+      if(t % 3 === 0){
+        ctx.font = '8px ' + 'ui-monospace, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText((t<10?'0':'')+t, pt.x, pt.y-7);
+      }
+    }
+    ctx.font = '9px ui-monospace, Menlo, Consolas, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('SUN PATH — MIDSUMMER', PAD, 13);
+
+    var cur = sunXY(time);
+    var sol = solar(time, site.lat, DEC);
+
+    if(cur.altD <= 0.5){
+      ctx.fillStyle = P.ink3;
+      ctx.textAlign = 'center';
+      ctx.font = '10px ui-monospace, Menlo, Consolas, monospace';
+      ctx.fillText('SUN BELOW HORIZON', cw/2, SUN_H-22);
+    } else {
+      /* shadows */
+      var D = 1/Math.tan(sol.alt);
+      var ux = -Math.sin(sol.azi), uy = Math.cos(sol.azi);
+      ctx.fillStyle = P.shadow;
+      site.shapes.forEach(function(sh){
+        var pts = footprint(sh);
+        var all = pts.map(function(p){ return [p[0] + sh.h*D*ux, p[1] + sh.h*D*uy]; }).concat(pts);
+        var hp = hull(all);
+        if(hp.length < 3) return;
+        ctx.beginPath();
+        hp.forEach(function(p,i){ var x=X(p[0]), y=Y(p[1]); if(i) ctx.lineTo(x,y); else ctx.moveTo(x,y); });
+        ctx.closePath();
+        ctx.fill();
+      });
+      /* sun disc + rays */
+      ctx.strokeStyle = P.ink; ctx.fillStyle = P.ink; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(cur.x, cur.y, 5.5, 0, 7); ctx.fill();
+      ctx.beginPath();
+      for(var r=0;r<8;r++){
+        var ra = r/8*2*Math.PI;
+        ctx.moveTo(cur.x+Math.cos(ra)*8, cur.y+Math.sin(ra)*8);
+        ctx.lineTo(cur.x+Math.cos(ra)*12, cur.y+Math.sin(ra)*12);
+      }
+      ctx.stroke();
+    }
+
+    /* buildings on top */
+    ctx.lineWidth = 1.6; ctx.strokeStyle = P.ink; ctx.fillStyle = P.bg;
+    site.shapes.forEach(function(sh){
+      if(sh.type === 'circle'){
+        ctx.beginPath(); ctx.arc(X(sh.x), Y(sh.y), sh.r*s, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = P.ink;
+        ctx.beginPath(); ctx.arc(X(sh.x), Y(sh.y), 1.6, 0, 7); ctx.fill();
+        ctx.fillStyle = P.bg;
+      } else {
+        ctx.beginPath(); ctx.rect(X(sh.x), Y(sh.y), sh.w*s, sh.d*s); ctx.fill(); ctx.stroke();
+      }
+    });
+
+    /* footer notes */
+    ctx.fillStyle = P.ink3;
+    ctx.font = '9px ui-monospace, Menlo, Consolas, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('N ↑', PAD, ch-11);
+    ctx.textAlign = 'right';
+    ctx.fillText('PLAN NORTH UP · GRID 4 M', cw-PAD, ch-11);
+  }
+
+  render();
+  var api = {
+    render: render,
+    setTime: function(t){ time = t; render(); }
+  };
+  canvas.__study = api;
+  canvas.setAttribute('data-study','');
+  return api;
+}
+
+/* ============ hero study ============ */
+var heroCanvas = qs('#heroStudy');
+var heroStudy = null, slider = qs('#timeRange'), readout = qs('#timeReadout'), playBtn = qs('#playCycle');
+function fmt(t){
+  var h = Math.floor(t), m = Math.round((t-h)*60);
+  if(m === 60){ h++; m = 0; }
+  return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;
+}
+if(heroCanvas && slider){
+  heroStudy = Study(heroCanvas, SITES.threshold, 17.25);
+  function updateHero(){
+    var t = parseFloat(slider.value);
+    heroStudy.setTime(t);
+    var p = solar(t, SITES.threshold.lat, DEC);
+    if(readout) readout.textContent = fmt(t) + ' · ALT ' + Math.max(0,Math.round(p.alt*R2D)) + '° · AZI ' + Math.round(p.azi*R2D) + '°';
+    heroCanvas.setAttribute('aria-label', 'Shadow study of Threshold House at ' + fmt(t) + ', midsummer.');
+  }
+  slider.addEventListener('input', updateHero);
+  updateHero();
+
+  /* drag on the canvas to move the sun */
+  var dragging = false;
+  function canvasTime(e){
+    var r = heroCanvas.getBoundingClientRect();
+    var f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    return 4.5 + f*(21-4.5);
+  }
+  heroCanvas.addEventListener('pointerdown', function(e){
+    dragging = true; heroCanvas.setPointerCapture(e.pointerId);
+    slider.value = canvasTime(e); updateHero();
+  });
+  heroCanvas.addEventListener('pointermove', function(e){ if(dragging){ slider.value = canvasTime(e); updateHero(); } });
+  heroCanvas.addEventListener('pointerup', function(){ dragging = false; });
+  heroCanvas.addEventListener('pointercancel', function(){ dragging = false; });
+}
+
+/* day cycle */
+if(playBtn && slider && heroStudy){
+  var cycling = false, rafId = null;
+  function stopCycle(){
+    cycling = false;
+    playBtn.setAttribute('aria-pressed','false');
+    playBtn.textContent = 'Cycle day';
+    if(rafId) cancelAnimationFrame(rafId);
+  }
+  playBtn.addEventListener('click', function(){
+    if(cycling){ stopCycle(); return; }
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    cycling = true;
+    playBtn.setAttribute('aria-pressed','true');
+    playBtn.textContent = 'Pause';
+    var last = null, cycleT = parseFloat(slider.value);
+    function tick(ts){
+      if(!cycling) return;
+      if(last !== null){
+        /* accumulate in JS: the range input snaps to its step,
+           which would swallow per-frame increments */
+        cycleT += (ts-last)/1000*1.35;
+        if(cycleT > 20.9) cycleT = 4.6;
+        slider.value = cycleT;
+        heroStudy.setTime(cycleT);
+        var p = solar(cycleT, SITES.threshold.lat, DEC);
+        if(readout) readout.textContent = fmt(cycleT) + ' · ALT ' + Math.max(0,Math.round(p.alt*R2D)) + '° · AZI ' + Math.round(p.azi*R2D) + '°';
+        heroCanvas.setAttribute('aria-label', 'Shadow study of Threshold House at ' + fmt(cycleT) + ', midsummer.');
+      }
+      last = ts;
+      rafId = requestAnimationFrame(tick);
+    }
+    rafId = requestAnimationFrame(tick);
+  });
+}
+
+/* ============ project overlay ============ */
+var PROJECTS = {
+  threshold: {
+    no:'No. 01 — 2023', name:'Threshold House', code:'A-100', site:'threshold',
+    sheet:'A-101 — Ground floor plan · 1:100',
+    shadow:'Midsummer shadow sequence — 56.04°N',
+    meta:[['Location','Tisvildeleje, Denmark'],['Year','2023'],['Program','Private house'],['Area','212 m²'],['Structure','CLT on insulated slab'],['Status','Completed']],
+    body:[
+      'Threshold House stands a hundred metres from the sea, behind a low brick garden wall that belongs to the street more than to the house. The brief was a year-round family house; our answer was to build almost nothing on the garden and everything behind it — the plan turns its back on the road and opens along its own length, from court to hall to quiet wing.',
+      'The court is the first room and the least built: roofless, floored in the same clay brick as the interior, planted with a single hawthorn. In summer the family lives at its threshold; in winter the court works as a brise-soleil, its wall and tree cutting the low western sun before it reaches the living hall. The hall itself is one volume, seven and a half metres deep, lit evenly from a north clerestory and a full-width sliding screen to the south.',
+      'Materials are four: brick, pine, lime plaster, steel. The bedroom wing takes morning light only. The study — one metre narrower than the bedrooms — is the tuning slide of the composition; we moved it east twice during design, sixty centimetres each time, until the court\u2019s noon shadow just touched the kitchen island. The clients watched the shadow study and stopped asking about floor area.'
+    ]
+  },
+  kiln: {
+    no:'No. 02 — 2021', name:'Kiln Hall', code:'A-300', site:'kiln',
+    sheet:'A-301 — Section A–A · 1:50',
+    shadow:'Midsummer shadow sequence — 55.71°N',
+    meta:[['Location','Vejle, Denmark'],['Year','2021'],['Program','Ceramics workshop & gallery'],['Area','480 m²'],['Client','Vejle Municipality'],['Status','Completed']],
+    body:[
+      'Kiln Hall is a public ceramics workshop wrapped around a working kiln: two hundred tonnes of fired clay, four metres high, wood-fired once a month. Most buildings hide their heat; this one is organised by it. The kiln sits at the centre of a single tall room — hearth, column and radiator in one — and every other decision follows from standing distance to that warmth.',
+      'Racking benches run the north wall under a continuous clerestory, so work dries in even, cool light while the kiln throws its heat across the floor slab. The section steps with the roof: high over the kiln where the heat wants to rise, dropping to the entry where people arrive wet. Firings are public; the town knows the schedule.',
+      'The building is fired-clay brick outside, spruce within, and nothing painted. After three years the kiln\u2019s smoke has begun to record itself on the rafters — a slow, involuntary drawing that we did not design and would not dare to.'
+    ]
+  },
+  ring: {
+    no:'No. 03 — 2022', name:'The Reading Ring', code:'A-200', site:'ring',
+    sheet:'A-201 — Plan · 1:100',
+    shadow:'Midsummer shadow sequence — 56.16°N',
+    meta:[['Location','Aarhus, Denmark'],['Year','2022'],['Program','Branch library'],['Area','640 m²'],['Client','Aarhus Libraries'],['Status','Completed']],
+    body:[
+      'The Reading Ring is a branch library with no corridors, no closed stacks and no back room: one circular reading room, twenty-two metres across, on a tight plot between a harbour wall and a tram line. The circle was not a gesture — it was the only footprint that kept every reading place more than nine metres from the noise.',
+      'Books stand in rings, spines out, browsed on the way in and consulted on the way out. Readers sit with their backs to the light, facing the oculus: an open circle of sky over the common table that puts a slow clock of weather in the middle of the room. Rain on the oculus is the loudest sound in the building.',
+      'The roof is carried by sixteen radial oak ribs, joined at a compression ring in steel, each rib left visible from the reading court. The acoustics were tuned with the shelves themselves — six hundred square metres of paper is a remarkable absorber — so the room holds a murmur, never a ring.'
+    ]
+  },
+  badstuen: {
+    no:'No. 04 — 2024', name:'Badstuen', code:'A-400', site:'badstuen',
+    sheet:'A-401 — Section B–B · 1:50',
+    shadow:'Midsummer shadow sequence — 55.70°N',
+    meta:[['Location','Nordhavn, Copenhagen'],['Year','2024'],['Program','Harbour bath & sauna'],['Area','310 m²'],['Client','By & Havn'],['Status','Completed']],
+    body:[
+      'Badstuen is a winter-bathing house on the old freight quay in Nordhavn: a charred-pine sauna, a changing gallery under a concrete lid, and a cut in the harbour wall where the brave swim. Copenhagen has a hundred years of harbour baths behind it; this one is deliberately the quietest — a black box and a long view, nothing else.',
+      'The section is drawn around winter light. In January the sun clears the parapet for under four hours; we set the clerestory so exactly those hours land on the changing benches, and the sauna — the hottest, blackest room — receives no direct sun at all, by design. You pass from cold white to hot black along one eleven-metre gallery.',
+      'The harbour wall was cut, not rebuilt: the pool keeps its original granite, stitched with new steel. The ladder is the only chrome in the building. It is polished by hands.'
+    ]
+  },
+  meridian: {
+    no:'No. 05 — 2020', name:'Meridian Gallery', code:'A-500', site:'meridian',
+    sheet:'A-501 — Long section · 1:200',
+    shadow:'Midsummer shadow sequence — 55.40°N',
+    meta:[['Location','Odense, Denmark'],['Year','2020'],['Program','Museum extension'],['Area','1,120 m²'],['Client','Fyns Museum'],['Status','Completed']],
+    body:[
+      'Meridian Gallery is a forty-two metre room for works on paper, joined to the blind east wall of the 1897 museum. The collection cannot take daylight; the room cannot take darkness. Our answer was to measure light rather than admit it: four light wells on the meridian line, each with a single reflective shelf, dropping a reading of the sky into the room — never enough to harm a drawing, always enough to tell you it is noon.',
+      'The floor is poured in continuous bays so the seams mark the structural rhythm and nothing else. The walls are lime plaster mixed with the museum\u2019s own demolition sand. Freestanding partitions carry the hang; the 1897 wall carries nothing but its history — we hung nothing on it, and repaired the two previous attempts.',
+      'Attendance doubled the first winter. The curator\u2019s explanation, which we accept: people come to watch the light change, and stay to look at the drawings.'
+    ]
+  }
+};
+
+var overlay = qs('#projectOverlay');
+var ovOpen = false, lastFocus = null;
+
+function openProject(key, btn){
+  var p = PROJECTS[key];
+  if(!p || !overlay) return;
+  lastFocus = btn;
+  qs('#ovCode').textContent = 'Sheet ' + p.code + ' — ' + p.name;
+  qs('#ovIndex').textContent = p.no;
+  qs('#ovTitle').textContent = p.name;
+  qs('#ovSheetLabel').textContent = p.sheet;
+  qs('#ovShadowLabel').textContent = p.shadow;
+  var meta = qs('#ovMeta');
+  meta.innerHTML = '';
+  p.meta.forEach(function(kv){
+    var cell = document.createElement('div');
+    cell.className = 'meta-cell';
+    var k = document.createElement('p'); k.className='k'; k.textContent = kv[0];
+    var v = document.createElement('p'); v.className='v'; v.textContent = kv[1];
+    cell.appendChild(k); cell.appendChild(v);
+    meta.appendChild(cell);
+  });
+  var body = qs('#ovBody');
+  body.innerHTML = '';
+  p.body.forEach(function(text){
+    var par = document.createElement('p');
+    par.textContent = text;
+    body.appendChild(par);
+  });
+  var holder = qs('#ovDrawing');
+  holder.innerHTML = '';
+  var src = qs('#dwg-' + key);
+  if(src){
+    var clone = src.cloneNode(true);
+    clone.removeAttribute('id');
+    clone.setAttribute('aria-label', src.getAttribute('aria-label') || '');
+    holder.appendChild(clone);
+  }
+  var strip = qs('#ovStrip');
+  strip.innerHTML = '';
+  [9,12,15].forEach(function(h){
+    var cell = document.createElement('figure');
+    cell.className = 'sheet shadow-cell';
+    cell.style.margin = '0';
+    var head = document.createElement('div');
+    head.className = 'sheet-head';
+    var s1 = document.createElement('span'); s1.textContent = fmt(h);
+    var s2 = document.createElement('span'); s2.textContent = h===12 ? 'Solar noon' : (h<12 ? 'Morning' : 'Afternoon');
+    head.appendChild(s1); head.appendChild(s2);
+    var cv = document.createElement('canvas');
+    cv.setAttribute('role','img');
+    cv.setAttribute('aria-label', p.name + ' shadow study at ' + fmt(h) + '.');
+    cell.appendChild(head); cell.appendChild(cv);
+    strip.appendChild(cell);
+    Study(cv, SITES[p.site], h);
+  });
+  overlay.hidden = false;
+  ovOpen = true;
+  document.body.style.overflow = 'hidden';
+  if('inert' in HTMLElement.prototype){
+    document.querySelectorAll('main, header.site-header, footer.site-footer').forEach(function(el){ el.inert = true; });
+  }
+  overlay.scrollTop = 0;
+  requestAnimationFrame(function(){
+    qsa('canvas', strip).forEach(function(c){ if(c.__study) c.__study.render(); });
+    qs('#ovClose').focus();
+  });
+}
+function closeOverlay(){
+  if(!ovOpen) return;
+  ovOpen = false;
+  overlay.hidden = true;
+  document.body.style.overflow = '';
+  if('inert' in HTMLElement.prototype){
+    document.querySelectorAll('main, header.site-header, footer.site-footer').forEach(function(el){ el.inert = false; });
+  }
+  if(lastFocus) lastFocus.focus();
+}
+qsa('[data-project]').forEach(function(btn){
+  btn.addEventListener('click', function(){ openProject(btn.getAttribute('data-project'), btn); });
+});
+if(overlay){
+  qs('#ovClose').addEventListener('click', closeOverlay);
+  overlay.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){ e.preventDefault(); closeOverlay(); return; }
+    if(e.key !== 'Tab') return;
+    var f = qsa('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])', overlay)
+      .filter(function(el){ return el.offsetParent !== null; });
+    if(!f.length) return;
+    var first = f[0], last = f[f.length-1];
+    if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  });
+}
+
+/* ============ reveals + nav ============ */
+if('IntersectionObserver' in window){
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+  qsa('.reveal').forEach(function(el){ io.observe(el); });
+
+  var navMap = {};
+  qsa('.nav a').forEach(function(a){ navMap[a.getAttribute('href').slice(1)] = a; });
+  var so = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){
+        qsa('.nav a').forEach(function(a){ a.removeAttribute('aria-current'); });
+        var a = navMap[en.target.id];
+        if(a) a.setAttribute('aria-current','true');
+      }
+    });
+  }, { rootMargin: '-42% 0px -52% 0px' });
+  qsa('main section[id]').forEach(function(s){ so.observe(s); });
+} else {
+  qsa('.reveal').forEach(function(el){ el.classList.add('in'); });
+}
+
+/* ============ resize ============ */
+var rTimer = null;
+window.addEventListener('resize', function(){
+  if(rTimer) clearTimeout(rTimer);
+  rTimer = setTimeout(function(){
+    if(heroStudy) heroStudy.render();
+    if(ovOpen) qsa('canvas[data-study]', overlay).forEach(function(c){ if(c.__study) c.__study.render(); });
+  }, 160);
+});
+
+})();
+</script>
+</body>
+</html>

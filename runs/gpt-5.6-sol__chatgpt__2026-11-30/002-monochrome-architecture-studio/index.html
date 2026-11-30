@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#eeeeee">
+  <meta name="description" content="MARGIN MASS is an architecture studio working with space, light, material and restraint.">
+  <title>MARGIN MASS — Architecture for light, weight and time</title>
+  <style>
+    :root {
+      --ink: #111111;
+      --paper: #eeeeee;
+      --white: #ffffff;
+      --mid: #777777;
+      --soft: #c9c9c9;
+      --line: #b8b8b8;
+      --hair: 1px;
+      --pad: clamp(18px, 2.8vw, 44px);
+      --gutter: clamp(18px, 3vw, 52px);
+      --max: 1700px;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.45;
+      letter-spacing: -0.012em;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+    a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+    button, input { font: inherit; color: inherit; }
+    button { border: 0; background: none; padding: 0; }
+    svg { display: block; width: 100%; height: auto; }
+    ::selection { color: var(--paper); background: var(--ink); }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; }
+
+    .page {
+      width: min(100%, var(--max));
+      margin: 0 auto;
+      min-height: 100vh;
+      border-inline: var(--hair) solid var(--line);
+      background: var(--paper);
+    }
+
+    .topline {
+      position: fixed;
+      inset: 0 auto auto 0;
+      width: 100%;
+      height: 2px;
+      z-index: 50;
+      pointer-events: none;
+    }
+    .topline span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: var(--ink);
+      transform-origin: left center;
+    }
+
+    header {
+      position: relative;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 0.8fr;
+      align-items: start;
+      min-height: 112px;
+      padding: 22px var(--pad) 18px;
+      border-bottom: var(--hair) solid var(--line);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 10px;
+      width: fit-content;
+      text-decoration: none;
+      font-weight: 700;
+      letter-spacing: -0.045em;
+      font-size: 18px;
+    }
+    .brand small {
+      font-size: 9px;
+      line-height: 1;
+      letter-spacing: 0.12em;
+      font-weight: 500;
+      text-transform: uppercase;
+      color: var(--mid);
+    }
+    .header-note {
+      max-width: 250px;
+      margin: 0;
+      font-size: 11px;
+      line-height: 1.35;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #4d4d4d;
+    }
+    nav {
+      display: flex;
+      justify-content: flex-end;
+      gap: clamp(14px, 2vw, 30px);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    nav a { text-decoration: none; border-bottom: 1px solid transparent; }
+    nav a:hover, nav a:focus-visible { border-bottom-color: currentColor; }
+
+    main > section { border-bottom: var(--hair) solid var(--line); }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(340px, 0.88fr);
+      min-height: min(860px, 82vh);
+    }
+    .hero-copy {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: var(--pad);
+      border-right: var(--hair) solid var(--line);
+      overflow: hidden;
+    }
+    .hero-kicker,
+    .eyebrow,
+    .micro {
+      margin: 0;
+      font-size: 10px;
+      line-height: 1.25;
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      color: #4f4f4f;
+    }
+    .hero h1 {
+      margin: clamp(70px, 10vh, 140px) 0 32px;
+      max-width: 10ch;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(64px, 9.2vw, 158px);
+      line-height: 0.78;
+      letter-spacing: -0.085em;
+    }
+    .hero h1 span { display: block; }
+    .hero h1 span:last-child { margin-left: 0.72em; }
+    .hero-thesis {
+      display: grid;
+      grid-template-columns: 1fr minmax(220px, 0.8fr);
+      gap: var(--gutter);
+      align-items: end;
+      border-top: var(--hair) solid var(--line);
+      padding-top: 18px;
+    }
+    .hero-thesis p { margin: 0; max-width: 48ch; font-size: clamp(15px, 1.3vw, 19px); }
+    .hero-thesis .meta { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mid); }
+
+    .light-lab {
+      min-width: 0;
+      padding: var(--pad);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      background: var(--white);
+    }
+    .lab-head { display: flex; justify-content: space-between; gap: 20px; }
+    .lab-head strong { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; }
+    .lab-time { font-variant-numeric: tabular-nums; }
+    .sun-figure { align-self: center; padding: clamp(24px, 4vw, 58px) 0; }
+    .sun-figure line, .sun-figure path, .sun-figure rect, .sun-figure circle, .sun-figure polyline, .sun-figure polygon {
+      vector-effect: non-scaling-stroke;
+    }
+    .sun-figure .hair { stroke: #adadad; stroke-width: 1; fill: none; }
+    .sun-figure .solid { stroke: #111111; stroke-width: 1.25; fill: none; }
+    .sun-figure .mass { fill: #111111; }
+    .sun-figure .shadow { fill: #bcbcbc; }
+    .sun-figure .note { fill: #666666; font: 9px var(--sans); letter-spacing: 0.08em; }
+    .sun-control { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; border-top: var(--hair) solid var(--line); padding-top: 14px; }
+    .sun-control label, .sun-control output, .sun-control span { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; }
+    .sun-control output { min-width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
+    input[type="range"] {
+      width: 100%;
+      appearance: none;
+      height: 18px;
+      background: transparent;
+      cursor: ew-resize;
+    }
+    input[type="range"]::-webkit-slider-runnable-track { height: 1px; background: var(--ink); }
+    input[type="range"]::-webkit-slider-thumb { appearance: none; width: 11px; height: 11px; margin-top: -5px; border-radius: 50%; background: var(--paper); border: 1px solid var(--ink); }
+    input[type="range"]::-moz-range-track { height: 1px; background: var(--ink); }
+    input[type="range"]::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; background: var(--paper); border: 1px solid var(--ink); }
+
+    .intro {
+      display: grid;
+      grid-template-columns: 0.52fr 1.48fr;
+      min-height: 580px;
+    }
+    .section-label { padding: var(--pad); border-right: var(--hair) solid var(--line); }
+    .section-label .index { font-family: var(--serif); font-size: 52px; line-height: 1; letter-spacing: -0.06em; }
+    .intro-body { padding: clamp(50px, 8vw, 128px) var(--pad); }
+    .statement {
+      margin: 0 0 clamp(80px, 11vw, 160px);
+      max-width: 24ch;
+      font-family: var(--serif);
+      font-size: clamp(36px, 5vw, 80px);
+      line-height: 0.98;
+      letter-spacing: -0.055em;
+    }
+    .principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gutter); }
+    .principle { border-top: 1px solid var(--ink); padding-top: 12px; }
+    .principle b { display: block; margin-bottom: 28px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; }
+    .principle p { margin: 0; max-width: 28ch; color: #353535; }
+
+    .projects { display: grid; grid-template-columns: minmax(260px, 0.42fr) minmax(0, 1.58fr); min-height: 780px; }
+    .project-register { padding: var(--pad); border-right: var(--hair) solid var(--line); }
+    .register-head { display: flex; justify-content: space-between; margin-bottom: 42px; }
+    .project-list { display: grid; gap: 0; border-top: 1px solid var(--ink); }
+    .project-button {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      gap: 10px;
+      align-items: baseline;
+      text-align: left;
+      padding: 15px 0 14px;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .project-button .num, .project-button .year { font-size: 9px; letter-spacing: 0.09em; color: var(--mid); }
+    .project-button .name { font-size: 14px; }
+    .project-button[aria-pressed="true"] .name { font-family: var(--serif); font-size: 19px; letter-spacing: -0.025em; }
+    .project-button[aria-pressed="true"] .num::before { content: "●"; margin-right: 6px; color: var(--ink); font-size: 7px; vertical-align: 1px; }
+    .register-foot { margin-top: 34px; max-width: 28ch; font-size: 11px; color: #555555; }
+
+    .project-stage { min-width: 0; display: grid; grid-template-rows: minmax(470px, 1fr) auto; background: var(--white); }
+    .drawing-wrap { position: relative; min-height: 480px; padding: var(--pad); overflow: hidden; }
+    .drawing-grid {
+      position: absolute;
+      inset: 0;
+      opacity: 0.5;
+      background-image:
+        linear-gradient(to right, #dfdfdf 1px, transparent 1px),
+        linear-gradient(to bottom, #dfdfdf 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: linear-gradient(to bottom, transparent, black 12%, black 88%, transparent);
+    }
+    .drawing-frame { position: relative; height: 100%; display: grid; place-items: center; }
+    .project-drawing { width: min(92%, 980px); max-height: 620px; }
+    .project-drawing * { vector-effect: non-scaling-stroke; }
+    .project-drawing .line { fill: none; stroke: #111111; stroke-width: 1.15; }
+    .project-drawing .fine { fill: none; stroke: #808080; stroke-width: 0.75; }
+    .project-drawing .dash { fill: none; stroke: #7d7d7d; stroke-width: 0.8; stroke-dasharray: 6 7; }
+    .project-drawing .fill { fill: #dedede; stroke: #111111; stroke-width: 1; }
+    .project-drawing .dark { fill: #111111; }
+    .project-drawing text { font: 8px var(--sans); letter-spacing: 0.08em; fill: #555555; }
+    .project-info {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr 0.55fr;
+      gap: var(--gutter);
+      padding: 18px var(--pad) 24px;
+      border-top: var(--hair) solid var(--line);
+      min-height: 150px;
+    }
+    .project-info h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 3vw, 44px); line-height: 1; letter-spacing: -0.045em; }
+    .project-info p { margin: 0; max-width: 50ch; color: #343434; }
+    .project-facts { display: grid; gap: 7px; align-content: start; font-size: 9px; text-transform: uppercase; letter-spacing: 0.09em; color: #555555; }
+
+    .method { display: grid; grid-template-columns: 0.52fr 1.48fr; min-height: 680px; }
+    .method-figure { position: relative; padding: var(--pad); background: var(--ink); color: var(--paper); overflow: hidden; }
+    .method-figure .eyebrow { color: #b8b8b8; }
+    .section-sketch { margin: clamp(50px, 8vw, 110px) auto 0; width: min(92%, 900px); }
+    .section-sketch .light { stroke: #f1f1f1; fill: none; stroke-width: 1; }
+    .section-sketch .grey { stroke: #909090; fill: none; stroke-width: 1; }
+    .section-sketch .pale { fill: #d0d0d0; }
+    .section-sketch .black { fill: #111111; stroke: #f1f1f1; stroke-width: 1; }
+    .section-sketch text { fill: #bdbdbd; font: 8px var(--sans); letter-spacing: 0.1em; }
+    .method-copy { padding: clamp(50px, 8vw, 128px) var(--pad); }
+    .method-copy blockquote { margin: 0 0 70px; max-width: 20ch; font-family: var(--serif); font-size: clamp(34px, 4.4vw, 70px); line-height: 1; letter-spacing: -0.05em; }
+    .method-notes { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gutter); }
+    .method-notes p { margin: 0; padding-top: 14px; border-top: 1px solid var(--ink); max-width: 38ch; }
+
+    .people { padding: var(--pad); }
+    .people-head { display: grid; grid-template-columns: 0.5fr 1.5fr; gap: var(--gutter); margin-bottom: clamp(70px, 10vw, 140px); }
+    .people-head h2 { margin: 0; max-width: 14ch; font-family: var(--serif); font-weight: 400; font-size: clamp(34px, 4.8vw, 74px); line-height: 1; letter-spacing: -0.05em; }
+    .people-grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink); }
+    .person { min-height: 390px; padding: 20px clamp(12px, 2vw, 28px) 24px 0; display: grid; grid-template-rows: 1fr auto; border-right: 1px solid var(--line); }
+    .person + .person { padding-left: clamp(12px, 2vw, 28px); }
+    .person:last-child { border-right: 0; }
+    .person-mark { width: 100%; max-width: 230px; align-self: start; }
+    .person-mark line, .person-mark rect, .person-mark path, .person-mark circle { vector-effect: non-scaling-stroke; stroke: #111111; stroke-width: 1; fill: none; }
+    .person-meta { border-top: 1px solid var(--line); padding-top: 14px; }
+    .person h3 { margin: 0 0 3px; font-family: var(--serif); font-size: 24px; font-weight: 400; letter-spacing: -0.03em; }
+    .person .role { margin: 0 0 24px; font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--mid); }
+    .person p { margin: 0; max-width: 36ch; font-size: 13px; color: #383838; }
+
+    .contact { display: grid; grid-template-columns: 1fr 1fr; min-height: 420px; }
+    .contact-copy { padding: var(--pad); border-right: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; }
+    .contact h2 { margin: 0; max-width: 11ch; font-family: var(--serif); font-weight: 400; font-size: clamp(52px, 7vw, 112px); line-height: 0.88; letter-spacing: -0.065em; }
+    .contact-links { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; border-top: 1px solid var(--ink); padding-top: 16px; }
+    .contact-links a { width: fit-content; }
+    .contact-drawing { position: relative; display: grid; place-items: center; padding: var(--pad); background: #d9d9d9; overflow: hidden; }
+    .contact-drawing::after { content: ""; position: absolute; width: 48%; height: 140%; background: #bdbdbd; transform: rotate(18deg); right: -4%; top: -20%; }
+    .contact-drawing svg { position: relative; z-index: 1; width: min(76%, 600px); }
+    .contact-drawing .line { stroke: #111111; stroke-width: 1; fill: none; vector-effect: non-scaling-stroke; }
+    .contact-drawing .mass { fill: #eeeeee; stroke: #111111; stroke-width: 1; vector-effect: non-scaling-stroke; }
+
+    footer {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      min-height: 130px;
+      padding: 22px var(--pad);
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #555555;
+    }
+    .footer-mark { font-family: var(--serif); font-size: 40px; line-height: 0.8; letter-spacing: -0.07em; color: var(--ink); }
+
+    [data-reveal] { opacity: 1; transform: none; }
+
+    @media (max-width: 980px) {
+      header { grid-template-columns: 1fr auto; min-height: auto; gap: 20px; }
+      .header-note { display: none; }
+      .hero { grid-template-columns: 1fr; min-height: auto; }
+      .hero-copy { min-height: 680px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .hero h1 { font-size: clamp(72px, 15vw, 140px); }
+      .light-lab { min-height: 620px; }
+      .intro, .method { grid-template-columns: 1fr; }
+      .section-label { min-height: 120px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .projects { grid-template-columns: 1fr; }
+      .project-register { border-right: 0; border-bottom: 1px solid var(--line); }
+      .project-list { grid-template-columns: repeat(2, 1fr); column-gap: var(--gutter); }
+      .project-stage { min-height: 720px; }
+      .method-figure { min-height: 560px; }
+      .people-head { grid-template-columns: 1fr 1.4fr; }
+    }
+
+    @media (max-width: 680px) {
+      :root { --pad: 18px; }
+      .page { border-inline: 0; }
+      header { grid-template-columns: 1fr; padding-top: 18px; }
+      nav { justify-content: flex-start; flex-wrap: wrap; gap: 10px 18px; }
+      .hero-copy { min-height: 610px; }
+      .hero h1 { margin-top: 68px; font-size: clamp(58px, 18vw, 104px); }
+      .hero h1 span:last-child { margin-left: 0.42em; }
+      .hero-thesis { grid-template-columns: 1fr; }
+      .light-lab { min-height: 520px; }
+      .sun-control { grid-template-columns: auto 1fr; }
+      .sun-control output { grid-column: 2; text-align: left; }
+      .intro-body { padding-block: 64px; }
+      .statement { margin-bottom: 70px; }
+      .principles { grid-template-columns: 1fr; }
+      .principle { min-height: 160px; }
+      .project-list { grid-template-columns: 1fr; }
+      .project-stage { min-height: 680px; }
+      .drawing-wrap { min-height: 420px; }
+      .project-info { grid-template-columns: 1fr; min-height: auto; }
+      .project-info h2 { margin-bottom: 12px; }
+      .project-facts { margin-top: 10px; }
+      .method-figure { min-height: 460px; }
+      .method-copy { padding-block: 64px; }
+      .method-notes { grid-template-columns: 1fr; }
+      .people-head { grid-template-columns: 1fr; margin-bottom: 64px; }
+      .people-grid { grid-template-columns: 1fr; }
+      .person { min-height: 330px; border-right: 0; border-bottom: 1px solid var(--line); padding: 18px 0 24px !important; }
+      .person:last-child { border-bottom: 0; }
+      .person-mark { max-width: 180px; }
+      .contact { grid-template-columns: 1fr; }
+      .contact-copy { min-height: 380px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .contact-links { grid-template-columns: 1fr; }
+      .contact-drawing { min-height: 360px; }
+      footer { grid-template-columns: 1fr; gap: 30px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topline" aria-hidden="true"><span id="scroll-progress"></span></div>
+  <div class="page">
+    <header>
+      <a class="brand" href="#top" aria-label="MARGIN MASS home">MARGIN MASS <small>Architects</small></a>
+      <p class="header-note">Rooms first. Objects second.<br>Johannesburg / Cape Town</p>
+      <nav aria-label="Primary navigation">
+        <a href="#practice">Practice</a>
+        <a href="#work">Work</a>
+        <a href="#people">People</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="hero-kicker">Architecture / Interiors / Small civic works</p>
+          <h1 id="hero-title" data-reveal><span>Margin</span><span>Mass</span></h1>
+          <div class="hero-thesis" data-reveal>
+            <p>We draw the light before we draw the wall. Every project begins by asking what can be removed until space, material and weather do the work.</p>
+            <p class="meta">Founded 2018<br>Southern Africa<br>12 people / one table</p>
+          </div>
+        </div>
+
+        <div class="light-lab" aria-label="Interactive daylight study">
+          <div class="lab-head">
+            <strong>Light apparatus 01</strong>
+            <span class="micro lab-time" id="lab-time">13:00 / winter</span>
+          </div>
+          <div class="sun-figure">
+            <svg viewBox="0 0 560 520" role="img" aria-labelledby="sun-title sun-desc">
+              <title id="sun-title">Shadow study of a courtyard and three masonry fins</title>
+              <desc id="sun-desc">Moving the time slider changes the cast shadows across a simple architectural plan.</desc>
+              <path class="hair" d="M55 392H508M55 80V438"/>
+              <path class="hair" d="M55 112C160 44 354 44 505 120"/>
+              <line class="hair" x1="121" y1="102" x2="121" y2="390"/>
+              <line class="hair" x1="496" y1="114" x2="496" y2="390"/>
+              <rect class="solid" x="180" y="172" width="238" height="170"/>
+              <rect class="solid" x="228" y="218" width="142" height="76"/>
+              <path class="solid" d="M180 218H228M370 218H418M180 294H228M370 294H418"/>
+              <g id="shadow-group" opacity="0.72">
+                <polygon class="shadow" id="shadow-a" points="194,172 207,172 241,252 228,252"/>
+                <polygon class="shadow" id="shadow-b" points="260,172 273,172 307,252 294,252"/>
+                <polygon class="shadow" id="shadow-c" points="326,172 339,172 373,252 360,252"/>
+              </g>
+              <rect class="mass" x="194" y="161" width="13" height="25"/>
+              <rect class="mass" x="260" y="161" width="13" height="25"/>
+              <rect class="mass" x="326" y="161" width="13" height="25"/>
+              <circle class="solid" id="sun-dot" cx="345" cy="72" r="8"/>
+              <line class="solid" id="sun-ray" x1="345" y1="83" x2="345" y2="142"/>
+              <text class="note" x="57" y="463">N</text>
+              <text class="note" x="79" y="463">0</text>
+              <line class="solid" x1="92" y1="458" x2="182" y2="458"/>
+              <line class="solid" x1="92" y1="454" x2="92" y2="462"/>
+              <line class="solid" x1="182" y1="454" x2="182" y2="462"/>
+              <text class="note" x="125" y="477">5 M</text>
+              <text class="note" x="433" y="462">STUDY / NOT FOR CONSTRUCTION</text>
+            </svg>
+          </div>
+          <div class="sun-control">
+            <label for="sun-time">Sun / time</label>
+            <input id="sun-time" type="range" min="8" max="18" value="13" step="0.25" aria-describedby="sun-readout">
+            <output id="sun-readout" for="sun-time">13:00</output>
+          </div>
+        </div>
+      </section>
+
+      <section class="intro" id="practice" aria-labelledby="practice-title">
+        <div class="section-label">
+          <p class="eyebrow">Practice</p>
+          <div class="index">01</div>
+        </div>
+        <div class="intro-body">
+          <h2 class="statement" id="practice-title" data-reveal>We make architecture by giving ordinary things exact positions.</h2>
+          <div class="principles">
+            <article class="principle" data-reveal>
+              <b>Light as measure</b>
+              <p>An opening is not a shape in a wall. It is a timetable for brightness, shade and privacy. We test those hours before we settle the elevation.</p>
+            </article>
+            <article class="principle" data-reveal>
+              <b>Material as time</b>
+              <p>Brick, lime, timber, stone, steel. We choose materials that become more legible with wear rather than less convincing with age.</p>
+            </article>
+            <article class="principle" data-reveal>
+              <b>Restraint as cost</b>
+              <p>Restraint is not blankness. It is deciding where effort matters, where it does not, and making fewer junctions better.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="projects" id="work" aria-labelledby="work-title">
+        <div class="project-register">
+          <div class="register-head">
+            <p class="eyebrow" id="work-title">Selected work</p>
+            <span class="micro">04 / 21</span>
+          </div>
+          <div class="project-list" role="group" aria-label="Choose a project">
+            <button class="project-button" type="button" data-project="north" aria-pressed="true">
+              <span class="num">01</span><span class="name">Long North House</span><span class="year">2026</span>
+            </button>
+            <button class="project-button" type="button" data-project="quarry" aria-pressed="false">
+              <span class="num">02</span><span class="name">Quarry Rooms</span><span class="year">2025</span>
+            </button>
+            <button class="project-button" type="button" data-project="tide" aria-pressed="false">
+              <span class="num">03</span><span class="name">Tide Archive</span><span class="year">2024</span>
+            </button>
+            <button class="project-button" type="button" data-project="yard" aria-pressed="false">
+              <span class="num">04</span><span class="name">Assembly Yard</span><span class="year">2026</span>
+            </button>
+          </div>
+          <p class="register-foot">The drawings shown here are working abstractions: enough to reveal the room, the wall and the light, without pretending a drawing is a photograph.</p>
+        </div>
+
+        <div class="project-stage" aria-live="polite">
+          <div class="drawing-wrap">
+            <div class="drawing-grid" aria-hidden="true"></div>
+            <div class="drawing-frame" id="drawing-frame"></div>
+          </div>
+          <div class="project-info">
+            <h2 id="project-title">Long North House</h2>
+            <p id="project-copy">A narrow family house in Johannesburg organised around one north-facing court. A thick service wall holds storage, stairs and bathrooms so the lived rooms can remain long, quiet and open to winter light.</p>
+            <div class="project-facts" id="project-facts">
+              <span>Johannesburg</span><span>House / 186 m²</span><span>Brick + lime</span><span>Complete 2026</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="method" aria-labelledby="method-title">
+        <div class="method-figure">
+          <p class="eyebrow">Section / 1:100</p>
+          <svg class="section-sketch" viewBox="0 0 760 500" role="img" aria-labelledby="section-title section-desc">
+            <title id="section-title">Section through a clerestory room</title>
+            <desc id="section-desc">A roof plane lifts above a thick wall to admit controlled high-level light.</desc>
+            <path class="grey" d="M66 410H700M120 88V410M640 124V410"/>
+            <path class="light" d="M120 295H310V208H483V295H640"/>
+            <path class="light" d="M310 208L350 164H523L483 208"/>
+            <rect class="black" x="112" y="295" width="24" height="115"/>
+            <rect class="black" x="624" y="295" width="24" height="115"/>
+            <rect class="black" x="302" y="208" width="18" height="202"/>
+            <path class="grey" d="M350 164L460 410M390 164L500 410M430 164L540 410"/>
+            <path class="light" d="M324 218H475"/>
+            <text x="327" y="197">CLERESTORY / NORTH</text>
+            <text x="66" y="438">0</text>
+            <text x="144" y="438">2 M</text>
+            <path class="light" d="M76 432H196M76 428V436M196 428V436"/>
+          </svg>
+        </div>
+        <div class="method-copy">
+          <p class="eyebrow">How we work</p>
+          <blockquote id="method-title" data-reveal>“The detail should explain the room, not advertise itself.”</blockquote>
+          <div class="method-notes">
+            <p data-reveal>Every project starts at two scales at once: the room and the junction. If the plan cannot survive a blunt pencil, or the detail needs a speech to justify it, we redraw it.</p>
+            <p data-reveal>Models are used for shadow and sequence, not persuasion. Materials are selected at full size, under the light they will actually receive, then reduced to the smallest workable palette.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="people" id="people" aria-labelledby="people-title">
+        <div class="people-head">
+          <p class="eyebrow">People / 03 of 12</p>
+          <h2 id="people-title" data-reveal>A small studio with long conversations and short material lists.</h2>
+        </div>
+        <div class="people-grid">
+          <article class="person">
+            <svg class="person-mark" viewBox="0 0 240 180" aria-hidden="true">
+              <rect x="18" y="26" width="136" height="96"/>
+              <path d="M154 26L210 58V154H74V122"/>
+              <line x1="18" y1="122" x2="210" y2="122"/>
+              <circle cx="154" cy="122" r="12"/>
+            </svg>
+            <div class="person-meta">
+              <h3>Mara Khumalo</h3>
+              <p class="role">Founding architect / space + brief</p>
+              <p>Mara leads the early work: the useful argument about what a project is for, what should be kept, and which room deserves the most light.</p>
+            </div>
+          </article>
+          <article class="person">
+            <svg class="person-mark" viewBox="0 0 240 180" aria-hidden="true">
+              <path d="M24 146H216M40 146V62H118V146M118 98H198V146"/>
+              <line x1="40" y1="62" x2="82" y2="24"/>
+              <line x1="82" y1="24" x2="118" y2="62"/>
+              <line x1="143" y1="98" x2="143" y2="146"/>
+              <line x1="170" y1="98" x2="170" y2="146"/>
+            </svg>
+            <div class="person-meta">
+              <h3>Elias Mare</h3>
+              <p class="role">Architect / material + construction</p>
+              <p>Elias keeps projects close to how they are made. His desk is where a wall stops being an elevation and becomes courses, tolerances and hands.</p>
+            </div>
+          </article>
+          <article class="person">
+            <svg class="person-mark" viewBox="0 0 240 180" aria-hidden="true">
+              <path d="M26 138H214M64 138V52H180V138"/>
+              <rect x="87" y="76" width="70" height="62"/>
+              <line x1="122" y1="52" x2="122" y2="138"/>
+              <path d="M64 52L122 25L180 52"/>
+            </svg>
+            <div class="person-meta">
+              <h3>Leila Ndlovu</h3>
+              <p class="role">Architect / interiors + reuse</p>
+              <p>Leila works on the line between building and furnishing, especially in existing structures where the best new move is often the smallest one.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="contact" id="contact" aria-labelledby="contact-title">
+        <div class="contact-copy">
+          <h2 id="contact-title" data-reveal>Bring us a difficult room.</h2>
+          <div class="contact-links">
+            <div><p class="eyebrow">New work</p><a href="mailto:studio@marginmass.example">studio@marginmass.example</a></div>
+            <div><p class="eyebrow">Studio</p><span>Johannesburg + Cape Town<br>By appointment</span></div>
+          </div>
+        </div>
+        <div class="contact-drawing" aria-label="Abstract axonometric drawing of two intersecting rooms">
+          <svg viewBox="0 0 620 430" role="img" aria-hidden="true">
+            <path class="mass" d="M124 286L286 194L487 276L325 369Z"/>
+            <path class="mass" d="M124 286V164L286 74V194Z"/>
+            <path class="mass" d="M286 194V74L487 157V276Z"/>
+            <path class="line" d="M173 258L335 166L438 208M173 258V205M335 166V113M226 228V283M390 187V243"/>
+            <path class="line" d="M124 164L325 246L487 157"/>
+            <path class="line" d="M325 246V369"/>
+          </svg>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>© 2026 Margin Mass Architects<br>Fictional practice / built as a study in restraint</div>
+      <div class="footer-mark" aria-hidden="true">M/M</div>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const progress = document.getElementById('scroll-progress');
+      const updateProgress = () => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? (window.scrollY / max) * 100 : 0;
+        progress.style.width = pct + '%';
+      };
+      updateProgress();
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      window.addEventListener('resize', updateProgress);
+
+      const slider = document.getElementById('sun-time');
+      const readout = document.getElementById('sun-readout');
+      const labTime = document.getElementById('lab-time');
+      const dot = document.getElementById('sun-dot');
+      const ray = document.getElementById('sun-ray');
+      const shadows = [
+        { el: document.getElementById('shadow-a'), x: 194 },
+        { el: document.getElementById('shadow-b'), x: 260 },
+        { el: document.getElementById('shadow-c'), x: 326 }
+      ];
+      const formatTime = (value) => {
+        const h = Math.floor(value);
+        const m = Math.round((value - h) * 60);
+        return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+      };
+      const updateSun = () => {
+        const time = Number(slider.value);
+        const t = (time - 8) / 10;
+        const arc = Math.sin(t * Math.PI);
+        const sx = 88 + t * 388;
+        const sy = 122 - arc * 66;
+        dot.setAttribute('cx', sx.toFixed(1));
+        dot.setAttribute('cy', sy.toFixed(1));
+        ray.setAttribute('x1', sx.toFixed(1));
+        ray.setAttribute('y1', (sy + 11).toFixed(1));
+        ray.setAttribute('x2', (sx + (280 - sx) * 0.26).toFixed(1));
+        ray.setAttribute('y2', '148');
+        const direction = (0.5 - t) * 150;
+        const depth = 48 + (1 - arc) * 92;
+        shadows.forEach(({ el, x }) => {
+          const w = 13;
+          const x2 = x + direction;
+          el.setAttribute('points', `${x},172 ${x + w},172 ${x2 + w},${172 + depth} ${x2},${172 + depth}`);
+        });
+        const label = formatTime(time);
+        readout.value = label;
+        readout.textContent = label;
+        labTime.textContent = label + ' / winter';
+      };
+      slider.addEventListener('input', updateSun);
+      updateSun();
+
+      const drawings = {
+        north: {
+          title: 'Long North House',
+          copy: 'A narrow family house in Johannesburg organised around one north-facing court. A thick service wall holds storage, stairs and bathrooms so the lived rooms can remain long, quiet and open to winter light.',
+          facts: ['Johannesburg', 'House / 186 m²', 'Brick + lime', 'Complete 2026'],
+          svg: `<svg class="project-drawing" viewBox="0 0 920 560" role="img" aria-label="Plan drawing of Long North House">
+            <path class="line" d="M110 116H804V438H110Z"/><path class="line" d="M188 116V438M692 116V438"/>
+            <path class="fill" d="M188 116H314V438H188Z"/><path class="line" d="M314 246H692M314 342H692"/>
+            <path class="line" d="M420 116V246M570 116V246M495 342V438"/>
+            <path class="dash" d="M332 264H674V326H332Z"/><path class="fine" d="M348 278H658M348 296H658M348 314H658"/>
+            <path class="line" d="M94 454H820M94 450V458M820 450V458"/><path class="line" d="M94 466V506M94 506H182"/>
+            <text x="104" y="99">NORTH COURT / PLAN</text><text x="734" y="99">01 / 1:100</text><text x="116" y="489">N</text><text x="205" y="150">SERVICE WALL</text><text x="438" y="292">COURT</text>
+          </svg>`
+        },
+        quarry: {
+          title: 'Quarry Rooms',
+          copy: 'A workshop and two guest rooms inserted against a disused stone cutting face outside Paarl. New walls stop short of the quarry edge, leaving a continuous slot of sky between cut rock and roof.',
+          facts: ['Paarl', 'Workshop + stay / 412 m²', 'Stone + concrete', 'Complete 2025'],
+          svg: `<svg class="project-drawing" viewBox="0 0 920 560" role="img" aria-label="Section drawing of Quarry Rooms">
+            <path class="fine" d="M62 410C160 379 205 332 290 326C372 320 406 273 468 244C548 207 670 201 850 204"/>
+            <path class="line" d="M110 410H820M236 330V410M236 330H655L744 280V410M655 330V410"/>
+            <path class="fill" d="M236 330H655V354H236Z"/><path class="line" d="M326 354V410M428 354V410M532 354V410"/>
+            <path class="dash" d="M236 308H655"/><path class="fine" d="M260 286H640M260 274H640"/>
+            <path class="line" d="M78 442H782M78 438V446M782 438V446"/>
+            <text x="104" y="98">SECTION THROUGH CUT FACE</text><text x="734" y="98">02 / 1:100</text><text x="260" y="296">40 MM SKY SLOT</text><text x="678" y="261">QUARRY FACE</text>
+          </svg>`
+        },
+        tide: {
+          title: 'Tide Archive',
+          copy: 'A small public archive at Walvis Bay designed around dry storage and shaded reading. The building is a low concrete ring; the central room opens to a wind-protected court and receives no direct afternoon sun.',
+          facts: ['Walvis Bay', 'Civic archive / 1,140 m²', 'Concrete + aluminium', 'Complete 2024'],
+          svg: `<svg class="project-drawing" viewBox="0 0 920 560" role="img" aria-label="Plan and shadow diagram of Tide Archive">
+            <path class="line" d="M180 112H716V446H180Z"/><path class="line" d="M254 174H642V384H254Z"/>
+            <path class="fill" d="M180 112H716V174H180ZM180 384H716V446H180ZM180 174H254V384H180ZM642 174H716V384H642Z"/>
+            <path class="fine" d="M282 204H614V354H282Z"/><path class="fine" d="M304 226H592V332H304Z"/>
+            <path class="dash" d="M716 112L816 168V502L716 446Z"/><path class="dash" d="M642 174L742 230V440L642 384Z"/>
+            <path class="line" d="M102 112V446M94 112H110M94 446H110"/>
+            <text x="180" y="92">COURT / AFTERNOON SHADOW</text><text x="650" y="92">03 / 1:200</text><text x="366" y="286">READING COURT</text><text x="752" y="274">15:30</text>
+          </svg>`
+        },
+        yard: {
+          title: 'Assembly Yard',
+          copy: 'An old Pretoria fabrication shed converted into a shared studio and repair hall. The intervention keeps the original steel frame intact and adds four timber rooms as freestanding pieces beneath the existing roof.',
+          facts: ['Pretoria', 'Adaptive reuse / 864 m²', 'Steel + timber', 'On site 2026'],
+          svg: `<svg class="project-drawing" viewBox="0 0 920 560" role="img" aria-label="Axonometric drawing of Assembly Yard">
+            <path class="line" d="M152 364L446 194L760 322L466 494Z"/><path class="line" d="M152 364V188L446 28V194M446 194V28L760 152V322"/>
+            <path class="fine" d="M220 326V152M294 284V112M368 242V70M524 230V58M600 262V88M678 294V118"/>
+            <path class="fill" d="M244 366L340 312L410 340L314 396Z"/><path class="fill" d="M402 322L498 268L568 296L472 350Z"/>
+            <path class="fill" d="M314 286L410 232L480 260L384 314Z"/><path class="fill" d="M472 242L568 188L638 216L542 270Z"/>
+            <path class="dash" d="M182 166L446 54L730 166"/>
+            <text x="132" y="116">EXISTING FRAME / NEW ROOMS</text><text x="698" y="116">04 / AXO</text><text x="278" y="428">FREESTANDING TIMBER PODS</text>
+          </svg>`
+        }
+      };
+
+      const frame = document.getElementById('drawing-frame');
+      const title = document.getElementById('project-title');
+      const copy = document.getElementById('project-copy');
+      const facts = document.getElementById('project-facts');
+      const buttons = [...document.querySelectorAll('.project-button')];
+
+      const renderProject = (key) => {
+        const project = drawings[key];
+        frame.innerHTML = project.svg;
+        title.textContent = project.title;
+        copy.textContent = project.copy;
+        facts.innerHTML = project.facts.map(item => `<span>${item}</span>`).join('');
+        buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.project === key)));
+      };
+      buttons.forEach(button => button.addEventListener('click', () => renderProject(button.dataset.project)));
+      renderProject('north');
+
+      if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.16 });
+        document.querySelectorAll('[data-reveal]').forEach(el => observer.observe(el));
+      } else {
+        document.querySelectorAll('[data-reveal]').forEach(el => el.classList.add('is-visible'));
+      }
+    })();
+  </script>
+</body>
+</html>
