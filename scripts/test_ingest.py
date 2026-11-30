@@ -61,6 +61,37 @@ class Intake(unittest.TestCase):
                     normalize_score(invalid)
             with self.assertRaises(ValueError):
                 normalize_score({"rubric_version":2,"axes":{}})
+    def test_windows_zip_separators(self):
+        """Windows ZIP path separators work, without allowing traversal or collisions."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            runs = root / "runs"
+            runs.mkdir()
+            pid = "001-monochrome-photography-portfolio"
+            prefix = "001__recovered-test__opencode__2026-11-30__v1"
+            meta = {"schema_version":1,"model":"recovered-test","harness":"opencode",
+                    "date":"2026-11-30","version":1,"entry":"index.html","prompt":pid}
+            zip_path = root / "windows.zip"
+            with zipfile.ZipFile(zip_path,"w",compression=zipfile.ZIP_DEFLATED) as archive:
+                archive.writestr(prefix + "\\index.html","<!doctype html><title>Recovered</title>")
+                archive.writestr(prefix + "\\meta.json",json.dumps(meta))
+            ingest_zip(zip_path, runs, {pid})
+            self.assertTrue((runs / "recovered-test__opencode__2026-11-30" / pid / "index.html").is_file())
+            self.assertEqual(build_index(runs,{pid})[0]["titles"][pid],"Recovered")
+            cases = [
+                ("wrapper\\..\\escape.txt", "bad"),
+                ("\\absolute.txt","bad"),
+                ("wrapper\\index.html","first"),
+                ("wrapper/index.html","second"),
+            ]
+            for i, extra in enumerate((cases[:1], cases[1:2], cases[2:])):
+                bad = root / f"unsafe-{i}.zip"
+                with zipfile.ZipFile(bad,"w") as archive:
+                    for filename, body in extra:
+                        archive.writestr(filename,body)
+                with self.assertRaises(ValueError):
+                    ingest_zip(bad, runs, {pid})
+            self.assertFalse((root / "escape.txt").exists())
     def test_traversal(self):
         with tempfile.TemporaryDirectory() as t:
             root=Path(t)

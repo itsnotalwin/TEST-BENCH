@@ -47,24 +47,34 @@ def catalog(directory):
     return rows
 
 def safe_extract(path, dest):
+    """Accept Windows-created ZIP separators only after strict path validation."""
     with zipfile.ZipFile(path) as archive:
         entries = archive.infolist()
         if len(entries) > 5000 or sum(i.file_size for i in entries) > 250 * 1024 * 1024:
             raise ValueError("ZIP exceeds 5000 entries or 250 MiB expanded")
-        seen = set()
-        for i in entries:
-            name = i.filename
+        seen, validated = set(), []
+        # Validate every normalized name before extracting any data.
+        for entry in entries:
+            name = entry.filename.replace("\\", "/")
             parts = name.rstrip("/").split("/")
-            if (not name or "\\" in name or any(x in ("", ".", "..") or ":" in x for x in parts)
+            if (not name or any(x in ("", ".", "..") or ":" in x for x in parts)
                 or any(x.startswith(".") and x != ".DS_Store" for x in parts)
                 or any(x in ("node_modules", "__pycache__") for x in parts)
-                or stat.S_ISLNK(i.external_attr >> 16) or i.flag_bits & 1):
-                raise ValueError("unsafe ZIP entry: " + name)
+                or stat.S_ISLNK(entry.external_attr >> 16) or entry.flag_bits & 1):
+                raise ValueError("unsafe ZIP entry: " + entry.filename)
             key = name.rstrip("/").casefold()
             if key in seen:
-                raise ValueError("duplicate ZIP entry: " + name)
+                raise ValueError("duplicate ZIP entry after separator normalization: " + name)
             seen.add(key)
-        archive.extractall(dest)
+            validated.append((entry, parts, name.endswith("/")))
+        for entry, parts, directory in validated:
+            target = dest.joinpath(*parts)
+            if directory:
+                target.mkdir(parents=True, exist_ok=True)
+            else:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with archive.open(entry) as source, target.open("xb") as output:
+                    shutil.copyfileobj(source, output)
 
 def metadata(source, ids):
     m = read(source / "meta.json")
