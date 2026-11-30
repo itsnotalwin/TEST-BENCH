@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T22:44:09+00:00",
+  "generated_at": "2026-11-30T23:38:45+00:00",
   "runs": [
     {
       "run": "beam-free__opencode__2026-11-30",
@@ -198,6 +198,29 @@
       "avg": null
     },
     {
+      "run": "glm__zai-web__2026-11-30",
+      "model": "glm",
+      "harness": "zai-web",
+      "date": "2026-11-30",
+      "rep": 1,
+      "outputs": {
+        "001-monochrome-photography-portfolio": "001-monochrome-photography-portfolio/index.html"
+      },
+      "titles": {
+        "001-monochrome-photography-portfolio": "Concrete Hour — Photographs by Mara Ilves"
+      },
+      "previews": {
+        "001-monochrome-photography-portfolio": {
+          "small": "previews/glm__zai-web__2026-11-30/001-monochrome-photography-portfolio/thumb.webp",
+          "large": "previews/glm__zai-web__2026-11-30/001-monochrome-photography-portfolio/desktop.webp"
+        }
+      },
+      "scores": {},
+      "scored": 0,
+      "legacy_scored": 0,
+      "avg": null
+    },
+    {
       "run": "gpt-5.6-sol__chatgpt__2026-11-30",
       "model": "gpt-5.6-sol",
       "harness": "chatgpt",
@@ -233,15 +256,21 @@
       "date": "2026-11-30",
       "rep": 1,
       "outputs": {
-        "001-monochrome-photography-portfolio": "001-monochrome-photography-portfolio/index.html"
+        "001-monochrome-photography-portfolio": "001-monochrome-photography-portfolio/index.html",
+        "002-monochrome-architecture-studio": "002-monochrome-architecture-studio/index.html"
       },
       "titles": {
-        "001-monochrome-photography-portfolio": "STILLWEIGHT — Ivo Senn / Architectural image-making"
+        "001-monochrome-photography-portfolio": "STILLWEIGHT — Ivo Senn / Architectural image-making",
+        "002-monochrome-architecture-studio": "Still / Form — Architecture & spatial practice"
       },
       "previews": {
         "001-monochrome-photography-portfolio": {
           "small": "previews/gpt-6.2__chatgpt__2026-11-30/001-monochrome-photography-portfolio/thumb.webp",
           "large": "previews/gpt-6.2__chatgpt__2026-11-30/001-monochrome-photography-portfolio/desktop.webp"
+        },
+        "002-monochrome-architecture-studio": {
+          "small": "previews/gpt-6.2__chatgpt__2026-11-30/002-monochrome-architecture-studio/thumb.webp",
+          "large": "previews/gpt-6.2__chatgpt__2026-11-30/002-monochrome-architecture-studio/desktop.webp"
         }
       },
       "scores": {},
@@ -256,15 +285,21 @@
       "date": "2026-11-30",
       "rep": 1,
       "outputs": {
-        "001-monochrome-photography-portfolio": "001-monochrome-photography-portfolio/index.html"
+        "001-monochrome-photography-portfolio": "001-monochrome-photography-portfolio/index.html",
+        "002-monochrome-architecture-studio": "002-monochrome-architecture-studio/index.html"
       },
       "titles": {
-        "001-monochrome-photography-portfolio": "Night Register — Documentary photographs by Mara Venn"
+        "001-monochrome-photography-portfolio": "Night Register — Documentary photographs by Mara Venn",
+        "002-monochrome-architecture-studio": "Second Light — Architecture for the in-between"
       },
       "previews": {
         "001-monochrome-photography-portfolio": {
           "small": "previews/gpt-6__chatgpt__2026-11-30/001-monochrome-photography-portfolio/thumb.webp",
           "large": "previews/gpt-6__chatgpt__2026-11-30/001-monochrome-photography-portfolio/desktop.webp"
+        },
+        "002-monochrome-architecture-studio": {
+          "small": "previews/gpt-6__chatgpt__2026-11-30/002-monochrome-architecture-studio/thumb.webp",
+          "large": "previews/gpt-6__chatgpt__2026-11-30/002-monochrome-architecture-studio/desktop.webp"
         }
       },
       "scores": {},

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concrete Hour — Photographs by Mara Ilves</title>
+<meta name="description" content="Concrete Hour is the studio of photographer Mara Ilves: black-and-white studies of post-war housing, made on large-format film in Rotterdam, Marseille and Leeds. Prints, commissions and licensing.">
+<meta name="theme-color" content="#e9e9e9">
+<meta name="author" content="Mara Ilves">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d0d0d'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' fill='%23e9e9e9' text-anchor='middle'%3ECH%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="edge" aria-hidden="true"><span id="edgeText">01 — Index</span></div>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="#/" aria-label="Concrete Hour — home">
+      <span class="brand-mark" aria-hidden="true">CH</span>
+      <span class="brand-name">Concrete Hour</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="#/work" data-nav="work">Work</a>
+      <a href="#/plates" data-nav="plates">Plates</a>
+      <a href="#/about" data-nav="about">About</a>
+      <a href="#/enquire" data-nav="enquire">Enquire</a>
+    </nav>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu">Menu</button>
+  </div>
+</header>
+
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
+  <div class="menu-top">
+    <span class="brand"><span class="brand-mark" aria-hidden="true">CH</span><span class="brand-name">Concrete Hour</span></span>
+    <button class="menu-btn" id="menuClose">Close</button>
+  </div>
+  <nav aria-label="Menu">
+    <a href="#/work"><span>Work</span><span>01</span></a>
+    <a href="#/plates"><span>Plates</span><span>02</span></a>
+    <a href="#/about"><span>About</span><span>03</span></a>
+    <a href="#/enquire"><span>Enquire</span><span>04</span></a>
+  </nav>
+  <div class="menu-foot">
+    <p class="mono">studio@concretehour.work</p>
+    <p class="mono">Rotterdam, NL</p>
+  </div>
+</div>
+
+<main id="main" tabindex="-1"></main>
+
+<footer class="site-foot">
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="#/">
+        <span class="brand-mark" aria-hidden="true">CH</span>
+        <span class="brand-name">Concrete Hour</span>
+      </a>
+      <p>Photographs by Mara Ilves. Black-and-white studies of post-war housing, made on large-format film and printed by hand in Rotterdam.</p>
+    </div>
+    <div class="foot-col">
+      <h2>Index</h2>
+      <a href="#/work">Work</a>
+      <a href="#/plates">Plates</a>
+      <a href="#/about">About</a>
+      <a href="#/enquire">Enquire</a>
+    </div>
+    <div class="foot-col">
+      <h2>Studio</h2>
+      <p>Badhuisstraat 19<br>3072 ZV Rotterdam<br>Netherlands</p>
+      <a href="mailto:studio@concretehour.work">studio@concretehour.work</a>
+      <p>+31 6 24 88 31 07</p>
+    </div>
+    <div class="foot-col">
+      <h2>Colophon</h2>
+      <p>Set in the grotesques and monospaces already installed on your device, so that nothing is downloaded and nothing can break. The plates are tonal studies, drawn procedurally in the browser at load; they stand in for the silver prints they describe.</p>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <p>© 2026 Mara Ilves / Concrete Hour. All photographs and text are the property of the artist. No image may be reproduced without written permission.</p>
+    <p class="mono">51.92° N, 4.48° E</p>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Plate viewer" hidden>
+  <div class="lb-top">
+    <button class="lb-btn" id="lbClose" aria-label="Close plate viewer">✕</button>
+    <span class="lb-close-text" aria-hidden="true">Esc to close</span>
+  </div>
+  <div class="lb-stage" id="lbStage">
+    <canvas id="lbCanvas" role="img" aria-label=""></canvas>
+  </div>
+  <div class="lb-bar">
+    <div class="lb-cap">
+      <span class="mono" id="lbNo"></span>
+      <h2 id="lbTitle"></h2>
+      <p id="lbCap"></p>
+      <span class="mono" id="lbMeta"></span>
+    </div>
+    <div class="lb-nav">
+      <button class="lb-btn" id="lbPrev" aria-label="Previous plate">←</button>
+      <span id="lbCount" class="mono" aria-hidden="true"></span>
+      <button class="lb-btn" id="lbNext" aria-label="Next plate">→</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/render.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
