@@ -19,11 +19,12 @@ with tempfile.TemporaryDirectory() as tmp:
     pid = prompts[0]["id"]
     rows = []
     for model in ("fixture-alpha", "fixture-beta"):
-        name = f"{model}__test__2026-11-30"
+        harness = "test-" + model.split("-")[-1]
+        name = f"{model}__{harness}__2026-11-30"
         dest = site / "runs" / name / pid
         dest.mkdir(parents=True)
         (dest / "index.html").write_text("<!doctype html><button onclick=\"this.textContent='Works'\">Click me</button>")
-        rows.append({"run":name,"model":model,"harness":"test","date":"2026-11-30","rep":1,"outputs":{pid:pid+"/index.html"},"scores":{}})
+        rows.append({"run":name,"model":model,"harness":harness,"date":"2026-11-30","rep":1,"outputs":{pid:pid+"/index.html"},"scores":{}})
     (site / "runs/index.json").write_text(json.dumps({"runs":rows}))
     server = ThreadingHTTPServer(("127.0.0.1",0), partial(SimpleHTTPRequestHandler, directory=site))
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -62,6 +63,19 @@ with tempfile.TemporaryDirectory() as tmp:
         assert cards.count() == 1
         page.get_by_role("textbox",name="Search runs").fill("")
         assert cards.count() == 2
+        assert page.locator("#runHarness option").count() == 3
+        page.locator("#runHarness").select_option("test-beta")
+        assert cards.count() == 1
+        page.locator("#runHarness").select_option("")
+        assert cards.count() == 2
+        page.locator("nav button[data-view=harnesses]").click()
+        assert page.locator(".harness-card").count() == 2
+        assert page.locator(".table-panel tbody tr").count() == 2
+        page.locator(".harness-card button").last.click()
+        assert cards.count() == 1
+        page.goto(url+"?view=runs")
+        cards.first.wait_for()
+        assert cards.count() == 2
         direct = page.get_by_role("link",name="Open in new tab").first
         direct.wait_for()
         assert direct.get_attribute("target") == "_blank"
@@ -93,6 +107,11 @@ with tempfile.TemporaryDirectory() as tmp:
         tab.get_by_role("button",name="Rate 10/10").wait_for()
         page.get_by_role("button",name="Rate 10/10").wait_for()
         page.locator("nav button[data-view=compare]").click()
+        assert page.locator("#harnessA option").count() == 3
+        page.locator("#harnessA").select_option("test-alpha")
+        page.locator("#harnessB").select_option("test-beta")
+        assert page.locator("#a").input_value() == rows[0]["run"]
+        assert page.locator("#b").input_value() == rows[1]["run"]
         page.locator(".lab-grid iframe").first.wait_for()
         assert page.locator(".lab-grid iframe").count() == 2
         assert page.locator("#compareScores tbody tr").count() == 13
@@ -107,6 +126,13 @@ with tempfile.TemporaryDirectory() as tmp:
         compare.frame_locator("iframe").first.get_by_role("button",name="Click me").click()
         compare.screenshot(path=str(evidence/"comparison-fixture.png"),full_page=True)
         assert not errors, errors
+        page.goto(url+"?view=leaderboard")
+        assert page.locator("#leaderHarness option").count() == 3
+        page.locator("#leaderHarness").select_option("test-beta")
+        assert page.locator(".table-panel tbody tr").count() == 1
+        page.goto(url+"?view=harnesses")
+        assert page.locator(".harness-card").count() == 2
+        page.screenshot(path=str(evidence/"harnesses-fixture.png"),full_page=False)
         # Capture actual empty or populated repository catalog/index, not fixture.
         shutil.copy(root / "runs/index.json", site / "runs/index.json")
         if (root / "previews").exists():
