@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T20:10:34+00:00",
+  "generated_at": "2026-11-30T20:23:17+00:00",
   "runs": [
     {
       "run": "claude-haiku-5.5__claude-ai__2026-11-30",
@@ -10,8 +10,12 @@
       "outputs": {
         "001-monochrome-photography-portfolio": "001-monochrome-photography-portfolio/index.html"
       },
+      "titles": {
+        "001-monochrome-photography-portfolio": "Latent — Maren Solheim, large-format photographs"
+      },
       "scores": {},
       "scored": 0,
+      "legacy_scored": 0,
       "avg": null
     },
     {
@@ -23,8 +27,12 @@
       "outputs": {
         "001-monochrome-photography-portfolio": "001-monochrome-photography-portfolio/index.html"
       },
+      "titles": {
+        "001-monochrome-photography-portfolio": "Slack Water — Ines Calloway, tidal photographer"
+      },
       "scores": {},
       "scored": 0,
+      "legacy_scored": 0,
       "avg": null
     },
     {
@@ -36,8 +44,12 @@
       "outputs": {
         "001-monochrome-photography-portfolio": "001-monochrome-photography-portfolio/index.html"
       },
+      "titles": {
+        "001-monochrome-photography-portfolio": "SILVER STATIC — Mara Voss"
+      },
       "scores": {},
       "scored": 0,
+      "legacy_scored": 0,
       "avg": null
     },
     {
@@ -49,8 +61,12 @@
       "outputs": {
         "001-monochrome-photography-portfolio": "001-monochrome-photography-portfolio/index.html"
       },
+      "titles": {
+        "001-monochrome-photography-portfolio": "STILLWEIGHT — Ivo Senn / Architectural image-making"
+      },
       "scores": {},
       "scored": 0,
+      "legacy_scored": 0,
       "avg": null
     },
     {
@@ -62,8 +78,12 @@
       "outputs": {
         "001-monochrome-photography-portfolio": "001-monochrome-photography-portfolio/index.html"
       },
+      "titles": {
+        "001-monochrome-photography-portfolio": "Night Register — Documentary photographs by Mara Venn"
+      },
       "scores": {},
       "scored": 0,
+      "legacy_scored": 0,
       "avg": null
     },
     {
@@ -75,8 +95,12 @@
       "outputs": {
         "001-monochrome-photography-portfolio": "001-monochrome-photography-portfolio/index.html"
       },
+      "titles": {
+        "001-monochrome-photography-portfolio": "KALLISTO / SILVER — Henrik Lindholm | Architectural & Brutalist Monograph"
+      },
       "scores": {},
       "scored": 0,
+      "legacy_scored": 0,
       "avg": null
     }
   ]
