@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T22:28:54+00:00",
+  "generated_at": "2026-11-30T22:31:50+00:00",
   "runs": [
     {
       "run": "beam-free__opencode__2026-11-30",
@@ -140,6 +140,29 @@
       "avg": null
     },
     {
+      "run": "glm-5.3-flash__zai-web__2026-11-30",
+      "model": "glm-5.3-flash",
+      "harness": "zai-web",
+      "date": "2026-11-30",
+      "rep": 1,
+      "outputs": {
+        "001-monochrome-photography-portfolio": "001-monochrome-photography-portfolio/index.html"
+      },
+      "titles": {
+        "001-monochrome-photography-portfolio": "Argent — Marta Ilves, Documentary Photographer"
+      },
+      "previews": {
+        "001-monochrome-photography-portfolio": {
+          "small": "previews/glm-5.3-flash__zai-web__2026-11-30/001-monochrome-photography-portfolio/thumb.webp",
+          "large": "previews/glm-5.3-flash__zai-web__2026-11-30/001-monochrome-photography-portfolio/desktop.webp"
+        }
+      },
+      "scores": {},
+      "scored": 0,
+      "legacy_scored": 0,
+      "avg": null
+    },
+    {
       "run": "glm-5.3__zai-web__2026-11-30",
       "model": "glm-5.3",
       "harness": "zai-web",
@@ -161,29 +184,6 @@
         "002-monochrome-architecture-studio": {
           "small": "previews/glm-5.3__zai-web__2026-11-30/002-monochrome-architecture-studio/thumb.webp",
           "large": "previews/glm-5.3__zai-web__2026-11-30/002-monochrome-architecture-studio/desktop.webp"
-        }
-      },
-      "scores": {},
-      "scored": 0,
-      "legacy_scored": 0,
-      "avg": null
-    },
-    {
-      "run": "glm-5.3-flash__zai-web__2026-11-30",
-      "model": "glm-5.3-flash",
-      "harness": "zai-web",
-      "date": "2026-11-30",
-      "rep": 1,
-      "outputs": {
-        "001-monochrome-photography-portfolio": "001-monochrome-photography-portfolio/index.html"
-      },
-      "titles": {
-        "001-monochrome-photography-portfolio": "Argent — Marta Ilves, Documentary Photographer"
-      },
-      "previews": {
-        "001-monochrome-photography-portfolio": {
-          "small": "previews/glm-5.3-flash__zai-web__2026-11-30/001-monochrome-photography-portfolio/thumb.webp",
-          "large": "previews/glm-5.3-flash__zai-web__2026-11-30/001-monochrome-photography-portfolio/desktop.webp"
         }
       },
       "scores": {},
@@ -221,29 +221,6 @@
       "avg": null
     },
     {
-      "run": "gpt-6__chatgpt__2026-11-30",
-      "model": "gpt-6",
-      "harness": "chatgpt",
-      "date": "2026-11-30",
-      "rep": 1,
-      "outputs": {
-        "001-monochrome-photography-portfolio": "001-monochrome-photography-portfolio/index.html"
-      },
-      "titles": {
-        "001-monochrome-photography-portfolio": "Night Register — Documentary photographs by Mara Venn"
-      },
-      "previews": {
-        "001-monochrome-photography-portfolio": {
-          "small": "previews/gpt-6__chatgpt__2026-11-30/001-monochrome-photography-portfolio/thumb.webp",
-          "large": "previews/gpt-6__chatgpt__2026-11-30/001-monochrome-photography-portfolio/desktop.webp"
-        }
-      },
-      "scores": {},
-      "scored": 0,
-      "legacy_scored": 0,
-      "avg": null
-    },
-    {
       "run": "gpt-6.2__chatgpt__2026-11-30",
       "model": "gpt-6.2",
       "harness": "chatgpt",
@@ -259,6 +236,29 @@
         "001-monochrome-photography-portfolio": {
           "small": "previews/gpt-6.2__chatgpt__2026-11-30/001-monochrome-photography-portfolio/thumb.webp",
           "large": "previews/gpt-6.2__chatgpt__2026-11-30/001-monochrome-photography-portfolio/desktop.webp"
+        }
+      },
+      "scores": {},
+      "scored": 0,
+      "legacy_scored": 0,
+      "avg": null
+    },
+    {
+      "run": "gpt-6__chatgpt__2026-11-30",
+      "model": "gpt-6",
+      "harness": "chatgpt",
+      "date": "2026-11-30",
+      "rep": 1,
+      "outputs": {
+        "001-monochrome-photography-portfolio": "001-monochrome-photography-portfolio/index.html"
+      },
+      "titles": {
+        "001-monochrome-photography-portfolio": "Night Register — Documentary photographs by Mara Venn"
+      },
+      "previews": {
+        "001-monochrome-photography-portfolio": {
+          "small": "previews/gpt-6__chatgpt__2026-11-30/001-monochrome-photography-portfolio/thumb.webp",
+          "large": "previews/gpt-6__chatgpt__2026-11-30/001-monochrome-photography-portfolio/desktop.webp"
         }
       },
       "scores": {},
