@@ -1,0 +1,2 @@
+# Dashboard assets
+Manrope and its OFL license plus editorial WebP art are reused from the user's ModelBench repository. benchmark-core.webp is the hero; small art files decorate run cards and are explicitly editorial, not submitted-project screenshots. The root modelbench-ui.css consumes these static assets. The Pages workflow and browser smoke test copy the directory. Preserve font license and relative paths.

@@ -12,6 +12,8 @@ root = Path.cwd()
 with tempfile.TemporaryDirectory() as tmp:
     site = Path(tmp)
     shutil.copy(root / "dashboard.html", site)
+    shutil.copy(root / "modelbench-ui.css", site)
+    shutil.copytree(root / "assets", site / "assets")
     shutil.copytree(root / "data", site / "data")
     prompts = json.loads((site / "data/catalog.json").read_text())
     pid = prompts[0]["id"]
@@ -38,6 +40,11 @@ with tempfile.TemporaryDirectory() as tmp:
         cards = page.locator("[data-run-card]")
         cards.first.wait_for()
         assert cards.count() == 2, "Both model runs must show without selecting a dropdown"
+        page.wait_for_function("document.querySelector('.hero-art').complete && document.querySelector('.hero-art').naturalWidth > 0")
+        page.get_by_role("button",name="List view").click()
+        assert page.locator(".run-grid.list-view").count() == 1
+        page.get_by_role("button",name="Grid view").click()
+        assert page.locator(".run-grid.list-view").count() == 0
         second = cards.nth(1).locator("a.run-cover")
         assert second.get_attribute("target") == "_blank"
         with ctx.expect_page() as second_popup:
@@ -85,7 +92,7 @@ with tempfile.TemporaryDirectory() as tmp:
         tab.get_by_role("button",name="Save rating").click()
         tab.get_by_role("button",name="Rate 10/10").wait_for()
         page.get_by_role("button",name="Rate 10/10").wait_for()
-        page.get_by_role("button",name="03 · Compare").click()
+        page.get_by_role("button",name="Compare",exact=True).click()
         page.locator(".lab-grid iframe").first.wait_for()
         assert page.locator(".lab-grid iframe").count() == 2
         assert page.locator("#compareScores tbody tr").count() == 13
@@ -111,6 +118,9 @@ with tempfile.TemporaryDirectory() as tmp:
             page.locator("[data-run-card]").first.wait_for()
             assert page.locator("[data-run-card]").count() == sum(len(r["outputs"]) for r in actual)
             page.screenshot(path=str(evidence/"runs-actual.png"),full_page=False)
+            page.set_viewport_size({"width":390,"height":844})
+            page.screenshot(path=str(evidence/"runs-actual-mobile.png"),full_page=False)
+            page.set_viewport_size({"width":1440,"height":1000})
         page.goto(url+"?view=challenges")
         page.locator(".cards article").first.wait_for()
         assert page.locator(".cards article").count()==100
