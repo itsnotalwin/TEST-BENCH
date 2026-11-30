@@ -35,6 +35,19 @@ with tempfile.TemporaryDirectory() as tmp:
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(url+"?view=runs")
+        direct = page.get_by_role("link",name="Open in new tab").first
+        direct.wait_for()
+        assert direct.get_attribute("target") == "_blank"
+        assert direct.get_attribute("href") == f"runs/{rows[0]['run']}/{pid}/index.html"
+        assert "noopener" in direct.get_attribute("rel")
+        with ctx.expect_page() as original_popup:
+            direct.click()
+        original = original_popup.value
+        original.get_by_role("button",name="Click me").click()
+        original.get_by_role("button",name="Works").wait_for()
+        assert "/runs/" in original.url and original.url.endswith("/index.html")
+        original.close()
+        page.screenshot(path=str(evidence/"runs-fixture.png"),full_page=False)
         page.get_by_role("link",name="Open test").first.wait_for()
         assert page.get_by_role("link",name="Open test").first.get_attribute("target") == "_blank"
         with ctx.expect_page() as popup:
