@@ -71,7 +71,7 @@ jobs:
           mkdir -p _site/data
           cp dashboard.html _site/index.html
           cp dashboard.html _site/dashboard.html
-          cp modelbench-ui.css _site/
+          cp dashboard.css _site/
           cp -r assets _site/
           cp data/catalog.json data/rubric.json _site/data/
           cp -r runs previews _site/
