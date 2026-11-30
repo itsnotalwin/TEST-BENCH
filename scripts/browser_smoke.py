@@ -35,6 +35,26 @@ with tempfile.TemporaryDirectory() as tmp:
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(url+"?view=runs")
+        cards = page.locator("[data-run-card]")
+        cards.first.wait_for()
+        assert cards.count() == 2, "Both model runs must show without selecting a dropdown"
+        second = cards.nth(1).locator("a.run-cover")
+        assert second.get_attribute("target") == "_blank"
+        with ctx.expect_page() as second_popup:
+            second.click()
+        other = second_popup.value
+        other.get_by_role("button",name="Click me").click()
+        assert rows[1]["run"] in other.url
+        other.close()
+        cards.nth(1).get_by_role("button",name="Inspect run").click()
+        build = page.get_by_role("link",name="Open build",exact=True)
+        assert build.get_attribute("href") == f"runs/{rows[1]['run']}/{pid}/index.html"
+        assert build.get_attribute("target") == "_blank"
+        page.get_by_role("button",name="Close ×").click()
+        page.get_by_role("textbox",name="Search runs").fill("fixture-beta")
+        assert cards.count() == 1
+        page.get_by_role("textbox",name="Search runs").fill("")
+        assert cards.count() == 2
         direct = page.get_by_role("link",name="Open in new tab").first
         direct.wait_for()
         assert direct.get_attribute("target") == "_blank"
@@ -78,6 +98,15 @@ with tempfile.TemporaryDirectory() as tmp:
         assert not errors, errors
         # Capture actual empty or populated repository catalog/index, not fixture.
         shutil.copy(root / "runs/index.json", site / "runs/index.json")
+        actual = json.loads((root / "runs/index.json").read_text())["runs"]
+        for r in actual:
+            for output in r["outputs"].values():
+                assert (root / "runs" / r["run"] / output).is_file(), f"Missing build: {r['run']}/{output}"
+        page.goto(url+"?view=runs")
+        if actual:
+            page.locator("[data-run-card]").first.wait_for()
+            assert page.locator("[data-run-card]").count() == sum(len(r["outputs"]) for r in actual)
+            page.screenshot(path=str(evidence/"runs-actual.png"),full_page=False)
         page.goto(url+"?view=challenges")
         page.locator(".cards article").first.wait_for()
         assert page.locator(".cards article").count()==100

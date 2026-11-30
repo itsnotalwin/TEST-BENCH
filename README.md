@@ -33,3 +33,5 @@ Open /dashboard.html. GitHub Pages source must be GitHub Actions; workflow permi
 
 ## Testing workspace
 In Runs, Open in new tab opens the original index.html directly with normal browser permissions (trusted submissions only). Open test launches an isolated, full-window project in a separate tab; Quick preview stays in the dashboard. Compare two runs on a shared challenge with live side-by-side frames, desktop/tablet/phone widths, restart controls and an independent comparison tab. Ratings are shared across dashboard tabs via browser storage; export them for persistence in Git. For trusted submissions only, the dedicated testing workspace offers an explicit unsandboxed original launch (which can access same-origin data). The browser smoke test uses temporary fixture runs and never modifies submissions.
+
+The Runs tab displays every imported project across all models by default. Click the main project card to open its original build in a new tab; Inspect run also exposes Open build, preview, and scoring. Filter by model, category, search or rating status only when desired.
