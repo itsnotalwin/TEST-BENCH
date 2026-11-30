@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <meta name="description" content="Night Register is the documentary photography practice of Mara Venn. An archive of night work, empty places and the hours that rarely get seen.">
+  <title>Night Register — Documentary photographs by Mara Venn</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230b0b0b'/%3E%3Ctext x='7' y='45' font-family='Georgia,serif' font-size='36' fill='white'%3ENR%3C/text%3E%3C/svg%3E">
+  <style>
+    :root { --ink:#101010; --paper:#eeeeee; --white:#fafafa; --muted:#aaaaaa; --line:#545454; --edge:clamp(20px,4.2vw,82px); --serif:Georgia,'Times New Roman',serif; --sans:'Helvetica Neue',Helvetica,Arial,sans-serif; }
+    *,*::before,*::after{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:85px}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+    body.no-scroll{overflow:hidden}
+    img{max-width:100%;display:block}
+    a{color:inherit;text-decoration:none}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    ::selection{background:#aaa;color:#000}
+    :focus-visible{outline:2px solid currentColor;outline-offset:5px}
+    .skip-link{position:fixed;left:16px;top:-100px;background:#fff;color:#000;padding:13px 18px;z-index:1000;font-size:13px}
+    .skip-link:focus{top:15px}
+    [hidden]{display:none!important}
+    .smallcaps,.eyebrow,.nav-link,.section-number,.fig-id,.pill-link,.form-label,.site-footer,.series-counter{font-family:var(--sans);font-weight:600;font-size:10px;letter-spacing:.145em;text-transform:uppercase}
+    .site-header{height:82px;position:sticky;top:0;z-index:90;padding:0 var(--edge);background:var(--ink);color:var(--white);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #333}
+    .brand{display:flex;align-items:center;gap:13px;min-width:0;flex-shrink:0}
+    .brand-monogram{font:italic 36px/.8 var(--serif);letter-spacing:-.11em;padding-right:7px}
+    .brand-copy{font-size:14px;line-height:.94;font-weight:800;letter-spacing:-.05em;text-transform:uppercase}
+    .brand-copy span{display:block}
+    .brand-sub{font-weight:500;font-size:8px;letter-spacing:.17em;color:#aaa;margin-top:6px;white-space:nowrap}
+    .desktop-nav{display:flex;align-items:center;gap:clamp(24px,4vw,66px);height:100%}
+    .nav-link{color:#bcbcbc;transition:color .2s ease;white-space:nowrap}
+    .nav-link:hover,.nav-link:focus-visible{color:#fff}
+    .nav-link span{color:#777;margin-right:9px}
+    .nav-enquire{border:1px solid #737373;padding:12px 16px;color:white}
+    .nav-enquire:hover{background:#f4f4f4;color:#111}
+    .menu-toggle{display:none;border:1px solid #777;background:transparent;color:#fff;min-height:40px;padding:0 13px;text-transform:uppercase;letter-spacing:.13em;font-size:10px}
+    .mobile-nav{position:absolute;left:0;right:0;top:81px;background:#101010;display:none;flex-direction:column;padding:18px var(--edge) 30px;border-bottom:1px solid #777}
+    .mobile-nav a{font-size:15px;text-transform:uppercase;letter-spacing:.1em;padding:16px 0;border-bottom:1px solid #333}
+    .mobile-nav.is-open{display:flex}
+    .hero{background:var(--ink);color:var(--white);padding:31px var(--edge) 25px;min-height:calc(100svh - 82px);display:flex;flex-direction:column;overflow:hidden}
+    .hero-topline,.hero-bottomline{display:flex;justify-content:space-between;align-items:flex-start;gap:25px}
+    .hero-topline{color:#b6b6b6;line-height:1.6}
+    .hero-topline .smallcaps:last-child{text-align:right}
+    .availability-dot{display:inline-block;width:7px;height:7px;border:1px solid #e5e5e5;border-radius:50%;margin-right:8px;vertical-align:middle}
+    .hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(30px,5vw,90px);align-items:center;flex:1;padding:48px 0 44px}
+    .hero-copy{align-self:center;position:relative;z-index:1}
+    .hero-copy .eyebrow{color:#9a9a9a;margin:0 0 clamp(25px,4vw,62px)}
+    .hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(70px,8.3vw,158px);letter-spacing:-.072em;line-height:.81;margin:0 0 39px;white-space:nowrap}
+    .hero h1 em{font-weight:400;letter-spacing:-.095em}
+    .hero h1 .last-line{display:block;margin-left:clamp(8px,3vw,40px)}
+    .hero-subcopy{max-width:370px;color:#c3c3c3;font-family:var(--serif);font-size:clamp(17px,1.6vw,22px);line-height:1.38;margin:0 0 34px}
+    .pill-link{display:inline-flex;gap:35px;align-items:center;justify-content:space-between;min-height:49px;border-bottom:1px solid #aaa;padding:4px 2px;color:#fff;transition:gap .25s ease}
+    .pill-link:hover{gap:52px}
+    .pill-link .arrow{font:normal 26px var(--sans);line-height:1}
+    .hero-image-wrap{position:relative;width:100%;align-self:stretch;display:flex;flex-direction:column;min-height:0}
+    .hero-image{position:relative;flex:1;min-height:440px;max-height:690px;overflow:hidden;background:#242424}
+    .hero-image img{width:100%;height:100%;object-fit:cover;object-position:50% 48%;filter:contrast(1.08)}
+    .hero-image::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.42));pointer-events:none}
+    .hero-frame-label{position:absolute;left:22px;top:23px;z-index:2;font-size:10px;letter-spacing:.15em;text-transform:uppercase;writing-mode:vertical-rl;text-shadow:0 1px 4px #111}
+    .hero-vertical-stamp{position:absolute;bottom:24px;right:22px;z-index:2;text-align:right;font-size:10px;line-height:1.8;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 1px 4px #111}
+    .hero-figure-caption{display:flex;justify-content:space-between;padding:13px 0 0;color:#999;font-size:9px;line-height:1.6;letter-spacing:.14em;text-transform:uppercase}
+    .hero-bottomline{padding-top:20px;border-top:1px solid #404040;color:#999;align-items:center}
+    .hero-bottomline .scroll-hint{display:flex;gap:16px;align-items:center}
+    .scroll-rule{display:inline-block;height:1px;width:51px;background:#898989}
+    .manifesto-strip{background:#d9d9d9;display:grid;grid-template-columns:1fr auto 1fr;gap:20px;padding:18px var(--edge);align-items:center;color:#4b4b4b;border-bottom:1px solid #b9b9b9}
+    .manifesto-strip span:last-child{text-align:right}
+    .manifesto-strip strong{font:italic 18px var(--serif);letter-spacing:-.025em;font-weight:normal;color:#171717}
+    .work{padding:clamp(75px,10vw,170px) var(--edge) clamp(90px,11vw,178px);background:var(--paper)}
+    .section-prelude{display:flex;justify-content:space-between;gap:30px;padding-bottom:22px;border-bottom:1px solid #888;align-items:end}
+    .section-prelude p{margin:0;color:#666}
+    .work-heading-row{display:flex;justify-content:space-between;gap:40px;align-items:end;margin:25px 0 clamp(60px,7vw,100px)}
+    .display-heading{font-family:var(--serif);font-size:clamp(66px,8.5vw,154px);font-weight:400;line-height:.86;letter-spacing:-.075em;margin:0}
+    .display-heading em{font-weight:400}
+    .section-description{font-family:var(--serif);max-width:270px;font-size:18px;line-height:1.35;margin:0 0 10px;color:#505050}
+    .project{display:block;min-width:0}
+    .project-featured{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr);align-items:stretch;gap:clamp(32px,6vw,106px);padding-bottom:clamp(55px,7vw,110px);border-bottom:1px solid #a6a6a6}
+    .project-image{display:block;position:relative;overflow:hidden;background:#202020}
+    .project-image img{width:100%;height:100%;object-fit:cover;transition:transform .65s cubic-bezier(.2,.7,.3,1),filter .5s ease;filter:grayscale(1)}
+    .project:hover .project-image img,.project:focus-visible .project-image img{transform:scale(1.045);filter:grayscale(1) contrast(1.15)}
+    .project-featured .project-image{aspect-ratio:1.16/1}
+    .project-image::after{content:"";position:absolute;inset:0;border:1px solid rgba(255,255,255,.1);pointer-events:none}
+    .image-corner{position:absolute;left:19px;top:18px;z-index:1;color:white;text-shadow:0 1px 10px #000}
+    .project-image .view-arrow{position:absolute;right:18px;bottom:14px;z-index:1;display:grid;place-items:center;background:#ededed;color:#111;border-radius:50%;width:47px;height:47px;font-size:24px;line-height:1;transition:transform .25s}
+    .project:hover .view-arrow{transform:translate(3px,-3px)}
+    .project-copy{display:flex;flex-direction:column;justify-content:center}
+    .project-meta{display:flex;justify-content:space-between;gap:25px;color:#676767;margin:0 0 34px}
+    .project h3{font-family:var(--serif);font-size:clamp(52px,5.5vw,101px);font-weight:400;letter-spacing:-.07em;line-height:.91;margin:0 0 32px}
+    .project h3 em{font-weight:400}
+    .project-summary{font-family:var(--serif);font-size:clamp(17px,1.45vw,20px);line-height:1.42;color:#4a4a4a;max-width:330px;margin:0 0 37px}
+    .project-action{display:flex;gap:25px;align-items:center;justify-content:space-between;border-top:1px solid #999;padding:20px 0 0;color:#111;margin-top:auto}
+    .project-action b{font-weight:400;font-size:25px;line-height:1}
+    .projects-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(30px,4.5vw,82px);padding-top:clamp(55px,7vw,110px)}
+    .project-secondary .project-image{aspect-ratio:1.12/1;margin-bottom:28px}
+    .project-secondary:nth-child(2){margin-top:125px}
+    .project-secondary .project-meta{margin-bottom:20px}
+    .project-secondary h3{font-size:clamp(47px,5.1vw,84px);margin-bottom:17px}
+    .project-secondary .project-summary{font-size:18px;margin-bottom:28px}
+    .project-secondary .project-action{margin-top:0}
+    .work-footnote{border-top:1px solid #aaa;margin-top:80px;padding-top:17px;display:flex;justify-content:space-between;gap:30px;color:#666}
+    .statement{background:#171717;color:#f2f2f2;padding:clamp(90px,12vw,175px) var(--edge)}
+    .statement-top{display:flex;justify-content:space-between;color:#939393;padding-bottom:20px;border-bottom:1px solid #515151}
+    .statement blockquote{font:normal clamp(44px,6.8vw,112px)/1.03 var(--serif);letter-spacing:-.058em;max-width:1280px;margin:clamp(50px,7vw,120px) 0 45px}
+    .statement blockquote em{color:#aaa}
+    .statement-bottom{display:flex;justify-content:space-between;gap:40px;align-items:end}
+    .statement-bottom p{max-width:330px;color:#b1b1b1;font-family:var(--serif);font-size:17px;line-height:1.45;margin:0}
+    .about{padding:clamp(90px,12vw,180px) var(--edge);background:#dedede;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(40px,9vw,170px)}
+    .about-left{display:flex;flex-direction:column;justify-content:space-between}
+    .about h2{font:normal clamp(66px,8vw,146px)/.9 var(--serif);letter-spacing:-.07em;margin:35px 0 55px}
+    .about h2 em{font-weight:400}
+    .about-index{border-top:1px solid #999;padding-top:18px;display:flex;justify-content:space-between;gap:20px}
+    .about-right{padding-top:8px}
+    .about-lead{font:normal clamp(26px,2.9vw,45px)/1.22 var(--serif);letter-spacing:-.035em;margin:0 0 32px}
+    .about-copy{font:normal 17px/1.6 var(--serif);max-width:615px;color:#3e3e3e;margin:0 0 22px}
+    .about-photo{margin:55px 0 0;position:relative}
+    .about-photo img{width:75%;aspect-ratio:1.45/1;object-fit:cover;object-position:50% 50%;filter:grayscale(1)}
+    .about-photo::after{content:"";position:absolute;top:15%;right:4%;width:28%;height:76%;border:1px solid #777;pointer-events:none}
+    .about-photo figcaption{color:#555;margin-top:16px;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+    .about-details{display:grid;grid-template-columns:1fr 1fr;gap:28px;border-top:1px solid #aaa;margin-top:43px;padding-top:23px}
+    .about-details p{font:normal 16px/1.45 var(--serif);margin:13px 0 0}
+    .contact{background:#0f0f0f;color:#f6f6f6;padding:clamp(90px,10vw,150px) var(--edge) 100px}
+    .contact .section-prelude{border-color:#555}.contact .section-prelude p{color:#999}
+    .contact-layout{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(55px,10vw,170px);padding-top:54px}
+    .contact h2{font:normal clamp(66px,8.3vw,146px)/.88 var(--serif);letter-spacing:-.075em;margin:0 0 40px}
+    .contact h2 em{font-weight:400;color:#b9b9b9}
+    .contact-lead{font:normal 21px/1.4 var(--serif);max-width:395px;color:#bcbcbc;margin:0 0 55px}
+    .contact-address{display:inline-block;font:normal clamp(20px,2vw,30px)/1.2 var(--serif);border-bottom:1px solid #888;padding-bottom:9px;overflow-wrap:anywhere}
+    .contact-address:hover{color:#bbb}
+    .form-intro{display:flex;justify-content:space-between;align-items:center;color:#a8a8a8;border-bottom:1px solid #555;padding-bottom:18px;margin:0 0 34px}
+    .enquiry-form{display:grid;grid-template-columns:1fr 1fr;gap:31px 20px}
+    .field{display:flex;flex-direction:column;gap:12px;min-width:0}
+    .field-full{grid-column:1/-1}
+    .form-label{color:#b0b0b0}
+    .field input,.field select,.field textarea{width:100%;border:none;border-bottom:1px solid #6d6d6d;border-radius:0;background:transparent;color:#fff;min-height:45px;padding:6px 0 11px;outline-offset:3px;font-size:16px}
+    .field select{background:#111;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8' viewBox='0 0 16 8'%3E%3Cpath d='m1 1 7 6 7-6' fill='none' stroke='%23ddd' stroke-width='1.3'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right center;padding-right:23px}
+    .field textarea{resize:vertical;min-height:106px;line-height:1.5}
+    .field input::placeholder,.field textarea::placeholder{color:#838383;opacity:1}
+    .field input:focus,.field select:focus,.field textarea:focus{border-bottom-color:#fff;outline:1px solid #999;outline-offset:3px}
+    .form-actions{grid-column:1/-1;display:flex;align-items:stretch;gap:15px;margin-top:8px}
+    .submit-button{border:1px solid #f2f2f2;background:#f2f2f2;color:#0b0b0b;text-align:left;min-height:57px;flex:1;padding:0 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;transition:background .2s ease}
+    .submit-button:hover{background:#bcbcbc}
+    .submit-button span:last-child{font-size:22px;font-weight:400;line-height:1}
+    .copy-button{background:transparent;border:1px solid #666;color:#eee;min-height:57px;padding:0 18px;font-size:10px;letter-spacing:.11em;text-transform:uppercase;font-weight:700;white-space:nowrap}
+    .copy-button:hover{border-color:#fff}
+    .form-note{color:#999;font:normal 13px/1.6 var(--serif);margin:20px 0 0}
+    .form-status{color:#fff;font:normal 14px/1.45 var(--serif);margin-top:12px;min-height:22px}
+    .site-footer{padding:28px var(--edge);background:#080808;color:#aaa;border-top:1px solid #393939;display:flex;align-items:center;justify-content:space-between;gap:20px;line-height:1.5}
+    .site-footer .footer-brand{font:italic 24px var(--serif);letter-spacing:-.07em;color:#fff}
+    .footer-top{border-bottom:1px solid #777;padding-bottom:4px;color:#ddd}
+    .footer-top:hover{color:#fff}
+    /* Series routes */
+    .series-view{background:#e8e8e8;min-height:90vh;padding:0 var(--edge) 120px}
+    .series-intro{padding-top:36px}
+    .series-navline{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid #999;padding-bottom:21px;align-items:center;color:#676767}
+    .back-link{display:inline-flex;align-items:center;gap:17px;color:#111;transition:gap .2s ease}
+    .back-link:hover{gap:24px}
+    .back-link .back-arrow{font:normal 26px var(--sans)}
+    .series-heading-wrap{display:flex;justify-content:space-between;align-items:end;gap:30px;margin:55px 0 62px}
+    .series-title{font:normal clamp(76px,11.2vw,210px)/.81 var(--serif);letter-spacing:-.082em;max-width:1120px;margin:0;white-space:normal}
+    .series-title em{font-weight:400}
+    .series-heading-aside{font:normal 16px/1.42 var(--serif);max-width:195px;color:#575757;margin:0 0 8px}
+    .series-main-image{position:relative;margin:0}
+    .series-main-image img{width:100%;height:clamp(460px,69vh,840px);object-fit:cover;background:#222;filter:grayscale(1)}
+    .series-main-image figcaption{position:absolute;bottom:20px;left:22px;color:#fff;text-shadow:0 1px 7px #000}
+    .series-context{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,10vw,180px);padding:48px 0 85px;border-bottom:1px solid #aaa}
+    .series-context .series-description{font:normal clamp(23px,3.1vw,43px)/1.25 var(--serif);letter-spacing:-.035em;margin:0;max-width:740px}
+    .series-context-side{display:flex;flex-direction:column;gap:38px;justify-content:space-between;color:#444;max-width:300px}
+    .series-context-side p{font:normal 16px/1.5 var(--serif);margin:10px 0 0}
+    .gallery-head{display:flex;justify-content:space-between;gap:25px;align-items:end;margin:80px 0 52px}
+    .gallery-head h2{font:normal clamp(58px,6.4vw,111px)/.9 var(--serif);letter-spacing:-.065em;margin:10px 0 0}
+    .gallery-head p{color:#666;margin:0 0 7px}
+    .series-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:75px clamp(25px,5.5vw,100px);align-items:start;padding-bottom:90px}
+    .photo-frame{margin:0;min-width:0}
+    .photo-frame:nth-child(even){margin-top:100px}
+    .photo-frame button{display:block;width:100%;padding:0;border:0;background:#222;overflow:hidden;position:relative}
+    .photo-frame button:after{content:"VIEW FRAME ↗";position:absolute;bottom:18px;right:18px;background:#f4f4f4;color:#111;font:700 10px var(--sans);letter-spacing:.13em;padding:13px 15px;opacity:0;transform:translateY(5px);transition:opacity .2s,transform .2s}
+    .photo-frame button:hover:after,.photo-frame button:focus-visible:after{opacity:1;transform:translateY(0)}
+    .photo-frame img{width:100%;aspect-ratio:1/1;object-fit:cover;transition:transform .6s ease}
+    .photo-frame:nth-child(4n+2) img{aspect-ratio:4/5}
+    .photo-frame:nth-child(4n+3) img{aspect-ratio:5/4}
+    .photo-frame button:hover img{transform:scale(1.03)}
+    .photo-frame figcaption{display:flex;justify-content:space-between;align-items:start;gap:12px;font:normal 12px/1.4 var(--serif);color:#555;padding-top:15px}
+    .photo-frame figcaption span:first-child{color:#111}
+    .series-outro{border-top:1px solid #999;padding:35px 0;display:flex;align-items:end;justify-content:space-between;gap:25px}
+    .series-outro h3{font:normal clamp(42px,5.3vw,80px)/.96 var(--serif);letter-spacing:-.06em;margin:19px 0 0}
+    .series-outro a{border-bottom:1px solid #555;padding-bottom:15px;display:flex;gap:60px;align-items:center}
+    .series-outro .next-arrow{font-size:26px}
+    /* Enlarged image viewer */
+    .lightbox{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#090909;color:#eee;overflow:hidden}
+    .lightbox[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+    .lightbox::backdrop{background:#000}
+    .lightbox-top{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px var(--edge);border-bottom:1px solid #373737}
+    .lightbox-top .series-counter{color:#aaa}
+    .lb-close{display:flex;align-items:center;gap:15px;background:transparent;border:1px solid #777;color:#fff;padding:9px 12px;text-transform:uppercase;font-size:10px;letter-spacing:.13em}
+    .lb-close span{font-size:20px;line-height:1}
+    .lb-close:hover{background:#303030}
+    .lightbox-stage{display:grid;grid-template-columns:65px minmax(0,1fr) 65px;min-height:0;align-items:center;padding:12px var(--edge)}
+    .lb-arrow{display:grid;place-items:center;min-height:56px;border:none;background:transparent;color:#eee;font-size:37px;font-weight:200}
+    .lb-arrow:hover{color:#aaa}
+    .lightbox-picture{min-height:0;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .lightbox-picture img{display:block;height:100%;width:100%;object-fit:contain;max-height:calc(100dvh - 235px)}
+    .lightbox-bottom{padding:14px var(--edge) 18px;border-top:1px solid #373737;display:flex;justify-content:space-between;gap:20px;align-items:center}
+    .lb-caption{font:normal 15px/1.4 var(--serif);margin:0 0 5px}.lb-hint{color:#999;font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin:0}
+    .lb-thumbs{display:flex;gap:6px;max-width:52vw;overflow-x:auto;padding:5px}
+    .lb-thumb{padding:0;border:1px solid #555;background:#000;width:44px;height:44px;flex:0 0 auto;opacity:.48}
+    .lb-thumb.active{opacity:1;border-color:#fff}
+    .lb-thumb img{height:100%;width:100%;object-fit:cover}
+    .lb-thumb:hover{opacity:1}
+    @media (min-width:1750px){.hero{min-height:820px}.hero-grid{max-width:2000px;width:100%;margin:auto}.work,.about,.contact,.statement,.series-view{padding-left:max(var(--edge),calc((100vw - 2040px)/2));padding-right:max(var(--edge),calc((100vw - 2040px)/2))}}
+    @media (max-width:1100px){
+      .hero-grid{gap:35px}.hero h1{font-size:clamp(66px,8vw,100px)}
+      .project-featured{gap:36px}.project h3{font-size:clamp(48px,5.7vw,74px)}
+      .about{gap:50px}.contact-layout{gap:55px}
+    }
+    @media (max-width:780px){
+      .site-header{height:70px}.desktop-nav{display:none}.menu-toggle{display:block}.mobile-nav{top:69px}
+      .hero{min-height:0;padding-top:25px}.hero-grid{grid-template-columns:1fr;padding:55px 0 45px;gap:45px}
+      .hero h1{font-size:clamp(77px,12vw,112px);margin-bottom:30px}.hero-copy .eyebrow{margin-bottom:32px}
+      .hero-subcopy{max-width:530px}.hero-image{height:clamp(410px,75vw,660px);min-height:0}.hero-image img{object-position:50% 43%}
+      .hero-topline .smallcaps:last-child{max-width:125px}.hero-bottomline{gap:15px}
+      .manifesto-strip{grid-template-columns:1fr auto}.manifesto-strip span:last-child{display:none}
+      .work-heading-row{display:block}.section-description{margin-top:35px;max-width:470px}
+      .project-featured{grid-template-columns:1fr;gap:26px}.project-featured .project-image{aspect-ratio:1.3/1}
+      .project-featured .project-copy{min-height:0}.project-meta{margin:0 0 20px}.project h3{font-size:clamp(58px,9vw,95px)}
+      .project-summary{max-width:570px}.projects-pair{gap:30px}.project-secondary:nth-child(2){margin-top:70px}
+      .project-secondary h3{font-size:clamp(42px,6vw,66px)}
+      .statement blockquote{font-size:clamp(46px,7.6vw,82px)}
+      .about{grid-template-columns:1fr;gap:35px}.about h2{margin-bottom:20px}.about-index{display:none}.about-photo img{width:84%}
+      .contact-layout{grid-template-columns:1fr;gap:50px}.contact h2{font-size:clamp(72px,11vw,115px)}.contact-lead{margin-bottom:23px}
+      .series-title{font-size:clamp(76px,12vw,140px)}.series-heading-wrap{display:block}.series-heading-aside{margin-top:30px;max-width:440px}.series-main-image img{height:60vh;min-height:360px}
+      .series-context{gap:35px}.series-gallery{gap:65px 25px}.photo-frame:nth-child(even){margin-top:65px}
+    }
+    @media (max-width:560px){
+      .brand-monogram{font-size:32px}.brand-copy{font-size:12px}.brand-sub{font-size:7px}
+      .hero-topline .smallcaps{font-size:9px}.hero h1{font-size:clamp(64px,12.7vw,86px)}
+      .hero h1 .last-line{margin-left:13px}.hero-image{height:118vw;max-height:570px}.hero-grid{padding-top:43px}
+      .hero-bottomline .smallcaps:last-child{display:none}
+      .manifesto-strip strong{font-size:15px}
+      .work{padding-top:79px}.section-prelude p:last-child{display:none}
+      .display-heading{font-size:clamp(67px,14vw,95px)}.work-heading-row{margin-bottom:50px}
+      .project-featured .project-image{aspect-ratio:1.04/1}.project h3{font-size:clamp(55px,12.2vw,77px)}
+      .projects-pair{grid-template-columns:1fr;gap:67px}.project-secondary:nth-child(2){margin-top:0}.project-secondary .project-image{aspect-ratio:1.18/1}
+      .project-secondary h3{font-size:clamp(57px,11vw,75px)}.project-secondary .project-summary{font-size:18px}
+      .work-footnote .smallcaps:last-child{display:none}.work-footnote{margin-top:55px}
+      .statement-top .smallcaps:last-child{display:none}.statement blockquote{font-size:clamp(48px,10.2vw,73px)}
+      .statement-bottom{display:block}.statement-bottom p{margin-top:20px}
+      .about h2{font-size:clamp(77px,14vw,110px)}.about-lead{font-size:clamp(29px,6.7vw,39px)}.about-details{grid-template-columns:1fr;gap:18px}
+      .contact h2{font-size:clamp(70px,12.7vw,94px)}.enquiry-form{grid-template-columns:1fr;gap:26px}.field-full{grid-column:auto}.form-actions{grid-column:auto;flex-direction:column}.form-actions button{width:100%}.copy-button{min-height:47px}
+      .site-footer{flex-wrap:wrap}.site-footer .footer-brand{width:100%}
+      .series-view{padding-bottom:65px}.series-navline .smallcaps:last-child{display:none}.series-title{font-size:clamp(72px,13vw,99px)}
+      .series-heading-wrap{margin:42px 0 45px}.series-main-image img{height:55vh;min-height:350px}
+      .series-context{grid-template-columns:1fr;padding:37px 0 55px}.series-context-side{gap:22px}
+      .gallery-head{margin:70px 0 35px}.gallery-head h2{font-size:73px}.gallery-head p{display:none}
+      .series-gallery{grid-template-columns:1fr;gap:49px;padding-bottom:45px}.photo-frame:nth-child(even){margin-top:0}
+      .photo-frame img,.photo-frame:nth-child(4n+2) img,.photo-frame:nth-child(4n+3) img{aspect-ratio:1.15/1}
+      .photo-frame button:after{opacity:1;transform:none;padding:11px}
+      .series-outro{display:block}.series-outro a{margin-top:25px;justify-content:space-between}
+      .lightbox-stage{grid-template-columns:38px minmax(0,1fr) 38px;padding:5px 9px}.lb-arrow{font-size:28px;padding:0}
+      .lightbox-top{padding:13px 16px}.lightbox-bottom{padding:12px 16px;display:block}.lb-thumbs{max-width:100%;margin-top:12px}.lb-hint{display:none}
+      .lightbox-picture img{max-height:calc(100dvh - 250px)}
+    }
+    @media (max-width:365px){.hero h1{font-size:58px}.hero-topline .smallcaps:last-child{display:none}.brand-sub{display:none}}
+    @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <a class="skip-link" id="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Night Register — home">
+      <span class="brand-monogram" aria-hidden="true">N<span style="font-style:normal">/</span>R</span>
+      <span class="brand-copy"><span>NIGHT</span><span>REGISTER</span><span class="brand-sub">MARA VENN / PHOTOGRAPHS</span></span>
+    </a>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a class="nav-link" href="#work"><span>01</span>Work index</a>
+      <a class="nav-link" href="#about"><span>02</span>About</a>
+      <a class="nav-link nav-enquire" href="#contact">Enquire ↗</a>
+    </nav>
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav">Menu <span aria-hidden="true">+</span></button>
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
+      <a href="#work">01 / Work index</a>
+      <a href="#about">02 / About Mara</a>
+      <a href="#contact">03 / Enquire</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-topline">
+        <span class="smallcaps">An independent photographic practice<br>London / elsewhere</span>
+        <span class="smallcaps"><span class="availability-dot" aria-hidden="true"></span>Open for select<br>commissions / 2027</span>
+      </div>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Mara Venn — documentary photographer</p>
+          <h1 id="hero-title">What the<br><em>night</em><span class="last-line">keeps.</span></h1>
+          <p class="hero-subcopy">Photographs of the people and places that hold a city together while the rest of it sleeps.</p>
+          <a href="#work" class="pill-link">Explore the archive <span class="arrow" aria-hidden="true">↘</span></a>
+        </div>
+        <div class="hero-image-wrap">
+          <div class="hero-image">
+            <img src="assets/hours-02.webp" alt="Night-shift worker taking a quiet moment in an industrial service corridor" fetchpriority="high" width="840" height="824">
+            <span class="hero-frame-label">N.R. / FIELD RECORD NO. 021</span>
+            <span class="hero-vertical-stamp">The Hours Between<br>03:42 / The night shift</span>
+          </div>
+          <div class="hero-figure-caption"><span>From the ongoing archive / 2022—26</span><span>Photograph 001</span></div>
+        </div>
+      </div>
+      <div class="hero-bottomline">
+        <span class="smallcaps scroll-hint"><span class="scroll-rule"></span>Scroll to enter the archive</span>
+        <span class="smallcaps">Independent stories / considered commissions</span>
+      </div>
+    </section>
+
+    <div class="manifesto-strip" aria-label="Practice statement">
+      <span class="smallcaps">The night register / Vol. 01</span>
+      <strong>Less spectacle. More looking.</strong>
+      <span class="smallcaps">An index of ordinary extraordinary things</span>
+    </div>
+
+    <section class="work" id="work" aria-labelledby="work-heading">
+      <div class="section-prelude"><span class="smallcaps">01 / Work index</span><p class="smallcaps">Three photographic investigations / ongoing</p></div>
+      <div class="work-heading-row">
+        <h2 class="display-heading" id="work-heading">Selected<br><em>stories.</em></h2>
+        <p class="section-description">Slow observations of the in-between: places at rest, people still working, and all that goes unnoticed.</p>
+      </div>
+
+      <a class="project project-featured" href="#/series/hours-between" aria-label="View photographic series The Hours Between, eight photographs">
+        <span class="project-image">
+          <img src="assets/hours-01.webp" loading="lazy" alt="A lone worker crosses a rain-wet bus depot beneath overhead lights" width="840" height="824">
+          <span class="image-corner smallcaps">N.R. — 001 / 008</span><span class="view-arrow" aria-hidden="true">↗</span>
+        </span>
+        <span class="project-copy">
+          <span class="project-meta smallcaps"><span>Series 001 / Ongoing</span><span>2022—26</span></span>
+          <h3>The hours<br><em>between.</em></h3>
+          <span class="project-summary">A portrait of the workers who inherit the city after dark. The pauses, passages and small acts of care that keep it moving.</span>
+          <span class="project-action smallcaps"><span>Enter the series / 08 frames</span><b aria-hidden="true">↗</b></span>
+        </span>
+      </a>
+      <div class="projects-pair">
+        <a class="project project-secondary" href="#/series/no-last-train" aria-label="View photographic series No Last Train, four photographs">
+          <span class="project-image"><img src="assets/last-train-01.webp" loading="lazy" alt="An empty platform stretches into the mist beneath fluorescent station lights" width="840" height="824"><span class="image-corner smallcaps">N.R. — 002 / 004</span><span class="view-arrow" aria-hidden="true">↗</span></span>
+          <span class="project-meta smallcaps"><span>Series 002 / Transit</span><span>2024—25</span></span>
+          <h3>No last<br><em>train.</em></h3>
+          <p class="project-summary">The strange stillness of a station when the timetable stops and the lights don't.</p>
+          <span class="project-action smallcaps"><span>Enter the series / 04 frames</span><b aria-hidden="true">↗</b></span>
+        </a>
+        <a class="project project-secondary" href="#/series/the-waterline" aria-label="View photographic series The Waterline, four photographs">
+          <span class="project-image"><img src="assets/waterline-01.webp" loading="lazy" alt="A dockworker walks along wet concrete beside a ship and mist-covered cranes" width="840" height="824"><span class="image-corner smallcaps">N.R. — 003 / 004</span><span class="view-arrow" aria-hidden="true">↗</span></span>
+          <span class="project-meta smallcaps"><span>Series 003 / Waterfront</span><span>2025—26</span></span>
+          <h3>The<br><em>waterline.</em></h3>
+          <p class="project-summary">At the harbour's edge, a study in scale, weather and the work that begins before morning.</p>
+          <span class="project-action smallcaps"><span>Enter the series / 04 frames</span><b aria-hidden="true">↗</b></span>
+        </a>
+      </div>
+      <div class="work-footnote"><span class="smallcaps">[ End of selected index ]</span><span class="smallcaps">All images © Night Register / Mara Venn</span></div>
+    </section>
+
+    <section class="statement" aria-labelledby="statement-heading">
+      <div class="statement-top"><span class="smallcaps">A note on looking / M.V.</span><span class="smallcaps">Not everything worth seeing asks to be seen.</span></div>
+      <blockquote id="statement-heading">“I am interested in what remains <em>when the event is over,</em> and what begins before anyone is watching.”</blockquote>
+      <div class="statement-bottom"><span class="smallcaps">— Mara Venn / Field notes, 2026</span><p>Not grand moments. Just the patient, necessary work of being here.</p></div>
+    </section>
+
+    <section class="about" id="about" aria-labelledby="about-heading">
+      <div class="about-left">
+        <div><span class="smallcaps">02 / Behind the camera</span><h2 id="about-heading">A slower<br>kind of<br><em>looking.</em></h2></div>
+        <div class="about-index smallcaps"><span>Mara Venn</span><span>Documentary / portrait / place</span></div>
+      </div>
+      <div class="about-right">
+        <p class="about-lead">I'm Mara. I make photographs about the structures of daily life—and the people who carry them.</p>
+        <p class="about-copy">My work begins with spending time. I return to the same corners, ask permission, listen more than I speak, and wait for a place to reveal its own rhythm. The resulting pictures are less about spectacle than attention.</p>
+        <p class="about-copy">Night Register is my continuing archive of work, infrastructure and the hours between shifts. Alongside these personal essays, I take on editorial assignments, environmental portraiture and long-form commissions for people who value an honest image.</p>
+        <figure class="about-photo"><img src="assets/last-train-03.webp" loading="lazy" alt="Lights along a deserted railway platform recede into a grey dawn haze" width="840" height="824"><figcaption>From the working archive / An hour before first light</figcaption></figure>
+        <div class="about-details">
+          <div><span class="smallcaps">Working from</span><p>London, UK<br>Travelling for the right story.</p></div>
+          <div><span class="smallcaps">Available for</span><p>Editorial essays, environmental portraits, cultural and documentary commissions.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact" aria-labelledby="contact-heading">
+      <div class="section-prelude"><span class="smallcaps">03 / Make contact</span><p class="smallcaps">Thoughtful work starts with a conversation</p></div>
+      <div class="contact-layout">
+        <div class="contact-intro">
+          <h2 id="contact-heading">Have a<br><em>story</em> in<br>mind?</h2>
+          <p class="contact-lead">An assignment, a collaboration, a place worth spending time in. Tell me what you're thinking.</p>
+          <a class="contact-address" href="mailto:studio@nightregister.photo">studio@nightregister.photo ↗</a>
+          <p class="form-note">Based in London. Open to considered projects anywhere.</p>
+        </div>
+        <div class="contact-form-wrap">
+          <div class="form-intro"><span class="smallcaps">Project enquiry</span><span class="smallcaps">* Required</span></div>
+          <form class="enquiry-form" id="enquiry-form">
+            <div class="field"><label class="form-label" for="enquiry-name">Your name *</label><input id="enquiry-name" name="name" autocomplete="name" placeholder="How should I address you?" maxlength="120" required></div>
+            <div class="field"><label class="form-label" for="enquiry-email">Email address *</label><input id="enquiry-email" type="email" name="email" autocomplete="email" placeholder="you@example.com" maxlength="180" required></div>
+            <div class="field field-full"><label class="form-label" for="enquiry-type">What are you thinking about? *</label><select id="enquiry-type" name="type" required><option value="" disabled selected>Select the kind of project</option><option>Editorial assignment</option><option>Portrait commission</option><option>Long-form collaboration</option><option>Print or licensing enquiry</option><option>Something else</option></select></div>
+            <div class="field field-full"><label class="form-label" for="enquiry-details">A little about the story *</label><textarea id="enquiry-details" name="details" placeholder="The idea, location, timing, and whatever else might be useful..." maxlength="4000" minlength="10" required></textarea></div>
+            <div class="field field-full"><label class="form-label" for="enquiry-date">Dates / timing (if known)</label><input id="enquiry-date" name="timing" placeholder="For example: spring 2027" maxlength="150"></div>
+            <div class="form-actions"><button type="submit" class="submit-button"><span>Open email draft</span><span aria-hidden="true">↗</span></button><button type="button" class="copy-button" id="copy-enquiry">Copy enquiry</button></div>
+          </form>
+          <p class="form-note">This form prepares an email in your own mail app; nothing is uploaded or stored here. You can also copy the enquiry to send it yourself.</p>
+          <p class="form-status" role="status" aria-live="polite" id="form-status"></p>
+        </div>
+      </div>
+    </section>
+    <footer class="site-footer"><span class="footer-brand">Night Register.</span><span>© 2026 Mara Venn / Independent practice</span><a class="footer-top" href="#top">Return to top ↑</a></footer>
+  </main>
+
+  <main class="series-view" id="series-view" tabindex="-1" hidden aria-label="Photographic series">
+    <section class="series-intro" id="series-intro"></section>
+    <section id="series-gallery-section" aria-label="Photograph gallery"></section>
+    <section class="series-outro" id="series-outro"></section>
+  </main>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Enlarged photograph viewer">
+    <div class="lightbox-top"><span class="series-counter" id="lightbox-title">Night Register / Image viewer</span><button type="button" class="lb-close" id="lb-close" aria-label="Close image viewer">Close <span aria-hidden="true">×</span></button></div>
+    <div class="lightbox-stage" id="lightbox-stage"><button type="button" class="lb-arrow" id="lb-prev" aria-label="Previous photograph">←</button><div class="lightbox-picture"><img id="lb-image" src="assets/hours-01.webp" alt=""></div><button type="button" class="lb-arrow" id="lb-next" aria-label="Next photograph">→</button></div>
+    <div class="lightbox-bottom"><div><p class="lb-caption" id="lb-caption"></p><p class="lb-hint">Use ← → to browse · Esc to close</p></div><div class="lb-thumbs" id="lb-thumbs" aria-label="Select a photograph"></div></div>
+  </dialog>
+
+  <script>
+    (() => {
+      'use strict';
+      const rootTitle = 'Night Register — Documentary photographs by Mara Venn';
+      const photo = (file, alt, caption) => ({src:'assets/'+file+'.webp',alt,caption});
+      const series = {
+        'hours-between': {
+          number:'001',title:'The hours <em>between.</em>',plainTitle:'The Hours Between',period:'2022—2026',category:'Night work / Human landscape',short:'For the people whose day begins when ours ends.',
+          statement:'Between the last journey home and the first one out, another city is already at work. This is a continuing portrait of the people who look after the parts of everyday life we seldom think to notice.',
+          note:'Made over repeated nights in depots, corridors and working spaces. The photographs dwell on both the scale of the task and the quiet intervals within it.',
+          cover:'assets/hours-01.webp',coverAlt:'A worker crossing a vast illuminated bus depot after rainfall',next:'no-last-train',
+          images:[
+            photo('hours-01','A lone employee walks across a rain-soaked bus depot under bright lights','The depot, before the first departures'),
+            photo('hours-02','A worker rests against a service corridor wall with a mop nearby','Five minutes off the floor'),
+            photo('hours-03','One cleaner sweeps the huge reflective floor of a bus garage','The space between the buses'),
+            photo('hours-04','A night-shift cleaner sits quietly at the edge of a corridor','A pause in the service corridor'),
+            photo('hours-05','A worker walks between parked buses in an industrial depot','The walk back across the yard'),
+            photo('hours-06','A uniformed woman leans against a wall beside work equipment','Near the end of a shift'),
+            photo('hours-07','A sweeping worker under an immense dark roof at a wet bus depot','The floor after midnight'),
+            photo('hours-08','An exhausted worker closes her eyes in a dim utility room','A moment without movement')
+          ]
+        },
+        'no-last-train': {
+          number:'002',title:'No last <em>train.</em>',plainTitle:'No Last Train',period:'2024—2025',category:'Transit / Built environment',short:'An architecture of waiting after the waiting is done.',
+          statement:'Long after the final departure, the stations keep their own time. Platforms remain lit. The rails keep pointing somewhere. In the absence of passengers, the architecture becomes the subject.',
+          note:'A short study of the suspended hours: light without an audience, spaces built for movement rendered completely still.',
+          cover:'assets/last-train-01.webp',coverAlt:'An empty illuminated railway platform vanishes into dense mist',next:'the-waterline',
+          images:[
+            photo('last-train-01','A deserted rail platform with overhead lights fading into deep fog','The platform after service'),
+            photo('last-train-02','Rain shines on an empty station platform under a long canopy','When the timetable ends'),
+            photo('last-train-03','A row of station lamps glows over a misty empty railway','The last light left on'),
+            photo('last-train-04','An empty wet platform stretches into fog beside a dark railway','An hour before the first train')
+          ]
+        },
+        'the-waterline': {
+          number:'003',title:'The <em>waterline.</em>',plainTitle:'The Waterline',period:'2025—2026',category:'Harbour / Labour / Weather',short:'Where the city finishes, someone else is beginning.',
+          statement:'The edge of the harbour makes everything feel larger: ships, weather, silence. These photographs follow the small human figure through a working waterfront that never really closes.',
+          note:'A study of the distance between a person and the systems they keep in motion, made in fog, rain and the low light before dawn.',
+          cover:'assets/waterline-01.webp',coverAlt:'One dockworker walking on a rainy quay beside immense ships and cranes',next:'hours-between',
+          images:[
+            photo('waterline-01','A dockworker in a raincoat passes along a ship beneath port cranes','Alongside the freighter'),
+            photo('waterline-02','A person in workwear walks across a rain-soaked quay under misty cranes','The walk to the berth'),
+            photo('waterline-03','A lone figure walks in shadow by an enormous moored ship','Just before first light'),
+            photo('waterline-04','A dockworker moves toward the mist at the edge of an industrial harbour','The weather coming in')
+          ]
+        }
+      };
+      const home = document.getElementById('main');
+      const seriesView = document.getElementById('series-view');
+      const intro = document.getElementById('series-intro');
+      const gallerySection = document.getElementById('series-gallery-section');
+      const outro = document.getElementById('series-outro');
+      const menuToggle = document.getElementById('menu-toggle');
+      const mobileNav = document.getElementById('mobile-nav');
+      const skipLink = document.getElementById('skip-link');
+      const lightbox = document.getElementById('lightbox');
+      const lbImage = document.getElementById('lb-image');
+      const lbCaption = document.getElementById('lb-caption');
+      const lbTitle = document.getElementById('lightbox-title');
+      const lbThumbs = document.getElementById('lb-thumbs');
+      let activeSeries = null;
+      let activeImage = 0;
+      let lastViewerTrigger = null;
+      let lastRoute = '';
+      function closeMenu() { mobileNav.classList.remove('is-open'); menuToggle.setAttribute('aria-expanded','false'); menuToggle.innerHTML='Menu <span aria-hidden="true">+</span>'; }
+      menuToggle.addEventListener('click',() => {
+        const open = !mobileNav.classList.contains('is-open');
+        mobileNav.classList.toggle('is-open',open);
+        menuToggle.setAttribute('aria-expanded',String(open));
+        menuToggle.innerHTML=open?'Close <span aria-hidden="true">×</span>':'Menu <span aria-hidden="true">+</span>';
+      });
+      mobileNav.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu()});
+      document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mobileNav.classList.contains('is-open')){closeMenu();menuToggle.focus()}});
+      function renderSeries(slug) {
+        const item=series[slug]; if(!item) return;
+        activeSeries=slug;
+        intro.innerHTML=`
+          <div class="series-navline"><a href="#work" class="back-link smallcaps"><span class="back-arrow" aria-hidden="true">←</span> Back to work index</a><span class="smallcaps">Night Register / Essay ${item.number} of 003</span></div>
+          <div class="series-heading-wrap"><h1 class="series-title">${item.title}</h1><p class="series-heading-aside">${item.short}</p></div>
+          <figure class="series-main-image"><img src="${item.cover}" alt="${item.coverAlt}" width="840" height="824"><figcaption class="smallcaps">N.R. / ${item.number} — ${item.category}</figcaption></figure>
+          <div class="series-context"><p class="series-description">${item.statement}</p><div class="series-context-side"><div><span class="smallcaps">Field notes</span><p>${item.note}</p></div><div><span class="smallcaps">Index</span><p>${item.images.length.toString().padStart(2,'0')} photographs<br>${item.period}<br>${item.category}</p></div></div></div>`;
+        gallerySection.innerHTML=`<div class="gallery-head"><div><span class="smallcaps">The image sequence / ${item.number}</span><h2>Look closer.</h2></div><p class="smallcaps">Select any frame to view at full size ↗</p></div><div class="series-gallery">${item.images.map((img,i)=>`<figure class="photo-frame"><button type="button" data-frame="${i}" aria-label="Enlarge photograph ${i+1}: ${img.caption}"><img src="${img.src}" alt="${img.alt}" loading="lazy" width="840" height="824"></button><figcaption><span>${String(i+1).padStart(2,'0')} / ${img.caption}</span><span>NR—${item.number}.${String(i+1).padStart(2,'0')}</span></figcaption></figure>`).join('')}</div>`;
+        const next=series[item.next];
+        outro.innerHTML=`<div><span class="smallcaps">Continue looking / Next essay</span><h3>${next.title}</h3></div><a class="smallcaps" href="#/series/${item.next}">Enter series ${next.number} <span class="next-arrow" aria-hidden="true">↗</span></a>`;
+        gallerySection.querySelectorAll('[data-frame]').forEach(button=>button.addEventListener('click',()=>openViewer(Number(button.dataset.frame),button)));
+      }
+      function syncRoute() {
+        closeMenu();
+        if(lightbox.open)lightbox.close();
+        const hash=decodeURIComponent(location.hash || '');
+        const match=hash.match(/^#\/series\/([a-z0-9-]+)$/);
+        if(match&&series[match[1]]){
+          home.hidden=true;seriesView.hidden=false;
+          if(lastRoute!==match[1])renderSeries(match[1]);
+          lastRoute=match[1];
+          skipLink.href='#series-view';
+          document.title=series[match[1]].plainTitle+' — Night Register / Mara Venn';
+          window.scrollTo({top:0,left:0,behavior:'instant'});
+        }else{
+          seriesView.hidden=true;home.hidden=false;activeSeries=null;lastRoute='';
+          skipLink.href='#main';document.title=rootTitle;
+          if(hash.startsWith('#')&&!hash.startsWith('#/')){
+            const target=document.getElementById(hash.substring(1));
+            if(target)requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'instant'}));
+          }
+        }
+      }
+      window.addEventListener('hashchange',syncRoute);
+      syncRoute();
+      function updateViewer() {
+        const item=series[activeSeries]; if(!item)return;
+        const image=item.images[activeImage];
+        lbImage.src=image.src;lbImage.alt=image.alt;
+        lbCaption.textContent=`${String(activeImage+1).padStart(2,'0')} / ${image.caption}`;
+        lbTitle.textContent=`${item.plainTitle} — ${String(activeImage+1).padStart(2,'0')} of ${String(item.images.length).padStart(2,'0')}`;
+        lbThumbs.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('active',i===activeImage);b.setAttribute('aria-pressed',String(i===activeImage));});
+        const activeThumb=lbThumbs.querySelector('button.active');
+        if(activeThumb)activeThumb.scrollIntoView({block:'nearest',inline:'nearest'});
+      }
+      function openViewer(index,trigger) {
+        if(!activeSeries||!lightbox.showModal)return;
+        lastViewerTrigger=trigger;activeImage=index;
+        const item=series[activeSeries];
+        lbThumbs.innerHTML=item.images.map((img,i)=>`<button type="button" class="lb-thumb" data-index="${i}" aria-label="View photograph ${i+1}: ${img.caption}"><img src="${img.src}" alt="" width="60" height="60"></button>`).join('');
+        lbThumbs.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{activeImage=Number(btn.dataset.index);updateViewer()}));
+        updateViewer();lightbox.showModal();document.body.classList.add('no-scroll');document.getElementById('lb-close').focus();
+      }
+      function moveImage(delta) {
+        if(!activeSeries)return;
+        const length=series[activeSeries].images.length;
+        activeImage=(activeImage+delta+length)%length;
+        updateViewer();
+      }
+      document.getElementById('lb-prev').addEventListener('click',()=>moveImage(-1));
+      document.getElementById('lb-next').addEventListener('click',()=>moveImage(1));
+      document.getElementById('lb-close').addEventListener('click',()=>lightbox.close());
+      lightbox.addEventListener('click',e=>{if(e.target===lightbox)lightbox.close()});
+      lightbox.addEventListener('close',()=>{document.body.classList.remove('no-scroll');if(lastViewerTrigger&&document.contains(lastViewerTrigger))lastViewerTrigger.focus()});
+      document.addEventListener('keydown',e=>{
+        if(!lightbox.open)return;
+        if(e.key==='ArrowLeft'){e.preventDefault();moveImage(-1)}
+        if(e.key==='ArrowRight'){e.preventDefault();moveImage(1)}
+      });
+      let touchStartX=null;
+      document.getElementById('lightbox-stage').addEventListener('touchstart',e=>{if(e.touches.length===1)touchStartX=e.touches[0].clientX},{passive:true});
+      document.getElementById('lightbox-stage').addEventListener('touchend',e=>{if(touchStartX===null)return;const distance=e.changedTouches[0].clientX-touchStartX;if(Math.abs(distance)>55)moveImage(distance<0?1:-1);touchStartX=null},{passive:true});
+      const form=document.getElementById('enquiry-form');
+      const status=document.getElementById('form-status');
+      function draft() {
+        const data=new FormData(form);
+        const name=String(data.get('name')||'').trim();
+        const email=String(data.get('email')||'').trim();
+        const type=String(data.get('type')||'').trim();
+        const details=String(data.get('details')||'').trim();
+        const timing=String(data.get('timing')||'').trim()||'Not specified';
+        return {subject:'Night Register enquiry — '+type,body:`Hello Mara,\n\n${details}\n\nProject type: ${type}\nTiming: ${timing}\n\nFrom: ${name}\nReply to: ${email}\n\nSent via the Night Register portfolio.`};
+      }
+      form.addEventListener('submit',e=>{
+        e.preventDefault();
+        if(!form.reportValidity())return;
+        const d=draft();
+        status.textContent='Your email app should open with the enquiry prepared. Please send the draft from there; no message has been sent by this page.';
+        window.location.href=`mailto:studio@nightregister.photo?subject=${encodeURIComponent(d.subject)}&body=${encodeURIComponent(d.body)}`;
+      });
+      document.getElementById('copy-enquiry').addEventListener('click',async()=>{
+        if(!form.reportValidity())return;
+        const d=draft();const text=`To: studio@nightregister.photo\nSubject: ${d.subject}\n\n${d.body}`;
+        try{
+          if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text)}
+          else{
+            const temp=document.createElement('textarea');temp.value=text;temp.style.position='fixed';temp.style.opacity='0';document.body.appendChild(temp);temp.select();const copied=document.execCommand('copy');temp.remove();if(!copied)throw Error('Clipboard unavailable');
+          }
+          status.textContent='Enquiry copied. Paste it into your preferred email app to send.';
+        }catch(err){status.textContent='Copy was blocked by your browser. Please use “Open email draft” or the email address shown here.';}
+      });
+    })();
+  </script>
+</body>
+</html>
