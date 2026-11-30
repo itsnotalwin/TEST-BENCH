@@ -1,0 +1,65 @@
+{
+  "version": 2,
+  "axes": [
+    {
+      "id": "brief",
+      "label": "Brief adherence",
+      "description": "Every explicit constraint and deliverable is met."
+    },
+    {
+      "id": "features",
+      "label": "Feature completeness",
+      "description": "Required interactions and features are implemented end-to-end."
+    },
+    {
+      "id": "correctness",
+      "label": "Correctness & reliability",
+      "description": "Results are correct; edge cases and errors are handled; no crashes."
+    },
+    {
+      "id": "visual",
+      "label": "Visual craft",
+      "description": "Typography, layout, hierarchy, contrast and composition feel intentional."
+    },
+    {
+      "id": "originality",
+      "label": "Originality & concept",
+      "description": "Distinctive, coherent creative direction; not a generic template."
+    },
+    {
+      "id": "usability",
+      "label": "UX & interaction",
+      "description": "Clear navigation, controls, feedback and understandable workflows."
+    },
+    {
+      "id": "responsive",
+      "label": "Responsive behavior",
+      "description": "Works at narrow and wide viewports without clipping or overflow."
+    },
+    {
+      "id": "accessibility",
+      "label": "Accessibility",
+      "description": "Keyboard, focus, semantics, labels, contrast and reduced motion."
+    },
+    {
+      "id": "performance",
+      "label": "Performance",
+      "description": "Loading speed, frame pacing, latency and resource usage under testing."
+    },
+    {
+      "id": "motion",
+      "label": "Motion & feedback",
+      "description": "Animation, transitions, game feel and feedback enhance the experience; restraint when appropriate."
+    },
+    {
+      "id": "depth",
+      "label": "Depth & refinement",
+      "description": "Content, mechanics, edge cases and finishing details show sustained attention."
+    },
+    {
+      "id": "engineering",
+      "label": "Engineering & portability",
+      "description": "Readable maintainable code, relative assets, no broken dependencies or build requirements."
+    }
+  ]
+}

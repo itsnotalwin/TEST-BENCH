@@ -2,7 +2,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
-from ingest import catalog, ingest_zip, build_index, write, ingest_scores
+from ingest import catalog, ingest_zip, build_index, write, ingest_scores, RUBRIC_IDS, normalize_score
 import json
 
 class Intake(unittest.TestCase):
@@ -37,7 +37,23 @@ class Intake(unittest.TestCase):
             s = root / (rows[0]["run"]+".scores.json")
             write(s,{"scores":{sorted(ids)[0]:{"subs":[2,2,2,2,2]}}})
             ingest_scores(s,runs,ids)
-            self.assertEqual(build_index(runs,ids)[0]["avg"],10)
+            self.assertIsNone(build_index(runs,ids)[0]["avg"])
+            self.assertEqual(build_index(runs,ids)[0]["legacy_scored"],1)
+            new = {"rubric_version":2,"axes":{k:8.5 for k in RUBRIC_IDS},"notes":"tested"}
+            write(s,{"scores":{sorted(ids)[1]:new}})
+            ingest_scores(s,runs,ids)
+            row = build_index(runs,ids)[0]
+            self.assertEqual(row["avg"],8.5)
+            self.assertEqual(row["scored"],1)
+            self.assertEqual(row["legacy_scored"],1)
+            self.assertEqual(row["titles"][sorted(ids)[0]],"Test")
+            self.assertEqual(row["scores"][sorted(ids)[1]],new)
+            for bad in (11,True,3.2,float("nan")):
+                invalid = {**new,"axes":{**new["axes"],RUBRIC_IDS[0]:bad}}
+                with self.assertRaises(ValueError):
+                    normalize_score(invalid)
+            with self.assertRaises(ValueError):
+                normalize_score({"rubric_version":2,"axes":{}})
     def test_traversal(self):
         with tempfile.TemporaryDirectory() as t:
             root=Path(t)

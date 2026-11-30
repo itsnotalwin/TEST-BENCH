@@ -50,7 +50,7 @@ jobs:
           mkdir -p _site/data
           cp dashboard.html _site/index.html
           cp dashboard.html _site/dashboard.html
-          cp data/catalog.json _site/data/
+          cp data/catalog.json data/rubric.json _site/data/
           cp -r runs _site/
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3

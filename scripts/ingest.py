@@ -2,6 +2,8 @@
 """Safe metadata-routed, immutable per-prompt ZIP intake."""
 import argparse
 import json
+import math
+import html
 import re
 import shutil
 import stat
@@ -14,6 +16,7 @@ RUN_RE = re.compile(r"^[a-z0-9][a-z0-9.-]{0,99}__[a-z0-9][a-z0-9.-]{0,99}__\d{4}
 PID_RE = re.compile(r"^\d{3}-[a-z0-9]+(?:-[a-z0-9]+)*$")
 SLUG = re.compile(r"^[a-z0-9][a-z0-9.-]{0,99}$")
 SKIP = {"__MACOSX", ".DS_Store"}
+RUBRIC_IDS = tuple(a['id'] for a in json.loads((Path(__file__).resolve().parents[1] / 'data/rubric.json').read_text(encoding='utf-8'))['axes'])
 
 
 def now():
@@ -103,6 +106,36 @@ def ingest_zip(path, runs, ids):
         if not (run / "run.json").exists():
             write(run / "run.json", info)
 
+def normalize_score(score):
+    if not isinstance(score, dict):
+        raise ValueError("score must be an object")
+    if score.get("rubric_version") == 2:
+        axes = score.get("axes")
+        if not isinstance(axes, dict) or set(axes) != set(RUBRIC_IDS):
+            raise ValueError("rubric v2 requires all 12 named axes")
+        for v in axes.values():
+            if type(v) not in (int, float) or not math.isfinite(v) or not 0 <= v <= 10 or v * 2 != int(v * 2):
+                raise ValueError("axis scores must be 0–10 in half-point steps")
+        return {"rubric_version": 2, "axes": {k: axes[k] for k in RUBRIC_IDS}, "notes": str(score.get("notes", ""))}
+    if score.get("rubric_version") not in (None, 1):
+        raise ValueError("unsupported rating rubric version")
+    subs = score.get("subs")
+    if not isinstance(subs, list) or len(subs) != 5 or any(type(v) is not int or v not in (0,1,2) for v in subs):
+        raise ValueError("legacy ratings require five 0–2 integer subscores")
+    return {"subs": subs, "notes": str(score.get("notes", ""))}
+
+def modern_total(score):
+    if score.get("rubric_version") != 2:
+        return None
+    axes = normalize_score(score)["axes"]
+    return round(sum(axes.values()) / len(RUBRIC_IDS) + 1e-10, 2)
+
+def build_title(path):
+    with path.open(encoding="utf-8", errors="replace") as f:
+        head = f.read(65536)
+    match = re.search(r"<title\b[^>]*>(.*?)</title\s*>", head, re.I | re.S)
+    return re.sub(r"\s+", " ", html.unescape(match.group(1))).strip()[:160] if match else ""
+
 def ingest_scores(path, runs, ids):
     name = path.name[:-len(".scores.json")]
     if not RUN_RE.fullmatch(name) or not (runs / name / "run.json").is_file():
@@ -114,12 +147,10 @@ def ingest_scores(path, runs, ids):
     for pid, score in data["scores"].items():
         if pid not in ids or not (run / pid / "index.html").is_file():
             raise ValueError("score has no matching imported output: " + pid)
-        subs = score.get("subs") if isinstance(score, dict) else None
-        if not isinstance(subs, list) or len(subs) != 5 or any(type(x) is not int or x not in (0,1,2) for x in subs):
-            raise ValueError("five integer subscores from 0 to 2 required")
+        normalize_score(score)
     target = run / "scores.json"
     old = read(target) if target.exists() else {"run": name, "scores": {}}
-    old["scores"].update({p: {"subs": v["subs"], "notes": str(v.get("notes", ""))} for p,v in data["scores"].items()})
+    old["scores"].update({p: normalize_score(v) for p,v in data["scores"].items()})
     write(target, old)
 
 def build_index(runs, ids):
@@ -132,8 +163,10 @@ def build_index(runs, ids):
                    if p.name in ids and (p / "index.html").is_file()}
         scores = read(d / "scores.json").get("scores", {}) if (d / "scores.json").exists() else {}
         scores = {k:v for k,v in scores.items() if k in outputs}
-        totals = [sum(v["subs"]) for v in scores.values()]
-        rows.append({**info, "outputs": outputs, "scores": scores, "scored": len(totals),
+        totals = [v for s in scores.values() if (v := modern_total(s)) is not None]
+        titles = {pid: title for pid, rel in outputs.items() if (title := build_title(d / rel))}
+        legacy_scored = sum(1 for s in scores.values() if s.get("rubric_version") != 2)
+        rows.append({**info, "outputs": outputs, "titles": titles, "scores": scores, "scored": len(totals), "legacy_scored": legacy_scored,
                      "avg": round(sum(totals)/len(totals), 2) if totals else None})
     return rows
 

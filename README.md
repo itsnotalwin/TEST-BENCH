@@ -18,7 +18,7 @@ Use the exact numbered prompt ID, not an old ModelBench category. Different chal
 
 ## Ratings
 
-Select Runs or Compare, rate the five criteria from 0–2, then export the selected run's scores JSON and upload it to inbox to persist ratings. Local drafts remain in browser storage. Leaderboard averages only completed ratings.
+Select Runs or Compare, rate the 12 detailed axes from 0–10 in half-point steps, then export the selected run's scores JSON and upload it to inbox to persist ratings. Local drafts remain in browser storage. Leaderboard averages only completed v2 scorecards; legacy scorecards remain readable and exportable but are ranked separately from the new rubric.
 
 ## Local checks
 

@@ -77,14 +77,18 @@ with tempfile.TemporaryDirectory() as tmp:
         tab.frame_locator("iframe").get_by_role("button",name="Click me").click()
         tab.frame_locator("iframe").get_by_role("button",name="Works").wait_for()
         tab.get_by_role("button",name="Rate").first.click()
+        assert tab.locator("#rating select").count() == 12
         for sel in tab.locator("#rating select").all():
-            sel.select_option("2")
+            sel.select_option("10")
+        assert tab.locator("#liveScore").inner_text() == "10.00"
+        tab.screenshot(path=str(evidence/"scorecard-fixture.png"),full_page=False)
         tab.get_by_role("button",name="Save rating").click()
         tab.get_by_role("button",name="Rate 10/10").wait_for()
         page.get_by_role("button",name="Rate 10/10").wait_for()
         page.get_by_role("button",name="03 · Compare").click()
         page.locator(".lab-grid iframe").first.wait_for()
         assert page.locator(".lab-grid iframe").count() == 2
+        assert page.locator("#compareScores tbody tr").count() == 13
         page.locator("#device").select_option("phone")
         assert page.locator(".lab-frame.phone").count() == 2
         page.locator("#device").select_option("desktop")
