@@ -166,7 +166,14 @@ def build_index(runs, ids):
         totals = [v for s in scores.values() if (v := modern_total(s)) is not None]
         titles = {pid: title for pid, rel in outputs.items() if (title := build_title(d / rel))}
         legacy_scored = sum(1 for s in scores.values() if s.get("rubric_version") != 2)
-        rows.append({**info, "outputs": outputs, "titles": titles, "scores": scores, "scored": len(totals), "legacy_scored": legacy_scored,
+        previews = {}
+        for pid in outputs:
+            preview_dir = runs.parent / "previews" / d.name / pid
+            if all((preview_dir / file).is_file() and (preview_dir / file).stat().st_size > 0
+                   for file in ("desktop.webp", "thumb.webp")):
+                prefix = f"previews/{d.name}/{pid}/"
+                previews[pid] = {"small": prefix + "thumb.webp", "large": prefix + "desktop.webp"}
+        rows.append({**info, "outputs": outputs, "titles": titles, "previews": previews, "scores": scores, "scored": len(totals), "legacy_scored": legacy_scored,
                      "avg": round(sum(totals)/len(totals), 2) if totals else None})
     return rows
 

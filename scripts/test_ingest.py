@@ -48,6 +48,13 @@ class Intake(unittest.TestCase):
             self.assertEqual(row["legacy_scored"],1)
             self.assertEqual(row["titles"][sorted(ids)[0]],"Test")
             self.assertEqual(row["scores"][sorted(ids)[1]],new)
+            self.assertEqual(row["previews"],{})
+            preview = root / "previews" / row["run"] / sorted(ids)[0]
+            preview.mkdir(parents=True)
+            (preview / "desktop.webp").write_bytes(b"derived test fixture")
+            self.assertEqual(build_index(runs,ids)[0]["previews"],{})
+            (preview / "thumb.webp").write_bytes(b"derived test fixture")
+            self.assertEqual(build_index(runs,ids)[0]["previews"][sorted(ids)[0]]["small"],f"previews/{row['run']}/{sorted(ids)[0]}/thumb.webp")
             for bad in (11,True,3.2,float("nan")):
                 invalid = {**new,"axes":{**new["axes"],RUBRIC_IDS[0]:bad}}
                 with self.assertRaises(ValueError):

@@ -109,6 +109,8 @@ with tempfile.TemporaryDirectory() as tmp:
         assert not errors, errors
         # Capture actual empty or populated repository catalog/index, not fixture.
         shutil.copy(root / "runs/index.json", site / "runs/index.json")
+        if (root / "previews").exists():
+            shutil.copytree(root / "previews", site / "previews")
         actual = json.loads((root / "runs/index.json").read_text())["runs"]
         for r in actual:
             for output in r["outputs"].values():
@@ -117,6 +119,13 @@ with tempfile.TemporaryDirectory() as tmp:
         if actual:
             page.locator("[data-run-card]").first.wait_for()
             assert page.locator("[data-run-card]").count() == sum(len(r["outputs"]) for r in actual)
+            expected = sum(len(r.get("previews", {})) for r in actual)
+            assert page.locator("img.project-preview[data-captured=true]").count() == expected
+            for img in page.locator("img.project-preview[data-captured=true]").all():
+                img.scroll_into_view_if_needed()
+                img.evaluate("(img) => img.decode()")
+                assert img.evaluate("(img) => img.naturalWidth") == 480
+            page.evaluate("window.scrollTo(0,0)")
             page.screenshot(path=str(evidence/"runs-actual.png"),full_page=False)
             page.set_viewport_size({"width":390,"height":844})
             page.screenshot(path=str(evidence/"runs-actual-mobile.png"),full_page=False)
