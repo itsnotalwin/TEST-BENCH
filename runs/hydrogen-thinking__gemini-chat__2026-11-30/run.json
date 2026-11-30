@@ -1,0 +1,7 @@
+{
+  "run": "hydrogen-thinking__gemini-chat__2026-11-30",
+  "model": "hydrogen-thinking",
+  "harness": "gemini-chat",
+  "date": "2026-11-30",
+  "rep": 1
+}

@@ -1,0 +1,2536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KALLISTO / SILVER — Henrik Lindholm | Architectural &amp; Brutalist Monograph</title>
+<meta name="description" content="KALLISTO / SILVER — Large-format silver gelatin architectural photography by Henrik Lindholm. Studies in concrete, industrial ruins, and Nordic shadow.">
+<style>
+  :root {
+    --bg: #080808;
+    --bg-elevated: #111111;
+    --bg-card: #141414;
+    --bg-sheet: #0c0c0c;
+    --ink: #f3f3f1;
+    --ink-muted: #9a9a96;
+    --ink-faint: #585855;
+    --border: #242424;
+    --border-strong: #424242;
+    --paper-white: #f7f7f5;
+    --paper-ink: #0a0a0a;
+    --focus-ring: #ffffff;
+    --font-serif: "Didot", "Bodoni MT", "Baskerville", "Times New Roman", Georgia, serif;
+    --font-sans: "Helvetica Neue", Helvetica, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Subtle archival silver-grain overlay across viewport */
+  .grain-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 900;
+    opacity: 0.032;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Skip Link */
+  .skip-link {
+    position: fixed;
+    top: -100px;
+    left: 1rem;
+    background: var(--ink);
+    color: var(--bg);
+    padding: 0.65rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    z-index: 2000;
+    text-decoration: none;
+    border: 1px solid var(--ink);
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+
+  /* Focus styles */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+
+  /* Top Navigation Frame */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 500;
+    background: rgba(8, 8, 8, 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-inner {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 1rem clamp(1.25rem, 4vw, 3rem);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: var(--ink);
+    gap: 0.15rem;
+  }
+
+  .brand-title {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  .brand-sub {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 2.5vw, 2.25rem);
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--ink-muted);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid transparent;
+    transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
+  }
+
+  .nav-links a:hover,
+  .nav-links a:focus-visible {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .btn-mono {
+    appearance: none;
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--border-strong);
+    padding: 0.5rem 0.9rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .btn-mono:hover {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  .btn-mono.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--bg);
+    border: 1px solid var(--ink);
+    padding: 0.75rem 1.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+  }
+
+  .btn-primary:hover {
+    background: transparent;
+    color: var(--ink);
+  }
+
+  /* Container */
+  .container {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 0 clamp(1.25rem, 4vw, 3rem);
+  }
+
+  /* Hero Exhibition Cover */
+  .hero {
+    padding: clamp(2.5rem, 6vw, 5.5rem) 0 clamp(3rem, 6vw, 5rem);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: end;
+  }
+
+  @media (max-width: 960px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .hero-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .hero-eyebrow::before {
+    content: "";
+    display: inline-block;
+    width: 28px;
+    height: 1px;
+    background: var(--ink-muted);
+  }
+
+  .hero-title {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(2.75rem, 6.2vw, 5.75rem);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--ink-muted);
+  }
+
+  .hero-statement {
+    max-width: 54ch;
+    font-size: clamp(1rem, 1.35vw, 1.15rem);
+    color: var(--ink-muted);
+    line-height: 1.65;
+    margin-bottom: 2rem;
+  }
+
+  .hero-meta-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 520px) {
+    .hero-meta-bar {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .meta-cell dt {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 0.2rem;
+  }
+
+  .meta-cell dd {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--ink);
+  }
+
+  /* Featured Plate in Hero */
+  .hero-plate-frame {
+    background: var(--paper-white);
+    padding: clamp(1rem, 2.5vw, 2rem);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  }
+
+  .hero-plate-mat {
+    background: #050505;
+    aspect-ratio: 4 / 5;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #1e1e1e;
+  }
+
+  .hero-plate-mat canvas,
+  .hero-plate-mat svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .hero-plate-caption {
+    margin-top: 0.9rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    color: var(--paper-ink);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Section Header Utility */
+  .section-block {
+    padding: clamp(3.5rem, 7vw, 6.5rem) 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 2rem;
+    margin-bottom: 2.5rem;
+    flex-wrap: wrap;
+  }
+
+  .section-index {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  .section-title {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(2rem, 3.8vw, 3.25rem);
+    line-height: 1.08;
+  }
+
+  .section-desc {
+    max-width: 48ch;
+    color: var(--ink-muted);
+    font-size: 0.95rem;
+  }
+
+  /* Gallery Controls & Series Selector */
+  .archive-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    padding: 1rem 0 1.5rem;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2rem;
+  }
+
+  .series-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tab-btn {
+    appearance: none;
+    background: transparent;
+    color: var(--ink-muted);
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.95rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s var(--ease);
+  }
+
+  .tab-btn:hover {
+    color: var(--ink);
+    border-color: var(--ink-muted);
+  }
+
+  .tab-btn[aria-selected="true"] {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+    font-weight: 700;
+  }
+
+  .view-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* Series Monograph Dossier Banner */
+  .series-dossier {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    margin-bottom: 2.5rem;
+    display: grid;
+    grid-template-columns: 1.4fr 0.6fr;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  @media (max-width: 820px) {
+    .series-dossier {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .dossier-title {
+    font-family: var(--font-serif);
+    font-size: 1.65rem;
+    font-weight: 400;
+    margin-bottom: 0.5rem;
+  }
+
+  .dossier-note {
+    color: var(--ink-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .dossier-specs {
+    border-left: 1px solid var(--border);
+    padding-left: 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  @media (max-width: 820px) {
+    .dossier-specs {
+      border-left: none;
+      border-top: 1px solid var(--border);
+      padding-left: 0;
+      padding-top: 1rem;
+    }
+  }
+
+  .dossier-specs span strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* Gallery Grid - Exhibition Mode vs Contact Sheet Mode */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.5rem, 3vw, 2.75rem);
+  }
+
+  @media (max-width: 1024px) {
+    .gallery-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 620px) {
+    .gallery-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .gallery-grid.contact-sheet {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    background: #040404;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+  }
+
+  @media (max-width: 1024px) {
+    .gallery-grid.contact-sheet {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 620px) {
+    .gallery-grid.contact-sheet {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* Plate Card */
+  .plate-card {
+    display: flex;
+    flex-direction: column;
+    background: transparent;
+    transition: transform 0.35s var(--ease);
+  }
+
+  .plate-trigger {
+    appearance: none;
+    background: none;
+    border: none;
+    padding: 0;
+    text-align: left;
+    color: inherit;
+    cursor: pointer;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .plate-mat {
+    background: var(--paper-white);
+    padding: clamp(0.85rem, 1.8vw, 1.35rem);
+    border: 1px solid var(--border-strong);
+    transition: border-color 0.25s var(--ease), transform 0.35s var(--ease);
+    width: 100%;
+  }
+
+  .gallery-grid.contact-sheet .plate-mat {
+    background: #0d0d0d;
+    padding: 0.45rem;
+    border: 1px dashed #333333;
+  }
+
+  .plate-trigger:hover .plate-mat,
+  .plate-trigger:focus-visible .plate-mat {
+    border-color: var(--ink);
+    transform: translateY(-3px);
+  }
+
+  .plate-artwork {
+    aspect-ratio: 4 / 5;
+    background: #050505;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #1a1a1a;
+  }
+
+  .plate-artwork canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    transition: transform 0.6s var(--ease), filter 0.35s var(--ease);
+  }
+
+  .plate-trigger:hover .plate-artwork canvas {
+    transform: scale(1.025);
+  }
+
+  /* Zone System Strip inside Contact Sheet */
+  .film-edge {
+    display: none;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--ink-muted);
+    justify-content: space-between;
+    padding-top: 0.35rem;
+    letter-spacing: 0.08em;
+  }
+
+  .gallery-grid.contact-sheet .film-edge {
+    display: flex;
+  }
+
+  .plate-meta {
+    padding-top: 0.85rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .gallery-grid.contact-sheet .plate-meta {
+    padding-top: 0.45rem;
+  }
+
+  .plate-num {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--ink-faint);
+    letter-spacing: 0.1em;
+    display: block;
+    margin-bottom: 0.15rem;
+  }
+
+  .plate-title {
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    font-weight: 400;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+
+  .gallery-grid.contact-sheet .plate-title {
+    font-size: 0.92rem;
+  }
+
+  .plate-loc {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--ink-muted);
+    margin-top: 0.25rem;
+  }
+
+  .plate-actions {
+    margin-top: 0.65rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border);
+    padding-top: 0.55rem;
+  }
+
+  .gallery-grid.contact-sheet .plate-actions {
+    display: none;
+  }
+
+  .plate-dim {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    color: var(--ink-faint);
+  }
+
+  .select-plate-btn {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.28rem 0.55rem;
+    cursor: pointer;
+    transition: all 0.2s var(--ease);
+  }
+
+  .select-plate-btn:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .select-plate-btn.selected {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  /* Darkroom & Silver Gelatin Practice Section */
+  .practice-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+
+  @media (max-width: 860px) {
+    .practice-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .practice-essay p {
+    color: var(--ink-muted);
+    margin-bottom: 1.25rem;
+    font-size: 1.02rem;
+    line-height: 1.72;
+  }
+
+  .practice-essay p:first-of-type::first-letter {
+    font-family: var(--font-serif);
+    font-size: 3.2rem;
+    float: left;
+    line-height: 0.85;
+    padding-right: 0.65rem;
+    padding-top: 0.2rem;
+    color: var(--ink);
+  }
+
+  /* Interactive Zone System Wedge */
+  .zone-box {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+  }
+
+  .zone-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 1rem;
+  }
+
+  .zone-header h3 {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .zone-strip {
+    display: grid;
+    grid-template-columns: repeat(11, 1fr);
+    height: 54px;
+    border: 1px solid var(--border-strong);
+    margin-bottom: 0.85rem;
+  }
+
+  .zone-step {
+    appearance: none;
+    border: none;
+    border-right: 1px solid rgba(128, 128, 128, 0.25);
+    cursor: pointer;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    transition: transform 0.15s var(--ease);
+  }
+
+  .zone-step:last-child {
+    border-right: none;
+  }
+
+  .zone-step:hover,
+  .zone-step[aria-pressed="true"] {
+    outline: 2px solid #ffffff;
+    outline-offset: -2px;
+    z-index: 2;
+  }
+
+  .zone-readout {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    min-height: 2.6rem;
+    line-height: 1.5;
+  }
+
+  /* Exhibitions & Monographs Table */
+  .cv-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1.5rem;
+  }
+
+  .cv-table th,
+  .cv-table td {
+    text-align: left;
+    padding: 0.9rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+  }
+
+  .cv-table th {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    font-weight: 400;
+  }
+
+  .cv-table td:first-child {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    width: 84px;
+  }
+
+  /* Enquiry & Print Acquisition / Commissioning Desk */
+  .enquiry-layout {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+
+  @media (max-width: 900px) {
+    .enquiry-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .enquiry-info h3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 1.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .enquiry-info p {
+    color: var(--ink-muted);
+    font-size: 0.95rem;
+    margin-bottom: 1.5rem;
+    line-height: 1.65;
+  }
+
+  .edition-tiers {
+    border-top: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+  }
+
+  .tier-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    gap: 1rem;
+  }
+
+  .tier-row span:first-child {
+    color: var(--ink);
+  }
+
+  .tier-row span:last-child {
+    color: var(--ink-muted);
+    text-align: right;
+  }
+
+  .enquiry-form {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  }
+
+  .form-mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .mode-btn {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--ink-muted);
+    padding: 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s var(--ease);
+  }
+
+  .mode-btn[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+    font-weight: 700;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.15rem;
+  }
+
+  @media (max-width: 560px) {
+    .form-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .form-row .field-group {
+    margin-bottom: 0;
+  }
+
+  label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  input, select, textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    color: var(--ink);
+    padding: 0.75rem 0.85rem;
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    border-radius: 0;
+    transition: border-color 0.2s var(--ease);
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--ink);
+    outline: 1px solid var(--ink);
+  }
+
+  textarea {
+    min-height: 110px;
+    resize: vertical;
+  }
+
+  .selected-plates-box {
+    background: var(--bg);
+    border: 1px dashed var(--border-strong);
+    padding: 0.85rem;
+    margin-bottom: 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+  }
+
+  .selected-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.5rem;
+  }
+
+  .plate-chip {
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    color: var(--ink);
+    padding: 0.25rem 0.55rem;
+    font-size: 0.68rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .plate-chip button {
+    appearance: none;
+    background: none;
+    border: none;
+    color: var(--ink-muted);
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+
+  .plate-chip button:hover {
+    color: var(--ink);
+  }
+
+  .form-feedback {
+    margin-top: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--ink);
+    background: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.55;
+    display: none;
+  }
+
+  .form-feedback.visible {
+    display: block;
+  }
+
+  /* Lightbox / Loupe Inspection Modal */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    background: rgba(5, 5, 5, 0.96);
+    display: none;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .lightbox.open {
+    display: flex;
+  }
+
+  .lightbox-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem clamp(1.25rem, 3vw, 2.5rem);
+    border-bottom: 1px solid var(--border);
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .lightbox-counter {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+  }
+
+  .lightbox-tools {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .lightbox-stage {
+    flex: 1;
+    max-width: 1440px;
+    width: 100%;
+    margin: 0 auto;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: center;
+  }
+
+  @media (max-width: 920px) {
+    .lightbox-stage {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .lightbox-frame {
+    background: var(--paper-white);
+    padding: clamp(1rem, 2.5vw, 2rem);
+    border: 1px solid var(--border-strong);
+    position: relative;
+  }
+
+  .lightbox-frame.negative-mode {
+    background: #141414;
+  }
+
+  .lightbox-canvas-wrap {
+    aspect-ratio: 4 / 5;
+    background: #050505;
+    position: relative;
+    overflow: hidden;
+    cursor: crosshair;
+  }
+
+  .lightbox-canvas-wrap canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    transition: filter 0.25s var(--ease);
+  }
+
+  .lightbox-frame.negative-mode .lightbox-canvas-wrap canvas {
+    filter: invert(1) contrast(1.08);
+  }
+
+  /* Loupe Lens Overlay */
+  .loupe-lens {
+    position: absolute;
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 0 1px #000000, 0 12px 30px rgba(0, 0, 0, 0.85);
+    pointer-events: none;
+    display: none;
+    background-repeat: no-repeat;
+    z-index: 10;
+  }
+
+  .loupe-lens.active {
+    display: block;
+  }
+
+  .lightbox-details h2 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    line-height: 1.12;
+    margin-bottom: 0.5rem;
+  }
+
+  .lightbox-series-tag {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 1.25rem;
+    display: block;
+  }
+
+  .lightbox-note {
+    color: var(--ink-muted);
+    font-size: 0.98rem;
+    line-height: 1.68;
+    margin-bottom: 1.75rem;
+  }
+
+  .tech-spec-list {
+    border-top: 1px solid var(--border);
+    margin-bottom: 1.75rem;
+  }
+
+  .tech-spec-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    gap: 1rem;
+  }
+
+  .tech-spec-item span:first-child {
+    color: var(--ink-faint);
+    text-transform: uppercase;
+  }
+
+  .tech-spec-item span:last-child {
+    color: var(--ink);
+    text-align: right;
+  }
+
+  .lightbox-cta-row {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  /* Footer */
+  .site-footer {
+    padding: 3rem 0 4rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+  }
+
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>
+</head>
+<body>
+<div class="grain-overlay" aria-hidden="true"></div>
+<a href="#main-content" class="skip-link">Skip to exhibition plates</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="#top" class="brand" aria-label="KALLISTO / SILVER — Henrik Lindholm Home">
+      <span class="brand-title">KALLISTO / SILVER</span>
+      <span class="brand-sub">Henrik Lindholm &middot; 8&times;10 Architectural Archive</span>
+    </a>
+
+    <nav aria-label="Primary navigation">
+      <ul class="nav-links">
+        <li><a href="#archive">Archive</a></li>
+        <li><a href="#practice">Darkroom</a></li>
+        <li><a href="#exhibitions">Exhibitions</a></li>
+        <li><a href="#enquiry">Acquire &amp; Commission</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" class="btn-mono" id="header-folio-btn" aria-label="Jump to selected plates for enquiry">
+        Folio (<span id="folio-count">0</span>)
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main-content">
+  <!-- Exhibition Cover / Hero -->
+  <section class="hero" id="top" aria-labelledby="hero-heading">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <p class="hero-eyebrow">Monograph IV &middot; Stockholm &amp; Antwerp</p>
+          <h1 class="hero-title" id="hero-heading">
+            Concrete,<br>
+            <em>Silent Light,</em><br>
+            Silver Halide.
+          </h1>
+          <p class="hero-statement">
+            Henrik Lindholm photographs brutalist civic infrastructure, decommissioned grain silos, and tidal sea-walls using a 1978 Sinar P 8&times;10 view camera. Every exposure is developed by inspection in pyrocat-HD and contact-printed onto fiber-based silver gelatin paper.
+          </p>
+          <dl class="hero-meta-bar">
+            <div class="meta-cell">
+              <dt>Format &amp; Negative</dt>
+              <dd>8&times;10 in. Ilford FP4 Plus</dd>
+            </div>
+            <div class="meta-cell">
+              <dt>Current Showing</dt>
+              <dd>Fotomuseum Antwerp, Hall B</dd>
+            </div>
+            <div class="meta-cell">
+              <dt>Studio Base</dt>
+              <dd>Skeppsholmen, Stockholm</dd>
+            </div>
+          </dl>
+        </div>
+
+        <figure class="hero-plate-frame">
+          <div class="hero-plate-mat">
+            <canvas id="hero-canvas" width="800" height="1000" role="img" aria-label="Plate 01: Silo No. 4, Limhamn — monolithic cylindrical concrete grain towers rising out of low Baltic sea fog under stark raking winter light"></canvas>
+          </div>
+          <figcaption class="hero-plate-caption">
+            <span>Plate 01 &mdash; Silo No. 4, Limhamn (2024)</span>
+            <span>8&times;10 Silver Gelatin</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Curated Gallery & Series Archive -->
+  <section class="section-block" id="archive" aria-labelledby="archive-heading">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-index">01 / Index of Plates</span>
+          <h2 class="section-title" id="archive-heading">Selected Works (2021&ndash;2026)</h2>
+        </div>
+        <p class="section-desc">
+          Browse by monograph series or switch to Darkroom Contact Sheet view to inspect frame edges, exposure values, and Zone System placement. Select any plate to open the 4&times; optical loupe.
+        </p>
+      </div>
+
+      <div class="archive-controls" role="region" aria-label="Gallery filters and view mode">
+        <div class="series-tabs" role="tablist" aria-label="Photographic series">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-series="all">All Plates (09)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-series="silos">I. Baltic Silos (03)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-series="bunkers">II. Atlantic Wall (03)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-series="brutalism">III. Civic Monoliths (03)</button>
+        </div>
+
+        <div class="view-controls" role="group" aria-label="Presentation layout">
+          <button type="button" class="btn-mono active" id="view-exhibition" aria-pressed="true">Exhibition Mat</button>
+          <button type="button" class="btn-mono" id="view-contact" aria-pressed="false">Contact Sheet</button>
+        </div>
+      </div>
+
+      <!-- Series Context Dossier -->
+      <div class="series-dossier" id="series-dossier" aria-live="polite">
+        <div>
+          <h3 class="dossier-title" id="dossier-title">Complete Monograph Archive</h3>
+          <p class="dossier-note" id="dossier-note">
+            Nine plates spanning coastal industrial architecture across Sweden, Denmark, and northern France. Photographed exclusively under overcast winter skies or low-angle equinox light to preserve full tonal separation between Zone II shadow concrete and Zone VIII mist.
+          </p>
+        </div>
+        <div class="dossier-specs" id="dossier-specs">
+          <span><strong>OPTICS:</strong> Schneider Super-Angulon 165mm f/8</span>
+          <span><strong>CHEMISTRY:</strong> Pyrocat-HD 1:1:100 (14 min @ 20&deg;C)</span>
+          <span><strong>PAPER:</strong> Ilford Multigrade Fiber Warmtone</span>
+        </div>
+      </div>
+
+      <!-- Plates Grid -->
+      <div class="gallery-grid" id="gallery-grid"></div>
+    </div>
+  </section>
+
+  <!-- Practice, Darkroom & Interactive Zone System -->
+  <section class="section-block" id="practice" aria-labelledby="practice-heading">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-index">02 / Method &amp; Chemistry</span>
+          <h2 class="section-title" id="practice-heading">The Darkroom as Final Lens</h2>
+        </div>
+        <p class="section-desc">
+          No digital intermediate is used at any stage. Negatives are contact-printed 1:1 or enlarged onto double-weight baryta paper using a cold-cathode grid head.
+        </p>
+      </div>
+
+      <div class="practice-grid">
+        <div class="practice-essay">
+          <p>
+            Architecture built from board-formed concrete carries the memory of the timber shuttering that held it liquid. Under harsh midday sun that grain flattens into glare; under a high Baltic overcast, every tie-rod hole, efflorescence streak, and cold-joint seam registers as a distinct step on the silver curve.
+          </p>
+          <p>
+            Before releasing the Copal shutter, each scene is metered with a 1&deg; spot meter to anchor the deepest architectural recess on Zone III while holding wet limestone or sky haze below Zone VIII. Prints are selenium-toned for archival permanence and deep D-max black density.
+          </p>
+        </div>
+
+        <div class="zone-box" aria-labelledby="zone-heading">
+          <div class="zone-header">
+            <h3 id="zone-heading">Sensitometric Step Wedge &mdash; Zones 0 to X</h3>
+            <span style="font-family:var(--font-mono);font-size:0.68rem;color:var(--ink-faint);">Select a zone</span>
+          </div>
+          <div class="zone-strip" id="zone-strip" role="group" aria-label="Adams Zone System tonal scale"></div>
+          <p class="zone-readout" id="zone-readout" aria-live="polite">
+            Zone III (Shadow Detail): Deep board-formed concrete recesses and wet basalt retaining full structural texture.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Exhibitions & Publications -->
+  <section class="section-block" id="exhibitions" aria-labelledby="exhibitions-heading">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-index">03 / Curriculum Vitae</span>
+          <h2 class="section-title" id="exhibitions-heading">Selected Exhibitions &amp; Monographs</h2>
+        </div>
+      </div>
+
+      <table class="cv-table">
+        <thead>
+          <tr>
+            <th scope="col">Year</th>
+            <th scope="col">Exhibition / Publication</th>
+            <th scope="col">Institution &amp; City</th>
+            <th scope="col">Format</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>2026</td>
+            <td><em>Mass &amp; Vapor: Northern Concrete</em></td>
+            <td>Fotomuseum Antwerp (FOMU), Antwerp</td>
+            <td>Solo Exhibition (24 Silver Prints)</td>
+          </tr>
+          <tr>
+            <td>2025</td>
+            <td><em>Kallisto / Silver</em> (Hardcover Monograph, 112 pp.)</td>
+            <td>Mack / Stockholm Architectural Press</td>
+            <td>Tritone Offset Monograph</td>
+          </tr>
+          <tr>
+            <td>2024</td>
+            <td><em>Structures of the Littoral Zone</em></td>
+            <td>Louisiana Museum of Modern Art, Humleb&aelig;k</td>
+            <td>Group Survey</td>
+          </tr>
+          <tr>
+            <td>2023</td>
+            <td><em>Silos &amp; Grain Elevators 1920&ndash;1975</em></td>
+            <td>ArkDes &mdash; Swedish Centre for Architecture, Stockholm</td>
+            <td>Solo Exhibition</td>
+          </tr>
+          <tr>
+            <td>2021</td>
+            <td><em>Bunker Typologies, Jutland Coast</em></td>
+            <td>C/O Berlin, Berlin</td>
+            <td>New Talent Presentation</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Print Acquisition & Architectural Commissioning -->
+  <section class="section-block" id="enquiry" aria-labelledby="enquiry-heading" style="border-bottom:none;">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-index">04 / Studio Desk</span>
+          <h2 class="section-title" id="enquiry-heading">Print Acquisition &amp; Commissions</h2>
+        </div>
+        <p class="section-desc">
+          Direct studio enquiries for collector editions, institutional loans, or architectural documentation commissions in Europe and North America.
+        </p>
+      </div>
+
+      <div class="enquiry-layout">
+        <div class="enquiry-info">
+          <h3>Editioning &amp; Archival Standards</h3>
+          <p>
+            All prints are hand-processed by Henrik Lindholm in Stockholm, washed to archival standards, dry-mounted onto 8-ply 100% cotton rag museum board, and signed in graphite on the verso.
+          </p>
+
+          <div class="edition-tiers">
+            <div class="tier-row">
+              <span>8&times;10 in. Contact Print (Ed. of 12)</span>
+              <span>&euro;1,400 &middot; Unframed</span>
+            </div>
+            <div class="tier-row">
+              <span>16&times;20 in. Silver Gelatin (Ed. of 7)</span>
+              <span>&euro;2,800 &middot; Museum Matted</span>
+            </div>
+            <div class="tier-row">
+              <span>24&times;30 in. Exhibition Print (Ed. of 3)</span>
+              <span>&euro;4,900 &middot; Walnut or Black Ash</span>
+            </div>
+            <div class="tier-row">
+              <span>Architectural Commission (Day Rate)</span>
+              <span>From &euro;2,200 + Film/Lab</span>
+            </div>
+          </div>
+
+          <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-faint);">
+            STUDIO ADDRESS: Slupskjulsv&auml;gen 26, 111 49 Stockholm, Sweden<br>
+            DIRECT DESK: studio@kallistosilver.se
+          </p>
+        </div>
+
+        <form class="enquiry-form" id="enquiry-form" novalidate>
+          <div class="form-mode-switch" role="group" aria-label="Enquiry type">
+            <button type="button" class="mode-btn" id="mode-print" aria-pressed="true">Acquire Archival Print</button>
+            <button type="button" class="mode-btn" id="mode-commission" aria-pressed="false">Commission / Assignment</button>
+          </div>
+
+          <div class="selected-plates-box" id="folio-box">
+            <div>SELECTED PLATES IN FOLIO (<span id="folio-box-count">0</span>):</div>
+            <div class="selected-chips" id="selected-chips">
+              <span style="color:var(--ink-faint);">No plates selected yet &mdash; click &ldquo;+ Folio&rdquo; on any photograph above.</span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field-group">
+              <label for="req-name">Full Name *</label>
+              <input type="text" id="req-name" name="name" required autocomplete="name" placeholder="Astrid Lindqvist">
+            </div>
+            <div class="field-group">
+              <label for="req-email">Email Address *</label>
+              <input type="email" id="req-email" name="email" required autocomplete="email" placeholder="astrid@kunsthalle.ch">
+            </div>
+          </div>
+
+          <div class="form-row" id="print-fields">
+            <div class="field-group">
+              <label for="req-edition">Preferred Print Format</label>
+              <select id="req-edition" name="edition">
+                <option value="8x10 Contact Print (Ed. of 12)">8&times;10 in. Contact Print (Ed. of 12)</option>
+                <option value="16x20 Silver Gelatin (Ed. of 7)" selected>16&times;20 in. Silver Gelatin (Ed. of 7)</option>
+                <option value="24x30 Exhibition Print (Ed. of 3)">24&times;30 in. Exhibition Print (Ed. of 3)</option>
+                <option value="Complete Monograph Box Set">Complete Monograph Box Set (9 Plates)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="req-destination">Shipping Destination</label>
+              <input type="text" id="req-destination" name="destination" placeholder="Zurich, Switzerland">
+            </div>
+          </div>
+
+          <div class="form-row" id="commission-fields" style="display:none;">
+            <div class="field-group">
+              <label for="req-project-type">Commission Scope</label>
+              <select id="req-project-type" name="projectType">
+                <option value="Architectural Monograph">Architectural Monograph / Practice Archive</option>
+                <option value="Public Infrastructure Survey">Civic / Industrial Infrastructure Survey</option>
+                <option value="Exhibition / Museum Commission">Exhibition / Museum Site Commission</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="req-timeline">Site Location &amp; Target Window</label>
+              <input type="text" id="req-timeline" name="timeline" placeholder="Rotterdam &middot; Autumn 2026">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="req-notes">Notes, Framing Preferences, or Brief *</label>
+            <textarea id="req-notes" name="notes" required placeholder="Specify edition availability questions, framing finish, or architectural site details..."></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary" style="width:100%;">Transmit Studio Dossier</button>
+
+          <div class="form-feedback" id="form-feedback" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <span>&copy; 2026 KALLISTO / SILVER &mdash; HENRIK LINDHOLM. ALL PLATES &amp; TEXT ARCHIVED.</span>
+    <span>STRICTLY MONOCHROME &middot; NO EXTERNAL TRACKERS</span>
+  </div>
+</footer>
+
+<!-- Lightbox & 4x Silver Grain Loupe Modal -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+  <div class="lightbox-bar">
+    <span class="lightbox-counter" id="lb-counter">PLATE 01 / 09</span>
+    <div class="lightbox-tools">
+      <button type="button" class="btn-mono" id="lb-loupe-btn" aria-pressed="false">4&times; Loupe: Off</button>
+      <button type="button" class="btn-mono" id="lb-invert-btn" aria-pressed="false">8&times;10 Negative View</button>
+      <button type="button" class="btn-mono" id="lb-prev" aria-label="Previous plate">&larr; Prev</button>
+      <button type="button" class="btn-mono" id="lb-next" aria-label="Next plate">Next &rarr;</button>
+      <button type="button" class="btn-mono" id="lb-close" aria-label="Close plate viewer">Close [Esc]</button>
+    </div>
+  </div>
+
+  <div class="lightbox-stage">
+    <div class="lightbox-frame" id="lb-frame">
+      <div class="lightbox-canvas-wrap" id="lb-canvas-wrap">
+        <canvas id="lb-canvas" width="960" height="1200"></canvas>
+        <div class="loupe-lens" id="loupe-lens" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="lightbox-details">
+      <span class="lightbox-series-tag" id="lb-series">SERIES I &middot; BALTIC SILOS</span>
+      <h2 id="lb-title">Silo No. 4, Limhamn</h2>
+      <p class="lightbox-note" id="lb-note"></p>
+
+      <div class="tech-spec-list" id="lb-specs"></div>
+
+      <div class="lightbox-cta-row">
+        <button type="button" class="btn-primary" id="lb-folio-toggle">+ Add Plate to Enquiry Folio</button>
+        <button type="button" class="btn-mono" id="lb-enquire-now">Inquire About This Print</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const SERIES_INFO = {
+    all: {
+      title: "Complete Monograph Archive",
+      note: "Nine plates spanning coastal industrial architecture across Sweden, Denmark, and northern France. Photographed exclusively under overcast winter skies or low-angle equinox light to preserve full tonal separation between Zone II shadow concrete and Zone VIII mist.",
+      specs: [
+        "OPTICS: Schneider Super-Angulon 165mm f/8",
+        "CHEMISTRY: Pyrocat-HD 1:1:100 (14 min @ 20\u00b0C)",
+        "PAPER: Ilford Multigrade Fiber Warmtone"
+      ]
+    },
+    silos: {
+      title: "Series I \u2014 Baltic Silos (2022\u20132024)",
+      note: "Slip-formed reinforced concrete grain terminals along the \u00d6resund strait. Built between 1954 and 1971, these vertical cylinders act as monumental sundials against flat maritime horizons.",
+      specs: [
+        "LOCATION: Limhamn, Malm\u00f6 & Ystad Harbors",
+        "EXPOSURE: 4 sec to 18 sec @ f/32 + Yellow #8 Filter",
+        "EDITION STATUS: 4 of 7 remaining (16\u00d720 in.)"
+      ]
+    },
+    bunkers: {
+      title: "Series II \u2014 Atlantic Wall Typologies (2021\u20132023)",
+      note: "Regelbau casemates sinking into shifting Jutland and Normandy dunes. Salt spray and freeze-thaw cycles have stripped the aggregate bare, turning military geometry into geological strata.",
+      specs: [
+        "LOCATION: Hanstholm, Skagen & Cap Gris-Nez",
+        "EXPOSURE: 1/2 sec to 8 sec @ f/45 + Orange #21 Filter",
+        "EDITION STATUS: 2 of 7 remaining (16\u00d720 in.)"
+      ]
+    },
+    brutalism: {
+      title: "Series III \u2014 Civic Monoliths (2024\u20132026)",
+      note: "Post-war hydroelectric dams, water towers, and cantilevered brutalist libraries photographed at dawn before pedestrian movement enters the frame.",
+      specs: [
+        "LOCATION: Stockholm, Aarhus & Charleroi",
+        "EXPOSURE: 12 sec to 45 sec @ f/32 (Reciprocity Adjusted)",
+        "EDITION STATUS: First release, 6 of 7 available"
+      ]
+    }
+  };
+
+  const PLATES = [
+    {
+      id: "plate-01",
+      number: "PLATE 01",
+      filmCode: "FP4-810-014A",
+      series: "silos",
+      seriesLabel: "Series I \u00b7 Baltic Silos",
+      title: "Silo No. 4, Limhamn",
+      location: "Malm\u00f6, Sweden \u00b7 2024",
+      dimensions: "16\u00d720 in. Silver Gelatin",
+      exposure: "8 sec @ f/32 \u00b7 165mm",
+      zoneAnchor: "Zone III wall seam / Zone VIII sea fog",
+      seed: 101,
+      archetype: "twin_silos",
+      note: "Photographed forty minutes after sunrise through freezing harbour mist. Front rise of 28mm kept all twelve slip-formed concrete vertical ribs parallel without converging."
+    },
+    {
+      id: "plate-02",
+      number: "PLATE 02",
+      filmCode: "FP4-810-019B",
+      series: "silos",
+      seriesLabel: "Series I \u00b7 Baltic Silos",
+      title: "Conveyor Bridge & Hopper",
+      location: "Ystad Harbor, Sweden \u00b7 2023",
+      dimensions: "16\u00d720 in. Silver Gelatin",
+      exposure: "4 sec @ f/32 \u00b7 210mm",
+      zoneAnchor: "Zone II steel truss / Zone VII overcast",
+      seed: 204,
+      archetype: "conveyor_bridge",
+      note: "An elevated grain gallery spanning forty meters between twin storage batteries. Exposed through a deep yellow filter to separate oxidized corrugated steel from pale Baltic cloud."
+    },
+    {
+      id: "plate-03",
+      number: "PLATE 03",
+      filmCode: "FP4-810-027A",
+      series: "silos",
+      seriesLabel: "Series I \u00b7 Baltic Silos",
+      title: "Northern Battery, Frihamnen",
+      location: "Stockholm, Sweden \u00b7 2024",
+      dimensions: "24\u00d730 in. Silver Gelatin",
+      exposure: "15 sec @ f/45 \u00b7 165mm",
+      zoneAnchor: "Zone II shadow canyon / Zone VII concrete",
+      seed: 309,
+      archetype: "ribbed_cylinder",
+      note: "Raking winter azimuth grazing the fluted concrete exterior at seven degrees, turning a shallow three-centimeter joint into a razor-sharp obsidian line."
+    },
+    {
+      id: "plate-04",
+      number: "PLATE 04",
+      filmCode: "FP4-810-041A",
+      series: "bunkers",
+      seriesLabel: "Series II \u00b7 Atlantic Wall",
+      title: "Fire Control Post R636",
+      location: "Hanstholm, Denmark \u00b7 2022",
+      dimensions: "16\u00d720 in. Silver Gelatin",
+      exposure: "2 sec @ f/32 \u00b7 120mm",
+      zoneAnchor: "Zone I embrasure / Zone VII wet sand",
+      seed: 412,
+      archetype: "bunker_slit",
+      note: "Horizontal observation aperture looking due west toward the North Sea. The interior darkness falls completely into Zone 0 pure silver black."
+    },
+    {
+      id: "plate-05",
+      number: "PLATE 05",
+      filmCode: "FP4-810-048B",
+      series: "bunkers",
+      seriesLabel: "Series II \u00b7 Atlantic Wall",
+      title: "Tilted Casemate on Tidal Flat",
+      location: "Skagen Grenen, Denmark \u00b7 2023",
+      dimensions: "8\u00d710 in. Contact Print",
+      exposure: "6 sec @ f/45 \u00b7 165mm",
+      zoneAnchor: "Zone III wet concrete / Zone VIII surf",
+      seed: 518,
+      archetype: "tilted_monolith",
+      note: "Undermined by eighty years of converging Kattegat and Skagerrak currents, the 900-ton block rests at an eighteen-degree cant."
+    },
+    {
+      id: "plate-06",
+      number: "PLATE 06",
+      filmCode: "FP4-810-053A",
+      series: "bunkers",
+      seriesLabel: "Series II \u00b7 Atlantic Wall",
+      title: "Sea Wall Buttress & Stair",
+      location: "Cap Gris-Nez, France \u00b7 2021",
+      dimensions: "16\u00d720 in. Silver Gelatin",
+      exposure: "1 sec @ f/32 \u00b7 210mm",
+      zoneAnchor: "Zone III board-form / Zone VII chalk mist",
+      seed: 625,
+      archetype: "stepped_buttress",
+      note: "Board-formed retaining steps leading nowhere above the Channel tide line, exhibiting heavy calcium efflorescence across the poured concrete lifts."
+    },
+    {
+      id: "plate-07",
+      number: "PLATE 07",
+      filmCode: "FP4-810-062A",
+      series: "brutalism",
+      seriesLabel: "Series III \u00b7 Civic Monoliths",
+      title: "Svampen Water Tower",
+      location: "\u00d6rebro, Sweden \u00b7 2025",
+      dimensions: "24\u00d730 in. Silver Gelatin",
+      exposure: "22 sec @ f/32 \u00b7 165mm",
+      zoneAnchor: "Zone II soffit / Zone VII limestone sky",
+      seed: 733,
+      archetype: "cantilever_tower",
+      note: "Prestressed concrete reservoir cone rising fifty-eight meters above the N\u00e4rke plain. Long exposure smooths fast-moving March cloud strata into a neutral silver gradient."
+    },
+    {
+      id: "plate-08",
+      number: "PLATE 08",
+      filmCode: "FP4-810-071B",
+      series: "brutalism",
+      seriesLabel: "Series III \u00b7 Civic Monoliths",
+      title: "Stornorrfors Spillway Gate",
+      location: "Ume River, Sweden \u00b7 2025",
+      dimensions: "16\u00d720 in. Silver Gelatin",
+      exposure: "30 sec @ f/45 \u00b7 210mm",
+      zoneAnchor: "Zone II wet granite / Zone VIII tailrace",
+      seed: 841,
+      archetype: "dam_piers",
+      note: "Massive tapered concrete piers dividing the subterranean tailrace channel. Thirty-second exposure renders the turbulent discharge as dense, milk-white mist."
+    },
+    {
+      id: "plate-09",
+      number: "PLATE 09",
+      filmCode: "FP4-810-080A",
+      series: "brutalism",
+      seriesLabel: "Series III \u00b7 Civic Monoliths",
+      title: "Archive Annex Cantilever",
+      location: "Aarhus, Denmark \u00b7 2026",
+      dimensions: "16\u00d720 in. Silver Gelatin",
+      exposure: "12 sec @ f/32 \u00b7 120mm",
+      zoneAnchor: "Zone II underside / Zone VI raw concrete",
+      seed: 952,
+      archetype: "brutalist_overhang",
+      note: "A windowless archival vault cantilevered eleven meters over a sunken courtyard, photographed directly on axis to emphasize pure mass and equilibrium."
+    }
+  ];
+
+  const ZONES = [
+    { z: "0", val: 6, label: "Zone 0 (Pure Paper Black): Unexposed film base; deep bunker apertures and lightless interior shafts." },
+    { z: "I", val: 18, label: "Zone I (Near Black): Effective threshold of silver density; wet tar and shadow crevasses without texture." },
+    { z: "II", val: 34, label: "Zone II (Deepest Texture): First suggestion of form in dark basalt, oxidized iron, and shaded recesses." },
+    { z: "III", val: 54, label: "Zone III (Shadow Detail): Primary shadow anchor for board-formed concrete and shuttering grain." },
+    { z: "IV", val: 78, label: "Zone IV (Open Shadow): North-facing concrete facades, wet asphalt, and dark overcast Baltic water." },
+    { z: "V", val: 112, label: "Zone V (18% Middle Grey): Weathered raw concrete in flat diffused light; sensitometric metering reference." },
+    { z: "VI", val: 146, label: "Zone VI (Light Concrete): Dry limestone, pale aggregate walls, and sunlit granite planes." },
+    { z: "VII", val: 182, label: "Zone VII (Bright Detail): Luminous overcast sky, salt efflorescence, and chalk cliff faces." },
+    { z: "VIII", val: 214, label: "Zone VIII (High Mist): Upper threshold of delicate highlight texture in sea fog and long-exposure surf." },
+    { z: "IX", val: 238, label: "Zone IX (Specular Edge): Glinting wet concrete edges just below paper base white." },
+    { z: "X", val: 251, label: "Zone X (Paper Base White): Unexposed baryta paper tone; specular sun reflection on water." }
+  ];
+
+  /* Deterministic PRNG for procedural silver-gelatin architectural compositions */
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* Render high-craft monochrome architectural studies onto HTML5 Canvas */
+  function renderPlateArtwork(canvas, plate) {
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width;
+    const h = canvas.height;
+    const rand = mulberry32(plate.seed);
+
+    ctx.save();
+
+    // 1. Atmospheric sky gradient (Zones VI to IX)
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.82);
+    skyGrad.addColorStop(0, "#5a5a5a");
+    skyGrad.addColorStop(0.55, "#b8b8b8");
+    skyGrad.addColorStop(1, "#e2e2e2");
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle stratified cloud bands
+    for (let i = 0; i < 14; i++) {
+      const y = h * (0.04 + rand() * 0.55);
+      const bandH = h * (0.02 + rand() * 0.06);
+      const g = ctx.createLinearGradient(0, y, 0, y + bandH);
+      const alpha = 0.04 + rand() * 0.08;
+      g.addColorStop(0, "rgba(255,255,255,0)");
+      g.addColorStop(0.5, `rgba(245,245,245,${alpha.toFixed(3)})`);
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, y, w, bandH);
+    }
+
+    // Helper for concrete texture fill with board-forming lines
+    function drawConcreteBlock(x, y, bw, bh, lightTone, darkTone, horizontalBoards) {
+      const grad = ctx.createLinearGradient(x, y, x + bw, y);
+      grad.addColorStop(0, lightTone);
+      grad.addColorStop(0.68, lightTone);
+      grad.addColorStop(1, darkTone);
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, y, bw, bh);
+
+      // Board-form shuttering seams
+      ctx.strokeStyle = "rgba(0,0,0,0.22)";
+      ctx.lineWidth = Math.max(1, w * 0.0014);
+      if (horizontalBoards) {
+        const step = Math.max(8, bh / 26);
+        for (let py = y + step; py < y + bh; py += step) {
+          ctx.beginPath();
+          ctx.moveTo(x, py);
+          ctx.lineTo(x + bw, py);
+          ctx.stroke();
+        }
+      } else {
+        const cols = Math.max(4, Math.floor(bw / (w * 0.032)));
+        for (let c = 1; c < cols; c++) {
+          const px = x + (bw / cols) * c;
+          ctx.beginPath();
+          ctx.moveTo(px, y);
+          ctx.lineTo(px, y + bh);
+          ctx.stroke();
+        }
+      }
+
+      // Tie-rod holes grid
+      ctx.fillStyle = "rgba(10,10,10,0.45)";
+      const r = Math.max(1.2, w * 0.0024);
+      for (let ty = y + bh * 0.14; ty < y + bh * 0.92; ty += bh * 0.18) {
+        for (let tx = x + bw * 0.16; tx < x + bw * 0.88; tx += bw * 0.24) {
+          ctx.beginPath();
+          ctx.arc(tx, ty, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    const horizonY = h * 0.77;
+
+    // 2. Architectural Archetypes
+    if (plate.archetype === "twin_silos") {
+      // Twin cylindrical grain towers with sunlit left arc and deep shadow trough
+      const drawCylinder = (cx, topY, cw, ch) => {
+        const cylGrad = ctx.createLinearGradient(cx, topY, cx + cw, topY);
+        cylGrad.addColorStop(0, "#d6d6d6");
+        cylGrad.addColorStop(0.28, "#efefef");
+        cylGrad.addColorStop(0.62, "#7c7c7c");
+        cylGrad.addColorStop(0.88, "#222222");
+        cylGrad.addColorStop(1, "#121212");
+        ctx.fillStyle = cylGrad;
+        ctx.fillRect(cx, topY, cw, ch);
+
+        // Slip-form horizontal rings
+        ctx.strokeStyle = "rgba(0,0,0,0.28)";
+        ctx.lineWidth = Math.max(1, w * 0.0015);
+        for (let ry = topY + 18; ry < topY + ch; ry += 22) {
+          ctx.beginPath();
+          ctx.moveTo(cx, ry);
+          ctx.lineTo(cx + cw, ry);
+          ctx.stroke();
+        }
+      };
+
+      drawCylinder(w * 0.21, h * 0.16, w * 0.26, horizonY - h * 0.16);
+      drawCylinder(w * 0.49, h * 0.21, w * 0.28, horizonY - h * 0.21);
+
+      // Headhouse cap
+      drawConcreteBlock(w * 0.26, h * 0.10, w * 0.34, h * 0.065, "#cfcfcf", "#2b2b2b", true);
+      // Narrow slot windows in headhouse
+      ctx.fillStyle = "#0a0a0a";
+      for (let i = 0; i < 5; i++) {
+        ctx.fillRect(w * (0.29 + i * 0.056), h * 0.118, w * 0.022, h * 0.03);
+      }
+    } else if (plate.archetype === "conveyor_bridge") {
+      // Left & right towers + diagonal steel/concrete gallery bridge
+      drawConcreteBlock(w * 0.12, h * 0.18, w * 0.22, horizonY - h * 0.18, "#c8c8c8", "#303030", true);
+      drawConcreteBlock(w * 0.68, h * 0.26, w * 0.20, horizonY - h * 0.26, "#bdbdbd", "#242424", true);
+
+      // Angled conveyor gallery
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(w * 0.32, h * 0.28);
+      ctx.lineTo(w * 0.70, h * 0.37);
+      ctx.lineTo(w * 0.70, h * 0.44);
+      ctx.lineTo(w * 0.32, h * 0.35);
+      ctx.closePath();
+      ctx.fillStyle = "#262626";
+      ctx.fill();
+
+      // Clerestory square windows along gallery
+      ctx.fillStyle = "#e8e8e8";
+      for (let i = 0; i < 8; i++) {
+        const t = (i + 0.6) / 8.5;
+        const wx = w * (0.33 + t * 0.35);
+        const wy = h * (0.295 + t * 0.088);
+        ctx.fillRect(wx, wy, w * 0.018, h * 0.016);
+      }
+      ctx.restore();
+
+      // Diagonal support strut
+      ctx.strokeStyle = "#161616";
+      ctx.lineWidth = w * 0.014;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.34, h * 0.56);
+      ctx.lineTo(w * 0.52, h * 0.39);
+      ctx.stroke();
+    } else if (plate.archetype === "ribbed_cylinder") {
+      // Monumental close-cropped fluted concrete silo wall
+      const startX = w * 0.18;
+      const totalW = w * 0.66;
+      const flutes = 11;
+      const fluteW = totalW / flutes;
+      for (let i = 0; i < flutes; i++) {
+        const fx = startX + i * fluteW;
+        const shade = Math.round(215 - (i / flutes) * 175);
+        const fg = ctx.createLinearGradient(fx, 0, fx + fluteW, 0);
+        fg.addColorStop(0, `rgb(${shade},${shade},${shade})`);
+        fg.addColorStop(0.75, `rgb(${Math.max(15, shade - 45)},${Math.max(15, shade - 45)},${Math.max(15, shade - 45)})`);
+        fg.addColorStop(1, "#0e0e0e");
+        ctx.fillStyle = fg;
+        ctx.fillRect(fx, h * 0.08, fluteW, horizonY - h * 0.08);
+      }
+      // Roof parapet
+      ctx.fillStyle = "#141414";
+      ctx.fillRect(startX - w * 0.01, h * 0.065, totalW + w * 0.02, h * 0.022);
+    } else if (plate.archetype === "bunker_slit") {
+      // Massive coastal casemate with pitch-black horizontal observation embrasure
+      drawConcreteBlock(w * 0.08, h * 0.32, w * 0.84, h * 0.46, "#c2c2c2", "#484848", true);
+      // Heavy overhanging roof slab
+      ctx.fillStyle = "#dcdcdc";
+      ctx.beginPath();
+      ctx.moveTo(w * 0.05, h * 0.32);
+      ctx.lineTo(w * 0.95, h * 0.32);
+      ctx.lineTo(w * 0.92, h * 0.38);
+      ctx.lineTo(w * 0.08, h * 0.38);
+      ctx.closePath();
+      ctx.fill();
+
+      // Deep shadow under overhang
+      ctx.fillStyle = "#181818";
+      ctx.fillRect(w * 0.08, h * 0.38, w * 0.84, h * 0.028);
+
+      // Zone 0 Observation Slit
+      ctx.fillStyle = "#040404";
+      ctx.fillRect(w * 0.18, h * 0.45, w * 0.64, h * 0.085);
+
+      // Stepped concrete baffle cheeks
+      ctx.fillStyle = "#2b2b2b";
+      ctx.fillRect(w * 0.14, h * 0.43, w * 0.04, h * 0.125);
+      ctx.fillRect(w * 0.82, h * 0.43, w * 0.04, h * 0.125);
+    } else if (plate.archetype === "tilted_monolith") {
+      // Sinking 18-degree tilted concrete bunker on tidal flat
+      ctx.save();
+      ctx.translate(w * 0.50, h * 0.58);
+      ctx.rotate(17 * Math.PI / 180);
+      drawConcreteBlock(-w * 0.34, -h * 0.22, w * 0.68, h * 0.36, "#bdbdbd", "#252525", true);
+      // Dark doorway cutout
+      ctx.fillStyle = "#070707";
+      ctx.fillRect(-w * 0.08, -h * 0.06, w * 0.16, h * 0.18);
+      ctx.restore();
+    } else if (plate.archetype === "stepped_buttress") {
+      // Stepped brutalist sea wall and stair climbing diagonally
+      for (let s = 0; s < 7; s++) {
+        const sx = w * (0.12 + s * 0.10);
+        const sy = h * (0.64 - s * 0.068);
+        const sw = w * (0.76 - s * 0.10);
+        const sh = horizonY - sy;
+        drawConcreteBlock(sx, sy, sw, sh, s % 2 === 0 ? "#c8c8c8" : "#a6a6a6", "#2c2c2c", true);
+      }
+      // Stark cast shadow triangle
+      ctx.fillStyle = "rgba(8,8,8,0.78)";
+      ctx.beginPath();
+      ctx.moveTo(w * 0.12, h * 0.64);
+      ctx.lineTo(w * 0.45, h * 0.64);
+      ctx.lineTo(w * 0.45, horizonY);
+      ctx.lineTo(w * 0.12, horizonY);
+      ctx.closePath();
+      ctx.fill();
+    } else if (plate.archetype === "cantilever_tower") {
+      // Prestressed concrete water tower cone on slender shaft
+      drawConcreteBlock(w * 0.42, h * 0.34, w * 0.16, horizonY - h * 0.34, "#bdbdbd", "#1d1d1d", false);
+      // Inverted frustum reservoir
+      const coneGrad = ctx.createLinearGradient(w * 0.18, 0, w * 0.82, 0);
+      coneGrad.addColorStop(0, "#e4e4e4");
+      coneGrad.addColorStop(0.55, "#8c8c8c");
+      coneGrad.addColorStop(1, "#181818");
+      ctx.fillStyle = coneGrad;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.18, h * 0.18);
+      ctx.lineTo(w * 0.82, h * 0.18);
+      ctx.lineTo(w * 0.61, h * 0.35);
+      ctx.lineTo(w * 0.39, h * 0.35);
+      ctx.closePath();
+      ctx.fill();
+
+      // Deep shadow under cone soffit
+      ctx.fillStyle = "#0c0c0c";
+      ctx.fillRect(w * 0.39, h * 0.35, w * 0.22, h * 0.03);
+    } else if (plate.archetype === "dam_piers") {
+      // Three monumental spillway piers rising out of white long-exposure mist
+      const pierXs = [0.16, 0.43, 0.70];
+      pierXs.forEach((px, idx) => {
+        drawConcreteBlock(w * px, h * 0.15, w * 0.14, horizonY - h * 0.12, idx === 0 ? "#d2d2d2" : "#b8b8b8", "#1a1a1a", true);
+        // Cutwater prow
+        ctx.fillStyle = "#0e0e0e";
+        ctx.fillRect(w * (px + 0.11), h * 0.15, w * 0.03, horizonY - h * 0.12);
+      });
+      // Overhead gantry beam
+      drawConcreteBlock(w * 0.08, h * 0.19, w * 0.84, h * 0.065, "#dcdcdc", "#2e2e2e", true);
+    } else if (plate.archetype === "brutalist_overhang") {
+      // Cantilevered windowless concrete museum vault over obsidian shadow void
+      drawConcreteBlock(w * 0.38, h * 0.42, w * 0.50, horizonY - h * 0.42, "#555555", "#111111", false);
+      // Massive upper cantilevered box
+      drawConcreteBlock(w * 0.10, h * 0.16, w * 0.78, h * 0.27, "#d8d8d8", "#424242", false);
+      // Deep Zone I shadow underneath cantilever
+      ctx.fillStyle = "#090909";
+      ctx.fillRect(w * 0.12, h * 0.43, w * 0.26, h * 0.035);
+    }
+
+    // 3. Foreground Ground / Water / Tidal Flat
+    const groundGrad = ctx.createLinearGradient(0, horizonY, 0, h);
+    groundGrad.addColorStop(0, "#d4d4d4");
+    groundGrad.addColorStop(0.22, "#525252");
+    groundGrad.addColorStop(1, "#121212");
+    ctx.fillStyle = groundGrad;
+    ctx.fillRect(0, horizonY, w, h - horizonY);
+
+    // Horizon line & subtle reflections
+    ctx.strokeStyle = "rgba(255,255,255,0.45)";
+    ctx.lineWidth = Math.max(1, h * 0.0015);
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY);
+    ctx.lineTo(w, horizonY);
+    ctx.stroke();
+
+    // Long-exposure water streaks / gravel strata
+    for (let i = 0; i < 28; i++) {
+      const ly = horizonY + (h - horizonY) * Math.pow(rand(), 1.4);
+      const lx = rand() * w * 0.7;
+      const lw = w * (0.15 + rand() * 0.45);
+      ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.22)";
+      ctx.fillRect(lx, ly, lw, Math.max(1, h * 0.002));
+    }
+
+    // 4. Authentic Silver Halide Film Grain & Large-Format Lens Vignette
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const data = imgData.data;
+    const grainAmp = 14;
+    for (let i = 0; i < data.length; i += 4) {
+      // Fast deterministic hash noise per pixel
+      const n = (((i * 2654435761 + plate.seed * 1013904223) >>> 24) - 128) / 128;
+      const delta = n * grainAmp;
+      const v = Math.max(0, Math.min(255, data[i] + delta));
+      data[i] = v;
+      data[i + 1] = v;
+      data[i + 2] = v;
+    }
+    ctx.putImageData(imgData, 0, 0);
+
+    // Subtle 165mm wide-angle natural falloff vignette
+    const vig = ctx.createRadialGradient(w * 0.5, h * 0.48, w * 0.34, w * 0.5, h * 0.5, w * 0.78);
+    vig.addColorStop(0, "rgba(0,0,0,0)");
+    vig.addColorStop(1, "rgba(0,0,0,0.34)");
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, w, h);
+
+    // Thin black rabbet edge (characteristic of full-frame 8x10 contact prints)
+    ctx.strokeStyle = "#030303";
+    ctx.lineWidth = Math.max(3, w * 0.008);
+    ctx.strokeRect(0, 0, w, h);
+
+    ctx.restore();
+  }
+
+  /* State */
+  let currentSeries = "all";
+  let currentView = "exhibition";
+  let selectedFolio = new Set();
+  let activeLightboxIndex = 0;
+  let loupeEnabled = false;
+  let negativeMode = false;
+  let lastFocusedElement = null;
+
+  /* DOM References */
+  const heroCanvas = document.getElementById("hero-canvas");
+  const galleryGrid = document.getElementById("gallery-grid");
+  const seriesTabs = document.querySelectorAll(".tab-btn");
+  const dossierTitle = document.getElementById("dossier-title");
+  const dossierNote = document.getElementById("dossier-note");
+  const dossierSpecs = document.getElementById("dossier-specs");
+  const viewExhibitionBtn = document.getElementById("view-exhibition");
+  const viewContactBtn = document.getElementById("view-contact");
+  const folioCountEl = document.getElementById("folio-count");
+  const folioBoxCountEl = document.getElementById("folio-box-count");
+  const selectedChipsEl = document.getElementById("selected-chips");
+  const headerFolioBtn = document.getElementById("header-folio-btn");
+
+  /* Render Hero Plate */
+  renderPlateArtwork(heroCanvas, PLATES[0]);
+
+  /* Render Zone System Strip */
+  const zoneStrip = document.getElementById("zone-strip");
+  const zoneReadout = document.getElementById("zone-readout");
+  ZONES.forEach((item, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "zone-step";
+    btn.textContent = item.z;
+    btn.style.backgroundColor = `rgb(${item.val}, ${item.val}, ${item.val})`;
+    btn.style.color = item.val > 125 ? "#080808" : "#f3f3f1";
+    btn.setAttribute("aria-pressed", idx === 3 ? "true" : "false");
+    btn.setAttribute("aria-label", `Zone ${item.z}`);
+    btn.addEventListener("click", () => {
+      zoneStrip.querySelectorAll(".zone-step").forEach(b => b.setAttribute("aria-pressed", "false"));
+      btn.setAttribute("aria-pressed", "true");
+      zoneReadout.textContent = item.label;
+    });
+    zoneStrip.appendChild(btn);
+  });
+
+  /* Folio Management */
+  function updateFolioUI() {
+    const count = selectedFolio.size;
+    folioCountEl.textContent = String(count);
+    folioBoxCountEl.textContent = String(count);
+
+    // Sync grid buttons
+    document.querySelectorAll(".select-plate-btn").forEach(btn => {
+      const id = btn.dataset.plateId;
+      const isSel = selectedFolio.has(id);
+      btn.classList.toggle("selected", isSel);
+      btn.textContent = isSel ? "\u2713 In Folio" : "+ Folio";
+      btn.setAttribute("aria-pressed", isSel ? "true" : "false");
+    });
+
+    // Sync lightbox button
+    const activePlate = PLATES[activeLightboxIndex];
+    const lbToggle = document.getElementById("lb-folio-toggle");
+    if (activePlate && lbToggle) {
+      const inFolio = selectedFolio.has(activePlate.id);
+      lbToggle.textContent = inFolio ? "\u2713 Plate Added to Enquiry Folio" : "+ Add Plate to Enquiry Folio";
+    }
+
+    // Sync chips in enquiry form
+    selectedChipsEl.innerHTML = "";
+    if (count === 0) {
+      const empty = document.createElement("span");
+      empty.style.color = "var(--ink-faint)";
+      empty.textContent = "No plates selected yet \u2014 click \u201c+ Folio\u201d on any photograph above.";
+      selectedChipsEl.appendChild(empty);
+      return;
+    }
+
+    selectedFolio.forEach(id => {
+      const plate = PLATES.find(p => p.id === id);
+      if (!plate) return;
+      const chip = document.createElement("span");
+      chip.className = "plate-chip";
+      chip.innerHTML = `${plate.number}: ${plate.title} <button type="button" aria-label="Remove ${plate.title} from folio">&times;</button>`;
+      chip.querySelector("button").addEventListener("click", () => {
+        selectedFolio.delete(id);
+        updateFolioUI();
+      });
+      selectedChipsEl.appendChild(chip);
+    });
+  }
+
+  function toggleFolioPlate(plateId) {
+    if (selectedFolio.has(plateId)) {
+      selectedFolio.delete(plateId);
+    } else {
+      selectedFolio.add(plateId);
+    }
+    updateFolioUI();
+  }
+
+  /* Render Gallery Grid */
+  function renderGallery() {
+    const filtered = currentSeries === "all"
+      ? PLATES
+      : PLATES.filter(p => p.series === currentSeries);
+
+    // Update series dossier
+    const info = SERIES_INFO[currentSeries];
+    dossierTitle.textContent = info.title;
+    dossierNote.textContent = info.note;
+    dossierSpecs.innerHTML = info.specs.map(s => {
+      const parts = s.split(": ");
+      return `<span><strong>${parts[0]}:</strong> ${parts[1]}</span>`;
+    }).join("");
+
+    galleryGrid.innerHTML = "";
+    filtered.forEach(plate => {
+      const globalIdx = PLATES.findIndex(p => p.id === plate.id);
+      const article = document.createElement("article");
+      article.className = "plate-card";
+
+      const trigger = document.createElement("button");
+      trigger.type = "button";
+      trigger.className = "plate-trigger";
+      trigger.setAttribute("aria-label", `Inspect ${plate.number}: ${plate.title}, ${plate.location}`);
+
+      const mat = document.createElement("div");
+      mat.className = "plate-mat";
+
+      const artWrap = document.createElement("div");
+      artWrap.className = "plate-artwork";
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 480;
+      canvas.height = 600;
+      canvas.setAttribute("role", "img");
+      canvas.setAttribute("aria-label", `${plate.title} \u2014 ${plate.note}`);
+      renderPlateArtwork(canvas, plate);
+      artWrap.appendChild(canvas);
+
+      const filmEdge = document.createElement("div");
+      filmEdge.className = "film-edge";
+      filmEdge.innerHTML = `<span>ILFORD FP4 PLUS</span><span>${plate.filmCode}</span>`;
+
+      mat.appendChild(artWrap);
+      mat.appendChild(filmEdge);
+
+      const meta = document.createElement("div");
+      meta.className = "plate-meta";
+      meta.innerHTML = `
+        <div>
+          <span class="plate-num">${plate.number} &middot; ${plate.seriesLabel.toUpperCase()}</span>
+          <h3 class="plate-title">${plate.title}</h3>
+          <p class="plate-loc">${plate.location}</p>
+        </div>
+      `;
+
+      trigger.appendChild(mat);
+      trigger.appendChild(meta);
+      trigger.addEventListener("click", () => openLightbox(globalIdx));
+
+      const actions = document.createElement("div");
+      actions.className = "plate-actions";
+      actions.innerHTML = `<span class="plate-dim">${plate.dimensions}</span>`;
+
+      const selBtn = document.createElement("button");
+      selBtn.type = "button";
+      selBtn.className = "select-plate-btn";
+      selBtn.dataset.plateId = plate.id;
+      const isSelected = selectedFolio.has(plate.id);
+      selBtn.classList.toggle("selected", isSelected);
+      selBtn.textContent = isSelected ? "\u2713 In Folio" : "+ Folio";
+      selBtn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+      selBtn.setAttribute("aria-label", `Add or remove ${plate.title} in enquiry folio`);
+      selBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleFolioPlate(plate.id);
+      });
+
+      actions.appendChild(selBtn);
+      article.appendChild(trigger);
+      article.appendChild(actions);
+      galleryGrid.appendChild(article);
+    });
+  }
+
+  /* Series Tabs Events */
+  seriesTabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+      seriesTabs.forEach(t => t.setAttribute("aria-selected", "false"));
+      tab.setAttribute("aria-selected", "true");
+      currentSeries = tab.dataset.series;
+      renderGallery();
+    });
+  });
+
+  /* View Mode Toggle (Exhibition Mat vs Darkroom Contact Sheet) */
+  viewExhibitionBtn.addEventListener("click", () => {
+    currentView = "exhibition";
+    galleryGrid.classList.remove("contact-sheet");
+    viewExhibitionBtn.classList.add("active");
+    viewExhibitionBtn.setAttribute("aria-pressed", "true");
+    viewContactBtn.classList.remove("active");
+    viewContactBtn.setAttribute("aria-pressed", "false");
+  });
+
+  viewContactBtn.addEventListener("click", () => {
+    currentView = "contact";
+    galleryGrid.classList.add("contact-sheet");
+    viewContactBtn.classList.add("active");
+    viewContactBtn.setAttribute("aria-pressed", "true");
+    viewExhibitionBtn.classList.remove("active");
+    viewExhibitionBtn.setAttribute("aria-pressed", "false");
+  });
+
+  /* Header Folio Button */
+  headerFolioBtn.addEventListener("click", () => {
+    document.getElementById("enquiry").scrollIntoView({ behavior: "smooth" });
+    document.getElementById("req-name").focus({ preventScroll: true });
+  });
+
+  /* Lightbox & 4x Silver Grain Loupe */
+  const lightbox = document.getElementById("lightbox");
+  const lbCanvas = document.getElementById("lb-canvas");
+  const lbCanvasWrap = document.getElementById("lb-canvas-wrap");
+  const loupeLens = document.getElementById("loupe-lens");
+  const lbFrame = document.getElementById("lb-frame");
+  const lbCounter = document.getElementById("lb-counter");
+  const lbSeries = document.getElementById("lb-series");
+  const lbTitle = document.getElementById("lb-title");
+  const lbNote = document.getElementById("lb-note");
+  const lbSpecs = document.getElementById("lb-specs");
+  const lbLoupeBtn = document.getElementById("lb-loupe-btn");
+  const lbInvertBtn = document.getElementById("lb-invert-btn");
+  const lbCloseBtn = document.getElementById("lb-close");
+  const lbPrevBtn = document.getElementById("lb-prev");
+  const lbNextBtn = document.getElementById("lb-next");
+  const lbFolioToggle = document.getElementById("lb-folio-toggle");
+  const lbEnquireNow = document.getElementById("lb-enquire-now");
+
+  let lbDataUrl = "";
+
+  function populateLightbox(index) {
+    activeLightboxIndex = (index + PLATES.length) % PLATES.length;
+    const plate = PLATES[activeLightboxIndex];
+
+    lbCounter.textContent = `${plate.number} / 09 \u00b7 ${plate.filmCode}`;
+    lbSeries.textContent = `${plate.seriesLabel} \u00b7 ${plate.location}`;
+    lbTitle.textContent = plate.title;
+    lbNote.textContent = plate.note;
+
+    lbSpecs.innerHTML = `
+      <div class="tech-spec-item"><span>Archive Format</span><span>${plate.dimensions}</span></div>
+      <div class="tech-spec-item"><span>Camera &amp; Exposure</span><span>Sinar P 8&times;10 &middot; ${plate.exposure}</span></div>
+      <div class="tech-spec-item"><span>Zone Placement</span><span>${plate.zoneAnchor}</span></div>
+      <div class="tech-spec-item"><span>Film Stock</span><span>Ilford FP4 Plus 125 (Pyrocat-HD)</span></div>
+    `;
+
+    renderPlateArtwork(lbCanvas, plate);
+    lbDataUrl = lbCanvas.toDataURL("image/png");
+    loupeLens.style.backgroundImage = `url(${lbDataUrl})`;
+    loupeLens.style.backgroundSize = `${lbCanvasWrap.clientWidth * 3.2}px ${lbCanvasWrap.clientHeight * 3.2}px`;
+
+    updateFolioUI();
+  }
+
+  function openLightbox(index) {
+    lastFocusedElement = document.activeElement;
+    lightbox.classList.add("open");
+    document.body.style.overflow = "hidden";
+    populateLightbox(index);
+    lbCloseBtn.focus();
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove("open");
+    document.body.style.overflow = "";
+    loupeLens.classList.remove("active");
+    if (lastFocusedElement) {
+      lastFocusedElement.focus();
+    }
+  }
+
+  lbCloseBtn.addEventListener("click", closeLightbox);
+  lbPrevBtn.addEventListener("click", () => populateLightbox(activeLightboxIndex - 1));
+  lbNextBtn.addEventListener("click", () => populateLightbox(activeLightboxIndex + 1));
+
+  lbLoupeBtn.addEventListener("click", () => {
+    loupeEnabled = !loupeEnabled;
+    lbLoupeBtn.textContent = loupeEnabled ? "4\u00d7 Loupe: On" : "4\u00d7 Loupe: Off";
+    lbLoupeBtn.setAttribute("aria-pressed", loupeEnabled ? "true" : "false");
+    lbLoupeBtn.classList.toggle("active", loupeEnabled);
+    if (!loupeEnabled) {
+      loupeLens.classList.remove("active");
+    }
+  });
+
+  lbInvertBtn.addEventListener("click", () => {
+    negativeMode = !negativeMode;
+    lbFrame.classList.toggle("negative-mode", negativeMode);
+    lbInvertBtn.setAttribute("aria-pressed", negativeMode ? "true" : "false");
+    lbInvertBtn.classList.toggle("active", negativeMode);
+    loupeLens.style.filter = negativeMode ? "invert(1) contrast(1.08)" : "none";
+  });
+
+  lbFolioToggle.addEventListener("click", () => {
+    const plate = PLATES[activeLightboxIndex];
+    toggleFolioPlate(plate.id);
+  });
+
+  lbEnquireNow.addEventListener("click", () => {
+    const plate = PLATES[activeLightboxIndex];
+    if (!selectedFolio.has(plate.id)) {
+      selectedFolio.add(plate.id);
+      updateFolioUI();
+    }
+    closeLightbox();
+    setEnquiryMode("print");
+    document.getElementById("enquiry").scrollIntoView({ behavior: "smooth" });
+    document.getElementById("req-name").focus({ preventScroll: true });
+  });
+
+  /* Pointer Loupe Movement */
+  function moveLoupe(clientX, clientY) {
+    if (!loupeEnabled) return;
+    const rect = lbCanvasWrap.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
+      loupeLens.classList.remove("active");
+      return;
+    }
+    loupeLens.classList.add("active");
+    const zoom = 3.2;
+    const lensHalf = 85;
+    loupeLens.style.left = `${x - lensHalf}px`;
+    loupeLens.style.top = `${y - lensHalf}px`;
+    loupeLens.style.backgroundSize = `${rect.width * zoom}px ${rect.height * zoom}px`;
+    loupeLens.style.backgroundPosition = `${-(x * zoom - lensHalf)}px ${-(y * zoom - lensHalf)}px`;
+  }
+
+  lbCanvasWrap.addEventListener("mousemove", (e) => moveLoupe(e.clientX, e.clientY));
+  lbCanvasWrap.addEventListener("mouseleave", () => loupeLens.classList.remove("active"));
+  lbCanvasWrap.addEventListener("click", () => {
+    // Convenience click on print toggles loupe if off
+    if (!loupeEnabled) {
+      lbLoupeBtn.click();
+    }
+  });
+
+  /* Keyboard Navigation & Focus Trap inside Lightbox */
+  document.addEventListener("keydown", (e) => {
+    if (!lightbox.classList.contains("open")) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeLightbox();
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      populateLightbox(activeLightboxIndex - 1);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      populateLightbox(activeLightboxIndex + 1);
+    } else if (e.key === "Tab") {
+      const focusables = lightbox.querySelectorAll("button:not([disabled])");
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  /* Enquiry Form Mode Switching & Validation */
+  const modePrintBtn = document.getElementById("mode-print");
+  const modeCommissionBtn = document.getElementById("mode-commission");
+  const printFields = document.getElementById("print-fields");
+  const commissionFields = document.getElementById("commission-fields");
+  const folioBox = document.getElementById("folio-box");
+  const enquiryForm = document.getElementById("enquiry-form");
+  const formFeedback = document.getElementById("form-feedback");
+  let enquiryMode = "print";
+
+  function setEnquiryMode(mode) {
+    enquiryMode = mode;
+    const isPrint = mode === "print";
+    modePrintBtn.setAttribute("aria-pressed", isPrint ? "true" : "false");
+    modeCommissionBtn.setAttribute("aria-pressed", !isPrint ? "true" : "false");
+    printFields.style.display = isPrint ? "grid" : "none";
+    folioBox.style.display = isPrint ? "block" : "none";
+    commissionFields.style.display = !isPrint ? "grid" : "none";
+  }
+
+  modePrintBtn.addEventListener("click", () => setEnquiryMode("print"));
+  modeCommissionBtn.addEventListener("click", () => setEnquiryMode("commission"));
+
+  enquiryForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("req-name").value.trim();
+    const email = document.getElementById("req-email").value.trim();
+    const notes = document.getElementById("req-notes").value.trim();
+
+    if (!name || !email || !email.includes("@") || !notes) {
+      formFeedback.classList.add("visible");
+      formFeedback.textContent = "VERIFICATION REQUIRED: Please provide your full name, a valid email address, and brief details before transmitting your studio dossier.";
+      return;
+    }
+
+    const refCode = "KS-" + Math.floor(100000 + Math.random() * 900000);
+    const chosenPlates = Array.from(selectedFolio).map(id => {
+      const p = PLATES.find(item => item.id === id);
+      return p ? `${p.number} (${p.title})` : id;
+    });
+
+    const summaryLine = enquiryMode === "print"
+      ? `Print Format: ${document.getElementById("req-edition").value} | Selected Plates: ${chosenPlates.length ? chosenPlates.join(", ") : "General Archive Enquiry"}`
+      : `Commission Scope: ${document.getElementById("req-project-type").value} | Window: ${document.getElementById("req-timeline").value || "To be scheduled"}`;
+
+    formFeedback.classList.add("visible");
+    formFeedback.innerHTML = `
+      <strong>DOSSIER LOGGED &mdash; REF ${refCode}</strong><br>
+      Thank you, ${name.replace(/[<>&]/g, "")}. Your ${enquiryMode === "print" ? "archival print enquiry" : "architectural commission brief"} has been queued for Henrik Lindholm&rsquo;s Stockholm studio desk (${email.replace(/[<>&]/g, "")}).<br>
+      <span style="color:var(--ink-muted);">${summaryLine}</span>
+    `;
+    enquiryForm.reset();
+  });
+
+  /* Initial Render */
+  renderGallery();
+  updateFolioUI();
+})();
+</script>
+</body>
+</html>
