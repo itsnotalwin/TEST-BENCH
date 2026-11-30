@@ -1,0 +1,11 @@
+Design and build a helpdesk ticketing system with queues, priorities, assignment, canned replies, internal notes and a tidy agent view. Include a customer-facing portal for submitting and following a request. Invent the product and make speed and clarity its main selling points.
+
+Naming: Invent a distinctive name for this project and use it everywhere: the project folder name, page titles, branding, copy and metadata. The name should be memorable and fit the concept. Generic labels like "my-site", "project-1", "game", "app" or "demo" are a failure.
+
+Output location: Your work goes in `{model}-{harness}/083-{project-name}/`. `{model}-{harness}` is a single top-level folder named after the model that is writing this and the harness it is running in, in lowercase kebab-case, for example `claude-opus-5-5-claude-code` or `gpt-5-codex-cli`. Identify both yourself, honestly and as precisely as you can: the full model name and version, and the actual tool, app or environment you are operating in. If you do not know one of them, write `unknown` rather than guessing. If that top-level folder already exists, reuse it and add your project beside what is there. `083-{project-name}` is your project folder: the prompt number 083, then the creative name you invented, in kebab-case. Do not write files anywhere else and do not modify any other project's folder.
+
+Deliverable: A complete, finished build that deploys on GitHub Pages exactly as delivered. Use relative paths, no build step and no dependencies that can break (inline or self-host everything; fonts must degrade gracefully). Everything lives inside the project folder described above, with index.html as the entry point.
+
+README.md: Inside your project folder, include a short README.md stating the project name, the prompt ID (083-saas-helpdesk), your exact model name, your harness, the date, the idea in one sentence and how to open it. Also put your model and harness in an HTML comment at the top of the main HTML file.
+
+Quality bar: Treat it as a product someone would pay for. Design the empty, loading and error states, validate input, keep data across reloads with localStorage and seed it with realistic demo data so the first impression is a working, lived-in system. Write real copy and make the interface feel considered, not assembled from defaults.

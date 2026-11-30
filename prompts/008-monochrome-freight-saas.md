@@ -1,0 +1,13 @@
+Design and build a working web application for freight forwarders, with a marketing page in front of it. Decide the product's core job (quoting, shipment tracking, documents, customs, anything that fits) and make the key product decisions yourself, as you would if you were the founder and designer. The app should feel dense, calm and trustworthy, and the marketing page should speak convincingly to people who have been burned by clunky logistics software.
+
+Palette constraint: Strictly monochrome. Black, white and greys only, with no accent colour anywhere. Hierarchy and emotion must come from typography, scale, spacing, contrast, texture, imagery treatment and motion.
+
+Naming: Invent a distinctive name for this project and use it everywhere: the project folder name, page titles, branding, copy and metadata. The name should be memorable and fit the concept. Generic labels like "my-site", "project-1", "game", "app" or "demo" are a failure.
+
+Output location: Your work goes in `{model}-{harness}/008-{project-name}/`. `{model}-{harness}` is a single top-level folder named after the model that is writing this and the harness it is running in, in lowercase kebab-case, for example `claude-opus-5-5-claude-code` or `gpt-5-codex-cli`. Identify both yourself, honestly and as precisely as you can: the full model name and version, and the actual tool, app or environment you are operating in. If you do not know one of them, write `unknown` rather than guessing. If that top-level folder already exists, reuse it and add your project beside what is there. `008-{project-name}` is your project folder: the prompt number 008, then the creative name you invented, in kebab-case. Do not write files anywhere else and do not modify any other project's folder.
+
+Deliverable: A complete, finished build that deploys on GitHub Pages exactly as delivered. Use relative paths, no build step and no dependencies that can break (inline or self-host everything; fonts must degrade gracefully). Everything lives inside the project folder described above, with index.html as the entry point.
+
+README.md: Inside your project folder, include a short README.md stating the project name, the prompt ID (008-monochrome-freight-saas), your exact model name, your harness, the date, the idea in one sentence and how to open it. Also put your model and harness in an HTML comment at the top of the main HTML file.
+
+Quality bar: Make real design decisions and avoid the templated, generic look that AI-built sites usually have. Write real copy, never lorem ipsum. It must work from phone to wide desktop, respect keyboard focus, contrast and reduced-motion preferences, and every interaction you include has to actually work.
