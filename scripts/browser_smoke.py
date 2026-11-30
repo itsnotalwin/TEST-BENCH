@@ -1,0 +1,76 @@
+"""Browser regression checks with temporary synthetic projects; no real runs modified."""
+import json
+import shutil
+import tempfile
+import threading
+from pathlib import Path
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from functools import partial
+from playwright.sync_api import sync_playwright
+
+root = Path.cwd()
+with tempfile.TemporaryDirectory() as tmp:
+    site = Path(tmp)
+    shutil.copy(root / "dashboard.html", site)
+    shutil.copytree(root / "data", site / "data")
+    prompts = json.loads((site / "data/catalog.json").read_text())
+    pid = prompts[0]["id"]
+    rows = []
+    for model in ("fixture-alpha", "fixture-beta"):
+        name = f"{model}__test__2026-11-30"
+        dest = site / "runs" / name / pid
+        dest.mkdir(parents=True)
+        (dest / "index.html").write_text("<!doctype html><button onclick=\"this.textContent='Works'\">Click me</button>")
+        rows.append({"run":name,"model":model,"harness":"test","date":"2026-11-30","rep":1,"outputs":{pid:pid+"/index.html"},"scores":{}})
+    (site / "runs/index.json").write_text(json.dumps({"runs":rows}))
+    server = ThreadingHTTPServer(("127.0.0.1",0), partial(SimpleHTTPRequestHandler, directory=site))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{server.server_port}/dashboard.html"
+    evidence = root / "_evidence"
+    evidence.mkdir(exist_ok=True)
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        ctx = browser.new_context(viewport={"width":1440,"height":1000})
+        page = ctx.new_page()
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(url+"?view=runs")
+        page.get_by_role("link",name="Open test").first.wait_for()
+        assert page.get_by_role("link",name="Open test").first.get_attribute("target") == "_blank"
+        with ctx.expect_page() as popup:
+            page.get_by_role("link",name="Open test").first.click()
+        tab = popup.value
+        tab.get_by_role("heading",name=prompts[0]["title"]).wait_for()
+        tab.frame_locator("iframe").get_by_role("button",name="Click me").click()
+        tab.frame_locator("iframe").get_by_role("button",name="Works").wait_for()
+        tab.get_by_role("button",name="Rate").first.click()
+        for sel in tab.locator("#rating select").all():
+            sel.select_option("2")
+        tab.get_by_role("button",name="Save rating").click()
+        tab.get_by_role("button",name="Rate 10/10").wait_for()
+        page.get_by_role("button",name="Rate 10/10").wait_for()
+        page.get_by_role("button",name="03 · Compare").click()
+        page.locator(".lab-grid iframe").first.wait_for()
+        assert page.locator(".lab-grid iframe").count() == 2
+        page.locator("#device").select_option("phone")
+        assert page.locator(".lab-frame.phone").count() == 2
+        page.locator("#device").select_option("desktop")
+        with ctx.expect_page() as popup:
+            page.get_by_role("link",name="Open comparison tab").click()
+        compare = popup.value
+        compare.locator(".lab-grid iframe").first.wait_for()
+        assert compare.locator(".lab-grid iframe").count() == 2
+        compare.frame_locator("iframe").first.get_by_role("button",name="Click me").click()
+        compare.screenshot(path=str(evidence/"comparison-fixture.png"),full_page=True)
+        assert not errors, errors
+        # Capture actual empty or populated repository catalog/index, not fixture.
+        shutil.copy(root / "runs/index.json", site / "runs/index.json")
+        page.goto(url+"?view=challenges")
+        page.locator(".cards article").first.wait_for()
+        assert page.locator(".cards article").count()==100
+        page.screenshot(path=str(evidence/"dashboard.png"),full_page=False)
+        page.set_viewport_size({"width":390,"height":844})
+        page.screenshot(path=str(evidence/"dashboard-mobile.png"),full_page=False)
+        browser.close()
+    server.shutdown()
+print("Browser smoke checks passed")
