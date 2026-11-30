@@ -38,7 +38,7 @@ jobs:
       - name: Check whether previews need capture
         id: preview_check
         env:
-          REFRESH_PREVIEWS: \${{ inputs.refresh_previews || false }}
+          REFRESH_PREVIEWS: ${{ inputs.refresh_previews || false }}
         run: |
           python - <<'PY'
           import json

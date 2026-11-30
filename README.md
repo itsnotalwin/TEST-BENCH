@@ -43,3 +43,5 @@ Every import scans all indexed builds, including existing ones. Missing previews
 
 ## Harness support and UI
 Model and harness remain separate fields supplied by each ZIP's meta.json; never merge a model across harnesses. The sidebar Harnesses page counts projects, models, completed ratings and model × harness coverage, with drill-down to matching Runs. Runs has independent model/harness filters; Challenges filters by harness; Leaderboard filters harness, model and challenge; Compare supports separate harnesses A and B. Run cards show harness badges. All dashboard chrome is monochrome, while real screenshots remain unaltered for accurate evaluation.
+
+Harness-regression coverage includes a synthetic **same model on two different harnesses** test. Browser CI verifies both projects stay separately visible in Runs and Leaderboard, and both cells appear in the model × harness matrix. The manual screenshot recapture workflow input uses the proper GitHub Actions boolean expression.

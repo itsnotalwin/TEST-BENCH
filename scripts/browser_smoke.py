@@ -133,6 +133,39 @@ with tempfile.TemporaryDirectory() as tmp:
         page.goto(url+"?view=harnesses")
         assert page.locator(".harness-card").count() == 2
         page.screenshot(path=str(evidence/"harnesses-fixture.png"),full_page=False)
+        # Same model through multiple harnesses must remain independent.
+        # This uses a third synthetic project and does not touch real submissions.
+        cross = dict(rows[0])
+        cross["run"] = "fixture-alpha__test-beta__2026-11-30"
+        cross["harness"] = "test-beta"
+        cross_dir = site / "runs" / cross["run"] / pid
+        cross_dir.mkdir(parents=True)
+        (cross_dir / "index.html").write_text("<!doctype html><title>Cross harness fixture</title>")
+        (site / "runs/index.json").write_text(json.dumps({"runs": [*rows, cross]}))
+        page.goto(url + "?view=runs")
+        cards = page.locator("[data-run-card]")
+        cards.first.wait_for()
+        assert cards.count() == 3, "All three projects should be visible"
+        page.locator("#runModel").select_option("fixture-alpha")
+        assert cards.count() == 2, "One model across two harnesses should show two projects"
+        page.locator("#runHarness").select_option("test-alpha")
+        assert cards.count() == 1
+        assert cards.first.locator(".harness-chip").inner_text() == "test-alpha"
+        page.locator("#runHarness").select_option("test-beta")
+        assert cards.count() == 1
+        assert cards.first.locator(".harness-chip").inner_text() == "test-beta"
+        page.goto(url + "?view=harnesses")
+        assert page.locator(".harness-card").count() == 2
+        alpha_row = page.locator(".table-panel tbody tr").filter(has=page.locator("td", has_text="fixture-alpha"))
+        assert alpha_row.count() == 1
+        assert alpha_row.locator("button[data-action=matrix-filter]").count() == 2, "Harness matrix should show both environments"
+        page.goto(url + "?view=leaderboard")
+        page.locator("#leaderModel").select_option("fixture-alpha")
+        assert page.locator(".table-panel tbody tr").count() == 2, "Leaderboard must not merge same-model harnesses"
+        page.locator("#leaderHarness").select_option("test-beta")
+        assert page.locator(".table-panel tbody tr").count() == 1
+        assert page.locator(".table-panel tbody .harness-chip").inner_text() == "test-beta"
+
         # Capture actual empty or populated repository catalog/index, not fixture.
         shutil.copy(root / "runs/index.json", site / "runs/index.json")
         if (root / "previews").exists():
