@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EMPTY SHELTER — portfolio photography</title>
+  <meta name="description" content="Documentary photography portfolio by Ariella Vance: The Architecture of Absence — empty industrial spaces, forgotten places, the geometry of vacancy">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🕊</text></svg>">
+
+  <style>
+    /* --- Reset & base --- */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
+    }
+    body { font: 1rem/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif; color: #000; background: #fff; min-height: 100vh; }
+    img, picture, svg { display: block; max-width: 100%; height: auto; }
+    a { color: inherit; text-decoration: none; }
+    a:hover, a:focus-visible { text-decoration: underline; }
+    button, input, select, textarea { font: inherit; }
+
+    /* --- Focus accessibility --- */
+    :focus-visible { outline: 3px solid #000; outline-offset: 4px; }
+
+    /* --- Typographic hierarchy --- */
+    h1 { font-size: 2.5rem; font-weight: 900; letter-spacing: -0.02em; }
+    h2 { font-size: 1.8rem; font-weight: 700; letter-spacing: -0.01em; margin-top: 1.5rem; }
+    h3 { font-size: 1.3rem; font-weight: 600; }
+    p { margin: 1.5rem 0; }
+
+    /* --- Layout utilities --- */
+    .container { max-width: 72rem; margin: 0 auto; padding: 1.5rem 2rem; }
+    .grid { display: grid; gap: 1.5rem; }
+    .grid--2 { grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr)); }
+    .grid--3 { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+    .section { padding: 4rem 0; }
+
+    /* --- Header / Navigation --- */
+    header { position: fixed; top: 0; left: 0; width: 100%; background: rgba(255,255,255,0.8); backdrop-filter: saturate(180%) blur(8px); z-index: 100; }
+    header .container { display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; }
+    .logo { font-family: "Georgia", serif; font-size: 1.2rem; font-style: italic; font-weight: normal; letter-spacing: 0.05em; }
+    .nav a { margin-left: 2rem; color: #000; }
+    .nav a:first-child { margin-left: 0; }
+
+    /* --- Hero --- */
+    .hero { padding-top: 8rem; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+    .hero h1 { font-size: 3.5rem; line-height: 1.1; margin-bottom: 1rem; }
+    .hero p { font-family: "Georgia", serif; font-size: 1.2rem; color: #333; max-width: 48rem; }
+    .hero .cta { margin-top: 2rem; }
+
+    /* --- About --- */
+    .about p { margin-bottom: 2rem; }
+
+    /* --- Gallery --- */
+    .gallery { margin-top: 3rem; }
+    .gallery h2 { text-align: center; margin-bottom: 2rem; }
+    .gallery-filter { text-align: center; margin-bottom: 2rem; }
+    .gallery-filter button { cursor: pointer; padding: 0.5rem 1rem; background: transparent; border: 1px solid #000; color: #000; font: inherit; }
+    .gallery-filter button:hover, .gallery-filter button:focus-visible { background: #000; color: #fff; }
+    .gallery-item { position: relative; overflow: hidden; aspect-ratio: 3/2; border: 1px solid #e0e0e0; }
+    .gallery-item::after {
+      content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(0,0,0,0.3) 100%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .gallery-item:hover::after, .gallery-item:focus-visible::after { opacity: 1; }
+    .gallery-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gallery-item .title { position: absolute; bottom: 0; left: 0; padding: 1rem; width: 100%; font-size: 0.85rem; font-weight: 600; color: #fff; background: rgba(0,0,0,0.7); transform: translateY(100%); transition: transform 0.3s ease; }
+    .gallery-item:hover .title, .gallery-item:focus-visible .title { transform: translateY(0); }
+
+    /* --- Series pages --- */
+    .series { max-width: 48rem; margin: 0 auto; }
+    .series h1 { font-size: 2rem; margin-bottom: 1rem; border-bottom: 1px solid #e0e0e0; padding-bottom: 0.5rem; }
+    .series p { margin-bottom: 2rem; color: #333; }
+    .series-img { aspect-ratio: 4/3; background: #f8f8f8; margin-bottom: 1.5rem; }
+    .series-nav { display: flex; gap: 1rem; margin-top: 2rem; }
+    .series-nav a { padding: 0.5rem 1rem; border: 1px solid #000; color: #000; font: inherit; }
+    .series-nav a:hover, .series-nav a:focus-visible { background: #000; color: #fff; }
+
+    /* --- Contact --- */
+    .contact { max-width: 48rem; margin: 0 auto; }
+    .contact h2 { margin-bottom: 1rem; }
+    .contact p { margin-bottom: 2rem; color: #333; }
+    .contact form { display: flex; flex-direction: column; gap: 1rem; }
+    .contact input, .contact textarea { padding: 0.75rem; border: 1px solid #e0e0e0; }
+    .contact button { padding: 0.75rem; border: 1px solid #000; background: transparent; color: #000; font: inherit; cursor: pointer; }
+    .contact button:hover, .contact button:focus-visible { background: #000; color: #fff; }
+
+    /* --- Footer --- */
+    footer { padding: 3rem 0; text-align: center; color: #666; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container">
+      <a href="#" class="logo">EMPTY SHELTER</a>
+      <nav class="nav">
+        <a href="#about">about</a>
+        <a href="#gallery">gallery</a>
+        <a href="#contact">contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <h1>The Architecture of Absence</h1>
+      <p>Documentary photography by Ariella Vance</p>
+      <div class="cta">
+        <a href="#gallery" class="button">Browse the work</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about" class="section about">
+    <div class="container">
+      <h2>about</h2>
+      <p>EMPTY SHELTER is a documentary photography project by Ariella Vance exploring the quiet resilience of forgotten spaces. From abandoned factories to vacant storefronts, the work photographs what remains when people leave — the geometries of vacancy, the slow return of light and shadow, and the subtle ways nature reclaims the built environment.</p>
+      <p>Shot entirely in black and white, each series asks: what does a place become when it is no longer for us? The images embrace contradiction: decay and dignity, emptiness and fullness, silence and resonance. They are not ruins in the traditional sense, but rather pauses — moments of stillness in the relentless flow of urban change.</p>
+      <p>The project has been featured in <em>Monochrome Documentary</em> and <em>Wallpaper*</em>, and individual prints are available for private collection. Limited edition archival prints upon inquiry.</p>
+    </div>
+  </section>
+
+  <!-- Gallery -->
+  <section id="gallery" class="section gallery">
+    <div class="container">
+      <h2>gallery</h2>
+      <p>Select a series to browse</p>
+
+      <div class="gallery-filter">
+        <button class="filter-btn active" data-filter="all">All series</button>
+        <button class="filter-btn" data-filter="series-1">Dust</button>
+        <button class="filter-btn" data-filter="series-2">Windows</button>
+        <button class="filter-btn" data-filter="series-3">Growth</button>
+        <button class="filter-btn" data-filter="series-4">Shadows</button>
+        <button class="filter-btn" data-filter="series-5">Frames</button>
+      </div>
+
+      <div class="grid grid--3" id="gallery-grid">
+        <!-- Gallery items populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact" class="section contact">
+    <div class="container">
+      <h2>contact</h2>
+      <p>Inquire about prints, projects, or a new series. I'll respond within ten days.</p>
+      <form action="#" method="post">
+        <input type="text" name="name" placeholder="Your name" required>
+        <input type="email" name="email" placeholder="Your email" required>
+        <textarea name="message" rows="4" placeholder="Your message" required></textarea>
+        <button type="submit">Send enquiry</button>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p>EMPTY SHELTER &bull; © 2026 Ariella Vance</p>
+    </div>
+  </footer>
+
+  <script>
+    // Gallery data — each item is an SVG composition representing a photographic study
+    const galleryItems = [
+      {
+        id: "series-1",
+        title: "Dust",
+        description: "Series exploring particulate matter settling on abandoned surfaces. Geometric forms suggest the slow accumulation of time and neglect.",
+        svg: `<svg viewBox="0 0 300 200"><defs><linearGradient id="d1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#f0f0f0"/><stop offset="100%" stop-color="#d0d0d0"/></linearGradient></defs><rect width="300" height="200" fill="url(#d1)"/><circle cx="150" cy="100" r="40" fill="#e0e0e0"/><circle cx="80" cy="40" r="20" fill="#f5f5f5"/><circle cx="260" cy="160" r="25" fill="#e5e5e5"/></svg>`
+      },
+      {
+        id: "series-2",
+        title: "Windows",
+        description: "Repetitive geometries of window frames in derelict buildings. Order meeting entropy, rhythm disrupted by decay.",
+        svg: `<svg viewBox="0 0 300 200"><rect x="0" y="0" width="300" height="200" fill="#fff"/><rect x="20" y="20" width="50" height="120" fill="#f8f8f8"/><rect x="90" y="20" width="50" height="150" fill="#f5f5f5"/><rect x="160" y="40" width="40" height="100" fill="#f0f0f0"/><rect x="230" y="30" width="40" height="130" fill="#fafafa"/><line x1="300" y1="0" x2="300" y2="200" stroke="#e0e0e0" stroke-width="1"/></svg>`
+      },
+      {
+        id: "series-3",
+        title: "Growth",
+        description: "Organic shapes meeting architectural edges — ivy on cracked concrete, roots through floorboards. Life asserting itself in vacancy.",
+        svg: `<svg viewBox="0 0 300 200"><defs><linearGradient id="g1" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fff"/><stop offset="50%" stop-color="#e8e8e8"/><stop offset="100%" stop-color="#d0d0d0"/></linearGradient></defs><rect width="300" height="200" fill="url(#g1)"/><path d="M40 Q150 80, 260 Q150 140, 40 200 Z" fill="#c5c5c5"/><path d="M200 Q100 60, 200 160" fill="#b0b0b0"/></svg>`
+      },
+      {
+        id: "series-4",
+        title: "Shadows",
+        description: "Studies of light and shadow in empty spaces. The frame as a container for absence, where shadow becomes as present as the lit surface.",
+        svg: `<svg viewBox="0 0 300 200"><rect width="300" height="200" fill="#fff"/><polygon points="0,0 300,0 300,200 0,200" fill="none" stroke="#b0b0b0" stroke-width="20"/><polygon points="300,0 300,200 0,200 0,0" fill="none" stroke="#e0e0e0" stroke-width="5"/></svg>`
+      },
+      {
+        id: "series-5",
+        title: "Frames",
+        description: "Compositions within compositions — a doorway, a window, a doorway within a window. Nesting geometries that suggest stories within stories.",
+        svg: `<svg viewBox="0 0 300 200"><rect x="40" y="40" width="220" height="120" fill="#f8f8f8"/><rect x="80" y="80" width="140" height="80" fill="#f0f0f0"/><rect x="120" y="120" width="60" height="40" fill="#e8e8e8"/><line x1="40" y1="40" x2="260" y2="40" stroke="#e0e0e0" stroke-width="1"/><line x1="40" y1="160" x2="260" y2="160" stroke="#e0e0e0" stroke-width="1"/><line x1="40" y1="40" x2="40" y2="160" stroke="#e0e0e0" stroke-width="1"/><line x1="260" y1="40" x2="260" y2="160" stroke="#e0e0e0" stroke-width="1"/></svg>`
+      }
+    ];
+
+    // Render gallery items
+    function renderGallery(filter = "all") {
+      const grid = document.getElementById("gallery-grid");
+      const filtered = filter === "all"
+        ? galleryItems
+        : galleryItems.filter(item => item.id === filter);
+
+      grid.innerHTML = filtered.map(item => `
+        <article class="gallery-item" data-filter="${item.id}" tabindex="0" role="button" aria-label="${item.title}: ${item.description}">
+          ${item.svg}
+          <figcaption class="title">${item.title}</figcaption>
+        </article>
+      `).join('');
+
+      // Re-attach focus-visible handlers
+      attachGalleryHandlers();
+    }
+
+    function attachGalleryHandlers() {
+      const items = document.querySelectorAll('.gallery-item');
+      items.forEach(item => {
+        item.addEventListener('click', () => {
+          // Highlight selected filter
+          document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+          const filter = item.getAttribute('data-filter');
+          const btn = document.querySelector(`.filter-btn[data-filter="${filter}"`);
+          if (btn) btn.classList.add('active');
+        });
+
+        item.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            item.click();
+          }
+        });
+      });
+    }
+
+    // Filter button logic
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderGallery(btn.dataset.filter);
+      });
+    });
+
+    // Initial render
+    renderGallery('all');
+  </script>
+
+</body>
+</html>

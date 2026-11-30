@@ -1,0 +1,7 @@
+{
+  "run": "flint-40b-free__opencode__2026-11-30",
+  "model": "flint-40b-free",
+  "harness": "opencode",
+  "date": "2026-11-30",
+  "rep": 1
+}

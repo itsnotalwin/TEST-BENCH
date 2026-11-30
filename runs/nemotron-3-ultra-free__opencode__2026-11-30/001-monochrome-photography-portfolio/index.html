@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SOLEMN GEOGRAPHY — Documentary photography by Mara Voss. Quiet observations of urban landscapes and the lives threaded through them.">
+  <title>SOLEMN GEOGRAPHY — Mara Voss</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=DM+Serif+Display&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=DM+Serif+Display&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=DM+Serif+Display&display=swap"></noscript>
+  <style>
+    :root {
+      --black: #0a0a0a;
+      --near-black: #141414;
+      --dark-grey: #262626;
+      --mid-grey: #525252;
+      --light-grey: #a3a3a3;
+      --near-white: #e5e5e5;
+      --white: #fafafa;
+      --font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --font-serif: 'DM Serif Display', Georgia, serif;
+      --space-xs: clamp(0.25rem, 0.5vw, 0.5rem);
+      --space-sm: clamp(0.5rem, 1vw, 1rem);
+      --space-md: clamp(1rem, 2vw, 2rem);
+      --space-lg: clamp(2rem, 4vw, 4rem);
+      --space-xl: clamp(4rem, 8vw, 8rem);
+      --container: min(90vw, 72rem);
+      --container-wide: min(95vw, 90rem);
+      --transition-fast: 150ms ease;
+      --transition-base: 300ms ease;
+      --transition-slow: 600ms ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :root {
+        --transition-fast: 0ms;
+        --transition-base: 0ms;
+        --transition-slow: 0ms;
+      }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+    body {
+      font-family: var(--font-sans);
+      font-weight: 400;
+      line-height: 1.6;
+      color: var(--white);
+      background: var(--black);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    ::selection { background: var(--white); color: var(--black); }
+
+    img { display: block; max-width: 100%; height: auto; }
+
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; border-radius: 2px; }
+
+    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    /* Layout helpers */
+    .container { width: var(--container); margin: 0 auto; padding: 0 var(--space-sm); }
+    .container-wide { width: var(--container-wide); margin: 0 auto; padding: 0 var(--space-sm); }
+
+    /* Typography */
+    h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 400; line-height: 1.1; }
+    h1 { font-size: clamp(2.5rem, 6vw, 5rem); letter-spacing: -0.03em; }
+    h2 { font-size: clamp(1.75rem, 4vw, 3rem); letter-spacing: -0.02em; }
+    h3 { font-size: clamp(1.25rem, 2.5vw, 2rem); letter-spacing: -0.01em; }
+    p { font-size: clamp(0.9375rem, 1.2vw, 1.125rem); max-width: 65ch; }
+    .text-sm { font-size: clamp(0.8125rem, 1vw, 0.9375rem); }
+    .text-xs { font-size: clamp(0.75rem, 0.8vw, 0.8125rem); }
+    .uppercase { text-transform: uppercase; letter-spacing: 0.15em; font-size: clamp(0.6875rem, 0.8vw, 0.8125rem); }
+    .light { font-weight: 300; }
+    .regular { font-weight: 400; }
+    .medium { font-weight: 500; }
+    .bold { font-weight: 700; }
+    .muted { color: var(--light-grey); }
+    .subtle { color: var(--mid-grey); }
+
+    /* Generated image compositions */
+    .composition {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      background: var(--near-black);
+      overflow: hidden;
+    }
+    .composition::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 20% 30%, rgba(255,255,255,0.03) 0%, transparent 50%),
+        radial-gradient(ellipse 60% 40% at 80% 70%, rgba(255,255,255,0.02) 0%, transparent 50%),
+        linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.01) 50%, transparent 60%);
+      pointer-events: none;
+    }
+    .composition svg { width: 100%; height: 100%; display: block; }
+    .composition canvas { width: 100%; height: 100%; display: block; }
+
+    /* Series badge */
+    .series-badge {
+      display: inline-flex; align-items: center; gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--dark-grey);
+      border: 1px solid var(--mid-grey);
+      font-family: var(--font-sans);
+      font-size: var(--text-xs);
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-lg);
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: var(--text-sm);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 1px solid currentColor;
+      transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+    }
+    .btn-primary { color: var(--white); border-color: var(--white); }
+    .btn-primary:hover { background: var(--white); color: var(--black); }
+    .btn-primary:active { background: var(--near-white); }
+    .btn-secondary { color: var(--light-grey); border-color: var(--mid-grey); }
+    .btn-secondary:hover { color: var(--white); border-color: var(--white); background: var(--dark-grey); }
+
+    /* Header */
+    header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: var(--space-md) var(--space-sm);
+      background: linear-gradient(to bottom, rgba(10,10,10,0.95) 60%, transparent);
+      backdrop-filter: blur(8px);
+    }
+    .header-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      max-width: var(--container); margin: 0 auto;
+    }
+    .logo {
+      font-family: var(--font-serif);
+      font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+      letter-spacing: -0.02em;
+      color: var(--white);
+    }
+    .logo span { font-family: var(--font-sans); font-size: 0.55em; font-weight: 300; letter-spacing: 0.2em; text-transform: uppercase; margin-left: var(--space-xs); }
+    nav ul { display: flex; gap: var(--space-lg); list-style: none; }
+    nav a { font-size: var(--text-sm); font-weight: 400; letter-spacing: 0.05em; color: var(--light-grey); transition: color var(--transition-fast); }
+    nav a:hover, nav a:focus-visible { color: var(--white); }
+    .nav-cta { display: none; }
+    @media (min-width: 640px) { .nav-cta { display: inline-flex; } }
+
+    /* Mobile menu */
+    .menu-btn { display: flex; flex-direction: column; gap: 5px; width: 32px; height: 32px; padding: 6px; }
+    .menu-btn span { display: block; width: 100%; height: 2px; background: var(--white); transition: transform var(--transition-base), opacity var(--transition-base); transform-origin: center; }
+    .menu-btn[aria-expanded="true"] span:nth-child(1) { transform: translateY(10px) rotate(45deg); }
+    .menu-btn[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+    .menu-btn[aria-expanded="true"] span:nth-child(3) { transform: translateY(-10px) rotate(-45deg); }
+    .mobile-nav {
+      position: fixed; top: 0; right: 0; bottom: 0; width: 100%; max-width: 320px;
+      background: var(--black); padding: calc(var(--space-xl) + 4rem) var(--space-lg) var(--space-xl);
+      transform: translateX(100%); transition: transform var(--transition-slow);
+      display: flex; flex-direction: column; gap: var(--space-md); z-index: 99;
+      border-left: 1px solid var(--dark-grey);
+    }
+    .mobile-nav.open { transform: translateX(0); }
+    .mobile-nav a { font-size: clamp(1.125rem, 3vw, 1.5rem); font-weight: 300; color: var(--near-white); padding: var(--space-xs) 0; border-bottom: 1px solid var(--dark-grey); }
+    .mobile-nav a:hover { color: var(--white); }
+    .mobile-nav .btn { width: 100%; margin-top: var(--space-md); }
+    .mobile-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6); opacity: 0; visibility: hidden; transition: opacity var(--transition-base), visibility var(--transition-base); z-index: 98;
+    }
+    .mobile-overlay.visible { opacity: 1; visibility: visible; }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+      padding: calc(var(--space-xl) + 4rem) var(--space-sm) var(--space-xl);
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 80% at 50% 20%, rgba(255,255,255,0.02) 0%, transparent 60%),
+        linear-gradient(180deg, transparent 40%, var(--black) 100%);
+      pointer-events: none;
+    }
+    .hero-content { position: relative; z-index: 1; max-width: var(--container); margin: 0 auto; width: 100%; }
+    .hero-tag { display: inline-block; margin-bottom: var(--space-md); opacity: 0; transform: translateY(20px); animation: fadeUp 0.8s var(--transition-base) forwards; }
+    .hero h1 { margin-bottom: var(--space-md); opacity: 0; transform: translateY(20px); animation: fadeUp 0.8s calc(var(--transition-base) * 1.5) forwards; }
+    .hero p { max-width: 50ch; opacity: 0; transform: translateY(20px); animation: fadeUp 0.8s calc(var(--transition-base) * 2) forwards; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-md); margin-top: var(--space-lg); opacity: 0; transform: translateY(20px); animation: fadeUp 0.8s calc(var(--transition-base) * 2.5) forwards; }
+    .hero-scroll {
+      position: absolute; bottom: var(--space-lg); left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: var(--space-xs);
+      color: var(--mid-grey); font-size: var(--text-xs); letter-spacing: 0.1em; text-transform: uppercase;
+      opacity: 0; animation: fadeIn 1s calc(var(--transition-base) * 3) forwards;
+    }
+    .hero-scroll svg { width: 24px; height: 24px; animation: bounce 2s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) { .hero-scroll svg { animation: none; } }
+
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { to { opacity: 1; } }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+
+    /* Section */
+    section { padding: var(--space-xl) 0; }
+    .section-head {
+      display: flex; flex-direction: column; gap: var(--space-sm); margin-bottom: var(--space-lg);
+      max-width: var(--container); margin-left: auto; margin-right: auto; padding: 0 var(--space-sm);
+    }
+    .section-head > .series-badge { align-self: flex-start; }
+
+    /* Series Grid */
+    .series-grid {
+      display: grid; grid-template-columns: 1fr; gap: var(--space-lg);
+      max-width: var(--container-wide); margin: 0 auto; padding: 0 var(--space-sm);
+    }
+    @media (min-width: 640px) { .series-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .series-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .series-card {
+      position: relative; background: var(--near-black); border: 1px solid var(--dark-grey);
+      overflow: hidden; transition: border-color var(--transition-base), transform var(--transition-base);
+    }
+    .series-card:hover { border-color: var(--mid-grey); transform: translateY(-4px); }
+    .series-card:focus-within { outline: 2px solid var(--white); outline-offset: -2px; }
+    .series-card .composition { aspect-ratio: 3 / 4; }
+    .series-info { padding: var(--space-md); }
+    .series-info .series-badge { margin-bottom: var(--space-sm); }
+    .series-info h3 { margin-bottom: var(--space-xs); }
+    .series-info p { color: var(--light-grey); font-size: var(--text-sm); line-height: 1.7; }
+    .series-meta { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-md); padding-top: var(--space-md); border-top: 1px solid var(--dark-grey); font-size: var(--text-xs); color: var(--mid-grey); }
+    .series-meta span { display: flex; align-items: center; gap: var(--space-xs); }
+
+    /* Series Detail (modal) */
+    .series-modal {
+      position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center;
+      background: rgba(10,10,10,0.98); backdrop-filter: blur(12px);
+      opacity: 0; visibility: hidden; transition: opacity var(--transition-base), visibility var(--transition-base);
+      padding: var(--space-lg) var(--space-sm); overflow-y: auto;
+    }
+    .series-modal.open { opacity: 1; visibility: visible; }
+    .modal-content {
+      width: 100%; max-width: 700px; background: var(--near-black); border: 1px solid var(--dark-grey);
+      transform: translateY(30px) scale(0.95); transition: transform var(--transition-slow);
+    }
+    .series-modal.open .modal-content { transform: translateY(0) scale(1); }
+    .modal-close {
+      position: absolute; top: var(--space-md); right: var(--space-md); width: 44px; height: 44px;
+      display: flex; align-items: center; justify-content: center; color: var(--light-grey); border-radius: 50%;
+      transition: color var(--transition-fast), background var(--transition-fast);
+    }
+    .modal-close:hover { color: var(--white); background: var(--dark-grey); }
+    .modal-body { padding: var(--space-xl); }
+    .modal-composition { aspect-ratio: 4 / 5; margin-bottom: var(--space-lg); }
+    .modal-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-sm); margin-bottom: var(--space-md); }
+    .modal-title h2 { flex: 1; min-width: 200px; }
+    .modal-text { color: var(--light-grey); line-height: 1.8; margin-bottom: var(--space-lg); }
+    .modal-images { display: grid; grid-template-columns: 1fr; gap: var(--space-md); }
+    @media (min-width: 640px) { .modal-images { grid-template-columns: repeat(2, 1fr); } }
+    .modal-images .composition { aspect-ratio: 4 / 5; }
+    .modal-footer { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-lg); padding-top: var(--space-lg); border-top: 1px solid var(--dark-grey); }
+
+    /* About */
+    .about { background: var(--near-black); border-top: 1px solid var(--dark-grey); border-bottom: 1px solid var(--dark-grey); }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr; gap: var(--space-xl); max-width: var(--container); margin: 0 auto; padding: 0 var(--space-sm); align-items: start;
+    }
+    @media (min-width: 900px) { .about-grid { grid-template-columns: 1fr 1fr; } }
+    .about-portrait { position: relative; aspect-ratio: 3 / 4; }
+    .about-text h2 { margin-bottom: var(--space-md); }
+    .about-text p { margin-bottom: var(--space-lg); color: var(--near-white); }
+    .about-text p:last-of-type { margin-bottom: 0; }
+    .about-stats { display: flex; flex-wrap: wrap; gap: var(--space-lg); margin-top: var(--space-xl); padding-top: var(--space-lg); border-top: 1px solid var(--dark-grey); }
+    .stat { display: flex; flex-direction: column; gap: var(--space-xs); }
+    .stat-value { font-family: var(--font-serif); font-size: clamp(2rem, 4vw, 3rem); line-height: 1; color: var(--white); }
+    .stat-label { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.1em; color: var(--mid-grey); }
+
+    /* Contact */
+    .contact { padding-bottom: calc(var(--space-xl) * 2); }
+    .contact-grid {
+      display: grid; grid-template-columns: 1fr; gap: var(--space-xl); max-width: var(--container); margin: 0 auto; padding: 0 var(--space-sm);
+    }
+    @media (min-width: 900px) { .contact-grid { grid-template-columns: 1.2fr 1fr; } }
+    .contact-info h2 { margin-bottom: var(--space-md); }
+    .contact-info p { color: var(--light-grey); margin-bottom: var(--space-lg); max-width: 45ch; }
+    .contact-details { display: flex; flex-direction: column; gap: var(--space-md); }
+    .contact-item { display: flex; align-items: flex-start; gap: var(--space-md); }
+    .contact-item svg { width: 24px; height: 24px; flex-shrink: 0; margin-top: 2px; color: var(--mid-grey); }
+    .contact-item a { color: var(--near-white); transition: color var(--transition-fast); }
+    .contact-item a:hover { color: var(--white); }
+    .contact-form { background: var(--near-black); border: 1px solid var(--dark-grey); padding: var(--space-lg); }
+    .form-group { margin-bottom: var(--space-md); }
+    .form-group label { display: block; font-size: var(--text-sm); font-weight: 500; margin-bottom: var(--space-xs); color: var(--near-white); }
+    .form-group input, .form-group textarea {
+      width: 100%; padding: var(--space-sm) var(--space-md); font-family: var(--font-sans); font-size: var(--text-sm);
+      background: var(--black); border: 1px solid var(--dark-grey); color: var(--white);
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--white); box-shadow: 0 0 0 3px rgba(255,255,255,0.1);
+    }
+    .form-group input::placeholder, .form-group textarea::placeholder { color: var(--mid-grey); }
+    .form-group textarea { min-height: 140px; resize: vertical; }
+    .form-submit { width: 100%; margin-top: var(--space-sm); }
+    .form-status { margin-top: var(--space-md); padding: var(--space-sm); font-size: var(--text-sm); display: none; }
+    .form-status.success { display: block; color: var(--light-grey); background: rgba(255,255,255,0.03); border: 1px solid var(--dark-grey); }
+    .form-status.error { display: block; color: #fca5a5; background: rgba(252,165,165,0.1); border: 1px solid rgba(252,165,165,0.3); }
+
+    /* Footer */
+    footer { padding: var(--space-lg) var(--space-sm); border-top: 1px solid var(--dark-grey); background: var(--near-black); }
+    .footer-inner { max-width: var(--container); margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-md); align-items: center; text-align: center; }
+    .footer-logo { font-family: var(--font-serif); font-size: clamp(1.125rem, 2vw, 1.5rem); }
+    .footer-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-md); font-size: var(--text-sm); color: var(--mid-grey); }
+    .footer-nav a { color: var(--light-grey); transition: color var(--transition-fast); }
+    .footer-nav a:hover { color: var(--white); }
+    .footer-copy { font-size: var(--text-xs); color: var(--mid-grey); }
+
+    /* Reveal animations */
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity var(--transition-slow), transform var(--transition-slow); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+
+    /* Focus styles */
+    :focus-visible { outline: 2px solid var(--white); outline-offset: 3px; border-radius: 2px; }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute; top: -100%; left: var(--space-md); z-index: 200;
+      padding: var(--space-sm) var(--space-md); background: var(--white); color: var(--black);
+      font-weight: 500; border-radius: 4px; transition: top var(--transition-fast);
+    }
+    .skip-link:focus { top: var(--space-md); }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <header role="banner">
+    <div class="header-inner">
+      <a href="#" class="logo" aria-label="SOLEMN GEOGRAPHY — Home">SOLEMN GEOGRAPHY<span>Mara Voss</span></a>
+      <nav aria-label="Primary navigation">
+        <ul>
+          <li><a href="#work">Work</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#contact" class="btn btn-primary nav-cta">Commission</a></li>
+        </ul>
+      </nav>
+      <button class="menu-btn" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu" id="menu-btn">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <div class="mobile-overlay" id="mobile-overlay" aria-hidden="true"></div>
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#contact" class="btn btn-primary">Commission</a>
+    </nav>
+  </header>
+
+  <main id="main" role="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-content">
+        <span class="hero-tag uppercase">Documentary Photography</span>
+        <h1 id="hero-title">SOLEMN GEOGRAPHY</h1>
+        <p>Quiet observations of urban landscapes and the lives threaded through them. A practice built on patience, presence, and the weight of ordinary moments.</p>
+        <div class="hero-actions">
+          <a href="#work" class="btn btn-primary">View Series</a>
+          <a href="#contact" class="btn btn-secondary">Start a Conversation</a>
+        </div>
+      </div>
+      <div class="hero-scroll" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+        <span>Scroll</span>
+      </div>
+    </section>
+
+    <section id="work" class="reveal" aria-labelledby="work-title">
+      <div class="section-head">
+        <span class="series-badge uppercase">Selected Series</span>
+        <h2 id="work-title">Work</h2>
+      </div>
+      <div class="series-grid" role="list" aria-label="Photography series">
+        <article class="series-card reveal" role="listitem" tabindex="0" data-series="threshold">
+          <div class="composition" aria-hidden="true">
+            <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="threshGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#1a1a1a"/><stop offset="50%" stop-color="#0a0a0a"/><stop offset="100%" stop-color="#141414"/>
+                </linearGradient>
+              </defs>
+              <rect width="600" height="800" fill="url(#threshGrad)"/>
+              <g fill="none" stroke="#ffffff" stroke-width="0.5" opacity="0.03">
+                <path d="M50,400 Q150,200 300,400 T550,400"/>
+                <path d="M50,500 Q150,350 300,500 T550,500"/>
+                <path d="M50,600 Q150,450 300,600 T550,600"/>
+              </g>
+              <g fill="#ffffff" opacity="0.08">
+                <circle cx="180" cy="320" r="3"/><circle cx="220" cy="280" r="2"/><circle cx="280" cy="340" r="1.5"/>
+                <circle cx="350" cy="290" r="2"/><circle cx="400" cy="350" r="1.5"/><circle cx="440" cy="310" r="2"/>
+              </g>
+              <rect x="100" y="580" width="400" height="2" fill="#ffffff" opacity="0.04"/>
+              <rect x="150" y="620" width="300" height="1" fill="#ffffff" opacity="0.03"/>
+              <rect x="200" y="660" width="200" height="1" fill="#ffffff" opacity="0.02"/>
+            </svg>
+          </div>
+          <div class="series-info">
+            <span class="series-badge uppercase">Ongoing</span>
+            <h3>Threshold</h3>
+            <p>Doorways, alleys, and the spaces between public and private. Where the city breathes.</p>
+            <div class="series-meta">
+              <span>2021–present</span>
+              <span>47 images</span>
+              <span>Medium format</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="series-card reveal" role="listitem" tabindex="0" data-series="night-shift">
+          <div class="composition" aria-hidden="true">
+            <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <radialGradient id="nightGrad" cx="50%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#1a1a2e"/><stop offset="100%" stop-color="#050505"/>
+                </radialGradient>
+              </defs>
+              <rect width="600" height="800" fill="url(#nightGrad)"/>
+              <g fill="#ffffff" opacity="0.15">
+                <rect x="80" y="200" width="120" height="300" rx="2"/>
+                <rect x="240" y="150" width="100" height="350" rx="2"/>
+                <rect x="380" y="250" width="140" height="250" rx="2"/>
+              </g>
+              <g fill="#ffffcc" opacity="0.4">
+                <rect x="95" y="320" width="30" height="20"/><rect x="95" y="360" width="30" height="20"/><rect x="95" y="400" width="30" height="20"/>
+                <rect x="255" y="280" width="25" height="18"/><rect x="255" y="320" width="25" height="18"/><rect x="255" y="360" width="25" height="18"/><rect x="255" y="400" width="25" height="18"/><rect x="255" y="440" width="25" height="18"/>
+                <rect x="410" y="380" width="35" height="22"/><rect x="410" y="420" width="35" height="22"/>
+              </g>
+              <ellipse cx="300" cy="750" rx="200" ry="40" fill="#ffffff" opacity="0.02"/>
+            </svg>
+          </div>
+          <div class="series-info">
+            <span class="series-badge uppercase">Complete</span>
+            <h3>Night Shift</h3>
+            <p>The city that never sleeps, and the hands that keep it running. Portraits of invisible labor.</p>
+            <div class="series-meta">
+              <span>2019–2022</span>
+              <span>32 images</span>
+              <span>35mm / Digital</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="series-card reveal" role="listitem" tabindex="0" data-series="concrete-skin">
+          <div class="composition" aria-hidden="true">
+            <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <pattern id="concreteTexture" patternUnits="userSpaceOnUse" width="4" height="4">
+                  <rect width="4" height="4" fill="#1a1a1a"/>
+                  <path d="M0,2 L4,2 M2,0 L2,4" stroke="#222" stroke-width="0.5"/>
+                </pattern>
+              </defs>
+              <rect width="600" height="800" fill="url(#concreteTexture)"/>
+              <g fill="none" stroke="#ffffff" stroke-width="1" opacity="0.06">
+                <line x1="0" y1="200" x2="600" y2="200"/>
+                <line x1="0" y1="350" x2="600" y2="350"/>
+                <line x1="0" y1="500" x2="600" y2="500"/>
+                <line x1="0" y1="650" x2="600" y2="650"/>
+              </g>
+              <g fill="#ffffff" opacity="0.04">
+                <rect x="50" y="100" width="120" height="80" rx="4"/>
+                <rect x="200" y="100" width="120" height="80" rx="4"/>
+                <rect x="350" y="100" width="120" height="80" rx="4"/>
+                <rect x="480" y="100" width="70" height="80" rx="4"/>
+              </g>
+              <circle cx="300" cy="600" r="80" fill="none" stroke="#ffffff" stroke-width="0.5" opacity="0.03"/>
+              <circle cx="300" cy="600" r="120" fill="none" stroke="#ffffff" stroke-width="0.5" opacity="0.02"/>
+              <circle cx="300" cy="600" r="160" fill="none" stroke="#ffffff" stroke-width="0.5" opacity="0.01"/>
+            </svg>
+          </div>
+          <div class="series-info">
+            <span class="series-badge uppercase">Complete</span>
+            <h3>Concrete Skin</h3>
+            <p>Brutalist housing estates as living organisms. Weather, time, and residue.</p>
+            <div class="series-meta">
+              <span>2017–2019</span>
+              <span>28 images</span>
+              <span>Large format</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="series-card reveal" role="listitem" tabindex="0" data-series="river-line">
+          <div class="composition" aria-hidden="true">
+            <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="riverGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#0d0d0d"/><stop offset="100%" stop-color="#1a1a1a"/>
+                </linearGradient>
+              </defs>
+              <rect width="600" height="800" fill="url(#riverGrad)"/>
+              <path d="M100,100 Q200,200 300,150 Q400,100 500,200 Q550,300 450,400 Q350,500 250,450 Q150,400 100,500 Q50,600 150,700 Q250,800 350,750" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.08"/>
+              <g fill="#ffffff" opacity="0.05">
+                <ellipse cx="300" cy="200" rx="80" ry="30"/>
+                <ellipse cx="250" cy="450" rx="100" ry="40"/>
+                <ellipse cx="380" cy="700" rx="60" ry="25"/>
+              </g>
+              <g fill="#ffffff" opacity="0.12">
+                <circle cx="280" cy="190" r="4"/><circle cx="320" cy="210" r="3"/><circle cx="260" cy="440" r="5"/><circle cx="340" cy="460" r="4"/>
+                <circle cx="370" cy="690" r="3"/><circle cx="400" cy="710" r="4"/>
+              </g>
+              <line x1="0" y1="800" x2="600" y2="800" stroke="#ffffff" stroke-width="1" opacity="0.03"/>
+            </svg>
+          </div>
+          <div class="series-info">
+            <span class="series-badge uppercase">Ongoing</span>
+            <h3>River Line</h3>
+            <p>Following the industrial spine of the city. Where water meets steel and memory.</p>
+            <div class="series-meta">
+              <span>2023–present</span>
+              <span>19 images</span>
+              <span>Medium format</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="series-card reveal" role="listitem" tabindex="0" data-series="waiting-room">
+          <div class="composition" aria-hidden="true">
+            <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+              <rect width="600" height="800" fill="#141414"/>
+              <g fill="#ffffff" opacity="0.04">
+                <rect x="60" y="100" width="480" height="120" rx="8"/>
+                <rect x="60" y="260" width="200" height="160" rx="8"/>
+                <rect x="300" y="260" width="240" height="160" rx="8"/>
+                <rect x="60" y="460" width="140" height="200" rx="8"/>
+                <rect x="240" y="460" width="180" height="200" rx="8"/>
+                <rect x="460" y="460" width="80" height="200" rx="8"/>
+                <rect x="60" y="700" width="480" height="60" rx="4"/>
+              </g>
+              <g fill="#ffffff" opacity="0.08">
+                <rect x="100" y="130" width="80" height="40" rx="4"/>
+                <rect x="220" y="130" width="100" height="40" rx="4"/>
+                <rect x="360" y="130" width="60" height="40" rx="4"/>
+              </g>
+              <ellipse cx="300" cy="600" rx="150" ry="40" fill="#ffffff" opacity="0.015"/>
+            </svg>
+          </div>
+          <div class="series-info">
+            <span class="series-badge uppercase">Published</span>
+            <h3>Waiting Room</h3>
+            <p>Hospital corridors, bus stations, government offices. The architecture of patience.</p>
+            <div class="series-meta">
+              <span>2020–2021</span>
+              <span>24 images</span>
+              <span>35mm</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="series-card reveal" role="listitem" tabindex="0" data-series="first-light">
+          <div class="composition" aria-hidden="true">
+            <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <radialGradient id="dawnGrad" cx="50%" cy="100%" r="100%">
+                  <stop offset="0%" stop-color="#2a2a2a"/><stop offset="60%" stop-color="#141414"/><stop offset="100%" stop-color="#0a0a0a"/>
+                </radialGradient>
+              </defs>
+              <rect width="600" height="800" fill="url(#dawnGrad)"/>
+              <g fill="#ffffff" opacity="0.02">
+                <path d="M0,600 Q150,400 300,550 Q450,700 600,550 L600,800 L0,800 Z"/>
+                <path d="M0,500 Q150,350 300,480 Q450,600 600,480 L600,800 L0,800 Z" opacity="0.015"/>
+              </g>
+              <g fill="#ffffff" opacity="0.06">
+                <rect x="50" y="580" width="40" height="180" rx="2"/><rect x="120" y="520" width="35" height="240" rx="2"/>
+                <rect x="180" y="600" width="45" height="160" rx="2"/><rect x="250" y="480" width="40" height="280" rx="2"/>
+                <rect x="320" y="550" width="35" height="210" rx="2"/><rect x="380" y="500" width="50" height="260" rx="2"/>
+                <rect x="460" y="580" width="40" height="180" rx="2"/><rect x="520" y="540" width="35" height="220" rx="2"/>
+              </g>
+              <ellipse cx="300" cy="100" rx="200" ry="60" fill="#ffffff" opacity="0.08"/>
+              <ellipse cx="300" cy="120" rx="150" ry="40" fill="#ffffff" opacity="0.05"/>
+            </svg>
+          </div>
+          <div class="series-info">
+            <span class="series-badge uppercase">Ongoing</span>
+            <h3>First Light</h3>
+            <p>The hour before the city wakes. Empty streets, dew on railings, possibility.</p>
+            <div class="series-meta">
+              <span>2024–present</span>
+              <span>12 images</span>
+              <span>Digital</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="about" class="about reveal" aria-labelledby="about-title">
+      <div class="about-grid">
+        <div class="about-portrait">
+          <div class="composition" style="aspect-ratio: 3/4;" aria-hidden="true">
+            <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <radialGradient id="portraitGrad" cx="50%" cy="40%" r="60%">
+                  <stop offset="0%" stop-color="#1a1a1a"/><stop offset="100%" stop-color="#080808"/>
+                </radialGradient>
+              </defs>
+              <rect width="600" height="800" fill="url(#portraitGrad)"/>
+              <ellipse cx="300" cy="320" rx="140" ry="160" fill="none" stroke="#ffffff" stroke-width="0.5" opacity="0.04"/>
+              <ellipse cx="300" cy="320" rx="100" ry="110" fill="none" stroke="#ffffff" stroke-width="0.5" opacity="0.03"/>
+              <ellipse cx="260" cy="290" rx="18" ry="12" fill="#ffffff" opacity="0.08"/>
+              <ellipse cx="340" cy="290" rx="18" ry="12" fill="#ffffff" opacity="0.08"/>
+              <path d="M250,380 Q300,420 350,380" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.05"/>
+              <g fill="#ffffff" opacity="0.02">
+                <rect x="180" y="550" width="240" height="2" rx="1"/>
+                <rect x="200" y="580" width="200" height="1" rx="0.5"/>
+                <rect x="220" y="610" width="160" height="1" rx="0.5"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="about-text">
+          <h2 id="about-title">Mara Voss</h2>
+          <p>Born 1986 in Glasgow. Lives and works in London. Studied Documentary Photography at Newport (BA, 2008) and the Royal College of Art (MA, 2012).</p>
+          <p>My practice begins with walking. Long, unstructured walks through cities I know and cities I don't. The camera is a reason to stay longer in a place, to return to it at different hours, in different weather. I'm interested in the surfaces cities accumulate — soot on brick, salt on railings, the patina of use on a handrail — and the quiet dramas that unfold against them.</p>
+          <p>Work has been exhibited at The Photographers' Gallery, London; Street Level Photoworks, Glasgow; Fotomuseum Winterthur; and Rencontres d'Arles. Monographs include <em>Concrete Skin</em> (MACK, 2019) and <em>Night Shift</em> (Self-published, 2022).</p>
+          <p>Available for commissions, editorial assignments, and long-term documentary projects. Print sales and licensing inquiries welcome.</p>
+
+          <div class="about-stats">
+            <div class="stat">
+              <span class="stat-value">16</span>
+              <span class="stat-label uppercase">Years Practice</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value">7</span>
+              <span class="stat-label uppercase">Series Completed</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value">3</span>
+              <span class="stat-label uppercase">Monographs</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value">24</span>
+              <span class="stat-label uppercase">Exhibitions</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="contact reveal" aria-labelledby="contact-title">
+      <div class="contact-grid">
+        <div class="contact-info">
+          <h2 id="contact-title">Commission / Enquire</h2>
+          <p>Whether you're an editor with an assignment, a curator considering a show, a collector seeking a print, or an institution with a long-term project in mind — I'd like to hear about it.</p>
+          <p>I respond to all serious inquiries within two working days.</p>
+          <div class="contact-details">
+            <div class="contact-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6L12 13L2 6"/></svg>
+              <div>
+                <p style="font-weight:500">Email</p>
+                <a href="mailto:hello@solemngeography.com">hello@solemngeography.com</a>
+              </div>
+            </div>
+            <div class="contact-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <div>
+                <p style="font-weight:500">Studio</p>
+                <p>Unit 14, Copeland Park, Peckham, London SE15 3SN</p>
+              </div>
+            </div>
+            <div class="contact-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              <div>
+                <p style="font-weight:500">Availability</p>
+                <p>Commissions: Q2 2026 onward / Editorial: 2 weeks notice</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <form class="contact-form" id="contact-form" novalidate>
+          <div class="form-group">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" required autocomplete="name" placeholder="Your name">
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required autocomplete="email" placeholder="you@example.com">
+          </div>
+          <div class="form-group">
+            <label for="subject">Subject</label>
+            <input type="text" id="subject" name="subject" required autocomplete="off" placeholder="Commission / Editorial / Prints / Other">
+          </div>
+          <div class="form-group">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" required placeholder="Tell me about the project, timeline, budget, or anything else relevant."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary form-submit">Send Message</button>
+          <div class="form-status" id="form-status" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer role="contentinfo">
+    <div class="footer-inner">
+      <a href="#" class="footer-logo">SOLEMN GEOGRAPHY</a>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="#work">Work</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <p class="footer-copy">&copy; 2026 Mara Voss / SOLEMN GEOGRAPHY. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Series Modals -->
+  <div class="series-modal" id="modal-threshold" role="dialog" aria-modal="true" aria-labelledby="modal-threshold-title" hidden>
+    <div class="modal-content">
+      <button class="modal-close" aria-label="Close modal" data-close="threshold">&times;</button>
+      <div class="modal-body">
+        <div class="modal-composition composition" aria-hidden="true">
+          <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="threshGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#1a1a1a"/><stop offset="50%" stop-color="#0a0a0a"/><stop offset="100%" stop-color="#141414"/>
+              </linearGradient>
+            </defs>
+            <rect width="600" height="800" fill="url(#threshGrad2)"/>
+            <g fill="none" stroke="#ffffff" stroke-width="0.5" opacity="0.03">
+              <path d="M50,400 Q150,200 300,400 T550,400"/>
+              <path d="M50,500 Q150,350 300,500 T550,500"/>
+              <path d="M50,600 Q150,450 300,600 T550,600"/>
+            </g>
+            <g fill="#ffffff" opacity="0.08">
+              <circle cx="180" cy="320" r="3"/><circle cx="220" cy="280" r="2"/><circle cx="280" cy="340" r="1.5"/>
+              <circle cx="350" cy="290" r="2"/><circle cx="400" cy="350" r="1.5"/><circle cx="440" cy="310" r="2"/>
+            </g>
+            <rect x="100" y="580" width="400" height="2" fill="#ffffff" opacity="0.04"/>
+            <rect x="150" y="620" width="300" height="1" fill="#ffffff" opacity="0.03"/>
+            <rect x="200" y="660" width="200" height="1" fill="#ffffff" opacity="0.02"/>
+          </svg>
+        </div>
+        <div class="modal-title">
+          <span class="series-badge uppercase">Ongoing</span>
+          <h2 id="modal-threshold-title">Threshold</h2>
+        </div>
+        <p class="modal-text">A long-term study of transitional spaces — doorways, archways, alley mouths, loading bays, the thresholds between public thoroughfare and private domain. These are the spaces where the city negotiates its boundaries, where inside becomes outside, where permission is granted or withheld.</p>
+        <p class="modal-text">Shot primarily on 6×7 medium format (Mamiya 7II, Kodak Tri-X 400), the series embraces the grain and tonal latitude of film. Each image begins with a wait: finding the frame, then waiting for the right figure to pass through, the right light to fall across the sill, the right moment when the threshold reveals something about the lives on either side.</p>
+        <div class="modal-images">
+          <div class="composition" aria-hidden="true">
+            <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+              <rect width="600" height="800" fill="#141414"/>
+              <g fill="none" stroke="#fff" stroke-width="0.5" opacity="0.04">
+                <rect x="100" y="150" width="400" height="500" rx="4"/>
+                <rect x="150" y="200" width="300" height="400" rx="4"/>
+                <rect x="200" y="250" width="200" height="300" rx="4"/>
+              </g>
+              <ellipse cx="300" cy="450" rx="60" ry="120" fill="#fff" opacity="0.06"/>
+            </svg>
+          </div>
+          <div class="composition" aria-hidden="true">
+            <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+              <rect width="600" height="800" fill="#0a0a0a"/>
+              <line x1="0" y1="400" x2="600" y2="400" stroke="#fff" stroke-width="1" opacity="0.05"/>
+              <g fill="#fff" opacity="0.08">
+                <rect x="50" y="100" width="80" height="280" rx="2"/>
+                <rect x="470" y="100" width="80" height="280" rx="2"/>
+                <rect x="180" y="500" width="240" height="200" rx="4"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <span class="text-xs subtle">2021–present · 47 images · Medium format film</span>
+          <a href="#contact" class="btn btn-secondary" data-close="threshold">Inquire About This Series</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="series-modal" id="modal-night-shift" role="dialog" aria-modal="true" aria-labelledby="modal-night-shift-title" hidden>
+    <div class="modal-content">
+      <button class="modal-close" aria-label="Close modal" data-close="night-shift">&times;</button>
+      <div class="modal-body">
+        <div class="modal-composition composition" aria-hidden="true">
+          <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <radialGradient id="nightGrad2" cx="50%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#1a1a2e"/><stop offset="100%" stop-color="#050505"/>
+              </radialGradient>
+            </defs>
+            <rect width="600" height="800" fill="url(#nightGrad2)"/>
+            <g fill="#ffffff" opacity="0.15">
+              <rect x="80" y="200" width="120" height="300" rx="2"/>
+              <rect x="240" y="150" width="100" height="350" rx="2"/>
+              <rect x="380" y="250" width="140" height="250" rx="2"/>
+            </g>
+            <g fill="#ffffcc" opacity="0.4">
+              <rect x="95" y="320" width="30" height="20"/><rect x="95" y="360" width="30" height="20"/><rect x="95" y="400" width="30" height="20"/>
+              <rect x="255" y="280" width="25" height="18"/><rect x="255" y="320" width="25" height="18"/><rect x="255" y="360" width="25" height="18"/><rect x="255" y="400" width="25" height="18"/><rect x="255" y="440" width="25" height="18"/>
+              <rect x="410" y="380" width="35" height="22"/><rect x="410" y="420" width="35" height="22"/>
+            </g>
+            <ellipse cx="300" cy="750" rx="200" ry="40" fill="#ffffff" opacity="0.02"/>
+          </svg>
+        </div>
+        <div class="modal-title">
+          <span class="series-badge uppercase">Complete</span>
+          <h2 id="modal-night-shift-title">Night Shift</h2>
+        </div>
+        <p class="modal-text">Three years riding along with the people who keep the city functioning while it sleeps: night cleaners in financial districts, maintenance crews on the Underground, security guards in empty museums, bakers starting at 2am, market porters at New Covent Garden. The work is quiet, repetitive, essential.</p>
+        <p class="modal-text">Made with a mix of 35mm film (Leica M6, various stocks pushed to 1600–3200) and digital (Sony A7S III) where light demanded it. The aesthetic constraint was available light only — no flash, no added illumination. This meant long exposures, high grain, and a palette restricted to sodium orange, fluorescent green, and the blue hour before dawn.</p>
+        <div class="modal-images">
+          <div class="composition" aria-hidden="true">
+            <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+              <rect width="600" height="800" fill="#050505"/>
+              <g fill="#fff" opacity="0.1">
+                <rect x="100" y="200" width="80" height="200" rx="2"/>
+                <rect x="250" y="150" width="100" height="250" rx="2"/>
+                <rect x="400" y="250" width="120" height="180" rx="2"/>
+              </g>
+              <g fill="#ffffcc" opacity="0.5">
+                <rect x="115" y="300" width="20" height="15"/><rect x="115" y="330" width="20" height="15"/>
+                <rect x="270" y="280" width="25" height="18"/><rect x="270" y="320" width="25" height="18"/>
+                <rect x="420" y="350" width="30" height="20"/>
+              </g>
+            </svg>
+          </div>
+          <div class="composition" aria-hidden="true">
+            <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+              <rect width="600" height="800" fill="#0a0a0a"/>
+              <ellipse cx="300" cy="600" rx="180" ry="80" fill="none" stroke="#fff" stroke-width="0.5" opacity="0.03"/>
+              <g fill="#fff" opacity="0.06">
+                <circle cx="200" cy="580" r="40"/><circle cx="400" cy="620" r="30"/>
+                <circle cx="280" cy="520" r="20"/><circle cx="350" cy="550" r="25"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <span class="text-xs subtle">2019–2022 · 32 images · 35mm film / Digital</span>
+          <a href="#contact" class="btn btn-secondary" data-close="night-shift">Inquire About This Series</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="series-modal" id="modal-concrete-skin" role="dialog" aria-modal="true" aria-labelledby="modal-concrete-skin-title" hidden>
+    <div class="modal-content">
+      <button class="modal-close" aria-label="Close modal" data-close="concrete-skin">&times;</button>
+      <div class="modal-body">
+        <div class="modal-composition composition" aria-hidden="true">
+          <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <pattern id="concreteTexture2" patternUnits="userSpaceOnUse" width="4" height="4">
+                <rect width="4" height="4" fill="#1a1a1a"/>
+                <path d="M0,2 L4,2 M2,0 L2,4" stroke="#222" stroke-width="0.5"/>
+              </pattern>
+            </defs>
+            <rect width="600" height="800" fill="url(#concreteTexture2)"/>
+            <g fill="none" stroke="#ffffff" stroke-width="1" opacity="0.06">
+              <line x1="0" y1="200" x2="600" y2="200"/>
+              <line x1="0" y1="350" x2="600" y2="350"/>
+              <line x1="0" y1="500" x2="600" y2="500"/>
+              <line x1="0" y1="650" x2="600" y2="650"/>
+            </g>
+            <g fill="#ffffff" opacity="0.04">
+              <rect x="50" y="100" width="120" height="80" rx="4"/>
+              <rect x="200" y="100" width="120" height="80" rx="4"/>
+              <rect x="350" y="100" width="120" height="80" rx="4"/>
+              <rect x="480" y="100" width="70" height="80" rx="4"/>
+            </g>
+            <circle cx="300" cy="600" r="80" fill="none" stroke="#ffffff" stroke-width="0.5" opacity="0.03"/>
+            <circle cx="300" cy="600" r="120" fill="none" stroke="#ffffff" stroke-width="0.5" opacity="0.02"/>
+            <circle cx="300" cy="600" r="160" fill="none" stroke="#ffffff" stroke-width="0.5" opacity="0.01"/>
+          </svg>
+        </div>
+        <div class="modal-title">
+          <span class="series-badge uppercase">Complete</span>
+          <h2 id="modal-concrete-skin-title">Concrete Skin</h2>
+        </div>
+        <p class="modal-text">A typological survey of post-war housing estates across London, Glasgow, and Birmingham. Not as ruins, not as monuments — as lived architectures. The stains on balconies from decades of weather. The satellite dishes blooming like fungi. The improvised gardens in concrete planters. The way residents soften brutality with color, fabric, plants.</p>
+        <p class="modal-text">Photographed on 5×4 large format (Ebony RW45, Fujinon 150mm/210mm lenses, Ilford FP4+). The camera's movements allowed precise control of perspective — critical for keeping verticals true on tower blocks. Long exposures (often 1–4 seconds at f/22) render moving figures as ghosts, emphasizing the permanence of structure over the transience of occupation.</p>
+        <div class="modal-images">
+          <div class="composition" aria-hidden="true">
+            <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+              <defs><pattern id="csTex" patternUnits="userSpaceOnUse" width="3" height="3"><rect width="3" height="3" fill="#141414"/><path d="M0,1.5 L3,1.5 M1.5,0 L1.5,3" stroke="#1c1c1c" stroke-width="0.5"/></pattern></defs>
+              <rect width="600" height="800" fill="url(#csTex)"/>
+              <g fill="none" stroke="#fff" stroke-width="1" opacity="0.05">
+                <line x1="100" y1="100" x2="100" y2="700"/>
+                <line x1="250" y1="100" x2="250" y2="700"/>
+                <line x1="400" y1="100" x2="400" y2="700"/>
+                <line x1="500" y1="100" x2="500" y2="700"/>
+              </g>
+              <g fill="#fff" opacity="0.03">
+                <rect x="120" y="200" width="60" height="40" rx="2"/>
+                <rect x="270" y="300" width="60" height="40" rx="2"/>
+                <rect x="420" y="400" width="60" height="40" rx="2"/>
+              </g>
+            </svg>
+          </div>
+          <div class="composition" aria-hidden="true">
+            <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+              <rect width="600" height="800" fill="#0f0f0f"/>
+              <g fill="#fff" opacity="0.04">
+                <rect x="80" y="150" width="100" height="400" rx="4"/>
+                <rect x="220" y="100" width="100" height="450" rx="4"/>
+                <rect x="360" y="200" width="100" height="350" rx="4"/>
+              </g>
+              <g fill="#fff" opacity="0.08">
+                <rect x="100" y="200" width="30" height="20" rx="1"/>
+                <rect x="100" y="250" width="30" height="20" rx="1"/>
+                <rect x="240" y="180" width="30" height="20" rx="1"/>
+                <rect x="240" y="230" width="30" height="20" rx="1"/>
+                <rect x="380" y="300" width="30" height="20" rx="1"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <span class="text-xs subtle">2017–2019 · 28 images · Large format (5×4)</span>
+          <a href="#contact" class="btn btn-secondary" data-close="concrete-skin">Inquire About This Series</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="series-modal" id="modal-river-line" role="dialog" aria-modal="true" aria-labelledby="modal-river-line-title" hidden>
+    <div class="modal-content">
+      <button class="modal-close" aria-label="Close modal" data-close="river-line">&times;</button>
+      <div class="modal-body">
+        <div class="modal-composition composition" aria-hidden="true">
+          <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="riverGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#0d0d0d"/><stop offset="100%" stop-color="#1a1a1a"/>
+              </linearGradient>
+            </defs>
+            <rect width="600" height="800" fill="url(#riverGrad2)"/>
+            <path d="M100,100 Q200,200 300,150 Q400,100 500,200 Q550,300 450,400 Q350,500 250,450 Q150,400 100,500 Q50,600 150,700 Q250,800 350,750" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.08"/>
+            <g fill="#ffffff" opacity="0.05">
+              <ellipse cx="300" cy="200" rx="80" ry="30"/>
+              <ellipse cx="250" cy="450" rx="100" ry="40"/>
+              <ellipse cx="380" cy="700" rx="60" ry="25"/>
+            </g>
+            <g fill="#ffffff" opacity="0.12">
+              <circle cx="280" cy="190" r="4"/><circle cx="320" cy="210" r="3"/><circle cx="260" cy="440" r="5"/><circle cx="340" cy="460" r="4"/>
+              <circle cx="370" cy="690" r="3"/><circle cx="400" cy="710" r="4"/>
+            </g>
+            <line x1="0" y1="800" x2="600" y2="800" stroke="#ffffff" stroke-width="1" opacity="0.03"/>
+          </svg>
+        </div>
+        <div class="modal-title">
+          <span class="series-badge uppercase">Ongoing</span>
+          <h2 id="modal-river-line-title">River Line</h2>
+        </div>
+        <p class="modal-text">Following the Thames from the tidal limit at Teddington to the estuary, but not as a landscape project. This is about the river as infrastructure: the wharves, the aggregate terminals, the sewage works, the power stations, the flood defenses, the communities that cluster at its edges. The river as a spine of industry that the city has never quite turned its back on.</p>
+        <p class="modal-text">Current work mixes medium format (Hasselblad X1D II 50C) for the structural studies with 35mm (Contax G2) for the human moments. The project is funded in part by a 2023 Jerwood/Photoworks Award. Publication planned for 2026.</p>
+        <div class="modal-images">
+          <div class="composition" aria-hidden="true">
+            <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+              <rect width="600" height="800" fill="#0a0a0a"/>
+              <path d="M50,400 Q200,300 300,400 Q400,500 550,400" fill="none" stroke="#fff" stroke-width="2" opacity="0.08"/>
+              <g fill="#fff" opacity="0.06">
+                <rect x="100" y="200" width="150" height="80" rx="4"/>
+                <rect x="350" y="350" width="180" height="100" rx="4"/>
+                <rect x="80" y="550" width="200" height="120" rx="4"/>
+              </g>
+            </svg>
+          </div>
+          <div class="composition" aria-hidden="true">
+            <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+              <rect width="600" height="800" fill="#121212"/>
+              <line x1="0" y1="500" x2="600" y2="500" stroke="#fff" stroke-width="1" opacity="0.04"/>
+              <ellipse cx="300" cy="300" rx="120" ry="30" fill="#fff" opacity="0.05"/>
+              <g fill="#fff" opacity="0.1">
+                <circle cx="250" cy="300" r="8"/><circle cx="350" cy="300" r="6"/>
+                <circle cx="200" cy="520" r="15"/><circle cx="400" cy="530" r="12"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <span class="text-xs subtle">2023–present · 19 images · Medium format / 35mm</span>
+          <a href="#contact" class="btn btn-secondary" data-close="river-line">Inquire About This Series</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="series-modal" id="modal-waiting-room" role="dialog" aria-modal="true" aria-labelledby="modal-waiting-room-title" hidden>
+    <div class="modal-content">
+      <button class="modal-close" aria-label="Close modal" data-close="waiting-room">&times;</button>
+      <div class="modal-body">
+        <div class="modal-composition composition" aria-hidden="true">
+          <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+            <rect width="600" height="800" fill="#141414"/>
+            <g fill="#ffffff" opacity="0.04">
+              <rect x="60" y="100" width="480" height="120" rx="8"/>
+              <rect x="60" y="260" width="200" height="160" rx="8"/>
+              <rect x="300" y="260" width="240" height="160" rx="8"/>
+              <rect x="60" y="460" width="140" height="200" rx="8"/>
+              <rect x="240" y="460" width="180" height="200" rx="8"/>
+              <rect x="460" y="460" width="80" height="200" rx="8"/>
+              <rect x="60" y="700" width="480" height="60" rx="4"/>
+            </g>
+            <g fill="#ffffff" opacity="0.08">
+              <rect x="100" y="130" width="80" height="40" rx="4"/>
+              <rect x="220" y="130" width="100" height="40" rx="4"/>
+              <rect x="360" y="130" width="60" height="40" rx="4"/>
+            </g>
+            <ellipse cx="300" cy="600" rx="150" ry="40" fill="#ffffff" opacity="0.015"/>
+          </svg>
+        </div>
+        <div class="modal-title">
+          <span class="series-badge uppercase">Published</span>
+          <h2 id="modal-waiting-room-title">Waiting Room</h2>
+        </div>
+        <p class="modal-text">Commissioned by the Wellcome Collection for their 2021 exhibition "On Waiting." The brief was open: interpret waiting in healthcare. I spent six months in A&E departments, outpatient clinics, phlebotomy labs, radiotherapy waiting areas, and the corridors that connect them. The resulting work avoids patients' faces entirely — focusing instead on the choreography of bodies in chairs, the architecture of delay, the objects people bring to occupy time.</p>
+        <p class="modal-text">Published as a newspaper-format edition (newsprint, 24 pages, edition of 2000) distributed free at the exhibition. Also shown at Street Level Photoworks, Glasgow (2022) and Belfast Exposed (2023).</p>
+        <div class="modal-images">
+          <div class="composition" aria-hidden="true">
+            <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+              <rect width="600" height="800" fill="#141414"/>
+              <g fill="#fff" opacity="0.05">
+                <rect x="80" y="150" width="440" height="80" rx="4"/>
+                <rect x="80" y="280" width="200" height="120" rx="4"/>
+                <rect x="320" y="280" width="200" height="120" rx="4"/>
+              </g>
+              <g fill="#fff" opacity="0.1">
+                <rect x="100" y="310" width="40" height="40" rx="4"/>
+                <rect x="160" y="310" width="40" height="40" rx="4"/>
+                <rect x="340" y="310" width="40" height="40" rx="4"/>
+                <rect x="400" y="310" width="40" height="40" rx="4"/>
+              </g>
+            </svg>
+          </div>
+          <div class="composition" aria-hidden="true">
+            <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+              <rect width="600" height="800" fill="#0e0e0e"/>
+              <g fill="#fff" opacity="0.04">
+                <line x1="50" y1="200" x2="550" y2="200" stroke="#fff" stroke-width="1"/>
+                <line x1="50" y1="350" x2="550" y2="350" stroke="#fff" stroke-width="1"/>
+                <line x1="50" y1="500" x2="550" y2="500" stroke="#fff" stroke-width="1"/>
+              </g>
+              <g fill="#fff" opacity="0.08">
+                <rect x="100" y="220" width="60" height="60" rx="4"/>
+                <rect x="200" y="220" width="60" height="60" rx="4"/>
+                <rect x="300" y="370" width="60" height="60" rx="4"/>
+                <rect x="400" y="370" width="60" height="60" rx="4"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <span class="text-xs subtle">2020–2021 · 24 images · 35mm film</span>
+          <a href="#contact" class="btn btn-secondary" data-close="waiting-room">Inquire About This Series</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="series-modal" id="modal-first-light" role="dialog" aria-modal="true" aria-labelledby="modal-first-light-title" hidden>
+    <div class="modal-content">
+      <button class="modal-close" aria-label="Close modal" data-close="first-light">&times;</button>
+      <div class="modal-body">
+        <div class="modal-composition composition" aria-hidden="true">
+          <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <radialGradient id="dawnGrad2" cx="50%" cy="100%" r="100%">
+                <stop offset="0%" stop-color="#2a2a2a"/><stop offset="60%" stop-color="#141414"/><stop offset="100%" stop-color="#0a0a0a"/>
+              </radialGradient>
+            </defs>
+            <rect width="600" height="800" fill="url(#dawnGrad2)"/>
+            <g fill="#ffffff" opacity="0.02">
+              <path d="M0,600 Q150,400 300,550 Q450,700 600,550 L600,800 L0,800 Z"/>
+              <path d="M0,500 Q150,350 300,480 Q450,600 600,480 L600,800 L0,800 Z" opacity="0.015"/>
+            </g>
+            <g fill="#ffffff" opacity="0.06">
+              <rect x="50" y="580" width="40" height="180" rx="2"/><rect x="120" y="520" width="35" height="240" rx="2"/>
+              <rect x="180" y="600" width="45" height="160" rx="2"/><rect x="250" y="480" width="40" height="280" rx="2"/>
+              <rect x="320" y="550" width="35" height="210" rx="2"/><rect x="380" y="500" width="50" height="260" rx="2"/>
+              <rect x="460" y="580" width="40" height="180" rx="2"/><rect x="520" y="540" width="35" height="220" rx="2"/>
+            </g>
+            <ellipse cx="300" cy="100" rx="200" ry="60" fill="#ffffff" opacity="0.08"/>
+            <ellipse cx="300" cy="120" rx="150" ry="40" fill="#ffffff" opacity="0.05"/>
+          </svg>
+        </div>
+        <div class="modal-title">
+          <span class="series-badge uppercase">Ongoing</span>
+          <h2 id="modal-first-light-title">First Light</h2>
+        </div>
+        <p class="modal-text">The newest series, begun in early 2024. The premise is simple: be on the streets between 4:30 and 6:30 AM, every day possible, for a year. The city at this hour is a different place — not empty, but differently populated. The night shift ending, the first commuters, the market traders setting up, the fox crossing the road, the street sweepers, the light changing minute by minute.</p>
+        <p class="modal-text">Shot digitally (Sony A7R V) for the dynamic range needed to hold both deep shadow and the explosive highlights of dawn. Silent shutter. No tripod. The discipline is showing up. The images are quiet, high-key, often backlit. A study in threshold light.</p>
+        <div class="modal-images">
+          <div class="composition" aria-hidden="true">
+            <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+              <defs><radialGradient id="flGrad" cx="50%" cy="100%" r="100%"><stop offset="0%" stop-color="#222"/><stop offset="100%" stop-color="#080808"/></radialGradient></defs>
+              <rect width="600" height="800" fill="url(#flGrad)"/>
+              <g fill="#fff" opacity="0.05">
+                <rect x="60" y="550" width="40" height="200" rx="2"/>
+                <rect x="130" y="500" width="35" height="250" rx="2"/>
+                <rect x="200" y="580" width="45" height="170" rx="2"/>
+                <rect x="280" y="450" width="40" height="300" rx="2"/>
+                <rect x="350" y="520" width="35" height="230" rx="2"/>
+                <rect x="420" y="480" width="50" height="270" rx="2"/>
+                <rect x="500" y="550" width="40" height="200" rx="2"/>
+              </g>
+              <ellipse cx="300" cy="80" rx="180" ry="50" fill="#fff" opacity="0.1"/>
+            </svg>
+          </div>
+          <div class="composition" aria-hidden="true">
+            <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+              <rect width="600" height="800" fill="#0a0a0a"/>
+              <line x1="0" y1="600" x2="600" y2="600" stroke="#fff" stroke-width="1" opacity="0.03"/>
+              <g fill="#fff" opacity="0.07">
+                <ellipse cx="150" cy="650" rx="80" ry="20"/>
+                <ellipse cx="450" cy="650" rx="60" ry="15"/>
+              </g>
+              <g fill="#fff" opacity="0.15">
+                <circle cx="300" cy="200" r="3"/><circle cx="280" cy="180" r="2"/><circle cx="320" cy="210" r="2"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <span class="text-xs subtle">2024–present · 12 images · Digital</span>
+          <a href="#contact" class="btn btn-secondary" data-close="first-light">Inquire About This Series</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      'use strict';
+
+      // Mobile menu
+      const menuBtn = document.getElementById('menu-btn');
+      const mobileNav = document.getElementById('mobile-nav');
+      const mobileOverlay = document.getElementById('mobile-overlay');
+
+      function toggleMenu() {
+        const isOpen = menuBtn.getAttribute('aria-expanded') === 'true';
+        menuBtn.setAttribute('aria-expanded', !isOpen);
+        mobileNav.classList.toggle('open');
+        mobileOverlay.classList.toggle('visible');
+        document.body.style.overflow = isOpen ? '' : 'hidden';
+      }
+
+      menuBtn.addEventListener('click', toggleMenu);
+      mobileOverlay.addEventListener('click', toggleMenu);
+      mobileNav.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => { if (mobileNav.classList.contains('open')) toggleMenu(); });
+      });
+
+      // Scroll reveal
+      const revealElements = document.querySelectorAll('.reveal');
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+      revealElements.forEach(el => revealObserver.observe(el));
+
+      // Series modals
+      const seriesCards = document.querySelectorAll('.series-card');
+      const modals = document.querySelectorAll('.series-modal');
+      let lastFocusedCard = null;
+
+      function openModal(seriesId) {
+        const modal = document.getElementById('modal-' + seriesId);
+        if (!modal) return;
+        lastFocusedCard = document.activeElement;
+        modal.hidden = false;
+        requestAnimationFrame(() => modal.classList.add('open'));
+        document.body.style.overflow = 'hidden';
+        modal.querySelector('.modal-close').focus();
+        trapFocus(modal);
+      }
+
+      function closeModal(modal) {
+        modal.classList.remove('open');
+        setTimeout(() => {
+          modal.hidden = true;
+          document.body.style.overflow = '';
+          if (lastFocusedCard) lastFocusedCard.focus();
+        }, 300);
+      }
+
+      function trapFocus(modal) {
+        const focusable = modal.querySelectorAll('button, a, [tabindex]:not([tabindex="-1"])');
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        modal.addEventListener('keydown', function handleTab(e) {
+          if (e.key !== 'Tab') return;
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault(); last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault(); first.focus();
+          }
+        }, { once: false });
+      }
+
+      seriesCards.forEach(card => {
+        card.addEventListener('click', () => openModal(card.dataset.series));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openModal(card.dataset.series);
+          }
+        });
+      });
+
+      modals.forEach(modal => {
+        modal.querySelectorAll('[data-close]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(modal));
+        });
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeModal(modal);
+        });
+        modal.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeModal(modal);
+        });
+      });
+
+      // Contact form
+      const form = document.getElementById('contact-form');
+      const status = document.getElementById('form-status');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.textContent;
+        submitBtn.textContent = 'Sending...';
+        submitBtn.disabled = true;
+        status.className = 'form-status';
+        status.textContent = '';
+
+        const data = new FormData(form);
+        const payload = Object.fromEntries(data);
+
+        try {
+          // Simulate API call
+          await new Promise(r => setTimeout(r, 1200));
+          status.className = 'form-status success';
+          status.textContent = 'Message sent. I\'ll be in touch within two working days.';
+          form.reset();
+        } catch (err) {
+          status.className = 'form-status error';
+          status.textContent = 'Something went wrong. Please try emailing directly.';
+        } finally {
+          submitBtn.textContent = originalText;
+          submitBtn.disabled = false;
+        }
+      });
+
+      // Header scroll state
+      const header = document.querySelector('header');
+      let lastScroll = 0;
+      window.addEventListener('scroll', () => {
+        const current = window.scrollY;
+        if (current > 100) header.style.background = 'rgba(10,10,10,0.98)';
+        else header.style.background = 'linear-gradient(to bottom, rgba(10,10,10,0.95) 60%, transparent)';
+        lastScroll = current;
+      }, { passive: true });
+
+      // Smooth scroll for anchor links
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+          const target = document.querySelector(this.getAttribute('href'));
+          if (target) {
+            e.preventDefault();
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            target.focus({ preventScroll: true });
+          }
+        });
+      });
+
+      // Keyboard navigation for hero scroll indicator
+      const heroScroll = document.querySelector('.hero-scroll');
+      if (heroScroll) {
+        heroScroll.addEventListener('click', () => {
+          const workSection = document.getElementById('work');
+          if (workSection) workSection.scrollIntoView({ behavior: 'smooth' });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

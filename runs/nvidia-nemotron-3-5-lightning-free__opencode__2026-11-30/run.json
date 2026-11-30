@@ -1,0 +1,7 @@
+{
+  "run": "nvidia-nemotron-3-5-lightning-free__opencode__2026-11-30",
+  "model": "nvidia-nemotron-3-5-lightning-free",
+  "harness": "opencode",
+  "date": "2026-11-30",
+  "rep": 1
+}

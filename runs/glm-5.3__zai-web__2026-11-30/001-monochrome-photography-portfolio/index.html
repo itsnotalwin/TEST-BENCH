@@ -1,0 +1,1820 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SLACKTIDE — J. W. Ellerby · Monochrome photographs of the North Sea edge</title>
+<meta name="description" content="SLACKTIDE is the monochrome coastal practice of J. W. Ellerby: groynes, pier lights, sea walls and fog — the concrete edge of the North Sea from Saltburn to Spurn, printed in silver at Whitby. Commissions, editions and one workshop a year.">
+<meta name="theme-color" content="#f6f6f6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20fill='%23111111'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='15'%20fill='none'%20stroke='%23f6f6f6'%20stroke-width='5'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* ============================================================
+   SLACKTIDE — monochrome portfolio of J. W. Ellerby
+   One file. No colour anywhere. Helvetica / Georgia / mono.
+   ============================================================ */
+
+:root{
+  --paper:#f6f6f6;
+  --paper-2:#ececec;
+  --white:#ffffff;
+  --ink:#141414;
+  --ink-2:#3a3a3a;
+  --ink-3:#6c6c6c;
+  --line:#d8d8d8;
+  --black:#0c0c0c;
+  --black-2:#161616;
+  --sans:'Helvetica Neue',Helvetica,Arial,'Liberation Sans',sans-serif;
+  --serif:Georgia,'Times New Roman',Times,serif;
+  --mono:'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono','Courier New',monospace;
+  --pad:clamp(18px,4.5vw,72px);
+  --max:1480px;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font:400 16px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+::selection{background:var(--ink);color:var(--paper)}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+[id]{scroll-margin-top:84px}
+
+/* the paper's tooth: a film-grain veil over the whole page */
+body::after{
+  content:'';
+  position:fixed;inset:0;z-index:1;
+  pointer-events:none;
+  background-image:var(--grain,none);
+  background-size:128px 128px;
+  opacity:.05;
+}
+
+/* ---------- utilities ---------- */
+.wrap{max-width:var(--max);margin:0 auto;padding-inline:var(--pad)}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.mono-dark{color:#a3a3a3}
+.serif-it{font-family:var(--serif);font-style:italic}
+.skip{
+  position:fixed;left:16px;top:-60px;z-index:120;
+  background:var(--ink);color:var(--paper);
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  padding:11px 18px;text-decoration:none;
+  transition:top .18s ease;
+}
+.skip:focus{top:14px}
+.nojs{
+  margin:18px var(--pad);border:1px solid var(--ink);padding:16px 20px;
+  font-family:var(--serif);font-style:italic;font-size:15px;
+}
+
+/* ---------- ticker ---------- */
+.ticker{overflow:hidden;border-bottom:1px solid var(--line);background:var(--paper)}
+.tick-track{
+  display:flex;width:max-content;white-space:nowrap;
+  padding:9px 0;
+  animation:tick 90s linear infinite;
+}
+.tick-track span{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#8f8f8f;padding-right:.22em}
+.ticker:hover .tick-track{animation-play-state:paused}
+
+/* ---------- header ---------- */
+.site-head{
+  position:sticky;top:0;z-index:60;
+  background:#f6f6f6;
+  border-bottom:1px solid var(--line);
+}
+.head-in{display:flex;align-items:center;justify-content:space-between;gap:20px;height:58px}
+.brandmark{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brandmark svg{width:15px;height:15px;flex:none}
+.brandmark b{font-weight:700;letter-spacing:.22em;font-size:13px;text-transform:uppercase}
+.brandmark b i{font-style:normal;color:#8a8a8a;font-weight:400}
+.nav{display:flex;align-items:center;gap:clamp(16px,2.6vw,34px)}
+.nav a{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+  text-decoration:none;color:var(--ink-2);
+  padding:5px 0;border-bottom:1px solid transparent;
+  transition:color .15s ease,border-color .15s ease;
+}
+.nav a:hover{color:var(--ink);border-bottom-color:var(--ink)}
+.nav a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
+.nav .nav-n{color:#9b9b9b;margin-right:.45em}
+.menu-btn{
+  display:none;
+  background:none;border:1px solid var(--line);cursor:pointer;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;
+  padding:10px 16px;
+}
+.menu-btn:hover{border-color:var(--ink)}
+
+/* ---------- mobile menu ---------- */
+.menu{
+  position:fixed;inset:0;z-index:80;
+  background:var(--paper);
+  display:flex;flex-direction:column;
+  padding:0 var(--pad) 34px;
+  visibility:hidden;opacity:0;
+  transition:visibility .22s,opacity .22s ease;
+}
+.menu[hidden]{display:none}
+.menu.open{visibility:visible;opacity:1}
+.menu-top{display:flex;align-items:center;justify-content:space-between;height:58px;border-bottom:1px solid var(--line);margin:0 calc(var(--pad) * -1);padding:0 var(--pad)}
+.menu-close{background:none;border:1px solid var(--line);cursor:pointer;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;padding:10px 16px}
+.menu-close:hover{border-color:var(--ink)}
+.menu nav{display:flex;flex-direction:column;gap:6px;margin-top:34px}
+.menu nav a{
+  font-family:var(--serif);font-size:clamp(34px,9.5vw,58px);line-height:1.16;
+  text-decoration:none;display:flex;align-items:baseline;gap:16px;
+  padding:6px 0;border-bottom:1px solid var(--line);
+}
+.menu nav a small{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--ink-3)}
+.menu-foot{margin-top:auto;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+/* ---------- hero ---------- */
+.hero{padding-top:clamp(44px,7vh,92px)}
+.hero-grid{
+  display:grid;
+  grid-template-columns:minmax(0,7fr) minmax(0,5fr);
+  gap:clamp(30px,4.5vw,72px);
+  align-items:end;
+}
+.eyebrow{margin:0 0 18px;display:flex;flex-wrap:wrap;gap:6px 22px}
+.eyebrow .mono{color:var(--ink-2)}
+.brand-xl{
+  margin:0 0 22px;
+  font-size:clamp(58px,11.6vw,178px);
+  line-height:.9;letter-spacing:-.018em;font-weight:700;
+}
+.brand-xl span{display:block}
+.brand-xl .b2{color:#7d7d7d}
+@supports (-webkit-text-stroke:1px #000){
+  .brand-xl .b2{color:transparent;-webkit-text-stroke:.016em var(--ink)}
+}
+.hero-sub{
+  font-family:var(--serif);font-size:clamp(17px,1.5vw,20px);line-height:1.6;
+  color:var(--ink-2);max-width:46ch;margin:0 0 26px;
+}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px 10px;margin:0 0 34px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:14px;margin:0}
+.btn{
+  display:inline-block;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;
+  text-decoration:none;cursor:pointer;
+  padding:15px 26px;border:1px solid var(--ink);
+  background:var(--ink);color:var(--paper);
+  transition:background .15s ease,color .15s ease;
+}
+.btn:hover{background:var(--paper);color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--paper)}
+
+.hero-plate .ph-btn{background:var(--black)}
+.hero-plate figcaption{
+  display:flex;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;
+  margin-top:10px;
+}
+
+/* the tide line — the only wandering thing on the page */
+.tideline{position:relative;height:1px;margin-top:clamp(46px,8vh,96px);background:var(--line)}
+.tideline i{
+  position:absolute;top:0;height:1px;width:130px;background:var(--ink);opacity:.75;
+  animation:tide 12s ease-in-out infinite alternate;
+}
+.tideline .tl{
+  position:absolute;right:0;top:9px;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:#8f8f8f;
+}
+
+/* ---------- image plates (shared) ---------- */
+.ph{
+  display:block;position:relative;overflow:hidden;background:var(--black);
+  aspect-ratio:var(--ar,4/5);
+}
+.ph svg{position:absolute;inset:0;width:100%;height:100%}
+.ph-btn{
+  display:block;width:100%;padding:0;border:0;background:var(--black);
+  cursor:zoom-in;
+}
+.ph-btn .ph{transition:filter .3s ease}
+.ph-btn:hover .ph,.ph-btn:focus-visible .ph{filter:brightness(1.06)}
+
+/* ---------- sections ---------- */
+.sec{border-top:1px solid var(--line);padding:clamp(58px,9vh,112px) 0}
+.sec-head{margin-bottom:clamp(30px,5vh,56px)}
+.sec-head .row1{display:flex;justify-content:space-between;align-items:baseline;gap:10px 24px;flex-wrap:wrap;margin-bottom:18px}
+.sec-head h2{
+  margin:0 0 16px;
+  font-size:clamp(30px,4.4vw,54px);letter-spacing:-.012em;line-height:1.02;font-weight:700;
+  max-width:18ch;
+}
+.sec-head .lede{
+  font-family:var(--serif);font-style:italic;font-size:clamp(16px,1.4vw,18.5px);
+  line-height:1.6;color:var(--ink-2);max-width:66ch;margin:0;
+}
+
+/* ---------- 01 index: the contact sheet ---------- */
+.sheet-card{
+  background:var(--white);border:1px solid var(--line);
+  padding:clamp(12px,2.2vw,26px);
+}
+.sheet-head{
+  display:flex;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;
+  border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px;
+}
+.sheet-head .mono{color:#9a9a9a}
+.sheet{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:14px}
+.frame{
+  position:relative;display:block;width:100%;padding:0;border:1px solid var(--line);
+  background:var(--white);cursor:zoom-in;
+  transition:border-color .15s ease;
+}
+.frame:hover{border-color:var(--ink)}
+.frame .fph{display:block;aspect-ratio:1;overflow:hidden;background:var(--black)}
+.frame .fph svg{transition:filter .25s ease}
+.frame:hover .fph svg{filter:brightness(1.08)}
+.frame .fno{
+  display:flex;justify-content:space-between;gap:8px;
+  padding:5px 2px 1px;
+  font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:#767676;text-transform:uppercase;
+}
+.grease{
+  position:absolute;inset:-7px -9px;pointer-events:none;
+  transform:rotate(-2.4deg);
+}
+.grease svg{display:block;width:100%;height:100%}
+.grease path{fill:none;stroke:#1c1c1c;stroke-width:3;stroke-linecap:round;opacity:.85}
+.keep-note{
+  position:absolute;bottom:-11px;right:5px;transform:rotate(-2.2deg);
+  font-family:var(--serif);font-style:italic;font-size:11px;color:#3a3a3a;
+  background:var(--white);padding:0 5px;
+}
+.sheet-note{
+  font-family:var(--serif);font-style:italic;font-size:15px;color:var(--ink-2);
+  margin:20px 2px 0;
+}
+.sheet-note b{font-style:normal;font-family:var(--sans);font-weight:600;font-size:13.5px;letter-spacing:.02em}
+
+/* ---------- 02 series ---------- */
+.series-nav{
+  display:flex;flex-wrap:wrap;gap:10px 30px;
+  border:1px solid var(--line);padding:15px 20px;margin-bottom:clamp(36px,6vh,64px);
+}
+.series-nav a{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+  text-decoration:none;color:var(--ink-3);
+}
+.series-nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.series-nav .rn{color:#9b9b9b;margin-right:.5em}
+
+.series{
+  padding:clamp(44px,7vh,84px) 0;
+  border-top:1px solid var(--line);
+}
+.series:first-of-type{border-top:0;padding-top:0}
+.series-head{
+  display:grid;grid-template-columns:auto 1fr;column-gap:clamp(18px,3.4vw,52px);row-gap:13px;
+  align-items:start;margin-bottom:clamp(28px,5vh,54px);
+}
+.series-head .roman{
+  grid-row:1/4;
+  font-family:var(--serif);font-size:clamp(58px,8.4vw,124px);font-weight:400;line-height:.82;
+  color:#a8a8a8;letter-spacing:-.02em;
+}
+.series-head h3{
+  margin:0;font-size:clamp(25px,3.6vw,44px);font-weight:700;
+  letter-spacing:.05em;text-transform:uppercase;line-height:1.02;
+}
+.series-head .s-intro{
+  font-family:var(--serif);font-size:clamp(16px,1.4vw,18px);line-height:1.65;
+  color:var(--ink-2);max-width:66ch;margin:0;
+}
+.series-head .s-meta{margin-top:2px}
+
+.plates{
+  display:grid;grid-template-columns:repeat(12,1fr);
+  gap:clamp(30px,5.5vh,66px) clamp(16px,2.4vw,42px);
+}
+.plate{margin:0}
+.p-a{grid-column:1/8}
+.p-b{grid-column:6/13}
+.p-c{grid-column:2/9}
+.p-d{grid-column:5/12}
+.p-w{grid-column:2/12}
+.p-m{grid-column:4/10}
+.plate figcaption{
+  margin-top:11px;padding-top:11px;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:baseline;gap:6px 18px;flex-wrap:wrap;
+}
+.plate .cap-t{font-weight:600;font-size:15px;letter-spacing:.01em}
+.plate .cap-n{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:#8c8c8c;text-transform:uppercase}
+.plate .cap-m{
+  width:100%;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--ink-3);
+  text-transform:uppercase;
+}
+
+/* tonal chapters: fog studies run pale, night harbour runs black */
+.series.pale{background:var(--paper-2)}
+.series.dark{background:var(--black);color:#efefef}
+.series.pale .plate figcaption,.series.dark .plate figcaption{border-top-color:var(--line)}
+.series.dark .plate figcaption{border-top-color:#2c2c2c}
+.series.dark .plate .cap-t{color:#efefef}
+.series.dark .plate .cap-m{color:#a3a3a3}
+.series.dark .series-head .roman{color:#2e2e2e}
+.series.dark .series-head .s-intro{color:#b9b9b9}
+.series.dark .ph-btn{background:var(--black)}
+.series.dark .series-head h3{color:#efefef}
+.series.dark .s-meta{color:#a3a3a3}
+.series.pale .s-meta{color:#5f5f5f}
+.series.pale .plate .cap-m{color:#5f5f5f}
+.series.pale .plate .cap-n{color:#8c8c8c}
+
+/* ---------- 03 the studio ---------- */
+.studio-grid{
+  display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);
+  gap:clamp(30px,4.5vw,74px);align-items:start;
+}
+.studio-port .ph-btn{cursor:default}
+.studio-port figcaption{margin-top:11px;padding-top:11px;border-top:1px solid var(--line)}
+.pull{
+  font-family:var(--serif);font-size:clamp(23px,2.7vw,35px);line-height:1.3;
+  letter-spacing:-.005em;margin:0 0 26px;padding-left:20px;border-left:2px solid var(--ink);
+}
+.studio-copy p{
+  font-family:var(--serif);font-size:16.5px;line-height:1.72;color:#242424;
+  max-width:64ch;margin:0 0 18px;
+}
+.subhead{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--ink-2);border-top:1px solid var(--line);
+  padding-top:16px;margin:34px 0 16px;
+}
+.method{display:grid;grid-template-columns:max-content 1fr;gap:9px 26px;margin:0}
+.method dt{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);padding-top:3px}
+.method dd{margin:0;font-family:var(--serif);font-size:14.5px;color:#242424}
+.cv{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.cv ul{list-style:none;margin:0;padding:0}
+.cv li{font-family:var(--serif);font-size:14.5px;line-height:1.5;padding:9px 0;border-bottom:1px solid var(--line)}
+.cv li b{font-weight:400;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--ink-3);display:block}
+.collections{font-family:var(--serif);font-style:italic;font-size:15px;color:#3a3a3a;margin:18px 0 0}
+
+/* ---------- 04 enquire ---------- */
+.enq-grid{
+  display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);
+  gap:clamp(30px,4.5vw,74px);align-items:start;
+}
+.f-row{margin-bottom:20px}
+.f-row label{
+  display:block;font-family:var(--mono);font-size:10px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--ink-2);margin-bottom:8px;
+}
+.f-row label .opt{color:#9b9b9b;letter-spacing:.1em}
+.f-row input,.f-row select,.f-row textarea{
+  width:100%;font:400 15px/1.5 var(--sans);color:var(--ink);
+  background:var(--white);border:1px solid var(--line);
+  padding:13px 14px;border-radius:0;
+}
+.f-row textarea{resize:vertical;min-height:130px}
+.f-row input:focus-visible,.f-row select:focus-visible,.f-row textarea:focus-visible{
+  outline:2px solid var(--ink);outline-offset:0;border-color:var(--ink);
+}
+.f-row .err{
+  display:none;font-family:var(--mono);font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink);margin:7px 2px 0;
+}
+.f-row .err::before{content:'— '}
+.f-row.invalid input,.f-row.invalid textarea{border-color:var(--ink);border-width:1.5px}
+.f-row.invalid .err{display:block}
+.f-note{font-family:var(--serif);font-style:italic;font-size:13.5px;color:#6c6c6c;margin:0 0 22px}
+.f-done{border:1px solid var(--ink);padding:clamp(18px,3vw,30px)}
+.f-done h3{margin:0 0 8px;font-size:19px;letter-spacing:-.01em}
+.f-done p{font-family:var(--serif);font-style:italic;font-size:15px;line-height:1.6;color:#3a3a3a;margin:0 0 16px}
+.f-done .draft{
+  white-space:pre-wrap;font-family:var(--serif);font-size:14px;line-height:1.65;color:#242424;
+  background:var(--white);border:1px solid var(--line);padding:16px 18px;margin:0 0 18px;
+  max-height:34vh;overflow:auto;
+}
+.f-done .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.rail section{border-top:1px solid var(--line);padding:20px 0}
+.rail section:first-child{border-top:1px solid var(--line)}
+.rail h3{margin:0 0 14px;font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:400;color:var(--ink-2)}
+.prices{display:grid;grid-template-columns:1fr;gap:0;margin:0}
+.prices div{
+  display:grid;grid-template-columns:max-content 1fr max-content;gap:12px;
+  padding:9px 0;border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ink-2);
+}
+.prices b{font-weight:400;color:var(--ink)}
+.prices em{font-style:normal;color:var(--ink-3)}
+.rail p{font-family:var(--serif);font-size:14.5px;line-height:1.62;color:#242424;margin:0 0 10px}
+.rail p:last-child{margin-bottom:0}
+.rail .fine{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);line-height:1.9}
+.direct{display:flex;flex-direction:column;gap:9px}
+.direct .addr{font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;color:var(--ink);word-break:break-all}
+.mini{
+  align-self:flex-start;cursor:pointer;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;
+  background:none;border:1px solid var(--line);padding:8px 14px;
+  transition:border-color .15s ease,background .15s ease,color .15s ease;
+}
+.mini:hover{border-color:var(--ink)}
+.mini.copied{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);padding:46px 0 56px;background:var(--paper)}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1.5fr;gap:38px}
+.foot-grid h4{margin:0 0 12px;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3);font-weight:400}
+.foot-grid .fm{display:flex;flex-direction:column;gap:8px}
+.foot-grid .fm a{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--ink-2)}
+.foot-grid .fm a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.colophon{font-family:var(--serif);font-size:13.5px;line-height:1.7;color:#3a3a3a;margin:0}
+.foot-bottom{
+  display:flex;justify-content:space-between;align-items:baseline;gap:10px 24px;flex-wrap:wrap;
+  border-top:1px solid var(--line);margin-top:40px;padding-top:22px;
+}
+.foot-bottom .sig{font-family:var(--serif);font-style:italic;font-size:14.5px;color:#3a3a3a;margin:0}
+.to-top{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;color:var(--ink-2)}
+.to-top:hover{color:var(--ink)}
+
+/* ---------- lightbox ---------- */
+.lb{
+  position:fixed;inset:0;z-index:100;display:none;
+  background:#090909;color:#efefef;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  padding:clamp(12px,2.6vw,30px);gap:14px;
+}
+.lb.open{display:grid}
+.lb-bar{display:flex;justify-content:space-between;align-items:baseline;gap:10px 20px}
+.lb-bar .mono{color:#a3a3a3}
+.lb-close{
+  cursor:pointer;background:none;border:1px solid #3f3f3f;color:#efefef;
+  font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+  padding:10px 18px;transition:border-color .15s ease;
+}
+.lb-close:hover{border-color:#efefef}
+.lb-stage{position:relative;min-height:0;padding:0 clamp(64px,9vw,130px)}
+.lb .ph{margin:0 auto;overflow:hidden}
+.lb-prev,.lb-next{
+  position:absolute;top:50%;transform:translateY(-50%);
+  width:48px;height:48px;cursor:pointer;
+  background:rgba(9,9,9,.4);border:1px solid #3f3f3f;color:#efefef;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
+  transition:border-color .15s ease,background .15s ease;
+}
+.lb-prev:hover,.lb-next:hover{border-color:#efefef;background:#1b1b1b}
+.lb-prev{left:clamp(6px,1.6vw,26px)}
+.lb-next{right:clamp(6px,1.6vw,26px)}
+.lb-cap{
+  display:flex;justify-content:space-between;align-items:baseline;gap:8px 30px;flex-wrap:wrap;
+  border-top:1px solid #2c2c2c;padding-top:14px;
+}
+.lb-cap .lb-title{font-size:17px;font-weight:600;letter-spacing:.01em;margin:0}
+.lb-cap .lb-note{font-family:var(--serif);font-style:italic;font-size:14px;color:#b9b9b9;margin:4px 0 0}
+.lb-cap .lb-sub{margin:0;text-align:right}
+
+/* ---------- reveals & motion ---------- */
+@keyframes tick{to{transform:translateX(-50%)}}
+@keyframes tide{from{left:3%}to{left:calc(97% - 130px)}}
+@keyframes rise{from{opacity:0;transform:translateY(.3em)}to{opacity:1;transform:none}}
+@keyframes dev{from{opacity:0;transform:scale(1.012)}to{opacity:1;transform:none}}
+
+@media (prefers-reduced-motion: no-preference){
+  .js .reveal{opacity:0;transform:translateY(20px)}
+  .js .reveal.in{
+    opacity:1;transform:none;
+    transition:opacity .85s cubic-bezier(.2,.65,.25,1),transform .85s cubic-bezier(.2,.65,.25,1);
+  }
+  .js .brand-xl span{animation:rise .8s cubic-bezier(.2,.65,.25,1) both}
+  .js .brand-xl .b1{animation-delay:.05s}
+  .js .brand-xl .b2{animation-delay:.17s}
+  .js .hero-plate .ph{animation:dev 1.7s ease-out .25s both}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .ticker{display:none}
+  *,*::before,*::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+    transition-delay:0ms !important;
+  }
+}
+
+/* ---------- responsive ---------- */
+@media (max-width:1020px){
+  .plates{display:block}
+  .plate{margin-bottom:46px}
+  .plate:last-child{margin-bottom:0}
+  .studio-grid{grid-template-columns:minmax(0,1fr)}
+  .studio-port{max-width:520px}
+}
+@media (max-width:860px){
+  .hero-grid{grid-template-columns:minmax(0,1fr)}
+  .hero-plate{max-width:560px}
+  .enq-grid{grid-template-columns:minmax(0,1fr)}
+  .cv{grid-template-columns:1fr}
+  .lb-stage{padding:0 12px}
+  .lb-prev,.lb-next{width:40px;height:40px;top:auto;bottom:4px;transform:none}
+  .lb-cap{padding-bottom:52px}
+}
+@media (max-width:720px){
+  .ticker{display:none}
+  .keep-note{display:none}
+  .nav{display:none}
+  .menu-btn{display:inline-block}
+  .series-head{grid-template-columns:1fr}
+  .series-head .roman{grid-row:auto;font-size:44px;line-height:1;display:block;margin-bottom:2px}
+  .sheet{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+  .foot-grid{grid-template-columns:1fr;gap:26px}
+  .hero-cta .btn{flex:1 1 auto;text-align:center}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the work</a>
+
+<div class="ticker" aria-hidden="true">
+  <div class="tick-track">
+    <span>J. W. Ellerby · Whitby, North Sea coast · 54.4927° N 0.6151° W · silver gelatin, editions of 12 · platinum studies, editions of 7 · commissions: May–Sept 2027 · first dawn, last ebb · the studio answers within two working days ·&nbsp;</span>
+    <span>J. W. Ellerby · Whitby, North Sea coast · 54.4927° N 0.6151° W · silver gelatin, editions of 12 · platinum studies, editions of 7 · commissions: May–Sept 2027 · first dawn, last ebb · the studio answers within two working days ·&nbsp;</span>
+  </div>
+</div>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brandmark" href="#top" aria-label="Slacktide — back to top">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#141414"/><circle cx="32" cy="32" r="15" fill="none" stroke="#f6f6f6" stroke-width="5"/></svg>
+      <b>SLACK<i>TIDE</i></b>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#index"><span class="nav-n">01</span>Index</a>
+      <a href="#series"><span class="nav-n">02</span>Series</a>
+      <a href="#studio"><span class="nav-n">03</span>Studio</a>
+      <a href="#enquire"><span class="nav-n">04</span>Enquire</a>
+    </nav>
+    <button class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+  </div>
+</header>
+
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
+  <div class="menu-top">
+    <b style="letter-spacing:.22em;font-size:13px;font-weight:700">SLACK<i style="color:#8a8a8a;font-style:normal;font-weight:400">TIDE</i></b>
+    <button class="menu-close">Close</button>
+  </div>
+  <nav aria-label="Sections">
+    <a href="#index"><small>01</small>Index</a>
+    <a href="#series"><small>02</small>Series</a>
+    <a href="#studio"><small>03</small>Studio</a>
+    <a href="#enquire"><small>04</small>Enquire</a>
+  </nav>
+  <div class="menu-foot">
+    <span class="mono">studio@slacktide.example</span>
+    <span class="mono">Whitby · 54.4927° N 0.6151° W</span>
+  </div>
+</div>
+
+<main id="main">
+<span id="top"></span>
+
+<!-- ================= HERO ================= -->
+<section class="hero" aria-label="Slacktide — introduction">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">
+        <span class="mono">The monochrome coastal practice of</span>
+        <span class="mono" style="color:var(--ink-2);white-space:nowrap">J. W. Ellerby</span>
+        <span class="mono" style="color:#9b9b9b">Whitby · North Yorkshire · Est. 2016</span>
+      </p>
+      <h1 class="brand-xl"><span class="b1">SLACK</span><span class="b2">TIDE</span></h1>
+      <p class="hero-sub">Monochrome photographs of groynes, pier lights, sea walls and fog — the concrete edge of the North Sea from Saltburn to Spurn, printed in silver by hand at Whitby.</p>
+      <p class="hero-meta">
+        <span class="mono">20 plates</span>
+        <span class="mono" style="color:#9b9b9b">·</span>
+        <span class="mono">5 series</span>
+        <span class="mono" style="color:#9b9b9b">·</span>
+        <span class="mono">54.4927° N, 0.6151° W</span>
+      </p>
+      <p class="hero-cta">
+        <a class="btn" href="#index">Open the index ↓</a>
+        <a class="btn ghost" href="#enquire">Enquire →</a>
+      </p>
+    </div>
+    <figure class="hero-plate" style="margin:0">
+      <button class="ph-btn" data-open="1" aria-label="Open plate — Groyne Field I, Runswick Bay, 2021">
+        <span class="ph" style="--ar:4/5" data-work="1"></span>
+      </button>
+      <figcaption>
+        <span class="mono">Groyne Field I — Runswick Bay, 2021</span>
+        <span class="mono" style="color:#9b9b9b">PL. 01</span>
+      </figcaption>
+    </figure>
+  </div>
+  <div class="wrap">
+    <div class="tideline" aria-hidden="true"><i></i></div>
+    <p class="tl" aria-hidden="true" style="text-align:right;margin:0">HW 09:42 · LW 15:58 · Slack 12:20</p>
+  </div>
+</section>
+
+<!-- ================= 01 INDEX ================= -->
+<section class="sec" id="index" aria-labelledby="h-index">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <div class="row1">
+        <p class="mono" style="margin:0">01 — Index</p>
+        <p class="mono" style="margin:0;color:#9b9b9b">20 plates · 2021–2026</p>
+      </div>
+      <h2 id="h-index">The contact sheet</h2>
+      <p class="lede">Five years of the coast on twenty frames. Every frame opens at full size; the numbers follow the negatives, not the years.</p>
+    </header>
+    <div class="sheet-card reveal">
+      <div class="sheet-head">
+        <span class="mono">Slacktide · contact sheet · No. 47</span>
+        <span class="mono">HP5 Plus 400 · 6×6 · Printed 11.26</span>
+      </div>
+      <noscript><p class="nojs">This portfolio develops its plates in your browser — with scripting off, the frames stay in the darkroom. The words, at least, are all here.</p></noscript>
+      <ul class="sheet" id="sheet"></ul>
+    </div>
+    <p class="sheet-note reveal">Circled in pencil grease: frame 01, <b>Groyne Field I</b> — the current print run, November 2026. The grease comes off the negative sleeve; the habit doesn't.</p>
+  </div>
+</section>
+
+<!-- ================= 02 SERIES ================= -->
+<section class="sec" id="series" aria-labelledby="h-series">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <div class="row1">
+        <p class="mono" style="margin:0">02 — Series</p>
+        <p class="mono" style="margin:0;color:#9b9b9b">Click any plate to view it alone</p>
+      </div>
+      <h2 id="h-series">Five series, one coast</h2>
+      <p class="lede">Thirty-odd miles of concrete, oak and fog between Saltburn and Spurn Point, worked slowly since 2016. The coast builds; the sea edits; I arrive between the two.</p>
+    </header>
+    <nav class="series-nav" aria-label="Series index">
+      <a href="#s1"><span class="rn">I</span>Groynes</a>
+      <a href="#s2"><span class="rn">II</span>Lights</a>
+      <a href="#s3"><span class="rn">III</span>Breakwater</a>
+      <a href="#s4"><span class="rn">IV</span>Fog Studies</a>
+      <a href="#s5"><span class="rn">V</span>Night Harbour</a>
+    </nav>
+  </div>
+
+  <article class="series" id="s1" aria-labelledby="t-s1">
+    <div class="wrap">
+      <header class="series-head reveal">
+        <div class="roman" aria-hidden="true">I</div>
+        <h3 id="t-s1">Groynes</h3>
+        <p class="s-intro">Oak and jarrah piles driven at right angles to the shore — the coast's oldest argument with the sea, renewed every decade since 1901. Photographed at Runswick Bay and Saltwick Nab at low water, mostly alone.</p>
+        <p class="mono s-meta">Runswick Bay · Saltwick Nab · 2021–2024 · Silver gelatin, editions of 12</p>
+      </header>
+      <div class="plates">
+        <figure class="plate p-a reveal">
+          <button class="ph-btn" data-open="1" aria-label="Open plate — Groyne Field I, Runswick Bay, 2021"><span class="ph" style="--ar:4/5" data-work="1"></span></button>
+          <figcaption><span class="cap-t">Groyne Field I</span><span class="cap-n">PL. 01</span><span class="cap-m">Runswick Bay · October, low water · 2021</span></figcaption>
+        </figure>
+        <figure class="plate p-d reveal">
+          <button class="ph-btn" data-open="2" aria-label="Open plate — Groyne Field II, Saltwick Nab, 2022"><span class="ph" style="--ar:3/2" data-work="2"></span></button>
+          <figcaption><span class="cap-t">Groyne Field II</span><span class="cap-n">PL. 02</span><span class="cap-m">Saltwick Nab · Falling tide · 2022</span></figcaption>
+        </figure>
+        <figure class="plate p-b reveal">
+          <button class="ph-btn" data-open="3" aria-label="Open plate — Three Piles, Saltburn, 2023"><span class="ph" style="--ar:4/5" data-work="3"></span></button>
+          <figcaption><span class="cap-t">Three Piles</span><span class="cap-n">PL. 03</span><span class="cap-m">Saltburn · First light · 2023</span></figcaption>
+        </figure>
+        <figure class="plate p-c reveal">
+          <button class="ph-btn" data-open="4" aria-label="Open plate — Field, Fog, Runswick Bay, 2024"><span class="ph" style="--ar:1/1" data-work="4"></span></button>
+          <figcaption><span class="cap-t">Field, Fog</span><span class="cap-n">PL. 04</span><span class="cap-m">Runswick Bay · No wind · 2024</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </article>
+
+  <article class="series" id="s2" aria-labelledby="t-s2">
+    <div class="wrap">
+      <header class="series-head reveal">
+        <div class="roman" aria-hidden="true">II</div>
+        <h3 id="t-s2">Lights</h3>
+        <p class="s-intro">The pier-end lights of Whitby, from the town at four in the morning and once from the water. Every light on this coast belongs to somebody's work; the exposure belongs to the light.</p>
+        <p class="mono s-meta">Whitby Harbour · The Roads · 2022–2025 · Silver gelatin, editions of 12</p>
+      </header>
+      <div class="plates">
+        <figure class="plate p-w reveal">
+          <button class="ph-btn" data-open="5" aria-label="Open plate — East Pier Light, 04:12, Whitby, 2022"><span class="ph" style="--ar:3/2" data-work="5"></span></button>
+          <figcaption><span class="cap-t">East Pier Light, 04:12</span><span class="cap-n">PL. 05</span><span class="cap-m">Whitby · The ebb · 2022</span></figcaption>
+        </figure>
+        <figure class="plate p-a reveal">
+          <button class="ph-btn" data-open="6" aria-label="Open plate — West Pier Light and Fog, Whitby, 2023"><span class="ph" style="--ar:4/5" data-work="6"></span></button>
+          <figcaption><span class="cap-t">West Pier Light and Fog</span><span class="cap-n">PL. 06</span><span class="cap-m">Whitby · The fog came in · 2023</span></figcaption>
+        </figure>
+        <figure class="plate p-d reveal">
+          <button class="ph-btn" data-open="7" aria-label="Open plate — Lightvessel, Whitby Roads, 2024"><span class="ph" style="--ar:3/2" data-work="7"></span></button>
+          <figcaption><span class="cap-t">Lightvessel</span><span class="cap-n">PL. 07</span><span class="cap-m">Whitby Roads · At anchor · 2024</span></figcaption>
+        </figure>
+        <figure class="plate p-b reveal">
+          <button class="ph-btn" data-open="8" aria-label="Open plate — Beam, Pre-Dawn, Whitby, 2025"><span class="ph" style="--ar:4/5" data-work="8"></span></button>
+          <figcaption><span class="cap-t">Beam, Pre-Dawn</span><span class="cap-n">PL. 08</span><span class="cap-m">Whitby · Before the boats · 2025</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </article>
+
+  <article class="series" id="s3" aria-labelledby="t-s3">
+    <div class="wrap">
+      <header class="series-head reveal">
+        <div class="roman" aria-hidden="true">III</div>
+        <h3 id="t-s3">Breakwater</h3>
+        <p class="s-intro">Concrete poured between the wars to hold a line. Ninety winters of weather turn a wall into tonal planes — geometry the sea made first. I arrive second.</p>
+        <p class="mono s-meta">Bridlington · Hornsea · Saltburn · Spurn · 2021–2023 · Silver gelatin, editions of 12</p>
+      </header>
+      <div class="plates">
+        <figure class="plate p-a reveal">
+          <button class="ph-btn" data-open="9" aria-label="Open plate — Breakwater, Low Water, Bridlington, 2021"><span class="ph" style="--ar:3/2" data-work="9"></span></button>
+          <figcaption><span class="cap-t">Breakwater, Low Water</span><span class="cap-n">PL. 09</span><span class="cap-m">Bridlington · September · 2021</span></figcaption>
+        </figure>
+        <figure class="plate p-b reveal">
+          <button class="ph-btn" data-open="10" aria-label="Open plate — Sea Wall No. 4, Hornsea, 2022"><span class="ph" style="--ar:4/5" data-work="10"></span></button>
+          <figcaption><span class="cap-t">Sea Wall No. 4</span><span class="cap-n">PL. 10</span><span class="cap-m">Hornsea · November · 2022</span></figcaption>
+        </figure>
+        <figure class="plate p-c reveal">
+          <button class="ph-btn" data-open="11" aria-label="Open plate — Steps, Saltburn, 2023"><span class="ph" style="--ar:4/5" data-work="11"></span></button>
+          <figcaption><span class="cap-t">Steps, Saltburn</span><span class="cap-n">PL. 11</span><span class="cap-m">Saltburn · The shingle has since claimed them · 2023</span></figcaption>
+        </figure>
+        <figure class="plate p-d reveal">
+          <button class="ph-btn" data-open="12" aria-label="Open plate — Blockyard, Spurn, 2021"><span class="ph" style="--ar:3/2" data-work="12"></span></button>
+          <figcaption><span class="cap-t">Blockyard</span><span class="cap-n">PL. 12</span><span class="cap-m">Spurn · The surplus of the war · 2021</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </article>
+
+  <article class="series pale" id="s4" aria-labelledby="t-s4">
+    <div class="wrap">
+      <header class="series-head reveal">
+        <div class="roman" aria-hidden="true" style="color:#a6a6a6">IV</div>
+        <h3 id="t-s4">Fog Studies</h3>
+        <p class="s-intro">Platinum studies, editions of seven, made on the mornings the fog arrived with no weather at all. The horizon nearly deleted; what remains holds together by tone alone.</p>
+        <p class="mono s-meta">The whole coast · 2023–2025 · Platinum/palladium, editions of 7</p>
+      </header>
+      <div class="plates">
+        <figure class="plate p-m reveal">
+          <button class="ph-btn" data-open="13" aria-label="Open plate — Fog Study I, Sandsend, 2023"><span class="ph" style="--ar:1/1" data-work="13"></span></button>
+          <figcaption><span class="cap-t">Fog Study I</span><span class="cap-n">PL. 13</span><span class="cap-m">Sandsend · Horizon, nearly deleted · 2023</span></figcaption>
+        </figure>
+        <figure class="plate p-b reveal">
+          <button class="ph-btn" data-open="14" aria-label="Open plate — Fog Study II, Kettleness, 2023"><span class="ph" style="--ar:4/5" data-work="14"></span></button>
+          <figcaption><span class="cap-t">Fog Study II</span><span class="cap-n">PL. 14</span><span class="cap-m">Kettleness · From the old line · 2023</span></figcaption>
+        </figure>
+        <figure class="plate p-w reveal">
+          <button class="ph-btn" data-open="15" aria-label="Open plate — Fog Study III, Spurn Head, 2024"><span class="ph" style="--ar:3/2" data-work="15"></span></button>
+          <figcaption><span class="cap-t">Fog Study III</span><span class="cap-n">PL. 15</span><span class="cap-m">Spurn Head · Nothing else · 2024</span></figcaption>
+        </figure>
+        <figure class="plate p-d reveal">
+          <button class="ph-btn" data-open="16" aria-label="Open plate — Fog Study IV, the old pier, 2025"><span class="ph" style="--ar:1/1" data-work="16"></span></button>
+          <figcaption><span class="cap-t">Fog Study IV</span><span class="cap-n">PL. 16</span><span class="cap-m">The old pier · Suggested, not stated · 2025</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </article>
+
+  <article class="series dark" id="s5" aria-labelledby="t-s5">
+    <div class="wrap">
+      <header class="series-head reveal">
+        <div class="roman" aria-hidden="true" style="color:#3c3c3c">V</div>
+        <h3 id="t-s5">Night Harbour</h3>
+        <p class="s-intro">The fish quay between the last boat and the first. HP5 pushed to 1600 — the grain is not a flaw; on the black north, the grain is the picture.</p>
+        <p class="mono s-meta">Whitby Fish Quay · 2023–2025 · Silver gelatin, editions of 12</p>
+      </header>
+      <div class="plates">
+        <figure class="plate p-w reveal">
+          <button class="ph-btn" data-open="17" aria-label="Open plate — The Quay, 02:40, Whitby fish quay, 2024"><span class="ph" style="--ar:3/2" data-work="17"></span></button>
+          <figcaption><span class="cap-t">The Quay, 02:40</span><span class="cap-n">PL. 17</span><span class="cap-m">Whitby fish quay · Between boats · 2024</span></figcaption>
+        </figure>
+        <figure class="plate p-a reveal">
+          <button class="ph-btn" data-open="18" aria-label="Open plate — Crane at Rest, Whitby, 2024"><span class="ph" style="--ar:4/5" data-work="18"></span></button>
+          <figcaption><span class="cap-t">Crane at Rest</span><span class="cap-n">PL. 18</span><span class="cap-m">Whitby · Standing, like a horse · 2024</span></figcaption>
+        </figure>
+        <figure class="plate p-c reveal">
+          <button class="ph-btn" data-open="19" aria-label="Open plate — The Orange Lamp, Whitby, 2023"><span class="ph" style="--ar:4/5" data-work="19"></span></button>
+          <figcaption><span class="cap-t">The Orange Lamp</span><span class="cap-n">PL. 19</span><span class="cap-m">Whitby · HP5 at 1600 · 2023</span></figcaption>
+        </figure>
+        <figure class="plate p-b reveal">
+          <button class="ph-btn" data-open="20" aria-label="Open plate — First Boat, 05:15, Whitby, 2025"><span class="ph" style="--ar:3/2" data-work="20"></span></button>
+          <figcaption><span class="cap-t">First Boat, 05:15</span><span class="cap-n">PL. 20</span><span class="cap-m">Whitby · The black north, greying · 2025</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </article>
+</section>
+
+<!-- ================= 03 THE STUDIO ================= -->
+<section class="sec" id="studio" aria-labelledby="h-studio">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <div class="row1">
+        <p class="mono" style="margin:0">03 — The Studio</p>
+        <p class="mono" style="margin:0;color:#9b9b9b">The Tidehouse, Whitby</p>
+      </div>
+      <h2 id="h-studio">Between ebb and flood</h2>
+      <p class="lede">A practice, a darkroom and thirty miles of coast — worked slowly, in that order.</p>
+    </header>
+    <div class="studio-grid">
+      <figure class="studio-port reveal" style="margin:0">
+        <span class="ph-btn" style="cursor:default"><span class="ph" style="--ar:4/5" data-work="p"></span></span>
+        <figcaption>
+          <span class="cap-t">Self-Portrait as a Shadow</span><span class="cap-n">ST. 01</span>
+          <span class="cap-m">Whitby sea wall · In place of a portrait · 2024</span>
+        </figcaption>
+      </figure>
+      <div class="studio-copy reveal">
+        <p class="pull">The coast has no colour worth keeping. I keep the rest.</p>
+        <p>I photograph the hour the sea forgets to move. Slack water — the stillness between ebb and flood — lasts perhaps forty minutes. Held for eight seconds on film, the North Sea stops being water and becomes something closer to weather: a flat silver tone that carries whatever stands against it.</p>
+        <p>For nine years the work has kept to one coastline, the concrete and oak edge between Saltburn and Spurn Point. Groynes first, then the pier-end lights, then the walls themselves. I shoot slowly — a Wista 4×5 and a Hasselblad older than the studio — and print by hand in the Tidehouse darkroom, selenium toned, editions of twelve. The fog studies go further and come back smaller: platinum, editions of seven.</p>
+        <p class="subhead">Method</p>
+        <dl class="method">
+          <dt>Camera</dt><dd>Wista 4×5 field camera; a Hasselblad 500C/M older than the studio</dd>
+          <dt>Glass</dt><dd>80, 150 and 240 mm — all second-hand, all slightly softer than the sea</dd>
+          <dt>Film</dt><dd>HP5 Plus, rated 320, pushed to 1600 when the boats are in</dd>
+          <dt>Paper</dt><dd>Multigrade FB, selenium toned, flattened for a week</dd>
+          <dt>Editions</dt><dd>Twelve in silver; the fog studies in platinum, seven</dd>
+        </dl>
+        <p class="subhead">Selected exhibitions &amp; publications</p>
+        <div class="cv">
+          <ul>
+            <li><b>2025</b>Tide Tables, solo — The Tidehouse, Whitby</li>
+            <li><b>2024</b>Concrete Coast, two — SeaMark Gallery, Saltburn</li>
+            <li><b>2023</b>Littoral, group — Aarhus Kunstsal, Denmark</li>
+            <li><b>2022</b>The Long Edge, group — The Old Bond Store, Hull</li>
+          </ul>
+          <ul>
+            <li><b>2025</b>Six Piers, No Weather — The Littoral Review</li>
+            <li><b>2023</b>Defence Works — Coastal Survey Quarterly</li>
+            <li><b>2022</b>Slack Water — Photography &amp; the North</li>
+            <li><b>2021</b>The Grey Fleet — harbour annual, uncredited</li>
+          </ul>
+        </div>
+        <p class="collections">In two private collections in Yorkshire, one in Jutland, and one harbour authority that prefers not to be named.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 ENQUIRE ================= -->
+<section class="sec" id="enquire" aria-labelledby="h-enquire">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <div class="row1">
+        <p class="mono" style="margin:0">04 — Enquire</p>
+        <p class="mono" style="margin:0;color:#9b9b9b">Replies within two working days</p>
+      </div>
+      <h2 id="h-enquire">Commission the studio</h2>
+      <p class="lede">Architectural and editorial commissions, prints from the current series, and one workshop a year. Tell the coast what you need.</p>
+    </header>
+    <div class="enq-grid">
+      <div>
+        <form id="enq" novalidate>
+          <div class="f-row" id="row-name">
+            <label for="f-name">Name</label>
+            <input id="f-name" name="name" type="text" autocomplete="name" required>
+            <p class="err" id="err-name">A name, even just initials, so the reply has somewhere to go.</p>
+          </div>
+          <div class="f-row" id="row-mail">
+            <label for="f-mail">Email</label>
+            <input id="f-mail" name="email" type="email" autocomplete="email" required>
+            <p class="err" id="err-mail">That address doesn't look complete — check it once more.</p>
+          </div>
+          <div class="f-row">
+            <label for="f-kind">What do you need</label>
+            <select id="f-kind" name="kind">
+              <option value="Architectural commission">Architectural commission</option>
+              <option value="Editorial commission">Editorial commission</option>
+              <option value="Print purchase">Print purchase</option>
+              <option value="Workshop — spring 2027">Workshop — spring 2027</option>
+              <option value="Exhibition or loan">Exhibition or loan</option>
+              <option value="Something else entirely">Something else entirely</option>
+            </select>
+          </div>
+          <div class="f-row">
+            <label for="f-window">Preferred window <span class="opt">— optional</span></label>
+            <input id="f-window" name="window" type="text" placeholder="e.g. June 2027, weekday tides">
+          </div>
+          <div class="f-row" id="row-msg">
+            <label for="f-msg">The work</label>
+            <textarea id="f-msg" name="message" required placeholder="A sea wall, a lighthouse, a coastline you want held still — describe it."></textarea>
+            <p class="err" id="err-msg">A line or two about the work — it helps the reply be useful.</p>
+          </div>
+          <p class="f-note">No server, no tracking, no colour: submitting drafts an email in your own mail application, and nothing is sent anywhere until you press send there.</p>
+          <button class="btn" type="submit">Draft the enquiry →</button>
+        </form>
+        <div class="f-done" id="f-done" hidden>
+          <h3>The draft is ready.</h3>
+          <p>Your mail application should have opened with the enquiry below. If it didn't, copy the text and send it to the studio — replies within two working days, often sooner, usually from the harbour wall.</p>
+          <div class="draft" id="draft" tabindex="0"></div>
+          <div class="actions">
+            <button class="mini" data-copy="#draft">Copy the enquiry</button>
+            <button class="mini" data-copy="studio@slacktide.example">Copy studio@slacktide.example</button>
+            <button class="mini" id="f-reset">Start over</button>
+          </div>
+        </div>
+      </div>
+      <aside class="rail" aria-label="Editions, workshop and studio details">
+        <section>
+          <h3>Editions &amp; prices</h3>
+          <div class="prices">
+            <div><em>30 × 40 cm</em><span>silver gelatin</span><b>£380</b></div>
+            <div><em>50 × 60 cm</em><span>silver gelatin</span><b>£640</b></div>
+            <div style="border-bottom:0"><em>24 × 30 cm</em><span>platinum</span><b>£950</b></div>
+          </div>
+          <p style="margin-top:12px">Unmounted, signed and editioned. Framed delivery within the UK included; elsewhere at cost. The platinum studies are made to order — allow a fortnight.</p>
+        </section>
+        <section>
+          <h3>The workshop — spring 2027</h3>
+          <p><em>The Long Exposure &amp; the Print</em> — one day at the Tidehouse: dawn on the piers, the afternoon in the darkroom. Six places at £240, and the tea is strong. Bring weather.</p>
+          <button class="mini" id="waitlist">Join the waitlist</button>
+        </section>
+        <section>
+          <h3>Direct</h3>
+          <div class="direct">
+            <span class="addr">studio@slacktide.example</span>
+            <span class="addr">+44 (0)1947 000 000</span>
+            <span class="addr">The Tidehouse, 14 Flowergate, Whitby YO21</span>
+            <button class="mini" data-copy="studio@slacktide.example">Copy the address</button>
+          </div>
+        </section>
+        <section>
+          <h3>Availability</h3>
+          <p class="fine">Commissions — booking May–Sept 2027 · two windows<br>Prints — from stock · two to three weeks<br>Platinum studies — two remaining of the edition<br>Workshop — waitlist open · six places</p>
+        </section>
+      </aside>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <p style="margin:0 0 10px;font-weight:700;letter-spacing:.22em;font-size:14px">SLACK<i style="color:#8a8a8a;font-style:normal;font-weight:400">TIDE</i></p>
+        <p class="colophon">The monochrome coastal practice of J. W. Ellerby — groynes, pier lights, sea walls and fog, from Saltburn to Spurn, printed in silver at Whitby.</p>
+      </div>
+      <div>
+        <h4>Around</h4>
+        <div class="fm">
+          <a href="#index">01 — Index</a>
+          <a href="#series">02 — Series</a>
+          <a href="#studio">03 — Studio</a>
+          <a href="#enquire">04 — Enquire</a>
+        </div>
+      </div>
+      <div>
+        <h4>Colophon</h4>
+        <p class="colophon">This site contains no photographs. Its plates are composed in your browser from geometry, fog and film grain — and, as always in this studio, no colour anywhere. Set in Helvetica, Georgia and the system monospace; one file; no colour was harmed.</p>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <p class="sig">The sea will be still again at the next slack water.</p>
+      <a class="to-top" href="#top">Back to top ↑</a>
+      <span class="mono" style="margin:0">© 2026 J. W. Ellerby, trading as Slacktide · 54.4927° N, 0.6151° W</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= LIGHTBOX ================= -->
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-labelledby="lb-title" hidden>
+  <div class="lb-bar">
+    <p class="mono mono-dark" style="margin:0" id="lb-count">PL. 01 / 20</p>
+    <button class="lb-close" id="lb-close">Close · Esc</button>
+  </div>
+  <div class="lb-stage" id="lb-stage">
+    <button class="lb-prev" id="lb-prev" aria-label="Previous plate">Prev</button>
+    <div class="ph" id="lb-img" style="--ar:4/5"></div>
+    <button class="lb-next" id="lb-next" aria-label="Next plate">Next</button>
+  </div>
+  <div class="lb-cap">
+    <div>
+      <p class="lb-title" id="lb-title">—</p>
+      <p class="lb-note" id="lb-note">—</p>
+    </div>
+    <p class="mono mono-dark lb-sub" style="margin:0" id="lb-sub">—</p>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   SLACKTIDE — the plate engine
+   Every image on this site is composed here, deterministically,
+   from geometry, fog gradients and a film-grain tile. No colour:
+   every value below is a grey (r = g = b).
+   ============================================================ */
+
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function lerp(a,b,t){return a+(b-a)*t}
+function n(v){return Math.round(v*10)/10}
+
+/* ---------- the grain tile (alpha salt-and-pepper; blends without mix-blend-mode) ---------- */
+var GRAIN='';
+(function(){
+  try{
+    var c=document.createElement('canvas');c.width=c.height=128;
+    var x=c.getContext('2d');if(!x||!c.toDataURL)return;
+    var im=x.createImageData(128,128),rr=mulberry32(20461),i;
+    for(i=0;i<im.data.length;i+=4){
+      var white=rr()<0.5;
+      im.data[i]=im.data[i+1]=im.data[i+2]=white?255:0;
+      im.data[i+3]=(rr()*72)|0;
+    }
+    x.putImageData(im,0,0);
+    GRAIN=c.toDataURL('image/png');
+  }catch(e){GRAIN=''}
+})();
+if(GRAIN){try{document.documentElement.style.setProperty('--grain','url("'+GRAIN+'")')}catch(e){}}
+
+/* ---------- string builders ---------- */
+var UID=0;
+function St(){this.d='';this.b='';}
+St.prototype={
+  g:function(id,stops){this.d+='<linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1">'+stops.map(function(s){return '<stop offset="'+s[0]+'" stop-color="'+s[1]+'" stop-opacity="'+s[2]+'"/>'}).join('')+'</linearGradient>';return this},
+  gu:function(id,x1,y1,x2,y2,stops){this.d+='<linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'">'+stops.map(function(s){return '<stop offset="'+s[0]+'" stop-color="'+s[1]+'" stop-opacity="'+s[2]+'"/>'}).join('')+'</linearGradient>';return this},
+  rg:function(id,stops){this.d+='<radialGradient id="'+id+'" cx="50%" cy="50%" r="50%">'+stops.map(function(s){return '<stop offset="'+s[0]+'" stop-color="'+s[1]+'" stop-opacity="'+s[2]+'"/>'}).join('')+'</radialGradient>';return this},
+  r:function(x,y,w,h,f,o){this.b+='<rect x="'+n(x)+'" y="'+n(y)+'" width="'+n(w)+'" height="'+n(h)+'" fill="'+f+'"'+(o!=null?' opacity="'+o+'"':'')+'/>';return this},
+  p:function(pts,f,o){this.b+='<polygon points="'+pts.map(function(pt){return n(pt[0])+','+n(pt[1])}).join(' ')+'" fill="'+f+'"'+(o!=null?' opacity="'+o+'"':'')+'/>';return this},
+  c:function(x,y,rad,f,o){this.b+='<circle cx="'+n(x)+'" cy="'+n(y)+'" r="'+n(rad)+'" fill="'+f+'"'+(o!=null?' opacity="'+o+'"':'')+'/>';return this},
+  ln:function(x1,y1,x2,y2,st,sw,o){this.b+='<line x1="'+n(x1)+'" y1="'+n(y1)+'" x2="'+n(x2)+'" y2="'+n(y2)+'" stroke="'+st+'" stroke-width="'+n(sw)+'"'+(o!=null?' opacity="'+o+'"':'')+'/>';return this},
+  band:function(y,hh,op,col){var id='bd'+(++UID);this.d+='<linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+(col||'#ffffff')+'" stop-opacity="0"/><stop offset=".5" stop-color="'+(col||'#ffffff')+'" stop-opacity="'+op+'"/><stop offset="1" stop-color="'+(col||'#ffffff')+'" stop-opacity="0"/></linearGradient>';this.b+='<rect x="0" y="'+n(y-hh/2)+'" width="100%" height="'+n(hh)+'" fill="url(#'+id+')"/>';return this},
+  glow:function(x,y,r,core,halo){var id='gl'+(++UID);this.d+='<radialGradient id="'+id+'"><stop offset="0" stop-color="#ffffff" stop-opacity="'+core+'"/><stop offset=".4" stop-color="#ffffff" stop-opacity="'+(halo*0.5)+'"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>';this.b+='<circle cx="'+n(x)+'" cy="'+n(y)+'" r="'+n(r)+'" fill="url(#'+id+')"/>';return this},
+  ellipse:function(x,y,rx,ry,st,sw,o){this.b+='<ellipse cx="'+n(x)+'" cy="'+n(y)+'" rx="'+n(rx)+'" ry="'+n(ry)+'" fill="none" stroke="'+st+'" stroke-width="'+n(sw)+'"'+(o!=null?' opacity="'+o+'"':'')+'/>';return this}
+};
+
+function plate(w,h,body,alt,grain,vig,scr,seed){
+  UID++;
+  var gdefs=GRAIN?'<pattern id="gn'+UID+'" width="128" height="128" patternUnits="userSpaceOnUse"><image href="'+GRAIN+'" xlink:href="'+GRAIN+'" width="128" height="128"/></pattern>':'';
+  var v='<radialGradient id="vg'+UID+'" cx="50%" cy="47%" r="76%"><stop offset="58%" stop-color="#000000" stop-opacity="0"/><stop offset="100%" stop-color="#000000" stop-opacity="'+(vig||0.3)+'"/></radialGradient>';
+  var out='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="xMidYMid slice" role="img" aria-label="'+alt+'">'
+    +'<defs>'+gdefs+v+body.d+'</defs>'
+    +body.b
+    +'<rect width="'+w+'" height="'+h+'" fill="url(#vg'+UID+')"/>';
+  if(GRAIN){out+='<rect width="'+w+'" height="'+h+'" fill="url(#gn'+UID+')" opacity="'+(grain||0.5)+'"/>'}
+  if(scr&&GRAIN){
+    var r=mulberry32(seed||7),i;
+    for(i=0;i<scr;i++){
+      out+='<line x1="'+n(r()*w)+'" y1="'+n(r()*h)+'" x2="'+n(r()*w)+'" y2="'+n(r()*h)+'" stroke="#ffffff" stroke-width="'+(r()<0.5?0.6:1)+'" opacity="0.08"/>';
+    }
+  }
+  return out+'</svg>';
+}
+
+/* ============================================================
+   SCENES — each returns a St (defs + body); unique ids per render
+   ============================================================ */
+
+/* I — groyne fields: posts receding to a vanishing point in fog */
+function scGroyne(r,w,h,o){
+  var u=++UID,s=new St();
+  var hz=h*0.42,vpx=w*(o.vx||0.64),x0=w*0.15,i,e,px,sc,pw,ph,op;
+  s.g('sky'+u,[[0,o.sky[0],1],[1,o.sky[1],1]]).g('sea'+u,[[0,o.sea[0],1],[1,o.sea[1],1]]);
+  s.r(0,0,w,hz,'url(#sky'+u+')').r(0,hz,w,h-hz,'url(#sea'+u+')');
+  for(i=0;i<o.n;i++){
+    e=Math.pow(i/(o.n-1),1.3);
+    px=lerp(x0,vpx,e);sc=Math.pow(1-e,1.15);
+    pw=Math.max(3,34*sc);ph=Math.max(7,(o.ph||340)*sc);
+    op=1-e*(0.5+0.42*o.fog);
+    s.p([[px-pw/2,hz-ph],[px+pw/2,hz-ph],[px+pw/2,hz+ph*0.14],[px-pw/2,hz+ph*0.14]],o.pc,op.toFixed(3));
+    if(i<3)s.p([[px-pw/2,hz+ph*0.16],[px+pw/2,hz+ph*0.16],[px+pw/2,hz+ph*0.5],[px-pw/2,hz+ph*0.5]],o.pc,(op*0.13).toFixed(3));
+  }
+  s.p([[x0-14,hz-(o.ph||340)-9],[vpx+4,hz-13],[vpx+4,hz-11],[x0-14,hz-(o.ph||340)+7]],'#2b2b2b','0.85');
+  s.p([[x0-8,hz-(o.ph||340)*0.42-7],[vpx+4,hz-8],[vpx+4,hz-6],[x0-8,hz-(o.ph||340)*0.42+7]],'#333333','0.75');
+  s.band(hz-6,44,(0.30*o.fog+0.10).toFixed(3));
+  s.band(hz+34,96,(0.18*o.fog+0.05).toFixed(3));
+  s.band(hz+130,170,(0.12*o.fog+0.03).toFixed(3));
+  for(i=0;i<4;i++){var sy=hz+40+r()*(h-hz-60);s.ln(r()*w*0.5,sy,r()*w*0.5+w*0.5,sy,'#ffffff',1,0.05+r()*0.05)}
+  return s;
+}
+
+/* II — the pier deck at 04:12, pre-dawn, receding to the pier light */
+function scPier(r,w,h){
+  var u=++UID,s=new St(),hz=h*0.44,i,t;
+  s.g('sky'+u,[[0,'#8b8b8b',1],[1,'#6d6d6d',1]]).g('sea'+u,[[0,'#575757',1],[1,'#3b3b3b',1]]);
+  s.r(0,0,w,hz,'url(#sky'+u+')').r(0,hz,w,h-hz,'url(#sea'+u+')');
+  s.band(hz,60,0.10);
+  s.p([[w*0.175,h],[w*0.825,h],[w*0.575,hz+h*0.07],[w*0.505,hz+h*0.07]],'#4a4a4a');
+  s.p([[w*0.175,h],[w*0.505,hz+h*0.07],[w*0.492,hz+h*0.07],[w*0.16,h]],'#2f2f2f','0.95');
+  s.p([[w*0.825,h],[w*0.575,hz+h*0.07],[w*0.588,hz+h*0.07],[w*0.838,h]],'#3c3c3c','0.9');
+  for(i=0;i<15;i++){
+    t=Math.pow(i/14,1.35);
+    var dx=lerp(w*0.175,w*0.492,t),uy=lerp(h,hz+h*0.07,t);
+    var rh=lerp(h*0.075,h*0.012,t),rw=Math.max(0.6,lerp(4,0.7,t));
+    s.p([[dx,uy-rh],[dx+rw,uy-rh],[dx+rw*0.8,uy],[dx-rw*0.2,uy]],'#2c2c2c','0.9');
+  }
+  s.p([[w*0.16,h-h*0.075-2],[w*0.498,hz+h*0.07-h*0.012-1],[w*0.498,hz+h*0.07-h*0.012],[w*0.16,h-h*0.075+2]],'#3a3a3a','0.85');
+  var lx=w*0.54,ly=hz-h*0.028;
+  s.r(lx-w*0.011,ly,w*0.022,h*0.05,'#242424');
+  s.p([[lx-w*0.014,ly],[lx,ly-h*0.012],[lx+w*0.014,ly]],'#242424');
+  s.glow(lx,ly-h*0.006,26,0.95,0.5);s.glow(lx,ly-h*0.006,86,0.5,0.2);
+  s.c(lx,ly-h*0.006,2.6,'#ffffff','0.98');
+  s.p([[lx-2,hz+h*0.05],[lx+2,hz+h*0.05],[lx+5,hz+h*0.13],[lx-5,hz+h*0.13]],'#ffffff','0.10');
+  for(i=0;i<3;i++){var wy=hz+h*0.2+r()*h*0.4;s.ln(w*0.2+r()*w*0.3,wy,w*0.5+r()*w*0.4,wy,'#ffffff',1,0.05)}
+  return s;
+}
+
+/* II — the west pier light against fog, close */
+function scLighthouse(r,w,h){
+  var u=++UID,s=new St(),hz=h*0.55,cx=w*0.47;
+  s.g('sky'+u,[[0,'#efefef',1],[1,'#e4e4e4',1]]).g('sea'+u,[[0,'#d2d2d2',1],[1,'#a9a9a9',1]]);
+  s.r(0,0,w,hz,'url(#sky'+u+')').r(0,hz,w,h-hz,'url(#sea'+u+')');
+  s.p([[cx-40,hz+26],[cx+40,hz+26],[cx+13,h*0.16],[cx-13,h*0.16]],'#8f8f8f');
+  s.p([[cx-2,h*0.16],[cx+13,h*0.16],[cx+40,hz+26],[cx+18,hz+26]],'#7c7c7c','0.75');
+  s.r(cx-16,h*0.16-6,32,6,'#2e2e2e');
+  s.r(cx-9,h*0.16-25,18,19,'#242424');
+  s.r(cx-3.5,h*0.16-22,7,13,'#ffffff','0.85');
+  s.glow(cx,h*0.16-16,34,0.4,0.3);
+  s.p([[cx-11,h*0.16-25],[cx,h*0.16-36],[cx+11,h*0.16-25]],'#242424');
+  s.r(cx-6,hz-2,12,26,'#242424','0.9');
+  s.p([[cx-58,hz+34],[cx-20,hz+30],[cx-30,hz+58],[cx-66,hz+56]],'#5c5c5c','0.95');
+  s.p([[cx+16,hz+30],[cx+56,hz+33],[cx+64,hz+57],[cx+26,hz+56]],'#4c4c4c','0.95');
+  s.band(hz-4,50,0.30);
+  s.band(hz+40,120,0.14);
+  var i;for(i=0;i<3;i++){var wy=hz+70+r()*(h-hz-90);s.ln(r()*w*0.4,wy,r()*w*0.4+w*0.6,wy,'#ffffff',1,0.06)}
+  return s;
+}
+
+/* II — the lightvessel at anchor in the Roads */
+function scVessel(r,w,h){
+  var u=++UID,s=new St(),hz=h*0.52,cx=w*0.52;
+  s.g('sky'+u,[[0,'#e9e9e9',1],[1,'#e0e0e0',1]]).g('sea'+u,[[0,'#d0d0d0',1],[1,'#b5b5b5',1]]);
+  s.r(0,0,w,hz,'url(#sky'+u+')').r(0,hz,w,h-hz,'url(#sea'+u+')');
+  s.p([[cx-118,hz+3],[cx+126,hz+3],[cx+96,hz+34],[cx-86,hz+34]],'#262626','0.92');
+  s.r(cx-118,hz,244,3,'#3d3d3d','0.85');
+  s.r(cx+4,hz-94,4,94,'#262626','0.92');
+  s.r(cx-32,hz-76,72,3.5,'#262626','0.9');
+  s.c(cx+6,hz-97,2.8,'#ffffff','0.95');
+  s.glow(cx+6,hz-97,22,0.6,0.45);
+  s.p([[cx-86,hz+36],[cx+96,hz+36],[cx+80,hz+66],[cx-70,hz+66]],'#262626','0.10');
+  s.r(w*0.18-2,hz-14,4,14,'#262626','0.5');
+  s.c(w*0.18,hz-17,2,'#262626','0.55');
+  s.band(hz-8,60,0.30);
+  s.band(hz+30,110,0.16);
+  var i;for(i=0;i<4;i++){var wy=hz+50+r()*(h-hz-70);s.ln(r()*w*0.5,wy,r()*w*0.5+w*0.5,wy,'#ffffff',1,0.05)}
+  return s;
+}
+
+/* II — the beam, pre-dawn */
+function scBeam(r,w,h){
+  var u=++UID,s=new St(),hz=h*0.46,cx=w*0.44,ly=h*0.195,i;
+  s.g('sky'+u,[[0,'#090909',1],[1,'#161616',1]]).g('sea'+u,[[0,'#0e0e0e',1],[1,'#0b0b0b',1]]);
+  s.r(0,0,w,hz,'url(#sky'+u+')').r(0,hz,w,h-hz,'url(#sea'+u+')');
+  for(i=0;i<16;i++){s.c(r()*w,r()*hz*0.8,r()<0.3?1.3:0.8,'#ffffff',(0.3+r()*0.25).toFixed(3))}
+  s.r(0,hz,w,1.4,'#262626');
+  s.p([[cx-40,hz+10],[cx+40,hz+10],[cx+11,h*0.2],[cx-11,h*0.2]],'#151515');
+  s.r(cx-14,h*0.2-7,28,7,'#111111');
+  s.r(cx-8,ly-8,16,12,'#0d0d0d');
+  s.glow(cx,ly-2,60,1,0.4);s.glow(cx,ly-2,150,0.45,0.18);
+  s.r(cx-4,ly-5,8,8,'#ffffff','1');
+  s.gu('bl'+u,cx,ly,0,ly,[[0,'#ffffff','0.22'],[1,'#ffffff','0']]);
+  s.gu('br'+u,cx,ly,w,ly,[[0,'#ffffff','0.22'],[1,'#ffffff','0']]);
+  s.p([[cx-6,ly-4],[0,ly-170],[0,ly+130],[cx-6,ly+4]],'url(#bl'+u+')');
+  s.p([[cx+6,ly-4],[w,ly-150],[w,ly+150],[cx+6,ly+4]],'url(#br'+u+')');
+  s.p([[cx-8,hz+12],[cx+8,hz+12],[cx+14,hz+150],[cx-14,hz+150]],'#ffffff','0.06');
+  s.band(hz+8,80,0.05);
+  return s;
+}
+
+/* III — breakwater slabs */
+function scBlocks(r,w,h){
+  var u=++UID,s=new St(),hz=h*0.27,i;
+  s.g('sky'+u,[[0,'#e8e8e8',1],[1,'#dcdcdc',1]]).g('sea'+u,[[0,'#9c9c9c',1],[1,'#6f6f6f',1]]);
+  s.r(0,0,w,hz,'url(#sky'+u+')').r(0,hz,w,h-hz,'url(#sea'+u+')');
+  s.p([[w*0.66,h*0.40],[w*0.95,h*0.37],[w*0.95,h*0.80],[w*0.66,h*0.84]],'#9d9d9d','0.7');
+  s.p([[0,h*0.30],[w*0.60,h*0.24],[w*0.68,h*0.31],[w*0.03,h*0.38]],'#a3a3a3');
+  s.p([[0,h*0.38],[w*0.68,h*0.31],[w*0.68,h*0.99],[0,h*0.99]],'#8a8a8a');
+  for(i=1;i<5;i++){var jx=lerp(w*0.06,w*0.62,i/4.6);s.ln(jx,h*0.36,jx-w*0.06,h*0.99,'#767676',2,'0.55')}
+  s.ln(w*0.02,h*0.335,w*0.665,h*0.275,'#b9b9b9',1.5,'0.8');
+  s.p([[0,h*0.30],[w*0.60,h*0.24],[w*0.61,h*0.252],[w*0.01,h*0.313]],'#c2c2c2','0.7');
+  for(i=0;i<3;i++){s.r(w*(0.02+r()*0.5),h*(0.28+r()*0.16),w*0.05,2,'#6d6d6d','0.35')}
+  s.band(h*0.60,90,0.14);
+  s.band(h*0.82,120,0.18);
+  s.band(h*0.44,70,0.10);
+  return s;
+}
+
+/* III — the sea wall receding */
+function scWall(r,w,h){
+  var u=++UID,s=new St(),i,k;
+  s.g('sky'+u,[[0,'#eaeaea',1],[1,'#e0e0e0',1]]);
+  s.r(0,0,w,h*0.24,'url(#sky'+u+')');
+  s.p([[0,h*0.205],[w,h*0.485],[w,h],[0,h]],'#919191');
+  s.p([[0,h*0.24],[w,h*0.52],[w,h*0.485],[0,h*0.205]],'#c6c6c6');
+  for(k=1;k<9;k++){
+    var t=Math.pow(k/9,1.15);
+    var xt=lerp(w*0.03,w*0.97,t),xb=xt-w*0.055;
+    var yt=h*0.24+(xt/w)*h*0.28;
+    s.ln(xt,yt+4,xb,h,'#838383',Math.max(1.2,5*t),'0.7');
+  }
+  s.p([[w*0.14,h*0.34],[w*0.185,h*0.34],[w*0.22,h*0.92],[w*0.17,h*0.92]],'#7c7c7c','0.28');
+  s.p([[w*0.55,h*0.60],[w*0.59,h*0.60],[w*0.61,h],[w*0.57,h]],'#7c7c7c','0.18');
+  s.p([[0,h*0.93],[w*0.30,h*0.985],[0,h]],'#b4b4b4','0.95');
+  s.band(h*0.24,50,0.22);
+  s.band(h*0.10,80,0.10);
+  return s;
+}
+
+/* III — steps to the sea */
+function scSteps(r,w,h){
+  var u=++UID,s=new St(),hz=h*0.30,i,k;
+  s.g('sky'+u,[[0,'#e9e9e9',1],[1,'#dedede',1]]).g('sea'+u,[[0,'#d9d9d9',1],[1,'#bdbdbd',1]]);
+  s.r(0,0,w,hz,'url(#sky'+u+')').r(0,hz,w,h-hz,'url(#sea'+u+')');
+  for(k=0;k<7;k++){
+    var x=w*(0.10+0.066*k),y=h*(0.40+0.078*k),sw=w*0.17;
+    s.r(x,y,sw,9,'#b8b8b8','0.96');
+    s.r(x,y+9,sw,26+k*3,'#8e8e8e','0.96');
+    if(k>3)s.r(x,y+9,sw,26+k*3,'#ffffff','0.05');
+  }
+  s.ln(w*0.08,h*0.335,w*0.60,h*0.80,'#4d4d4d',4,'0.9');
+  for(k=0;k<4;k++){
+    var px=w*(0.125+0.076*k),py=h*(0.415+0.079*k);
+    s.ln(px,py,px,py-h*0.055,'#4d4d4d',3,'0.9');
+  }
+  s.band(hz+14,80,0.14);
+  s.band(h*0.82,120,0.16);
+  return s;
+}
+
+/* III — the blockyard at Spurn */
+function scBlockyard(r,w,h){
+  var u=++UID,s=new St(),hz=h*0.34,row,i;
+  s.g('sky'+u,[[0,'#ececec',1],[1,'#e2e2e2',1]]).g('sand'+u,[[0,'#c4c4c4',1],[1,'#b0b0b0',1]]);
+  s.r(0,0,w,hz,'url(#sky'+u+')').r(0,hz,w,h-hz,'url(#sand'+u+')');
+  for(row=0;row<4;row++){
+    var t=row/3,y=lerp(hz+h*0.07,h*0.96,t),sz=Math.pow(lerp(15,80,t),1.02),fo=lerp(0.42,1,t).toFixed(2);
+    for(i=0;i<7;i++){
+      var x=w*0.02+i*(sz*1.75)+r()*6-3;
+      if(x>w*0.96)break;
+      s.p([[x,y],[x+sz*0.92,y-sz*0.18],[x+sz*1.32,y-sz*0.18],[x+sz*0.4,y]],'#a8a8a8',fo);
+      s.r(x+sz*0.06,y+sz*0.18,sz*0.92,sz*0.6,'#7d7d7d',fo);
+    }
+  }
+  s.band(hz-4,60,0.26);
+  s.band(h*0.55,150,0.12);
+  return s;
+}
+
+/* IV — fog studies */
+function scFog(r,w,h,v){
+  var u=++UID,s=new St(),hz;
+  if(v===1){
+    hz=h*0.62;
+    s.g('sky'+u,[[0,'#f2f2f2',1],[1,'#e9e9e9',1]]).g('sea'+u,[[0,'#dedede',1],[1,'#c8c8c8',1]]);
+    s.r(0,0,w,hz,'url(#sky'+u+')').r(0,hz,w,h-hz,'url(#sea'+u+')');
+    s.ln(w*0.06,hz,w*0.94,hz,'#b8b8b8',1.2,'0.45');
+    s.r(w*0.30-2,hz-15,4,15,'#8a8a8a','0.7');
+    s.r(w*0.30-2.6,hz-19,5.2,4,'#8a8a8a','0.6');
+    s.r(w*0.72-1.4,hz-11,2.8,11,'#909090','0.55');
+    s.ln(w*0.1,h*0.74,w*0.55,h*0.74,'#ffffff',1,'0.07');
+    s.ln(w*0.48,h*0.85,w*0.95,h*0.85,'#ffffff',1,'0.06');
+  }else if(v===2){
+    hz=h*0.58;
+    s.g('sky'+u,[[0,'#f4f4f4',1],[1,'#ebebeb',1]]).g('sea'+u,[[0,'#d9d9d9',1],[1,'#c4c4c4',1]]);
+    s.r(0,0,w,hz,'url(#sky'+u+')').r(0,hz,w,h-hz,'url(#sea'+u+')');
+    s.ln(w*0.05,hz,w*0.95,hz,'#b3b3b3',1.2,'0.4');
+    s.r(w*0.68-1.5,hz-13,3,13,'#6f6f6f','0.75');
+    s.c(w*0.68,hz-15,4.5,'#6f6f6f','0.8');
+    s.c(w*0.68,hz-15,1.6,'#f2f2f2','0.9');
+    s.ln(w*0.2,h*0.7,w*0.62,h*0.7,'#ffffff',1,'0.06');
+    s.ln(w*0.42,h*0.84,w*0.88,h*0.84,'#ffffff',1,'0.06');
+  }else if(v===3){
+    hz=h*0.50;
+    s.g('sky'+u,[[0,'#efefef',1],[1,'#e6e6e6',1]]).g('sea'+u,[[0,'#d5d5d5',1],[1,'#c2c2c2',1]]);
+    s.r(0,0,w,hz,'url(#sky'+u+')').r(0,hz,w,h-hz,'url(#sea'+u+')');
+    s.ln(w*0.08,hz,w*0.92,hz,'#bcbcbc',1.2,'0.4');
+    s.r(w*0.78-1.6,hz-10,3.2,10,'#8a8a8a','0.5');
+    s.ln(w*0.25,h*0.62,w*0.75,h*0.62,'#ffffff',1,'0.06');
+    s.ln(w*0.3,h*0.76,w*0.7,h*0.76,'#ffffff',1,'0.05');
+  }else{
+    hz=h*0.66;
+    s.g('sky'+u,[[0,'#f6f6f6',1],[1,'#efefef',1]]).g('sea'+u,[[0,'#e4e4e4',1],[1,'#d3d3d3',1]]);
+    s.r(0,0,w,hz,'url(#sky'+u+')').r(0,hz,w,h-hz,'url(#sea'+u+')');
+    s.ln(w*0.55,hz-1.4,w,hz-1.4,'#9f9f9f',1.8,'0.75');
+    s.ln(w*0.1,hz,w*0.5,hz,'#b8b8b8',1,'0.3');
+    s.r(w*0.60-1.8,hz-7,3.6,7,'#7d7d7d','0.65');
+    s.r(w*0.86-1.5,hz-6,3,6,'#7d7d7d','0.6');
+    s.ln(w*0.3,h*0.8,w*0.66,h*0.8,'#ffffff',1,'0.05');
+  }
+  s.band(hz,90,0.05);
+  return s;
+}
+
+/* V — the quay at 02:40 */
+function scQuay(r,w,h){
+  var u=++UID,s=new St(),gy=h*0.52,i;
+  s.g('bg'+u,[[0,'#0a0a0a',1],[1,'#141414',1]]).g('gnd'+u,[[0,'#121212',1],[1,'#0d0d0d',1]]);
+  s.r(0,0,w,gy,'url(#bg'+u+')').r(0,gy,w,h-gy,'url(#gnd'+u+')');
+  s.r(0,gy,w,2,'#222222');
+  var xs=[w*0.17,w*0.48,w*0.78],hts=[h*0.20,h*0.24,h*0.185];
+  for(i=0;i<3;i++){
+    var x=xs[i],ht=hts[i];
+    s.r(x-2.4,gy-ht,4.8,ht,'#050505');
+    s.r(x-5,gy-ht-7,10,7,'#050505');
+    s.glow(x,gy-ht-3,52,0.95,0.5);s.glow(x,gy-ht-3,120,0.4,0.16);
+    s.c(x,gy-ht-3,2.2,'#ffffff','1');
+    s.rg('pl'+i+'x'+u,[[0,'#ffffff','0.14'],[1,'#ffffff','0']]);
+    s.b+='<ellipse cx="'+n(x)+'" cy="'+n(gy+h*0.06)+'" rx="'+n(64)+'" ry="'+n(15)+'" fill="url(#pl'+i+'x'+u+')"/>';
+  }
+  for(i=0;i<4;i++){
+    var bx=w*(0.08+i*0.26)+r()*8-4;
+    s.r(bx,gy+h*0.09,5,15,'#060606');
+  }
+  s.p([[w*0.62,gy-h*0.13],[w*0.9,gy-h*0.10],[w*0.9,gy-h*0.088],[w*0.62,gy-h*0.118]],'#0a0a0a','0.8');
+  s.r(w*0.66,gy-h*0.13,3,h*0.13,'#0a0a0a','0.8');
+  s.band(gy+h*0.16,90,0.05);
+  return s;
+}
+
+/* V — the crane at rest */
+function scCrane(r,w,h){
+  var u=++UID,s=new St(),gy=h*0.70;
+  s.g('bg'+u,[[0,'#141414',1],[1,'#1d1d1d',1]]);
+  s.r(0,0,w,h,'url(#bg'+u+')');
+  s.band(gy-h*0.10,90,0.10);
+  s.r(0,gy,w,h-gy,'#0d0d0d');
+  s.r(0,gy,w,2,'#1f1f1f');
+  var tx=w*0.56,ty=h*0.26;
+  s.r(tx-13,ty,26,gy-ty,'#070707');
+  s.p([[tx+11,ty+2],[w*0.13,h*0.225],[w*0.13,h*0.25],[tx+11,ty+18]],'#070707');
+  s.p([[tx-11,ty+4],[w*0.86,h*0.285],[w*0.86,h*0.30],[tx-11,ty+20]],'#070707');
+  s.p([[tx,ty-8],[tx+2,ty],[tx-2,ty]],'#070707');
+  s.ln(tx+1,ty-7,w*0.15,h*0.235,'#0f0f0f',1.5,'0.9');
+  s.ln(tx+1,ty-7,w*0.86,h*0.29,'#0f0f0f',1.5,'0.9');
+  s.ln(w*0.30,h*0.245,w*0.30,gy,'#141414',1.2,'0.95');
+  s.c(w*0.30,gy,4,'#050505');
+  s.r(w*0.30-5,gy-h*0.10,10,h*0.10,'#0a0a0a','0.9');
+  s.r(w*0.05,gy-h*0.05,w*0.13,h*0.05,'#0a0a0a','0.9');
+  s.r(w*0.80,gy-h*0.035,w*0.15,h*0.035,'#0a0a0a','0.9');
+  s.glow(tx-40,gy-8,44,0.5,0.25);
+  s.r(tx-42,gy-10,3,10,'#050505');
+  return s;
+}
+
+/* V — the orange lamp */
+function scLamp(r,w,h){
+  var u=++UID,s=new St(),lx=w*0.66,ly=h*0.34;
+  s.g('bg'+u,[[0,'#080808',1],[1,'#101010',1]]);
+  s.r(0,0,w,h,'url(#bg'+u+')');
+  s.r(0,h*0.80,w,h*0.20,'#0a0a0a');
+  s.r(lx-3,ly,6,h*0.80-ly,'#050505');
+  s.r(lx-16,ly-8,32,8,'#050505');
+  s.glow(lx,ly-6,190,0.55,0.28);s.glow(lx,ly-6,340,0.30,0.12);
+  s.c(lx,ly-6,4.5,'#ffffff','1');
+  var i;for(i=0;i<5;i++){
+    s.ellipse(r()*w,h*(0.82+r()*0.14),20+r()*40,(20+r()*40)*0.34,'#242424',1,0.5);
+  }
+  return s;
+}
+
+/* V — first boat */
+function scBoat(r,w,h){
+  var u=++UID,s=new St(),hz=h*0.42,bx=w*0.44,by=hz+h*0.025,i;
+  s.g('bg'+u,[[0,'#0b0b0b',1],[1,'#121212',1]]);
+  s.r(0,0,w,h,'url(#bg'+u+')');
+  s.r(0,hz,w,h-hz,'#0e0e0e');
+  s.g('dawn'+u+'a',[[0,'#ffffff','0.16'],[0.5,'#ffffff','0.05'],[1,'#ffffff','0']]);
+  s.b+='<rect x="0" y="'+n(hz-40)+'" width="'+w+'" height="'+n(80)+'" fill="url(#dawn'+u+'a)"/>';
+  for(i=0;i<5;i++){s.c(w*(0.04+r()*0.4),hz-1,1.4,'#ffffff',(0.25+r()*0.2).toFixed(3))}
+  s.p([[bx-17,by],[bx+17,by],[bx+11,by+7],[bx-12,by+7]],'#0a0a0a');
+  s.r(bx-1,by-11,2,11,'#0a0a0a');
+  s.glow(bx,by-2,16,0.95,0.4);
+  s.c(bx,by-2,1.8,'#ffffff','1');
+  s.b+='<path d="M '+n(bx+20)+' '+n(by+3)+' C '+n(bx+w*0.16)+' '+n(by+9)+', '+n(bx+w*0.30)+' '+n(by-2)+', '+n(bx+w*0.46)+' '+n(by+4)+'" fill="none" stroke="#1e1e1e" stroke-width="2" opacity="0.7"/>';
+  return s;
+}
+
+/* the studio portrait — a shadow on the sea wall */
+function scShadow(r,w,h){
+  var u=++UID,s=new St(),wy=h*0.62;
+  s.g('sky'+u,[[0,'#efefef',1],[1,'#e6e6e6',1]]);
+  s.r(0,0,w,wy,'url(#sky'+u+')');
+  s.r(0,wy,w,h-wy,'#9d9d9d');
+  s.r(0,wy-9,w,9,'#c2c2c2');
+  var i;for(i=0;i<6;i++){var yy=wy+18+i*((h-wy)/6);s.ln(w*(r()*0.6),yy,w*0.4+r()*w*0.6,yy,'#8a8a8a',1,'0.5')}
+  s.rg('src'+u,[[0,'#ffffff','0.10'],[1,'#ffffff','0']]);
+  s.b+='<circle cx="'+n(w*0.24)+'" cy="'+n(h*0.30)+'" r="'+n(w*0.42)+'" fill="url(#src'+u+')"/>';
+  var fx=w*0.88;
+  s.c(fx,h*0.545,18,'#141414','0.96');
+  s.p([[fx-30,h*0.575],[fx+40,h*0.575],[w,h],[fx-38,h]],'#141414','0.96');
+  s.b+='<path d="M '+n(fx-34)+' '+n(h*0.985)+' L '+n(fx-34)+' '+n(h*0.80)+' C '+n(fx-90)+' '+n(h*0.775)+', '+n(fx-128)+' '+n(h*0.735)+', '+n(fx-150)+' '+n(h*0.705)+' C '+n(fx-174)+' '+n(h*0.672)+', '+n(fx-196)+' '+n(h*0.71)+', '+n(fx-190)+' '+n(h*0.762)+' C '+n(fx-186)+' '+n(h*0.80)+', '+n(fx-160)+' '+n(h*0.802)+', '+n(fx-128)+' '+n(h*0.83)+' C '+n(fx-100)+' '+n(h*0.855)+', '+n(fx-76)+' '+n(h*0.90)+', '+n(fx-74)+' '+n(h*0.985)+' Z" fill="#141414" opacity="0.78"/>';
+  s.band(wy-14,70,0.20);
+  return s;
+}
+
+/* ============================================================
+   THE CATALOGUE — twenty plates of the Yorkshire coast
+   ============================================================ */
+
+var AR={45:[880,1100],32:[1200,800],11:[1000,1000]};
+var SERIES=[
+  {rn:'I',name:'GROYNES'},
+  {rn:'II',name:'LIGHTS'},
+  {rn:'III',name:'BREAKWATER'},
+  {rn:'IV',name:'FOG STUDIES'},
+  {rn:'V',name:'NIGHT HARBOUR'}
+];
+var SILVER='SILVER GELATIN · EDITION OF 12';
+var PLAT='PLATINUM/PALLADIUM · EDITION OF 7';
+
+var WORKS=[
+ {n:1,t:'Groyne Field I',loc:'Runswick Bay',yr:'2021',ar:'45',s:0,med:SILVER,
+  paint:function(r,w,h){return scGroyne(r,w,h,{n:9,fog:0.5,sky:['#f1f1f1','#e2e2e2'],sea:['#d6d6d6','#a6a6a6'],pc:'#202020',ph:340})},
+  grain:0.5,vig:0.30,scr:0,
+  line:'Nine piles, October, no wind: the sea gone to silver plate.',
+  alt:'Long-exposure monochrome study: dark timber groyne posts receding across a pale flat sea into fog'},
+ {n:2,t:'Groyne Field II',loc:'Saltwick Nab',yr:'2022',ar:'32',s:0,med:SILVER,
+  paint:function(r,w,h){return scGroyne(r,w,h,{n:6,fog:0.3,sky:['#e4e4e4','#d2d2d2'],sea:['#c0c0c0','#8f8f8f'],pc:'#1a1a1a',ph:300,vx:0.70})},
+  grain:0.5,vig:0.30,scr:1,
+  line:'The second field, seen at the falling tide, jarrah dark with rain.',
+  alt:'Dark groyne posts in two ranks across a grey sea, the far posts dissolving into mist'},
+ {n:3,t:'Three Piles',loc:'Saltburn',yr:'2023',ar:'45',s:0,med:SILVER,
+  paint:function(r,w,h){return scGroyne(r,w,h,{n:3,fog:0.55,sky:['#f2f2f2','#e8e8e8'],sea:['#dcdcdc','#b2b2b2'],pc:'#232323',ph:380,vx:0.60})},
+  grain:0.5,vig:0.28,scr:0,
+  line:'Three piles keep the line where eleven failed.',
+  alt:'Three dark timber piles standing apart on a pale sea at first light'},
+ {n:4,t:'Field, Fog',loc:'Runswick Bay',yr:'2024',ar:'11',s:0,med:SILVER,
+  paint:function(r,w,h){return scGroyne(r,w,h,{n:12,fog:0.9,sky:['#f3f3f3','#eaeaea'],sea:['#dedede','#c6c6c6'],pc:'#2f2f2f',ph:320,vx:0.60})},
+  grain:0.42,vig:0.16,scr:0,
+  line:'The fog took the far half of the field; the negatives agreed.',
+  alt:'A wide field of groyne posts almost erased by sea fog, tones very close to white'},
+ {n:5,t:'East Pier Light, 04:12',loc:'Whitby',yr:'2022',ar:'32',s:1,med:SILVER,
+  paint:scPier,grain:0.45,vig:0.32,scr:1,
+  line:'The ebb light, caught from the town before the first kettle.',
+  alt:'A long pier deck receding in half-dark to a small lit lighthouse at its end'},
+ {n:6,t:'West Pier Light and Fog',loc:'Whitby',yr:'2023',ar:'45',s:1,med:SILVER,
+  paint:scLighthouse,grain:0.45,vig:0.26,scr:0,
+  line:'The fog came in without weather; the light stayed at work.',
+  alt:'A tapered lighthouse tower standing against pale fog above a flat silver sea'},
+ {n:7,t:'Lightvessel',loc:'Whitby Roads',yr:'2024',ar:'32',s:1,med:SILVER,
+  paint:scVessel,grain:0.42,vig:0.22,scr:0,
+  line:'At anchor in the Roads, minding a coast that no longer needs minding.',
+  alt:'The dark silhouette of a moored lightvessel with one masthead light on a fog-grey sea'},
+ {n:8,t:'Beam, Pre-Dawn',loc:'Whitby',yr:'2025',ar:'45',s:1,med:SILVER,
+  paint:scBeam,grain:1.0,vig:0.38,scr:1,
+  line:'The beam swept the fog every five seconds; the exposure kept them all.',
+  alt:'A night lighthouse casting two faint beams across near-black sky and sea'},
+ {n:9,t:'Breakwater, Low Water',loc:'Bridlington',yr:'2021',ar:'32',s:2,med:SILVER,
+  paint:scBlocks,grain:0.5,vig:0.30,scr:1,
+  line:'Between-the-wars concrete, drawn down and examined by the tide.',
+  alt:'Big angled concrete breakwater slabs above a darker sea, joints and stains visible'},
+ {n:10,t:'Sea Wall No. 4',loc:'Hornsea',yr:'2022',ar:'45',s:2,med:SILVER,
+  paint:scWall,grain:0.45,vig:0.28,scr:0,
+  line:'Hornsea fourth wall, coping polished by ninety winters.',
+  alt:'A long sea wall receding diagonally, concrete joints converging, sand in the corner'},
+ {n:11,t:'Steps, Saltburn',loc:'Saltburn',yr:'2023',ar:'45',s:2,med:SILVER,
+  paint:scSteps,grain:0.45,vig:0.26,scr:0,
+  line:'Steps to a beach the shingle has since claimed.',
+  alt:'A concrete stair descending to the sea beside a thin handrail'},
+ {n:12,t:'Blockyard',loc:'Spurn',yr:'2021',ar:'32',s:2,med:SILVER,
+  paint:scBlockyard,grain:0.45,vig:0.24,scr:1,
+  line:'The surplus of the war, stacked against the next one.',
+  alt:'Rows of weathered concrete blocks stacked on sand and fading into fog'},
+ {n:13,t:'Fog Study I',loc:'Sandsend',yr:'2023',ar:'11',s:3,med:PLAT,
+  paint:function(r,w,h){return scFog(r,w,h,1)},grain:0.6,vig:0.16,scr:0,
+  line:'Sandsend. The horizon, nearly deleted.',
+  alt:'A very pale tonal study of sea fog with one distant post and a nearly erased horizon'},
+ {n:14,t:'Fog Study II',loc:'Kettleness',yr:'2023',ar:'45',s:3,med:PLAT,
+  paint:function(r,w,h){return scFog(r,w,h,2)},grain:0.55,vig:0.15,scr:0,
+  line:'Kettleness, from the old railway. One buoy.',
+  alt:'Tonal study of fog with a small buoy and its short mast'},
+ {n:15,t:'Fog Study III',loc:'Spurn Head',yr:'2024',ar:'32',s:3,med:PLAT,
+  paint:function(r,w,h){return scFog(r,w,h,3)},grain:0.5,vig:0.14,scr:0,
+  line:'Spurn Head, nothing else.',
+  alt:'A nearly empty tonal study of sea fog in three close greys'},
+ {n:16,t:'Fog Study IV',loc:'The old pier',yr:'2025',ar:'11',s:3,med:PLAT,
+  paint:function(r,w,h){return scFog(r,w,h,4)},grain:0.55,vig:0.12,scr:0,
+  line:'The old pier, suggested rather than stated.',
+  alt:'A near-white study with the faint suggestion of a pier line and two piles'},
+ {n:17,t:'The Quay, 02:40',loc:'Whitby fish quay',yr:'2024',ar:'32',s:4,med:SILVER,
+  paint:scQuay,grain:1.0,vig:0.34,scr:0,
+  line:'Between the last boat and the first: the quay keeping its own hours.',
+  alt:'Night quay lamps glowing over dark ground, pushed film grain throughout'},
+ {n:18,t:'Crane at Rest',loc:'Whitby',yr:'2024',ar:'45',s:4,med:SILVER,
+  paint:scCrane,grain:1.0,vig:0.30,scr:1,
+  line:'The crane sleeps standing, like a horse.',
+  alt:'The black silhouette of a harbour crane against a slightly lighter night sky'},
+ {n:19,t:'The Orange Lamp',loc:'Whitby',yr:'2023',ar:'45',s:4,med:SILVER,
+  paint:scLamp,grain:1.0,vig:0.36,scr:0,
+  line:'The lamp burned orange. The paper does not care.',
+  alt:'A single strong lamp glow in darkness with heavy silver grain'},
+ {n:20,t:'First Boat, 05:15',loc:'Whitby',yr:'2025',ar:'32',s:4,med:SILVER,
+  paint:scBoat,grain:0.9,vig:0.30,scr:0,
+  line:'First boat, one light, the black north going grey at the edges.',
+  alt:'A first boat as a tiny light with its wake, on a black sea before dawn'}
+];
+
+function makeSvg(wk){
+  var dims=AR[wk.ar];
+  var r=mulberry32(7800+wk.n*37);
+  return plate(dims[0],dims[1],wk.paint(r,dims[0],dims[1]),wk.alt,wk.grain,wk.vig,wk.scr,wk.n*97);
+}
+function pad2(v){return (v<10?'0':'')+v}
+
+/* ---------- develop the plates into the page ---------- */
+var phEls=document.querySelectorAll('.ph[data-work]');
+var i;
+for(i=0;i<phEls.length;i++){
+  var key=phEls[i].getAttribute('data-work');
+  var wk=key==='p'?{n:0,alt:'A long human shadow cast across a sea wall by a figure against the fog',
+      paint:scShadow,grain:0.4,vig:0.22,scr:0,ar:'45',n2:'p'}:WORKS[key-1];
+  phEls[i].innerHTML=key==='p'?plate(880,1100,scShadow(mulberry32(4117),880,1100),'A long human shadow cast across a sea wall by a figure against the fog',0.4,0.22,0,4117):makeSvg(wk);
+}
+
+/* ---------- the contact sheet ---------- */
+var sheet=document.getElementById('sheet');
+if(sheet){
+  var html='';
+  for(i=0;i<WORKS.length;i++){
+    var w=WORKS[i];
+    html+='<li>'
+      +'<button type="button" class="frame" data-open="'+w.n+'" title="'+w.t+' — '+w.yr+'" aria-label="Frame '+pad2(w.n)+' — '+w.t+', '+w.loc+', '+w.yr+'">'
+      +'<span class="fph ph" style="--ar:1/1">'+makeSvg(w)+'</span>'
+      +'<span class="fno"><span>'+pad2(w.n)+'</span><span>'+SERIES[w.s].rn+'</span></span>';
+    if(w.n===1){
+      html+='<span class="grease" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50,12 C77,10 92,34 89,54 C86,79 62,90 43,87 C21,84 9,64 13,43 C17,22 31,14 50,12 Z"/></svg></span>'
+        +'<span class="keep-note" aria-hidden="true">keep — pr. 11.26</span>';
+    }
+    html+='</button></li>';
+  }
+  sheet.innerHTML=html;
+}
+
+/* ============================================================
+   THE VIEWING ROOM (lightbox)
+   ============================================================ */
+var RM=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)').matches:false;
+var lb=document.getElementById('lb'),
+    lbImg=document.getElementById('lb-img'),
+    lbTitle=document.getElementById('lb-title'),
+    lbNote=document.getElementById('lb-note'),
+    lbSub=document.getElementById('lb-sub'),
+    lbCount=document.getElementById('lb-count'),
+    lbStage=document.getElementById('lb-stage');
+var cur=0,openerEl=null,lbOpen=false;
+
+function fitPh(){
+  if(!lbOpen||lb.hidden)return;
+  var cs=getComputedStyle(lbStage);
+  var aw=lbStage.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-2;
+  var ah=lbStage.clientHeight-2;
+  var a=lbImg.getAttribute('data-ar');
+  a=(a==='45')?880/1100:(a==='32')?1200/800:1000/1000;
+  var w2=Math.min(aw,ah*a),h2=w2/a;
+  lbImg.style.width=Math.floor(w2)+'px';
+  lbImg.style.height=Math.floor(h2)+'px';
+}
+function fillLb(){
+  var w=WORKS[cur];
+  lbImg.setAttribute('data-ar',w.ar);
+  lbImg.innerHTML=makeSvg(w);
+  lbTitle.textContent=w.t;
+  lbNote.textContent=w.line;
+  lbSub.innerHTML='PL. '+pad2(w.n)+' / 20 — '+SERIES[w.s].rn+' · '+SERIES[w.s].name+'<br>'+w.loc.toUpperCase()+' · '+w.yr+' · '+w.med;
+  lbCount.textContent='PL. '+pad2(w.n)+' / 20';
+  fitPh();
+}
+function openLb(n,fromEl){
+  cur=n-1;openerEl=fromEl||null;lbOpen=true;
+  lb.hidden=false;
+  lb.classList.add('open');
+  document.documentElement.style.overflow='hidden';
+  fillLb();
+  document.getElementById('lb-close').focus();
+}
+function closeLb(){
+  lbOpen=false;
+  lb.classList.remove('open');
+  lb.hidden=true;
+  document.documentElement.style.overflow='';
+  if(openerEl&&openerEl.focus)openerEl.focus();
+}
+function stepLb(d){
+  cur=(cur+d+WORKS.length)%WORKS.length;
+  if(RM){fillLb();return}
+  lbImg.style.opacity='0';
+  setTimeout(function(){
+    fillLb();
+    lbImg.style.opacity='1';
+  },140);
+}
+document.getElementById('lb-close').addEventListener('click',closeLb);
+document.getElementById('lb-prev').addEventListener('click',function(){stepLb(-1)});
+document.getElementById('lb-next').addEventListener('click',function(){stepLb(1)});
+lb.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){e.preventDefault();closeLb()}
+  else if(e.key==='ArrowLeft'){e.preventDefault();stepLb(-1)}
+  else if(e.key==='ArrowRight'){e.preventDefault();stepLb(1)}
+  else if(e.key==='Tab'){
+    var f=lb.querySelectorAll('button');
+    var first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  }
+});
+lbImg.style.transition=RM?'none':'opacity .14s linear';
+window.addEventListener('resize',fitPh);
+var swipeX=null;
+lbStage.addEventListener('pointerdown',function(e){swipeX=e.clientX});
+lbStage.addEventListener('pointerup',function(e){
+  if(swipeX===null)return;
+  var d=e.clientX-swipeX;
+  if(d>44)stepLb(-1);else if(d<-44)stepLb(1);
+  swipeX=null;
+});
+lbStage.addEventListener('pointercancel',function(){swipeX=null});
+
+/* every [data-open] button opens the viewing room */
+document.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('[data-open]'):null;
+  if(b&&b.getAttribute('data-open')){
+    e.preventDefault();
+    openLb(parseInt(b.getAttribute('data-open'),10),b);
+  }
+});
+
+/* ============================================================
+   THE MENU
+   ============================================================ */
+var menuBtn=document.querySelector('.menu-btn'),menu=document.getElementById('menu');
+function openMenu(){
+  menu.hidden=false;
+  menu.classList.add('open');
+  menuBtn.setAttribute('aria-expanded','true');
+  document.documentElement.style.overflow='hidden';
+  var first=menu.querySelector('a');if(first)first.focus();
+}
+function closeMenu(focusBack){
+  menu.classList.remove('open');
+  menu.hidden=true;
+  menuBtn.setAttribute('aria-expanded','false');
+  document.documentElement.style.overflow='';
+  if(focusBack!==false)menuBtn.focus();
+}
+if(menuBtn&&menu){
+  menuBtn.addEventListener('click',function(){
+    if(menu.classList.contains('open'))closeMenu();else openMenu();
+  });
+  menu.querySelector('.menu-close').addEventListener('click',function(){closeMenu()});
+  menu.querySelectorAll('a[href^="#"]').forEach?menu.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener('click',function(){closeMenu(false)});
+  }):null;
+  menu.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){e.preventDefault();closeMenu();return}
+    if(e.key==='Tab'){
+      var f=menu.querySelectorAll('a[href],button');
+      var first=f[0],last=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+    }
+  });
+}
+
+/* ============================================================
+   CURRENT SECTION IN THE NAV
+   ============================================================ */
+(function(){
+  var links=document.querySelectorAll('.nav a[href^="#"]');
+  if(!('IntersectionObserver' in window)||!links.length)return;
+  var map={};
+  var j;
+  for(j=0;j<links.length;j++)map[links[j].getAttribute('href').slice(1)]=links[j];
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){
+        links.forEach?links.forEach(function(l){l.removeAttribute('aria-current')}):null;
+        if(map[en.target.id])map[en.target.id].setAttribute('aria-current','true');
+      }
+    });
+  },{rootMargin:'-35% 0px -55% 0px'});
+  ['index','series','studio','enquire'].forEach(function(id){
+    var s=document.getElementById(id);if(s)io.observe(s);
+  });
+})();
+
+/* ============================================================
+   REVEALS
+   ============================================================ */
+(function(){
+  var els=document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)){for(var k=0;k<els.length;k++)els[k].classList.add('in');return}
+  var io=new IntersectionObserver(function(entries,obs){
+    entries.forEach(function(en){
+      if(en.isIntersecting){en.target.classList.add('in');obs.unobserve(en.target)}
+    });
+  },{threshold:0.1});
+  for(var k2=0;k2<els.length;k2++)io.observe(els[k2]);
+})();
+
+/* ============================================================
+   THE ENQUIRY — draft an email, send nothing anywhere
+   ============================================================ */
+var EMAIL='studio@slacktide.example';
+var form=document.getElementById('enq'),done=document.getElementById('f-done'),draft=document.getElementById('draft');
+function setInvalid(rowId,inputId,bad){
+  var row=document.getElementById(rowId),inp=document.getElementById(inputId);
+  if(bad){row.classList.add('invalid');inp.setAttribute('aria-invalid','true')}
+  else{row.classList.remove('invalid');inp.removeAttribute('aria-invalid')}
+}
+if(form){
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var name=document.getElementById('f-name').value.trim(),
+        mail=document.getElementById('f-mail').value.trim(),
+        kind=document.getElementById('f-kind').value,
+        win=document.getElementById('f-window').value.trim(),
+        msg=document.getElementById('f-msg').value.trim();
+    var badName=!name,
+        badMail=!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail),
+        badMsg=!msg;
+    setInvalid('row-name','f-name',badName);
+    setInvalid('row-mail','f-mail',badMail);
+    setInvalid('row-msg','f-msg',badMsg);
+    if(badName){document.getElementById('f-name').focus();return}
+    if(badMail){document.getElementById('f-mail').focus();return}
+    if(badMsg){document.getElementById('f-msg').focus();return}
+    var lines=[
+      'SLACKTIDE — ENQUIRY','',
+      'Name: '+name,
+      'Email: '+mail,
+      'Regarding: '+kind,
+      win?('Preferred window: '+win):null,
+      '','The work:','',
+      msg,'',
+      '—','Drafted from the Slacktide portfolio. Nothing was sent anywhere',
+      'except into your own mail application.'
+    ].filter(function(l){return l!==null}).join('\r\n');
+    draft.textContent='To: '+EMAIL+'\r\nSubject: Enquiry — '+kind+' — '+name+'\r\n\r\n'+lines;
+    form.hidden=true;
+    done.hidden=false;
+    done.setAttribute('tabindex','-1');
+    done.focus({preventScroll:false});
+    setTimeout(function(){
+      location.href='mailto:'+EMAIL+'?subject='+encodeURIComponent('Enquiry — '+kind+' — '+name)+'&body='+encodeURIComponent(lines);
+    },350);
+  });
+  var rst=document.getElementById('f-reset');
+  if(rst)rst.addEventListener('click',function(){
+    done.hidden=true;form.hidden=false;form.reset();
+    setInvalid('row-name','f-name',false);
+    setInvalid('row-mail','f-mail',false);
+    setInvalid('row-msg','f-msg',false);
+    document.getElementById('f-name').focus();
+  });
+}
+
+/* copy buttons */
+function copyText(t,btn){
+  function ok(){
+    var old=btn.textContent;
+    btn.classList.add('copied');
+    btn.textContent='COPIED — '+(t.indexOf('@')>0?'ADDRESS':'ENQUIRY')+' ON YOUR CLIPBOARD';
+    setTimeout(function(){btn.textContent=old;btn.classList.remove('copied')},1900);
+  }
+  function fb(){
+    var ta=document.createElement('textarea');
+    ta.value=t;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy')}catch(e){}
+    document.body.removeChild(ta);ok();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(ok,fb);
+  }else fb();
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('[data-copy]'):null;
+  if(!b)return;
+  var v=b.getAttribute('data-copy');
+  if(v.charAt(0)==='#'){
+    var el=document.querySelector(v);
+    copyText(el?el.textContent:'',b);
+  }else copyText(v,b);
+});
+
+/* workshop waitlist */
+var wl=document.getElementById('waitlist');
+if(wl)wl.addEventListener('click',function(){
+  var sel=document.getElementById('f-kind');
+  if(sel)sel.value='Workshop — spring 2027';
+  done.hidden=true;form.hidden=false;
+  var nameF=document.getElementById('f-name');
+  nameF.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
+  nameF.focus();
+});
+
+})();
+</script>
+</body>
+</html>

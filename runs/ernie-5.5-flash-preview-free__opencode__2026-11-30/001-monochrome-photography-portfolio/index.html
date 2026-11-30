@@ -1,0 +1,1454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0a0a">
+<title>Afterimage — Mara Voss, documentary photographs</title>
+<meta name="description" content="Afterimage is the working archive of documentary photographer Mara Voss: night shifts, drained pools, last buses and rooms built for waiting. Rotterdam.">
+<style>
+:root{
+  --ink:#0a0a0a;
+  --ink-2:#111111;
+  --paper:#f3f3f3;
+  --g1:#d7d7d7;
+  --g2:#a2a2a2;
+  --g3:#6f6f6f;
+  --g4:#3a3a3a;
+  --line:rgba(255,255,255,.16);
+  --pad:clamp(20px,4vw,64px);
+  --serif:"Bodoni 72","Bodoni MT",Didot,"Times New Roman",Times,serif;
+  --sans:"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;background:var(--ink);color:var(--paper);
+  font-family:var(--sans);font-size:16px;line-height:1.6;
+  overflow-x:hidden;overflow-x:clip;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opacity:.055;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:240px 240px;mix-blend-mode:overlay;
+}
+::selection{background:var(--paper);color:var(--ink)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#0a0a0a}
+::-webkit-scrollbar-thumb{background:#2c2c2c;border:2px solid #0a0a0a}
+img,svg{max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+ul{margin:0;padding:0;list-style:none}
+:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.skip{
+  position:fixed;top:10px;left:10px;z-index:200;transform:translateY(-160%);
+  background:var(--paper);color:var(--ink);padding:10px 16px;text-decoration:none;
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+}
+.skip:focus{transform:none}
+.label{
+  font-family:var(--mono);font-size:.6875rem;line-height:1.5;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--g2);
+}
+.wrap{padding-left:var(--pad);padding-right:var(--pad)}
+.section{padding:clamp(68px,9vw,132px) var(--pad)}
+section[id]{scroll-margin-top:84px}
+.section-head{
+  display:flex;justify-content:space-between;align-items:baseline;gap:24px;
+  border-top:1px solid var(--line);padding-top:16px;margin-bottom:clamp(32px,5vw,64px);
+}
+.h2{
+  font-family:var(--serif);font-weight:400;font-size:clamp(2.2rem,5.4vw,4.8rem);
+  line-height:1;letter-spacing:-.025em;
+}
+.text-link{
+  display:inline-block;font-family:var(--mono);font-size:.7rem;letter-spacing:.13em;
+  text-transform:uppercase;text-decoration:none;border-bottom:1px solid currentColor;
+  padding-bottom:4px;color:var(--paper);transition:opacity .25s;
+}
+.text-link:hover{opacity:.6}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:14px;
+  font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;
+  padding:15px 22px;border:1px solid var(--line);background:transparent;color:var(--paper);
+  cursor:pointer;text-decoration:none;transition:background .25s,color .25s,border-color .25s;
+}
+.btn:hover{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.btn-solid{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.btn-solid:hover{background:transparent;color:var(--paper)}
+.btn .ar{transition:transform .25s var(--ease)}
+.btn:hover .ar{transform:translateX(4px)}
+
+/* ---------- header ---------- */
+.site-header{
+  position:fixed;inset:0 0 auto;z-index:80;height:66px;
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+  padding:0 var(--pad);border-bottom:1px solid transparent;
+  transition:background .35s,border-color .35s,backdrop-filter .35s;
+}
+.site-header.scrolled{
+  background:rgba(10,10,10,.84);border-color:var(--line);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+}
+.brand{
+  font-family:var(--serif);font-size:1.02rem;letter-spacing:.24em;text-transform:uppercase;
+  text-decoration:none;color:var(--paper);white-space:nowrap;
+}
+.brand span{color:var(--g3)}
+.header-right{display:flex;align-items:center;gap:clamp(18px,3vw,40px)}
+.clock{
+  font-family:var(--mono);font-size:.64rem;letter-spacing:.14em;color:var(--g2);
+  white-space:nowrap;
+}
+.nav{display:flex;gap:clamp(14px,2.4vw,30px)}
+.nav a{
+  font-family:var(--mono);font-size:.66rem;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--g2);text-decoration:none;padding:6px 0;position:relative;
+}
+.nav a::after{
+  content:"";position:absolute;left:0;right:100%;bottom:0;height:1px;background:currentColor;
+  transition:right .3s var(--ease);
+}
+.nav a:hover,.nav a[aria-current="page"]{color:var(--paper)}
+.nav a:hover::after,.nav a[aria-current="page"]::after{right:0}
+
+/* ---------- hero ---------- */
+.hero{
+  position:relative;min-height:100vh;min-height:100svh;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:calc(66px + 5vh) var(--pad) clamp(28px,5vh,56px);overflow:hidden;
+}
+.hero-media{position:absolute;inset:0;background:#050505}
+.hero-media svg{width:100%;height:100%;display:block;animation:drift 28s ease-in-out infinite alternate;transform-origin:62% 52%}
+.hero-media::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.08) 38%,rgba(0,0,0,.78) 100%);
+}
+.hero-frame{position:absolute;inset:14px;border:1px solid rgba(255,255,255,.16);pointer-events:none;z-index:2}
+.hero-inner{position:relative;z-index:3;width:100%;display:flex;flex-direction:column;flex:1;min-height:0}
+.hero-top{display:flex;justify-content:space-between;gap:20px;margin-bottom:auto;padding-bottom:clamp(40px,10vh,120px)}
+.hero h1{
+  font-family:var(--serif);font-weight:400;text-transform:uppercase;
+  font-size:clamp(3.3rem,15.2vw,14rem);line-height:.8;letter-spacing:-.05em;
+  margin:0 0 clamp(20px,3.4vh,40px);animation:rise 1.15s .12s both var(--ease);
+}
+.hero-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap}
+.hero-sub{max-width:34ch;color:var(--g1);font-size:clamp(.95rem,1.2vw,1.08rem);line-height:1.55}
+.hero-scroll{
+  font-family:var(--mono);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--paper);text-decoration:none;display:inline-flex;align-items:center;gap:10px;
+  padding-bottom:6px;border-bottom:1px solid var(--line);white-space:nowrap;
+}
+.hero-scroll:hover{border-color:var(--paper)}
+@keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.1)}}
+@keyframes rise{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:none}}
+
+/* ---------- statement ---------- */
+.statement-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(24px,4vw,64px)}
+.statement-big{
+  grid-column:1/9;font-family:var(--serif);font-weight:400;
+  font-size:clamp(1.9rem,4.3vw,3.9rem);line-height:1.08;letter-spacing:-.02em;
+}
+.statement-big em{font-style:italic}
+.statement-side{grid-column:9/13;display:flex;flex-direction:column;gap:1.15em;color:var(--g1);font-size:.95rem}
+.statement-side .text-link{align-self:flex-start;margin-top:.4em}
+
+/* ---------- series index ---------- */
+.series-list{border-bottom:1px solid var(--line)}
+.series-row{
+  display:grid;grid-template-columns:54px 1fr auto 40px;gap:clamp(14px,2.4vw,30px);
+  align-items:center;padding:clamp(18px,2.5vw,30px) 0;border-top:1px solid var(--line);
+  text-decoration:none;color:var(--paper);position:relative;
+  transition:background .28s,color .28s,padding .28s var(--ease);
+}
+.series-row .num{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;color:var(--g2)}
+.series-row .t{
+  font-family:var(--serif);font-size:clamp(1.7rem,3.7vw,3.3rem);line-height:1;
+  letter-spacing:-.02em;
+}
+.series-row .meta{
+  font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;color:var(--g2);
+  text-align:right;line-height:1.7;
+}
+.series-row .arrow{
+  justify-self:end;font-family:var(--mono);font-size:1rem;color:var(--g2);
+  transition:transform .3s var(--ease),color .28s;
+}
+.series-row:hover,.series-row:focus-visible{
+  background:var(--paper);color:var(--ink);padding-left:16px;padding-right:16px;
+}
+.series-row:hover .num,.series-row:hover .meta,.series-row:hover .arrow,
+.series-row:focus-visible .num,.series-row:focus-visible .meta,.series-row:focus-visible .arrow{color:#565656}
+.series-row:hover .arrow{transform:translate(3px,-3px)}
+.preview{
+  position:fixed;left:0;top:0;width:286px;aspect-ratio:4/3;z-index:60;pointer-events:none;
+  opacity:0;transform:translate(-50%,-50%) scale(.96);background:#111;
+  box-shadow:0 24px 70px rgba(0,0,0,.65);transition:opacity .22s,transform .22s var(--ease);
+  overflow:hidden;
+}
+.preview.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.preview svg{width:100%;height:100%;display:block}
+@media (hover:none){.preview{display:none}}
+
+/* ---------- contact sheet ---------- */
+.sheet{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sheet-item{
+  position:relative;display:block;aspect-ratio:4/3;overflow:hidden;background:#141414;
+  text-decoration:none;border:1px solid rgba(255,255,255,.07);
+}
+.sheet-item svg{width:100%;height:100%;display:block;transition:transform .7s var(--ease)}
+.sheet-item:hover svg,.sheet-item:focus-visible svg{transform:scale(1.045)}
+.sheet-item .cap{
+  position:absolute;left:0;right:0;bottom:0;padding:26px 12px 10px;
+  background:linear-gradient(transparent,rgba(0,0,0,.86));color:#fff;
+  font-family:var(--mono);font-size:.6rem;letter-spacing:.07em;line-height:1.5;
+  opacity:0;transform:translateY(6px);transition:opacity .28s,transform .28s var(--ease);
+}
+.sheet-item:hover .cap,.sheet-item:focus-visible .cap{opacity:1;transform:none}
+.sheet-item:focus-visible{outline-offset:2px}
+
+/* ---------- about strip ---------- */
+.about-grid{display:grid;grid-template-columns:5fr 7fr;gap:clamp(30px,6vw,92px);align-items:start}
+.portrait .ph{aspect-ratio:4/5;overflow:hidden;background:#111;border:1px solid rgba(255,255,255,.08)}
+.portrait svg{width:100%;height:100%;display:block}
+.portrait figcaption{margin-top:12px}
+.about-copy{display:flex;flex-direction:column;gap:1.4em;max-width:60ch}
+.about-copy .h2{margin-bottom:.1em}
+.about-copy p{color:var(--g1)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(20px,3vw,40px);margin-top:.6em}
+.facts div{border-top:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;gap:16px}
+.facts dt{font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--g2)}
+.facts dd{font-size:.86rem;text-align:right;color:var(--paper)}
+
+/* ---------- enquire band ---------- */
+.enquire-band{border-top:1px solid var(--line)}
+.enquire-big{
+  font-family:var(--serif);font-weight:400;font-size:clamp(2.6rem,8.6vw,8rem);
+  line-height:.92;letter-spacing:-.035em;margin:0 0 clamp(28px,4vw,48px);
+}
+.enquire-band .btn{margin-top:8px}
+
+/* ---------- footer ---------- */
+.site-footer{border-top:1px solid var(--line);padding:clamp(44px,6vw,76px) var(--pad) 28px}
+.footer-mark{
+  font-family:var(--serif);text-transform:uppercase;font-weight:400;
+  font-size:clamp(2.9rem,13.4vw,12.5rem);line-height:.78;letter-spacing:-.045em;
+  color:transparent;-webkit-text-stroke:1px #4b4b4b;margin-bottom:clamp(36px,5vw,64px);
+  white-space:nowrap;
+}
+@supports not (-webkit-text-stroke:1px #000){.footer-mark{color:#3b3b3b}}
+.footer-cols{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:clamp(24px,4vw,60px);padding-bottom:clamp(32px,4vw,52px)}
+.footer-cols h3{margin-bottom:14px}
+.footer-cols li+li{margin-top:8px}
+.footer-cols a,.footer-cols p{font-size:.88rem;color:var(--g1);text-decoration:none}
+.footer-cols a:hover{color:var(--paper);text-decoration:underline;text-underline-offset:3px}
+.footer-base{
+  display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  border-top:1px solid var(--line);padding-top:18px;
+}
+.footer-base p{font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;color:#8c8c8c}
+
+/* ---------- series page ---------- */
+.series-top{padding:calc(66px + 5vh) var(--pad) 0}
+.back{display:inline-block;margin-bottom:clamp(28px,4vw,48px);text-decoration:none}
+.back:hover{color:var(--paper)}
+.series-head-row{display:flex;justify-content:space-between;align-items:flex-end;gap:clamp(20px,4vw,60px);flex-wrap:wrap}
+.series-title{
+  font-family:var(--serif);font-weight:400;font-size:clamp(3rem,9.4vw,8.4rem);
+  line-height:.86;letter-spacing:-.04em;margin:0;
+}
+.series-meta{
+  display:flex;flex-wrap:wrap;gap:6px 22px;max-width:520px;
+  font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;color:var(--g2);
+  padding-bottom:10px;
+}
+.series-meta span{white-space:nowrap}
+.series-intro{
+  display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(24px,5vw,80px);
+  margin:clamp(32px,5vw,64px) 0 clamp(28px,4vw,48px);max-width:1180px;
+}
+.series-intro .lead{
+  font-family:var(--serif);font-size:clamp(1.35rem,2.4vw,2rem);line-height:1.25;
+  letter-spacing:-.01em;color:var(--paper);
+}
+.series-intro p+p{margin-top:1em}
+.series-intro div p{color:var(--g1);font-size:.94rem}
+.stage-wrap{padding:0 var(--pad)}
+.stage{
+  position:relative;background:#000;aspect-ratio:16/10;overflow:hidden;
+  border:1px solid rgba(255,255,255,.1);
+}
+.stage svg{width:100%;height:100%;display:block;animation:imgIn .55s var(--ease)}
+@keyframes imgIn{from{opacity:.25;transform:scale(1.012)}to{opacity:1;transform:none}}
+.stage:fullscreen{background:#000;max-height:none;aspect-ratio:auto;border:0}
+.stage:fullscreen svg{width:100%;height:100%}
+.capbar{
+  display:flex;justify-content:space-between;gap:24px;padding:14px 0;
+  border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:.66rem;letter-spacing:.06em;color:var(--g2);
+}
+.capbar #cap-main{color:var(--g1)}
+.viewer-controls{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:16px 0}
+.arrows{display:flex;gap:8px}
+.icon-btn{
+  width:52px;height:52px;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);background:transparent;color:var(--paper);cursor:pointer;
+  font-size:1.05rem;transition:background .22s,color .22s;
+}
+.icon-btn:hover{background:var(--paper);color:var(--ink)}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 18px;scrollbar-width:thin}
+.thumbs button{
+  flex:0 0 auto;width:112px;aspect-ratio:16/10;padding:0;border:1px solid transparent;
+  background:#141414;cursor:pointer;overflow:hidden;opacity:.55;transition:opacity .25s,border-color .25s;
+}
+.thumbs button svg{width:100%;height:100%;display:block}
+.thumbs button:hover{opacity:.85}
+.thumbs button[aria-current="true"]{opacity:1;border-color:var(--paper)}
+.series-end{
+  margin:clamp(40px,6vw,80px) var(--pad) 0;padding-top:clamp(28px,4vw,44px);
+  border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:clamp(20px,4vw,60px);
+  align-items:end;
+}
+.next-series{
+  font-family:var(--serif);font-size:clamp(2rem,5vw,4.2rem);line-height:1;
+  letter-spacing:-.03em;text-decoration:none;display:inline-flex;gap:.25em;align-items:baseline;
+}
+.next-series span{font-family:var(--mono);font-size:.6em;transition:transform .3s var(--ease)}
+.next-series:hover span{transform:translateX(8px)}
+.series-end .end-note{grid-column:1/-1;color:var(--g1);font-size:.9rem;max-width:56ch;padding-bottom:8px}
+
+/* ---------- about page ---------- */
+.page-head{padding:calc(66px + 7vh) var(--pad) 0}
+.page-title{
+  font-family:var(--serif);font-weight:400;font-size:clamp(3rem,10vw,9rem);
+  line-height:.86;letter-spacing:-.04em;margin:.18em 0 .12em;
+}
+.page-lead{font-size:clamp(1.05rem,1.6vw,1.3rem);color:var(--g1);max-width:46ch}
+.about-page-grid{display:grid;grid-template-columns:6fr 6fr;gap:clamp(30px,6vw,90px);align-items:start}
+.about-page-grid .portrait{position:sticky;top:90px}
+.bio p+p{margin-top:1.1em}
+.bio p{color:var(--g1)}
+.bio .drop::first-letter{
+  font-family:var(--serif);font-size:3.4em;float:left;line-height:.82;
+  padding:6px 10px 0 0;color:var(--paper);
+}
+.page-section{padding:clamp(48px,7vw,96px) var(--pad) 0}
+.page-section .section-head{margin-bottom:clamp(24px,3vw,40px)}
+.list-row{
+  display:grid;grid-template-columns:90px 1fr;gap:20px;padding:14px 0;
+  border-top:1px solid var(--line);font-size:.94rem;
+}
+.list-row:last-child{border-bottom:1px solid var(--line)}
+.list-row .yr{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;color:var(--g2);padding-top:3px}
+.list-row .what{color:var(--g1)}
+.list-row .what strong{color:var(--paper);font-weight:400}
+.print-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.4vw,28px)}
+.print-card{border:1px solid var(--line);padding:clamp(18px,2.4vw,28px)}
+.print-card .size{font-family:var(--serif);font-size:clamp(1.4rem,2.4vw,2rem);line-height:1.1}
+.print-card .price{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;color:var(--g2);margin-top:10px}
+.print-card p{font-size:.85rem;color:var(--g1);margin-top:12px}
+
+/* ---------- enquire page ---------- */
+.enquire-grid{display:grid;grid-template-columns:7fr 5fr;gap:clamp(32px,6vw,96px);align-items:start}
+.enquiry-form{display:flex;flex-direction:column;gap:clamp(22px,3vw,32px)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,3vw,32px)}
+.field{display:flex;flex-direction:column;gap:8px}
+.field label{
+  font-family:var(--mono);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--g2);
+}
+.field input,.field select,.field textarea{
+  width:100%;background:var(--ink-2);border:0;border-bottom:1px solid var(--g4);
+  color:var(--paper);padding:13px 2px;font-family:var(--sans);font-size:1rem;
+  border-radius:0;appearance:none;
+}
+.field textarea{min-height:132px;resize:vertical;line-height:1.55}
+.field select{
+  background-image:linear-gradient(45deg,transparent 50%,var(--g2) 50%),linear-gradient(135deg,var(--g2) 50%,transparent 50%);
+  background-position:calc(100% - 14px) 22px,calc(100% - 9px) 22px;
+  background-size:5px 5px,5px 5px;background-repeat:no-repeat;cursor:pointer;
+}
+.field input::placeholder,.field textarea::placeholder{color:#858585}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--paper)}
+.field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible{outline:2px solid var(--paper);outline-offset:3px}
+.field [aria-invalid="true"]{border-color:var(--paper)}
+.err{font-family:var(--mono);font-size:.64rem;letter-spacing:.04em;color:var(--g1);min-height:1em}
+.form-actions{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:6px}
+.form-note{font-size:.78rem;color:var(--g2);max-width:40ch}
+.form-status{
+  border:1px solid var(--line);padding:clamp(20px,3vw,32px);background:var(--ink-2);
+}
+.form-status[hidden]{display:none}
+.status-title{font-family:var(--serif);font-size:clamp(1.5rem,2.6vw,2rem);line-height:1.1;margin-bottom:10px}
+.status-body{color:var(--g1);font-size:.9rem;max-width:52ch}
+.status-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.enquire-aside{display:flex;flex-direction:column;gap:clamp(20px,3vw,30px);border-top:1px solid var(--line);padding-top:18px}
+.aside-block .k{margin-bottom:6px}
+.aside-block p,.aside-block a{font-size:.92rem;color:var(--g1);text-decoration:none}
+.aside-block a:hover{color:var(--paper);text-decoration:underline;text-underline-offset:3px}
+.aside-block .big{font-family:var(--serif);font-size:clamp(1.3rem,2vw,1.7rem);color:var(--paper)}
+
+/* ---------- misc ---------- */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .85s var(--ease),transform .85s var(--ease);transition-delay:var(--d,0s)}
+.reveal.in{opacity:1;transform:none}
+.notfound{padding:calc(66px + 12vh) var(--pad) 12vh}
+.notfound h1{font-family:var(--serif);font-weight:400;font-size:clamp(3rem,10vw,8rem);line-height:.9;margin-bottom:24px}
+.noscript{padding:20px var(--pad);background:var(--paper);color:var(--ink);font-family:var(--mono);font-size:.8rem}
+
+@media (max-width:1000px){
+  .sheet{grid-template-columns:repeat(3,1fr)}
+  .statement-big{grid-column:1/10}
+  .statement-side{grid-column:1/10;margin-top:8px}
+}
+@media (max-width:900px){
+  .clock{display:none}
+  .about-grid{grid-template-columns:1fr}
+  .portrait .ph{aspect-ratio:4/3}
+  .about-page-grid{grid-template-columns:1fr}
+  .about-page-grid .portrait{position:static;max-width:520px}
+  .series-intro{grid-template-columns:1fr}
+  .enquire-grid{grid-template-columns:1fr}
+  .footer-cols{grid-template-columns:1fr 1fr}
+  .footer-cols>div:first-child{grid-column:1/-1}
+  .series-end{grid-template-columns:1fr}
+  .print-grid{grid-template-columns:1fr}
+}
+@media (max-width:700px){
+  .sheet{grid-template-columns:repeat(2,1fr)}
+  .series-row{grid-template-columns:34px 1fr 30px;gap:12px}
+  .series-row .meta{display:none}
+  .hero-top .label:last-child{display:none}
+  .facts{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+  .footer-cols{grid-template-columns:1fr}
+  .thumbs button{width:92px}
+}
+@media (max-width:480px){
+  .brand{font-size:.9rem;letter-spacing:.18em}
+  .nav{gap:12px}
+  .nav a{font-size:.6rem}
+  .hero h1{font-size:clamp(2.9rem,15.6vw,4rem)}
+  .series-title{font-size:clamp(2.6rem,14vw,4rem)}
+  .viewer-controls .label{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .reveal{opacity:1;transform:none}
+  .hero-media svg{animation:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<noscript><div class="noscript">Afterimage is a single-page archive. Please enable JavaScript to browse the series, or write to studio@afterimage.studio.</div></noscript>
+<header class="site-header" id="site-header">
+  <a class="brand" href="#/">Afterimage</a>
+  <div class="header-right">
+    <span class="clock" id="clock">RTM 00:00</span>
+    <nav class="nav" aria-label="Primary">
+      <a href="#/" data-nav="home">Index</a>
+      <a href="#/about" data-nav="about">About</a>
+      <a href="#/enquire" data-nav="enquire">Enquire</a>
+    </nav>
+  </div>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer class="site-footer">
+  <div class="footer-mark" aria-hidden="true">Afterimage</div>
+  <div class="footer-cols">
+    <div>
+      <h3 class="label">Index</h3>
+      <ul>
+        <li><a href="#/">Selected work</a></li>
+        <li><a href="#/about">About the photographer</a></li>
+        <li><a href="#/enquire">Commissions &amp; prints</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="label">Contact</h3>
+      <ul>
+        <li><a href="mailto:studio@afterimage.studio">studio@afterimage.studio</a></li>
+        <li><p>Studio visits by appointment<br>Rotterdam, Netherlands</p></li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="label">Colophon</h3>
+      <ul>
+        <li><p>All photographs © Mara Voss 2018–2026.<br>Set in Bodoni, Helvetica and a monospace.<br>One page, no cookies, no tracking.</p></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-base">
+    <p>© 2026 Afterimage — Mara Voss</p>
+    <p>51.92° N, 4.48° E</p>
+  </div>
+</footer>
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   Afterimage — a fictional documentary photography archive.
+   All photographs are generated as monochrome SVG studies.
+   ============================================================ */
+
+var SERIES = [
+  {
+    slug:"nightshift", num:"01", title:"Nightshift", years:"2021 — 2024",
+    place:"Rotterdam & Antwerp", count:34, format:"35mm · HP5 Plus @ 1600", cover:2,
+    lead:"Between midnight and five, the city is run by people you will not see again that day.",
+    body:[
+      "Most of these rooms have no windows. The light is whatever the work requires: a strip above a prep table, a lamp on a crane, the blue wash of a hospital corridor at three in the morning. I wait for the moment someone stops performing for the room and becomes, briefly, unguarded.",
+      "The series began in a bakery on the Delfshaven road, where I was allowed to stand in the corner for eleven nights before anyone spoke to me. It ended, four years later, in the same corner, with the same flour on the floor."
+    ],
+    images:[
+      {g:"night",s:101,cap:"The corner, before service. Delfshaven, Rotterdam, 2021."},
+      {g:"night",s:117,cap:"Flour, second batch. Rotterdam, 2022."},
+      {g:"night",s:133,cap:"Crane cabin, 04:40. Waalhaven, Rotterdam, 2023."},
+      {g:"night",s:149,cap:"Corridor, east wing. Antwerp, 2022."},
+      {g:"night",s:161,cap:"Cleaning crew, 02:15. Rotterdam Centraal, 2024."},
+      {g:"night",s:177,cap:"The last tray. Rotterdam, 2021."}
+    ]
+  },
+  {
+    slug:"empty-pool", num:"02", title:"The Empty Pool", years:"2019",
+    place:"Zeeland", count:18, format:"6×7 · FP4", cover:0,
+    lead:"Every October the municipal pools are drained for the winter, and the architecture of swimming becomes visible.",
+    body:[
+      "The pools are emptied by a crew of two in a single night. By morning the water is gone and the basin is a room again — deeper than it looks from the deck, marked with the ghost of every length ever swum.",
+      "I photographed the same three pools over two winters, always in the flat grey light of a Dutch October, waiting for the caretaker to finish his rounds so the ladders would be still."
+    ],
+    images:[
+      {g:"pool",s:211,cap:"Basin, first morning. Colijnsplaat, 2019."},
+      {g:"pool",s:223,cap:"Lane four. Ouddorp, 2019."},
+      {g:"pool",s:239,cap:"Ladder, north end. Colijnsplaat, 2019."},
+      {g:"pool",s:251,cap:"Drain. Ouddorp, 2019."},
+      {g:"pool",s:263,cap:"Deck, after the caretaker. Colijnsplaat, 2019."},
+      {g:"pool",s:277,cap:"Water line. Ouddorp, 2019."}
+    ]
+  },
+  {
+    slug:"last-bus", num:"03", title:"Last Bus", years:"2022",
+    place:"Rotterdam — Delft", count:22, format:"35mm · Tri-X @ 800", cover:2,
+    lead:"The 00:40 to Delft is the last service of the night. This series follows it to the terminus and back.",
+    body:[
+      "The last bus is a small, lit room moving through a dark city. I rode it for a year, usually from Centraal to the end of the line and back, until the drivers stopped asking questions.",
+      "What interests me is the interval: the twenty minutes between one place and another, when nobody is expected anywhere and the windows do all the talking."
+    ],
+    images:[
+      {g:"bus",s:307,cap:"00:40 to Delft. Rotterdam Centraal, 2022."},
+      {g:"bus",s:319,cap:"Shelter, last stop. Delft, 2022."},
+      {g:"bus",s:331,cap:"Driver, end of shift. Delft, 2022."},
+      {g:"bus",s:347,cap:"Window, between stops. Schiedam, 2022."},
+      {g:"bus",s:359,cap:"Terminus. Delft, 2022."},
+      {g:"bus",s:373,cap:"First bus, 05:10. Rotterdam, 2022."}
+    ]
+  },
+  {
+    slug:"salt", num:"04", title:"Salt", years:"2018",
+    place:"Schouwen-Duiveland", count:26, format:"6×6 · Delta 100", cover:3,
+    lead:"The salt marshes are slowly becoming sea again. A tonal study of a landscape in retreat.",
+    body:[
+      "Salt is a landscape that keeps no records. The channels shift after every tide; the grass is white with it. I made these photographs in January and February, when the light is so even that the horizon nearly disappears.",
+      "Printed large, they are almost abstract. Printed small, they are a map of somewhere that will not exist in the same shape next year."
+    ],
+    images:[
+      {g:"salt",s:401,cap:"Channel, low tide. Schouwen, 2018."},
+      {g:"salt",s:419,cap:"Grass, second week. Schouwen, 2018."},
+      {g:"salt",s:431,cap:"Poles. Schouwen, 2018."},
+      {g:"salt",s:443,cap:"Horizon, flat light. Schouwen, 2018."},
+      {g:"salt",s:457,cap:"Visitor. Schouwen, 2018."},
+      {g:"salt",s:463,cap:"Water, again. Schouwen, 2018."}
+    ]
+  },
+  {
+    slug:"interval", num:"05", title:"Interval", years:"2023 — ongoing",
+    place:"Rotterdam, The Hague, Antwerp", count:41, format:"35mm · HP5 @ 400", cover:1,
+    lead:"Waiting rooms, corridors, thresholds. An ongoing series about the architecture of waiting.",
+    body:[
+      "An ongoing series, begun in 2023, of rooms designed for waiting: clinics, job centres, ferry terminals, the corridors behind airport security. The chairs are always the same colour. The light is always on.",
+      "I am interested in the moment before a name is called — the few minutes in which a person is neither one thing nor the next."
+    ],
+    images:[
+      {g:"interval",s:503,cap:"Clinic, 08:50. Rotterdam, 2024."},
+      {g:"interval",s:521,cap:"Corridor, level two. The Hague, 2023."},
+      {g:"interval",s:533,cap:"Ferry terminal. Rotterdam, 2024."},
+      {g:"interval",s:547,cap:"Chairs, south wall. Antwerp, 2023."},
+      {g:"interval",s:559,cap:"Security, behind. Schiphol, 2024."},
+      {g:"interval",s:571,cap:"Door, ajar. Rotterdam, 2025."}
+    ]
+  }
+];
+
+var SHEET = [
+  ["nightshift",0],["empty-pool",1],["last-bus",2],["salt",3],
+  ["interval",0],["nightshift",3],["empty-pool",4],["last-bus",5],
+  ["salt",1],["interval",2],["nightshift",5],["empty-pool",2]
+];
+
+/* ---------------- utilities ---------------- */
+var UID = 0;
+function nextUid(){ return "u" + (++UID); }
+function rng(seed){
+  var t = seed >>> 0;
+  return function(){
+    t += 0x6D2B79F5;
+    var r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function esc(s){
+  return String(s).replace(/[&<>"]/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];
+  });
+}
+function $(sel, ctx){ return (ctx || document).querySelector(sel); }
+function $$(sel, ctx){ return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
+function pad2(n){ return (n < 10 ? "0" : "") + n; }
+function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+
+/* ---------------- image studies ---------------- */
+function baseDefs(uid){
+  return '<defs>' +
+    '<linearGradient id="sky'+uid+'" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#f1f1f1"/><stop offset=".55" stop-color="#dddddd"/><stop offset="1" stop-color="#c8c8c8"/>' +
+    '</linearGradient>' +
+    '<linearGradient id="deck'+uid+'" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#d8d8d8"/><stop offset="1" stop-color="#b2b2b2"/>' +
+    '</linearGradient>' +
+    '<linearGradient id="basin'+uid+'" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#a6a6a6"/><stop offset=".6" stop-color="#8c8c8c"/><stop offset="1" stop-color="#6d6d6d"/>' +
+    '</linearGradient>' +
+    '<linearGradient id="wall'+uid+'" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#191919"/><stop offset="1" stop-color="#090909"/>' +
+    '</linearGradient>' +
+    '<linearGradient id="floor'+uid+'" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#141414"/><stop offset="1" stop-color="#050505"/>' +
+    '</linearGradient>' +
+    '<linearGradient id="door'+uid+'" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#f4f4f4"/><stop offset=".6" stop-color="#c9c9c9"/><stop offset="1" stop-color="#8f8f8f"/>' +
+    '</linearGradient>' +
+    '<linearGradient id="spill'+uid+'" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>' +
+    '</linearGradient>' +
+    '<radialGradient id="pool'+uid+'" cx="50%" cy="50%" r="50%">' +
+      '<stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".45" stop-color="#ffffff" stop-opacity=".42"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>' +
+    '</radialGradient>' +
+    '<radialGradient id="vig'+uid+'" cx="50%" cy="46%" r="72%">' +
+      '<stop offset="50%" stop-color="#000000" stop-opacity="0"/><stop offset="100%" stop-color="#000000" stop-opacity=".82"/>' +
+    '</radialGradient>' +
+    '<filter id="grain'+uid+'" x="0" y="0" width="100%" height="100%">' +
+      '<feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/>' +
+      '<feColorMatrix type="saturate" values="0"/>' +
+    '</filter>' +
+    '<filter id="soft'+uid+'" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22"/></filter>' +
+    '<filter id="soft2'+uid+'" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>' +
+  '</defs>';
+}
+function grain(uid, lite, op){
+  if(lite) return "";
+  return '<rect width="1600" height="1000" filter="url(#grain'+uid+')" opacity="'+op+'" style="mix-blend-mode:overlay"/>';
+}
+function wrap(uid, inner, label, par){
+  return '<svg viewBox="0 0 1600 1000" preserveAspectRatio="'+(par || "xMidYMid slice")+'" role="img" aria-label="'+esc(label)+'" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>';
+}
+function figure(x, base, h, R){
+  var hr = h * .082, hy = base - h + hr, sy = hy + hr * 1.75;
+  var lean = (R() - .5) * 8;
+  return '<g transform="rotate('+lean.toFixed(1)+' '+x.toFixed(1)+' '+base.toFixed(1)+')" fill="#040404" stroke="rgba(255,255,255,.15)" stroke-width="1.3">' +
+    '<circle cx="'+x.toFixed(1)+'" cy="'+hy.toFixed(1)+'" r="'+hr.toFixed(1)+'"/>' +
+    '<path d="M'+(x-hr*2.1).toFixed(1)+' '+base.toFixed(1)+
+      ' Q'+(x-hr*1.9).toFixed(1)+' '+sy.toFixed(1)+' '+x.toFixed(1)+' '+sy.toFixed(1)+
+      ' Q'+(x+hr*1.9).toFixed(1)+' '+sy.toFixed(1)+' '+(x+hr*2.1).toFixed(1)+' '+base.toFixed(1)+' Z"/>' +
+  '</g>';
+}
+function chair(x, y, sc){
+  var w = 44*sc, h = 50*sc;
+  return '<g fill="#050505" stroke="#2b2b2b" stroke-width="1.4">' +
+    '<rect x="'+x.toFixed(1)+'" y="'+(y-h).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(h*.62).toFixed(1)+'" opacity=".55"/>' +
+    '<rect x="'+x.toFixed(1)+'" y="'+(y-h*.38).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(7*sc).toFixed(1)+'"/>' +
+    '<rect x="'+x.toFixed(1)+'" y="'+(y-h).toFixed(1)+'" width="'+(6*sc).toFixed(1)+'" height="'+h.toFixed(1)+'"/>' +
+    '<rect x="'+(x+w-6*sc).toFixed(1)+'" y="'+(y-h).toFixed(1)+'" width="'+(6*sc).toFixed(1)+'" height="'+h.toFixed(1)+'"/>' +
+  '</g>';
+}
+
+function genNight(uid, seed, label, lite){
+  var R = rng(seed), r = function(a,b){ return a + R()*(b-a); };
+  var lx = r(430,1170), ly = r(250,420);
+  var n = 1 + Math.floor(R()*3);
+  var s = baseDefs(uid);
+  s += '<rect width="1600" height="1000" fill="#070707"/>';
+  s += '<rect width="1600" height="735" fill="url(#wall'+uid+')"/>';
+  s += '<rect y="705" width="1600" height="295" fill="url(#floor'+uid+')"/>';
+  var kind = Math.floor(R()*3);
+  if(kind === 0){
+    for(var i=0;i<4;i++){
+      var y = 170 + i*115;
+      s += '<line x1="60" y1="'+y+'" x2="'+r(520,780).toFixed(0)+'" y2="'+y+'" stroke="#232323" stroke-width="4"/>';
+      for(var j=0;j<5;j++){
+        var w = r(28,64), h = r(38,78);
+        s += '<rect x="'+(90+j*96+r(-8,8)).toFixed(0)+'" y="'+(y-h).toFixed(0)+'" width="'+w.toFixed(0)+'" height="'+h.toFixed(0)+'" fill="#1a1a1a"/>';
+      }
+    }
+  } else if(kind === 1){
+    var wx = r(110,300), wy = r(130,230), ww = r(220,320), wh = r(250,350);
+    s += '<rect x="'+wx.toFixed(0)+'" y="'+wy.toFixed(0)+'" width="'+ww.toFixed(0)+'" height="'+wh.toFixed(0)+'" fill="#2b2b2b"/>';
+    s += '<rect x="'+(wx+12).toFixed(0)+'" y="'+(wy+12).toFixed(0)+'" width="'+(ww-24).toFixed(0)+'" height="'+(wh-24).toFixed(0)+'" fill="#3f3f3f" opacity=".5"/>';
+    s += '<line x1="'+(wx+ww/2).toFixed(0)+'" y1="'+wy.toFixed(0)+'" x2="'+(wx+ww/2).toFixed(0)+'" y2="'+(wy+wh).toFixed(0)+'" stroke="#141414" stroke-width="7"/>';
+  } else {
+    var dx = r(140,320);
+    s += '<rect x="'+dx.toFixed(0)+'" y="110" width="190" height="625" fill="#040404"/>';
+    s += '<rect x="'+(dx+16).toFixed(0)+'" y="126" width="158" height="609" fill="#202020" opacity=".55"/>';
+  }
+  s += '<ellipse cx="'+lx.toFixed(0)+'" cy="'+(ly+150).toFixed(0)+'" rx="'+r(340,470).toFixed(0)+'" ry="'+r(280,380).toFixed(0)+'" fill="url(#pool'+uid+')"/>';
+  s += '<line x1="'+lx.toFixed(0)+'" y1="0" x2="'+lx.toFixed(0)+'" y2="'+(ly-34).toFixed(0)+'" stroke="#252525" stroke-width="3"/>';
+  s += '<path d="M'+(lx-54).toFixed(0)+' '+(ly-34).toFixed(0)+' h108 l-17 32 h-74 z" fill="#181818"/>';
+  s += '<ellipse cx="'+lx.toFixed(0)+'" cy="'+(ly+2).toFixed(0)+'" rx="48" ry="9" fill="#ffffff" opacity=".9"/>';
+  s += '<ellipse cx="'+lx.toFixed(0)+'" cy="'+(ly+8).toFixed(0)+'" rx="95" ry="28" fill="#ffffff" opacity=".16" filter="url(#soft2'+uid+')"/>';
+  for(var k=0;k<n;k++){
+    var fx = lx + r(-200,200), fh = r(235,305), fb = 765 + r(-8,18);
+    s += figure(fx, fb, fh, R);
+  }
+  if(R() < .65){
+    var px = lx + r(-280,240), py = 700, pw = r(90,150), ph = r(42,70);
+    s += '<rect x="'+px.toFixed(0)+'" y="'+py+'" width="'+pw.toFixed(0)+'" height="'+ph.toFixed(0)+'" fill="#090909" stroke="#2c2c2c" stroke-width="2"/>';
+  }
+  for(var d=0;d<64;d++){
+    var a = R()*Math.PI*2, rad = Math.sqrt(R());
+    var ddx = lx + Math.cos(a)*rad*r(340,470);
+    var ddy = ly + 150 + Math.sin(a)*rad*r(280,380);
+    s += '<circle cx="'+ddx.toFixed(1)+'" cy="'+ddy.toFixed(1)+'" r="'+r(.6,2.1).toFixed(1)+'" fill="#ffffff" opacity="'+r(.04,.2).toFixed(2)+'"/>';
+  }
+  s += '<rect width="1600" height="1000" fill="url(#vig'+uid+')"/>';
+  s += grain(uid, lite, .17);
+  return wrap(uid, s, label);
+}
+
+function genPool(uid, seed, label, lite){
+  var R = rng(seed), r = function(a,b){ return a + R()*(b-a); };
+  var hz = r(350,430);
+  var s = baseDefs(uid);
+  s += '<rect width="1600" height="1000" fill="url(#sky'+uid+')"/>';
+  var d = 'M0 ' + hz.toFixed(0);
+  for(var x=0;x<=1600;x+=50){ d += ' L' + x + ' ' + (hz - r(8,55)).toFixed(0); }
+  d += ' L1600 ' + (hz+50).toFixed(0) + ' L0 ' + (hz+50).toFixed(0) + ' Z';
+  s += '<path d="'+d+'" fill="#8c8c8c" opacity=".5" filter="url(#soft2'+uid+')"/>';
+  s += '<rect y="'+hz.toFixed(0)+'" width="1600" height="'+(1000-hz).toFixed(0)+'" fill="url(#deck'+uid+')"/>';
+  var bx1 = r(220,320), bx2 = 1600-bx1, by = hz + r(55,85), ex1 = r(30,110), ex2 = 1600-ex1;
+  s += '<polygon points="'+bx1.toFixed(0)+','+by.toFixed(0)+' '+bx2.toFixed(0)+','+by.toFixed(0)+' '+ex2.toFixed(0)+',1000 '+ex1.toFixed(0)+',1000" fill="url(#basin'+uid+')"/>';
+  s += '<polygon points="'+(bx1+20).toFixed(0)+','+(by+30).toFixed(0)+' '+(bx2-20).toFixed(0)+','+(by+30).toFixed(0)+' '+(ex2-34).toFixed(0)+',1000 '+(ex1+34).toFixed(0)+',1000" fill="#7b7b7b" opacity=".3"/>';
+  var vpx = 800 + r(-70,70), vpy = hz - 35;
+  for(var i=0;i<5;i++){
+    var t = i/4, xb = ex1 + 50 + (ex2-ex1-100)*t;
+    s += '<line x1="'+xb.toFixed(0)+'" y1="1000" x2="'+(vpx+(xb-800)*.1).toFixed(0)+'" y2="'+vpy.toFixed(0)+'" stroke="#3a3a3a" stroke-width="4" opacity=".5"/>';
+  }
+  s += '<line x1="'+(ex1+70).toFixed(0)+'" y1="880" x2="'+(ex2-70).toFixed(0)+'" y2="880" stroke="#3a3a3a" stroke-width="3" opacity=".32"/>';
+  var lx = r(1170,1310);
+  s += '<path d="M'+lx.toFixed(0)+' 1000 V'+(by-34).toFixed(0)+' q0 -36 31 -36 q31 0 31 36 V1000" fill="none" stroke="#292929" stroke-width="8" stroke-linecap="round"/>';
+  for(var q=0;q<5;q++){
+    var qy = by + 45 + q*72;
+    s += '<line x1="'+(lx+5).toFixed(0)+'" y1="'+qy.toFixed(0)+'" x2="'+(lx+57).toFixed(0)+'" y2="'+qy.toFixed(0)+'" stroke="#292929" stroke-width="5"/>';
+  }
+  s += '<polygon points="0,'+(hz+130).toFixed(0)+' 540,'+(hz+60).toFixed(0)+' 920,1000 0,1000" fill="#000000" opacity=".16"/>';
+  for(var L=0;L<16;L++){
+    var lpx = r(90,1510), lpy = r(hz+90,985), rot = r(0,180);
+    s += '<ellipse cx="'+lpx.toFixed(0)+'" cy="'+lpy.toFixed(0)+'" rx="'+r(3,9).toFixed(1)+'" ry="'+r(1.4,4).toFixed(1)+'" fill="#4b4b4b" opacity=".45" transform="rotate('+rot.toFixed(0)+' '+lpx.toFixed(0)+' '+lpy.toFixed(0)+')"/>';
+  }
+  s += '<rect width="1600" height="1000" fill="url(#vig'+uid+')" opacity=".45"/>';
+  s += grain(uid, lite, .12);
+  return wrap(uid, s, label);
+}
+
+function genBus(uid, seed, label, lite){
+  var R = rng(seed), r = function(a,b){ return a + R()*(b-a); };
+  var bx = r(400,720), by = r(500,590);
+  var s = baseDefs(uid);
+  s += '<rect width="1600" height="1000" fill="#0a0a0a"/>';
+  s += '<rect width="1600" height="650" fill="url(#wall'+uid+')"/>';
+  s += '<ellipse cx="'+r(1050,1400).toFixed(0)+'" cy="110" rx="320" ry="230" fill="url(#pool'+uid+')" opacity=".45"/>';
+  s += '<rect y="640" width="1600" height="235" fill="#161616"/>';
+  s += '<rect y="875" width="1600" height="125" fill="#0f0f0f"/>';
+  s += '<line x1="0" y1="640" x2="1600" y2="640" stroke="#2b2b2b" stroke-width="2"/>';
+  var sx = r(70,210);
+  s += '<rect x="'+sx.toFixed(0)+'" y="350" width="310" height="15" fill="#1d1d1d"/>';
+  s += '<rect x="'+(sx+12).toFixed(0)+'" y="365" width="9" height="315" fill="#191919"/>';
+  s += '<rect x="'+(sx+289).toFixed(0)+'" y="365" width="9" height="315" fill="#191919"/>';
+  s += '<rect x="'+(sx+45).toFixed(0)+'" y="392" width="225" height="235" fill="#2a2a2a" opacity=".32"/>';
+  s += '<rect x="'+(sx+62).toFixed(0)+'" y="420" width="74" height="108" fill="#d9d9d9" opacity=".5"/>';
+  s += figure(sx + 185, 705, 255, R);
+  s += '<g filter="url(#soft'+uid+')" opacity=".32"><rect x="'+(bx-80).toFixed(0)+'" y="'+by.toFixed(0)+'" width="580" height="205" rx="20" fill="#000000"/></g>';
+  s += '<rect x="'+bx.toFixed(0)+'" y="'+by.toFixed(0)+'" width="570" height="205" rx="18" fill="#050505" stroke="#333333" stroke-width="2"/>';
+  s += '<rect x="'+(bx+32).toFixed(0)+'" y="'+(by+26).toFixed(0)+'" width="506" height="88" rx="6" fill="#0c0c0c"/>';
+  for(var i=0;i<6;i++){
+    var wx = bx + 46 + i*82, lit = R() > .28;
+    s += '<rect x="'+wx.toFixed(0)+'" y="'+(by+34).toFixed(0)+'" width="66" height="72" fill="'+(lit ? '#e7e7e7' : '#2a2a2a')+'" opacity="'+(lit ? r(.5,.9).toFixed(2) : 1)+'"/>';
+  }
+  s += '<rect x="'+(bx+32).toFixed(0)+'" y="'+(by+132).toFixed(0)+'" width="506" height="42" fill="#090909"/>';
+  s += '<circle cx="'+(bx+112).toFixed(0)+'" cy="'+(by+205).toFixed(0)+'" r="35" fill="#000000" stroke="#2a2a2a" stroke-width="3"/>';
+  s += '<circle cx="'+(bx+458).toFixed(0)+'" cy="'+(by+205).toFixed(0)+'" r="35" fill="#000000" stroke="#2a2a2a" stroke-width="3"/>';
+  s += '<ellipse cx="'+(bx+575).toFixed(0)+'" cy="'+(by+150).toFixed(0)+'" rx="62" ry="27" fill="#ffffff" opacity=".45" filter="url(#soft2'+uid+')"/>';
+  for(var j=0;j<6;j++){
+    var yy = r(660,865);
+    s += '<line x1="0" y1="'+yy.toFixed(0)+'" x2="1600" y2="'+(yy+r(-7,7)).toFixed(0)+'" stroke="#ffffff" stroke-width="'+r(1,3).toFixed(1)+'" opacity="'+r(.04,.16).toFixed(2)+'" filter="url(#soft2'+uid+')"/>';
+  }
+  for(var k=0;k<100;k++){
+    var rx = r(0,1600), ry = r(0,1000), rl = r(9,28);
+    s += '<line x1="'+rx.toFixed(0)+'" y1="'+ry.toFixed(0)+'" x2="'+(rx-rl*.4).toFixed(0)+'" y2="'+(ry+rl).toFixed(0)+'" stroke="#ffffff" stroke-width=".8" opacity="'+r(.03,.09).toFixed(2)+'"/>';
+  }
+  s += '<rect x="'+(bx+40).toFixed(0)+'" y="875" width="490" height="95" fill="#ffffff" opacity=".05" filter="url(#soft'+uid+')"/>';
+  s += '<rect width="1600" height="1000" fill="url(#vig'+uid+')"/>';
+  s += grain(uid, lite, .18);
+  return wrap(uid, s, label);
+}
+
+function genSalt(uid, seed, label, lite){
+  var R = rng(seed), r = function(a,b){ return a + R()*(b-a); };
+  var hz = r(470,550);
+  var s = baseDefs(uid);
+  s += '<rect width="1600" height="1000" fill="url(#sky'+uid+')"/>';
+  s += '<rect y="'+(hz-24).toFixed(0)+'" width="1600" height="28" fill="#9b9b9b" opacity=".45" filter="url(#soft2'+uid+')"/>';
+  s += '<rect y="'+hz.toFixed(0)+'" width="1600" height="'+(1000-hz).toFixed(0)+'" fill="#bdbdbd"/>';
+  s += '<rect y="'+hz.toFixed(0)+'" width="1600" height="'+(1000-hz).toFixed(0)+'" fill="#8e8e8e" opacity=".22"/>';
+  for(var i=0;i<46;i++){
+    var x = r(0,1600), y = r(hz,1000), w = r(40,230), h = r(4,20);
+    s += '<ellipse cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" rx="'+w.toFixed(0)+'" ry="'+h.toFixed(0)+'" fill="'+(R()>.5 ? '#d4d4d4' : '#9b9b9b')+'" opacity="'+r(.12,.38).toFixed(2)+'" filter="url(#soft2'+uid+')"/>';
+  }
+  for(var j=0;j<8;j++){
+    var yy = r(hz+25,985);
+    s += '<path d="M0 '+yy.toFixed(0)+' Q400 '+(yy+r(-16,16)).toFixed(0)+' 800 '+yy.toFixed(0)+' T1600 '+(yy+r(-12,12)).toFixed(0)+'" stroke="#e9e9e9" stroke-width="'+r(1,3).toFixed(1)+'" opacity="'+r(.2,.45).toFixed(2)+'" fill="none"/>';
+  }
+  var px = r(1040,1330);
+  for(var p=0;p<3;p++){
+    var pxx = px + p*r(45,85), top = hz - r(70,130);
+    s += '<line x1="'+pxx.toFixed(0)+'" y1="'+(hz+r(0,18)).toFixed(0)+'" x2="'+pxx.toFixed(0)+'" y2="'+top.toFixed(0)+'" stroke="#4a4a4a" stroke-width="3"/>';
+  }
+  var fx = r(280,520);
+  s += '<g fill="#3f3f3f"><circle cx="'+fx.toFixed(0)+'" cy="'+(hz-32).toFixed(0)+'" r="4.5"/><path d="M'+(fx-5).toFixed(0)+' '+hz.toFixed(0)+' q5 -24 10 0 z"/></g>';
+  for(var b=0;b<7;b++){
+    var bx2 = r(180,1420), by2 = r(110,330), bw = r(8,17);
+    s += '<path d="M'+bx2.toFixed(0)+' '+by2.toFixed(0)+' q'+(bw/2).toFixed(1)+' '+(-bw/2).toFixed(1)+' '+bw.toFixed(1)+' 0" stroke="#6b6b6b" stroke-width="1.4" fill="none" opacity=".55"/>';
+  }
+  s += '<rect width="1600" height="1000" fill="url(#vig'+uid+')" opacity=".32"/>';
+  s += grain(uid, lite, .11);
+  return wrap(uid, s, label);
+}
+
+function genInterval(uid, seed, label, lite){
+  var R = rng(seed), r = function(a,b){ return a + R()*(b-a); };
+  var vpx = 800 + r(-45,45), vpy = r(430,500);
+  var s = baseDefs(uid);
+  s += '<rect width="1600" height="1000" fill="#0a0a0a"/>';
+  s += '<polygon points="0,0 '+(vpx-175).toFixed(0)+','+vpy.toFixed(0)+' '+(vpx-175).toFixed(0)+','+(vpy+42).toFixed(0)+' 0,1000" fill="#151515"/>';
+  s += '<polygon points="1600,0 '+(vpx+175).toFixed(0)+','+vpy.toFixed(0)+' '+(vpx+175).toFixed(0)+','+(vpy+42).toFixed(0)+' 1600,1000" fill="#111111"/>';
+  s += '<polygon points="0,0 1600,0 '+(vpx+175).toFixed(0)+','+vpy.toFixed(0)+' '+(vpx-175).toFixed(0)+','+vpy.toFixed(0)+'" fill="#0c0c0c"/>';
+  s += '<polygon points="0,1000 1600,1000 '+(vpx+175).toFixed(0)+','+(vpy+42).toFixed(0)+' '+(vpx-175).toFixed(0)+','+(vpy+42).toFixed(0)+'" fill="#1a1a1a"/>';
+  for(var i=1;i<9;i++){
+    var t = i/9;
+    var xl = (vpx-175)*t, xr = 1600 - (1600-vpx-175)*t;
+    var yt = vpy*t, yb = 1000 - (1000-vpy-42)*t;
+    s += '<line x1="'+xl.toFixed(0)+'" y1="'+yt.toFixed(0)+'" x2="'+xl.toFixed(0)+'" y2="'+yb.toFixed(0)+'" stroke="#080808" stroke-width="2" opacity=".8"/>';
+    s += '<line x1="'+xr.toFixed(0)+'" y1="'+yt.toFixed(0)+'" x2="'+xr.toFixed(0)+'" y2="'+yb.toFixed(0)+'" stroke="#080808" stroke-width="2" opacity=".8"/>';
+  }
+  s += '<rect x="'+(vpx-34).toFixed(0)+'" y="'+(vpy-58).toFixed(0)+'" width="68" height="100" fill="#050505"/>';
+  s += '<rect x="'+(vpx-26).toFixed(0)+'" y="'+(vpy-50).toFixed(0)+'" width="52" height="92" fill="url(#door'+uid+')" opacity=".85"/>';
+  s += '<ellipse cx="'+vpx.toFixed(0)+'" cy="'+(vpy-4).toFixed(0)+'" rx="90" ry="70" fill="#ffffff" opacity=".12" filter="url(#soft'+uid+')"/>';
+  var ts = [.14,.32,.52,.7,.85];
+  for(var q=0;q<ts.length;q++){
+    var tt = ts[q], ly = vpy*tt, lw = 560*(1-tt)+46, lh = 30*(1-tt)+5;
+    s += '<rect x="'+(vpx-lw/2).toFixed(0)+'" y="'+(ly-lh/2).toFixed(0)+'" width="'+lw.toFixed(0)+'" height="'+lh.toFixed(0)+'" fill="#f2f2f2" opacity="'+(.95-tt*.35).toFixed(2)+'"/>';
+    s += '<ellipse cx="'+vpx.toFixed(0)+'" cy="'+(ly+10).toFixed(0)+'" rx="'+(lw*.7).toFixed(0)+'" ry="'+(lh*2.4).toFixed(0)+'" fill="#ffffff" opacity=".1" filter="url(#soft'+uid+')"/>';
+    s += '<rect x="'+(vpx-lw*.18).toFixed(0)+'" y="'+(ly+42).toFixed(0)+'" width="'+(lw*.36).toFixed(0)+'" height="'+(120*(1-tt)+30).toFixed(0)+'" fill="#ffffff" opacity=".04" filter="url(#soft'+uid+')"/>';
+  }
+  var c1x = (vpx-175)*.46 - 80, c1y = 1000 - (1000-vpy-42)*.46;
+  s += chair(c1x, c1y, 1);
+  var c2x = (vpx-175)*.66 - 56, c2y = 1000 - (1000-vpy-42)*.66;
+  s += chair(c2x, c2y, .7);
+  s += '<rect width="1600" height="1000" fill="url(#vig'+uid+')"/>';
+  s += grain(uid, lite, .16);
+  return wrap(uid, s, label);
+}
+
+function genHero(uid, seed, label, lite){
+  var R = rng(seed), r = function(a,b){ return a + R()*(b-a); };
+  var s = baseDefs(uid);
+  s += '<rect width="1600" height="1000" fill="#050505"/>';
+  s += '<rect width="1600" height="770" fill="url(#wall'+uid+')"/>';
+  s += '<rect y="745" width="1600" height="255" fill="url(#floor'+uid+')"/>';
+  var dx = 1060, dw = 270, dh = 570, dy = 195;
+  s += '<rect x="'+(dx-16)+'" y="'+(dy-16)+'" width="'+(dw+32)+'" height="'+(dh+32)+'" fill="#0c0c0c"/>';
+  s += '<rect x="'+dx+'" y="'+dy+'" width="'+dw+'" height="'+dh+'" fill="url(#door'+uid+')"/>';
+  s += '<polygon points="'+dx+','+(dy+dh)+' '+(dx+dw)+','+(dy+dh)+' '+(dx+dw+300)+',1000 '+(dx-360)+',1000" fill="url(#spill'+uid+')" opacity=".5"/>';
+  s += figure(dx + dw/2, dy + dh, 310, R);
+  s += '<ellipse cx="'+(dx+dw/2)+'" cy="905" rx="430" ry="95" fill="#ffffff" opacity=".06" filter="url(#soft'+uid+')"/>';
+  for(var i=0;i<70;i++){
+    var a = R()*Math.PI*2, rad = Math.sqrt(R());
+    var px = dx + dw/2 + Math.cos(a)*rad*420;
+    var py = dy + dh*.55 + Math.sin(a)*rad*330;
+    s += '<circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="'+r(.6,2).toFixed(1)+'" fill="#ffffff" opacity="'+r(.03,.16).toFixed(2)+'"/>';
+  }
+  s += '<rect width="1600" height="1000" fill="url(#vig'+uid+')"/>';
+  s += grain(uid, lite, .16);
+  return wrap(uid, s, label, "xMaxYMid slice");
+}
+
+function genPortrait(uid, seed, label, lite){
+  var R = rng(seed), r = function(a,b){ return a + R()*(b-a); };
+  var s = baseDefs(uid);
+  s += '<rect width="1600" height="1000" fill="#080808"/>';
+  s += '<rect width="1600" height="780" fill="url(#wall'+uid+')"/>';
+  s += '<rect y="760" width="1600" height="240" fill="url(#floor'+uid+')"/>';
+  var wx = 1000, wy = 150, ww = 360, wh = 520;
+  s += '<rect x="'+(wx-14)+'" y="'+(wy-14)+'" width="'+(ww+28)+'" height="'+(wh+28)+'" fill="#0b0b0b"/>';
+  s += '<rect x="'+wx+'" y="'+wy+'" width="'+ww+'" height="'+wh+'" fill="url(#door'+uid+')"/>';
+  s += '<line x1="'+(wx+ww/2)+'" y1="'+wy+'" x2="'+(wx+ww/2)+'" y2="'+(wy+wh)+'" stroke="#1a1a1a" stroke-width="8"/>';
+  s += '<line x1="'+wx+'" y1="'+(wy+wh*.55)+'" x2="'+(wx+ww)+'" y2="'+(wy+wh*.55)+'" stroke="#1a1a1a" stroke-width="8"/>';
+  s += '<polygon points="'+wx+','+(wy+wh)+' '+(wx+ww)+','+(wy+wh)+' '+(wx+ww+220)+',1000 '+(wx-300)+',1000" fill="url(#spill'+uid+')" opacity=".4"/>';
+  s += '<ellipse cx="'+(wx+ww/2)+'" cy="'+(wy+wh+30)+'" rx="330" ry="90" fill="#ffffff" opacity=".08" filter="url(#soft'+uid+')"/>';
+  s += figure(690, 930, 540, R);
+  s += '<path d="M560 930 Q600 560 690 470" stroke="#ffffff" stroke-width="2" opacity=".18" fill="none"/>';
+  s += '<rect width="1600" height="1000" fill="url(#vig'+uid+')"/>';
+  s += grain(uid, lite, .17);
+  return wrap(uid, s, label);
+}
+
+var GEN = {
+  night: genNight, pool: genPool, bus: genBus,
+  salt: genSalt, interval: genInterval,
+  hero: genHero, portrait: genPortrait
+};
+function photoSVG(spec, label, lite){
+  return GEN[spec.g](nextUid(), spec.s, label, !!lite);
+}
+
+/* ---------------- views ---------------- */
+function viewHome(){
+  var rows = SERIES.map(function(s, i){
+    return '<a class="series-row reveal" style="--d:'+(i*.05).toFixed(2)+'s" href="#/series/'+s.slug+'" data-cover="'+s.cover+'">' +
+      '<span class="num">'+s.num+'</span>' +
+      '<span class="t">'+s.title+'</span>' +
+      '<span class="meta">'+s.years+' <br>'+s.place+'</span>' +
+      '<span class="arrow" aria-hidden="true">↗</span>' +
+    '</a>';
+  }).join("");
+
+  var sheet = SHEET.map(function(pair){
+    var s = SERIES.filter(function(x){ return x.slug === pair[0]; })[0];
+    var im = s.images[pair[1]];
+    return '<a class="sheet-item" href="#/series/'+s.slug+'/'+pair[1]+'" aria-label="'+esc(s.title+' — '+im.cap+' Open series.')+'">' +
+      photoSVG(im, im.cap, true) +
+      '<span class="cap">'+s.title+' — '+im.cap+'</span>' +
+    '</a>';
+  }).join("");
+
+  return '' +
+  '<section class="hero">' +
+    '<div class="hero-media">'+photoSVG({g:"hero",s:7}, "A lit doorway at the end of a dark room, a figure standing in the light")+'</div>' +
+    '<div class="hero-frame"></div>' +
+    '<div class="hero-inner">' +
+      '<div class="hero-top"><span class="label">Documentary photographs</span><span class="label">Rotterdam, NL — 51.92° N</span></div>' +
+      '<h1>Afterimage</h1>' +
+      '<div class="hero-bottom">' +
+        '<p class="hero-sub">Night shifts, drained pools, last buses — photographs of the hours in between.</p>' +
+        '<a class="hero-scroll" href="#work">Selected work <span aria-hidden="true">↓</span></a>' +
+      '</div>' +
+    '</div>' +
+  '</section>' +
+
+  '<section class="section" id="work">' +
+    '<div class="section-head"><span class="label">01 — Statement</span><span class="label">Working since 2016</span></div>' +
+    '<div class="statement-grid">' +
+      '<h2 class="statement-big reveal">I photograph the hours when a place forgets what it is <em>for</em>.</h2>' +
+      '<div class="statement-side reveal" style="--d:.1s">' +
+        '<p>Mara Voss (b. 1987, Ghent) is a documentary photographer based in Rotterdam. Since 2016 she has worked almost exclusively between midnight and dawn, following the people who keep a city running while it sleeps — bakers, cleaners, crane operators, nurses — and the rooms they pass through.</p>' +
+        '<p>Her photographs are made on 35mm film, printed by hand in editions of seven, and shown slowly. She is currently at work on <em>Interval</em>, an ongoing study of waiting rooms and corridors.</p>' +
+        '<a class="text-link" href="#/about">About the photographer →</a>' +
+      '</div>' +
+    '</div>' +
+  '</section>' +
+
+  '<section class="section" id="series" style="padding-top:0">' +
+    '<div class="section-head"><span class="label">02 — Selected series</span><span class="label">Five series / 2018 — 2025</span></div>' +
+    '<div class="series-list">'+rows+'</div>' +
+    '<div class="preview" id="preview" aria-hidden="true"></div>' +
+  '</section>' +
+
+  '<section class="section" style="padding-top:0">' +
+    '<div class="section-head"><span class="label">03 — From the archive</span><span class="label">Twelve frames</span></div>' +
+    '<div class="sheet">'+sheet+'</div>' +
+  '</section>' +
+
+  '<section class="section" style="padding-top:0">' +
+    '<div class="about-grid">' +
+      '<figure class="portrait reveal">' +
+        '<div class="ph">'+photoSVG({g:"portrait",s:23}, "The photographer in a dark studio, lit by a tall window")+'</div>' +
+        '<figcaption class="label">The photographer, Rotterdam, 2025</figcaption>' +
+      '</figure>' +
+      '<div class="about-copy reveal" style="--d:.08s">' +
+        '<span class="label">04 — About</span>' +
+        '<h2 class="h2">Mara Voss</h2>' +
+        '<p>Mara Voss photographs at night because that is when the city stops performing. Her work has appeared in <em>The New York Times</em>, <em>De Volkskrant</em> and <em>Foam</em>, and has been shown at the Nederlands Fotomuseum and Foam. She prints every photograph herself, in editions of seven.</p>' +
+        '<dl class="facts">' +
+          '<div><dt>Based</dt><dd>Rotterdam, NL</dd></div>' +
+          '<div><dt>Born</dt><dd>Ghent, 1987</dd></div>' +
+          '<div><dt>Working since</dt><dd>2016</dd></div>' +
+          '<div><dt>Prints</dt><dd>Editions of 7</dd></div>' +
+        '</dl>' +
+        '<a class="text-link" href="#/about" style="align-self:flex-start">Full biography →</a>' +
+      '</div>' +
+    '</div>' +
+  '</section>' +
+
+  '<section class="section enquire-band">' +
+    '<div class="section-head"><span class="label">05 — Enquiries</span><span class="label">Answered within two working days</span></div>' +
+    '<h2 class="enquire-big reveal">Commissions, <br>prints, <br>exhibitions.</h2>' +
+    '<a class="btn btn-solid reveal" style="--d:.1s" href="#/enquire">Start an enquiry <span class="ar" aria-hidden="true">→</span></a>' +
+  '</section>';
+}
+
+function viewSeries(slug, index){
+  var s = null;
+  for(var i=0;i<SERIES.length;i++){ if(SERIES[i].slug === slug) s = SERIES[i]; }
+  if(!s) return viewNotFound();
+  var idx = clamp(index || 0, 0, s.images.length-1);
+  var im = s.images[idx];
+  var next = SERIES[(SERIES.indexOf(s)+1) % SERIES.length];
+
+  var thumbs = s.images.map(function(im2, k){
+    return '<button type="button" data-i="'+k+'" aria-current="'+(k === idx)+'" aria-label="View frame '+(k+1)+': '+esc(im2.cap)+'">'+
+      photoSVG(im2, im2.cap, true)+'</button>';
+  }).join("");
+
+  var body = s.body.map(function(p){ return '<p>'+p+'</p>'; }).join("");
+
+  return '' +
+  '<article class="series-page">' +
+    '<header class="series-top">' +
+      '<a class="back label" href="#/">← Index</a>' +
+      '<div class="series-head-row">' +
+        '<h1 class="series-title">'+s.title+'</h1>' +
+        '<div class="series-meta">' +
+          '<span>'+s.num+' / 05</span><span>'+s.years+'</span><span>'+s.place+'</span>' +
+          '<span>'+s.count+' photographs</span><span>'+s.format+'</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="series-intro">' +
+        '<p class="lead">'+s.lead+'</p>' +
+        '<div>'+body+'</div>' +
+      '</div>' +
+    '</header>' +
+    '<div class="stage-wrap">' +
+      '<div class="stage" id="stage">'+photoSVG(im, im.cap, false)+'</div>' +
+      '<div class="capbar"><span id="cap-main">'+im.cap+'</span><span id="cap-count">'+pad2(idx+1)+' / '+pad2(s.images.length)+'</span></div>' +
+      '<div class="viewer-controls">' +
+        '<div class="arrows"><button class="icon-btn" type="button" id="prev" aria-label="Previous photograph">←</button><button class="icon-btn" type="button" id="next" aria-label="Next photograph">→</button></div>' +
+        '<span class="label">Selected frames — use ← → keys</span>' +
+        '<button class="btn" type="button" id="fs">Full screen</button>' +
+      '</div>' +
+      '<div class="thumbs" id="thumbs">'+thumbs+'</div>' +
+    '</div>' +
+    '<div class="series-end">' +
+      '<p class="label">Next series</p>' +
+      '<a class="next-series" href="#/series/'+next.slug+'">'+next.title+' <span aria-hidden="true">→</span></a>' +
+      '<p class="end-note">Prints from <em>'+s.title+'</em> are available in editions of seven, hand-printed from the original negatives. <a class="text-link" href="#/enquire">Enquire about this series →</a></p>' +
+    '</div>' +
+  '</article>';
+}
+
+function viewAbout(){
+  return '' +
+  '<header class="page-head">' +
+    '<span class="label">About</span>' +
+    '<h1 class="page-title">Mara Voss</h1>' +
+    '<p class="page-lead">Photographer. Night worker. Printer. Based in Rotterdam, working wherever the light is bad enough to be interesting.</p>' +
+  '</header>' +
+  '<section class="section">' +
+    '<div class="about-page-grid">' +
+      '<figure class="portrait reveal">' +
+        '<div class="ph">'+photoSVG({g:"portrait",s:29}, "The photographer in a dark studio, lit by a tall window")+'</div>' +
+        '<figcaption class="label">Studio portrait, Rotterdam, 2025</figcaption>' +
+      '</figure>' +
+      '<div class="bio reveal" style="--d:.08s">' +
+        '<p class="drop">Mara Voss was born in Ghent in 1987 and moved to Rotterdam to study photography, a decision she has described as “mostly about the weather”. She worked as a printer for other photographers for six years before making her own work in earnest, and still prints every edition herself.</p>' +
+        '<p>Her practice is slow and nocturnal. She works on 35mm and medium-format film, usually alone, usually in places that are between one use and the next: a bakery before service, a pool after draining, the last bus of the night. She is interested in labour, in waiting, and in the small ceremonies people invent to get through a shift.</p>' +
+        '<p>Her series <em>Nightshift</em> (2021–2024) was shown at the Nederlands Fotomuseum in 2024. <em>Last Bus</em> was included in Foam’s 2023 group exhibition on the night city. She is currently completing <em>Interval</em>, an ongoing study of waiting rooms, and is available for commissions and collaborations.</p>' +
+        '<dl class="facts">' +
+          '<div><dt>Born</dt><dd>Ghent, BE, 1987</dd></div>' +
+          '<div><dt>Lives</dt><dd>Rotterdam, NL</dd></div>' +
+          '<div><dt>Working since</dt><dd>2016</dd></div>' +
+          '<div><dt>Formats</dt><dd>35mm, 6×6, 6×7</dd></div>' +
+          '<div><dt>Prints</dt><dd>Hand-printed, ed. of 7</dd></div>' +
+          '<div><dt>Contact</dt><dd><a class="text-link" href="mailto:studio@afterimage.studio">Email the studio</a></dd></div>' +
+        '</dl>' +
+      '</div>' +
+    '</div>' +
+  '</section>' +
+  '<section class="page-section">' +
+    '<div class="section-head"><span class="label">Selected clients</span><span class="label">Editorial &amp; institutional</span></div>' +
+    '<div class="list-row"><span class="yr">2025</span><span class="what"><strong>The New York Times</strong> — commission, night economy</span></div>' +
+    '<div class="list-row"><span class="yr">2024</span><span class="what"><strong>De Volkskrant</strong> — portfolio, <em>Interval</em></span></div>' +
+    '<div class="list-row"><span class="yr">2023</span><span class="what"><strong>Foam Magazine</strong> — feature, <em>Last Bus</em></span></div>' +
+    '<div class="list-row"><span class="yr">2022</span><span class="what"><strong>Aperture</strong> — contributor, night photography issue</span></div>' +
+    '<div class="list-row"><span class="yr">2021</span><span class="what"><strong>Het Parool</strong> — commission, port of Rotterdam</span></div>' +
+  '</section>' +
+  '<section class="page-section">' +
+    '<div class="section-head"><span class="label">Selected exhibitions</span><span class="label">Solo &amp; group</span></div>' +
+    '<div class="list-row"><span class="yr">2025</span><span class="what"><strong>Interval</strong> — solo, Rotterdam</span></div>' +
+    '<div class="list-row"><span class="yr">2024</span><span class="what"><strong>Nightshift</strong> — Nederlands Fotomuseum, Rotterdam (group)</span></div>' +
+    '<div class="list-row"><span class="yr">2023</span><span class="what"><strong>Last Bus</strong> — Foam, Amsterdam (group)</span></div>' +
+    '<div class="list-row"><span class="yr">2022</span><span class="what"><strong>Salt</strong> — Het Nieuwe Instituut, Rotterdam (group)</span></div>' +
+  '</section>' +
+  '<section class="page-section" style="padding-bottom:clamp(60px,8vw,110px)">' +
+    '<div class="section-head"><span class="label">Prints &amp; editions</span><span class="label">Signed, numbered, shipped flat</span></div>' +
+    '<p style="max-width:62ch;color:var(--g1);margin-bottom:28px">Every print is made by hand from the original negative on archival fibre paper, signed and numbered on the verso, and shipped flat from Rotterdam. Editions are limited to seven. Other sizes are available on request.</p>' +
+    '<div class="print-grid">' +
+      '<div class="print-card"><p class="size">40 × 50 cm</p><p class="price">From €320</p><p>Small edition print, edition of 7. Unframed.</p></div>' +
+      '<div class="print-card"><p class="size">60 × 75 cm</p><p class="price">From €540</p><p>Medium edition print, edition of 7. Unframed.</p></div>' +
+      '<div class="print-card"><p class="size">90 × 120 cm</p><p class="price">On request</p><p>Large edition print, edition of 7. Please enquire.</p></div>' +
+    '</div>' +
+    '<div style="margin-top:32px"><a class="btn btn-solid" href="#/enquire">Enquire about prints <span class="ar" aria-hidden="true">→</span></a></div>' +
+  '</section>';
+}
+
+function viewEnquire(){
+  return '' +
+  '<header class="page-head">' +
+    '<span class="label">Enquire</span>' +
+    '<h1 class="page-title">Tell me what <br>you have in mind.</h1>' +
+    '<p class="page-lead">Commissions, print enquiries, exhibitions, press, studio visits. Every note is read and answered by Mara, usually within two working days.</p>' +
+  '</header>' +
+  '<section class="section">' +
+    '<div class="enquire-grid">' +
+      '<form class="enquiry-form" id="enquiry-form" novalidate>' +
+        '<div class="form-row">' +
+          '<div class="field">' +
+            '<label for="f-name">Your name</label>' +
+            '<input id="f-name" name="name" type="text" autocomplete="name" placeholder="Name" aria-describedby="e-name">' +
+            '<span class="err" id="e-name" aria-live="polite"></span>' +
+          '</div>' +
+          '<div class="field">' +
+            '<label for="f-email">Email</label>' +
+            '<input id="f-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" aria-describedby="e-email">' +
+            '<span class="err" id="e-email" aria-live="polite"></span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="form-row">' +
+          '<div class="field">' +
+            '<label for="f-interest">What is this about?</label>' +
+            '<select id="f-interest" name="interest">' +
+              '<option>Commission</option>' +
+              '<option>Print enquiry</option>' +
+              '<option>Exhibition</option>' +
+              '<option>Press</option>' +
+              '<option>Studio visit</option>' +
+              '<option>Something else</option>' +
+            '</select>' +
+          '</div>' +
+          '<div class="field">' +
+            '<label for="f-timeline">Timeline (optional)</label>' +
+            '<input id="f-timeline" name="timeline" type="text" placeholder="e.g. spring 2027">' +
+          '</div>' +
+        '</div>' +
+        '<div class="field">' +
+          '<label for="f-message">Message</label>' +
+          '<textarea id="f-message" name="message" placeholder="A few lines about the work, the place, the dates." aria-describedby="e-message"></textarea>' +
+          '<span class="err" id="e-message" aria-live="polite"></span>' +
+        '</div>' +
+        '<div class="form-actions">' +
+          '<button class="btn btn-solid" type="submit">Prepare enquiry <span class="ar" aria-hidden="true">→</span></button>' +
+          '<p class="form-note">This form opens your email app with the message filled in. Nothing is stored on this site.</p>' +
+        '</div>' +
+        '<div class="form-status" id="form-status" role="status" hidden></div>' +
+      '</form>' +
+      '<aside class="enquire-aside">' +
+        '<div class="aside-block"><p class="k label">Direct</p><a class="big" href="mailto:studio@afterimage.studio">studio@afterimage.studio</a></div>' +
+        '<div class="aside-block"><p class="k label">Studio</p><p>Rotterdam, Netherlands<br>Visits by appointment</p></div>' +
+        '<div class="aside-block"><p class="k label">Response</p><p>Within two working days,<br>usually sooner.</p></div>' +
+        '<div class="aside-block"><p class="k label">Prints</p><p>Editions of seven, from €320.<br>Signed and numbered.</p></div>' +
+        '<div class="aside-block"><p class="k label">Representation</p><p>None. Enquiries come<br>directly to the studio.</p></div>' +
+      '</aside>' +
+    '</div>' +
+  '</section>';
+}
+
+function viewNotFound(){
+  return '<div class="notfound"><span class="label">404</span><h1>This frame <br>is missing.</h1><p style="color:var(--g1);max-width:44ch;margin-bottom:28px">The page you were looking for is not in the archive. It may have been moved, or it may never have existed.</p><a class="btn" href="#/">Return to the index</a></div>';
+}
+
+/* ---------------- router ---------------- */
+var main = $("#main");
+var current = {name:"home"};
+var seriesShow = null;
+
+var skip = $(".skip");
+if(skip){
+  skip.addEventListener("click", function(e){
+    e.preventDefault();
+    try { main.focus({preventScroll:true}); } catch(err){ main.focus(); }
+    main.scrollIntoView();
+  });
+}
+
+function parseHash(){
+  var raw = location.hash || "#/";
+  if(raw.charAt(0) !== "#" || raw.charAt(1) !== "/"){
+    return {name:"home", anchor:raw.replace(/^#/,"")};
+  }
+  var parts = raw.slice(2).split("/").filter(Boolean);
+  if(parts[0] === "series" && parts[1]){
+    return {name:"series", slug:parts[1], index:parseInt(parts[2] || "0", 10) || 0};
+  }
+  if(parts[0] === "about") return {name:"about"};
+  if(parts[0] === "enquire") return {name:"enquire"};
+  return {name:"home"};
+}
+
+function render(opts){
+  opts = opts || {};
+  var route = parseHash();
+  current = route;
+  seriesShow = null;
+  var html, title;
+
+  if(route.name === "series"){
+    var s = null;
+    for(var i=0;i<SERIES.length;i++){ if(SERIES[i].slug === route.slug) s = SERIES[i]; }
+    if(!s){ html = viewNotFound(); title = "Not found — Afterimage"; }
+    else { html = viewSeries(route.slug, route.index); title = s.title + " — Afterimage"; }
+  } else if(route.name === "about"){
+    html = viewAbout(); title = "About — Afterimage";
+  } else if(route.name === "enquire"){
+    html = viewEnquire(); title = "Enquire — Afterimage";
+  } else {
+    html = viewHome(); title = "Afterimage — Mara Voss, documentary photographs";
+  }
+
+  main.innerHTML = html;
+  document.title = title;
+
+  $$(".nav a").forEach(function(a){
+    var nav = a.getAttribute("data-nav");
+    if(nav === route.name || (route.name === "series" && nav === "home")) a.setAttribute("aria-current","page");
+    else a.removeAttribute("aria-current");
+  });
+
+  if(route.anchor){
+    var target = document.getElementById(route.anchor);
+    if(target) requestAnimationFrame(function(){ target.scrollIntoView(); });
+  } else if(opts.keepScroll !== true){
+    try { window.scrollTo({top:0, left:0, behavior:"instant"}); }
+    catch(e){ window.scrollTo(0,0); }
+  }
+
+  initReveal();
+  bindPage();
+  if(opts.focus !== false){
+    try { main.focus({preventScroll:true}); } catch(e){ main.focus(); }
+  }
+}
+
+function bindPage(){
+  if(current.name === "series") bindSeries();
+  if(current.name === "enquire") bindForm();
+  if(current.name === "home") bindRows();
+}
+
+/* ---------------- interactions ---------------- */
+function bindRows(){
+  var prev = $("#preview");
+  if(!prev) return;
+  $$(".series-row").forEach(function(row){
+    var s = null;
+    for(var i=0;i<SERIES.length;i++){ if(SERIES[i].slug === row.getAttribute("href").split("/")[2]) s = SERIES[i]; }
+    if(!s) return;
+    var spec = s.images[s.cover] || s.images[0];
+    row.addEventListener("mouseenter", function(){
+      prev.innerHTML = photoSVG(spec, spec.cap, true);
+      prev.classList.add("on");
+    });
+    row.addEventListener("mouseleave", function(){ prev.classList.remove("on"); });
+    row.addEventListener("mousemove", function(e){
+      var x = Math.min(e.clientX + 170, window.innerWidth - 160);
+      var y = Math.min(Math.max(e.clientY, 120), window.innerHeight - 120);
+      prev.style.left = x + "px";
+      prev.style.top = y + "px";
+    });
+  });
+}
+
+function bindSeries(){
+  var s = null;
+  for(var i=0;i<SERIES.length;i++){ if(SERIES[i].slug === current.slug) s = SERIES[i]; }
+  if(!s) return;
+  var idx = clamp(current.index || 0, 0, s.images.length-1);
+  var stage = $("#stage"), cap = $("#cap-main"), count = $("#cap-count");
+  if(!stage) return;
+
+  function show(n){
+    idx = (n + s.images.length) % s.images.length;
+    stage.innerHTML = photoSVG(s.images[idx], s.images[idx].cap, false);
+    cap.textContent = s.images[idx].cap;
+    count.textContent = pad2(idx+1) + " / " + pad2(s.images.length);
+    $$("#thumbs button").forEach(function(b,k){
+      if(k === idx) b.setAttribute("aria-current","true"); else b.removeAttribute("aria-current");
+    });
+    current.index = idx;
+    try { history.replaceState(null, "", "#/series/" + s.slug + "/" + idx); } catch(e){}
+  }
+  seriesShow = show;
+
+  $("#prev").addEventListener("click", function(){ show(idx-1); });
+  $("#next").addEventListener("click", function(){ show(idx+1); });
+  $$("#thumbs button").forEach(function(b){
+    b.addEventListener("click", function(){ show(parseInt(b.getAttribute("data-i"),10)); });
+  });
+  var fs = $("#fs");
+  if(fs){
+    if(!stage.requestFullscreen){ fs.style.display = "none"; }
+    else fs.addEventListener("click", function(){
+      if(document.fullscreenElement){ document.exitFullscreen(); }
+      else stage.requestFullscreen();
+    });
+  }
+}
+
+function bindForm(){
+  var f = $("#enquiry-form");
+  if(!f) return;
+  var status = $("#form-status");
+  var nameEl = f.querySelector('[name="name"]');
+  var emailEl = f.querySelector('[name="email"]');
+  var interestEl = f.querySelector('[name="interest"]');
+  var messageEl = f.querySelector('[name="message"]');
+
+  function clearErrors(){
+    $$(".err", f).forEach(function(e){ e.textContent = ""; });
+    $$("[aria-invalid]", f).forEach(function(e){ e.removeAttribute("aria-invalid"); });
+  }
+  function fail(el, msg){
+    el.setAttribute("aria-invalid","true");
+    var err = document.getElementById(el.getAttribute("aria-describedby"));
+    if(err) err.textContent = msg;
+    if(!fail.first) fail.first = el;
+  }
+
+  f.addEventListener("submit", function(e){
+    e.preventDefault();
+    clearErrors();
+    fail.first = null;
+    if(!nameEl.value.trim()) fail(nameEl, "Please tell me your name.");
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value.trim())) fail(emailEl, "Please enter a valid email address.");
+    if(!messageEl.value.trim()) fail(messageEl, "Please add a few lines about what you need.");
+    if(fail.first){
+      status.hidden = true;
+      fail.first.focus();
+      return;
+    }
+
+    var body = "Name: " + nameEl.value.trim() + "\n" +
+      "Email: " + emailEl.value.trim() + "\n" +
+      "Interest: " + interestEl.value + "\n" +
+      "Timeline: " + (f.querySelector('[name="timeline"]').value.trim() || "—") + "\n\n" +
+      messageEl.value.trim() + "\n\n— Sent from the Afterimage enquiry form";
+    var subject = "Afterimage enquiry — " + interestEl.value + " — " + nameEl.value.trim();
+    var mailto = "mailto:studio@afterimage.studio?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+
+    status.innerHTML = '<p class="status-title">Your message is ready.</p>' +
+      '<p class="status-body">Your email app should open with everything filled in. If it does not, use the link below, or copy the message and send it to studio@afterimage.studio.</p>' +
+      '<div class="status-actions"><a class="btn btn-solid" href="'+mailto+'">Open email app</a><button class="btn" type="button" id="copy-msg">Copy message</button></div>';
+    status.hidden = false;
+    var smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    status.scrollIntoView({behavior:smooth ? "smooth" : "auto", block:"center"});
+    var copyBtn = $("#copy-msg");
+    if(copyBtn) copyBtn.addEventListener("click", function(){ copyText(body, copyBtn); });
+    window.location.href = mailto;
+  });
+}
+
+function copyText(text, btn){
+  function done(){
+    if(!btn) return;
+    var old = btn.textContent;
+    btn.textContent = "Copied";
+    setTimeout(function(){ btn.textContent = old; }, 1600);
+  }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); } catch(e){}
+    ta.remove();
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
+  } else fallback();
+}
+
+/* ---------------- reveal ---------------- */
+var io = null;
+function initReveal(){
+  if(io) io.disconnect();
+  var els = $$(".reveal");
+  if(!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    els.forEach(function(e){ e.classList.add("in"); });
+    return;
+  }
+  io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  }, {rootMargin:"0px 0px -8% 0px", threshold:.06});
+  els.forEach(function(e){ io.observe(e); });
+}
+
+/* ---------------- chrome ---------------- */
+var header = $("#site-header");
+function onScroll(){
+  if(window.scrollY > 30) header.classList.add("scrolled");
+  else header.classList.remove("scrolled");
+}
+window.addEventListener("scroll", onScroll, {passive:true});
+onScroll();
+
+function tick(){
+  var el = $("#clock");
+  if(!el) return;
+  try{
+    el.textContent = "RTM " + new Intl.DateTimeFormat("en-GB", {
+      hour:"2-digit", minute:"2-digit", hour12:false, timeZone:"Europe/Amsterdam"
+    }).format(new Date());
+  } catch(e){}
+}
+tick();
+setInterval(tick, 30000);
+
+document.addEventListener("keydown", function(e){
+  if(current.name !== "series" || !seriesShow) return;
+  var tag = (e.target && e.target.tagName || "").toLowerCase();
+  if(tag === "input" || tag === "textarea" || tag === "select") return;
+  if(e.key === "ArrowRight"){ e.preventDefault(); seriesShow(current.index + 1); }
+  if(e.key === "ArrowLeft"){ e.preventDefault(); seriesShow(current.index - 1); }
+});
+
+window.addEventListener("hashchange", function(){
+  var r = parseHash();
+  if(r.anchor && current.name === "home"){
+    var t = document.getElementById(r.anchor);
+    if(t){ t.scrollIntoView(); return; }
+  }
+  render();
+});
+
+render({focus:false});
+})();
+</script>
+</body>
+</html>
