@@ -36,7 +36,10 @@ In Runs, Open in new tab opens the original index.html directly with normal brow
 
 The Runs tab displays every imported project across all models by default. Click the main project card to open its original build in a new tab; Inspect run also exposes Open build, preview, and scoring. Filter by model, category, search or rating status only when desired.
 
-The dashboard face uses the actual ModelBench stylesheet, Manrope font, brand mark, icons and editorial artwork from the separate ModelBench repo, adapted to TEST-BENCH's static data. Editorial covers are decorative, not screenshots of submitted artifacts. Explore includes challenge/model filters, grid/list views, favorites and direct Open build actions. Twelve-axis /10 ratings and original ZIP intake stay independent.
+The dashboard is a standalone neutral monochrome sidebar workspace using dashboard.css; the borrowed ModelBench theme is retired. Run cards use genuine browser screenshots. Filtering, favourites, direct build links and the 12-axis /10 rubric remain supported.
 
 ## Automatic project screenshots
 Every import scans all indexed builds, including existing ones. Missing previews are captured at 1280×720 and resized to 480×270 in a network-disabled browser container, stored outside submissions in `previews/<run>/<prompt>/`. The gallery shows genuine screenshots, inspector shows the large view, and missing previews use a neutral fallback. External resources are deliberately blocked; this is not a performance or correctness test. Existing valid captures are reused. Manually dispatch the import workflow with `refresh_previews: true` to recapture all. No build or rating files are changed.
+
+## Harness support and UI
+Model and harness remain separate fields supplied by each ZIP's meta.json; never merge a model across harnesses. The sidebar Harnesses page counts projects, models, completed ratings and model × harness coverage, with drill-down to matching Runs. Runs has independent model/harness filters; Challenges filters by harness; Leaderboard filters harness, model and challenge; Compare supports separate harnesses A and B. Run cards show harness badges. All dashboard chrome is monochrome, while real screenshots remain unaltered for accurate evaluation.
