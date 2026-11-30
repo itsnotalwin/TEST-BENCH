@@ -1,0 +1,1038 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="description" content="SILVER STATIC — documentary photography by Mara Voss. Rail yards, service corridors, ports and civic infrastructure after midnight.">
+  <meta name="color-scheme" content="dark light">
+  <title>SILVER STATIC — Mara Voss</title>
+  <style>
+    :root {
+      --ink: #0a0a0a;
+      --paper: #f1f1f1;
+      --fog: #c7c7c7;
+      --mid: #767676;
+      --line: #2e2e2e;
+      --soft-line: #d5d5d5;
+      --max: 1600px;
+      --pad: clamp(18px, 3vw, 48px);
+      --serif: Georgia, 'Times New Roman', serif;
+      --sans: Arial, Helvetica, sans-serif;
+      --mono: 'Courier New', Courier, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--ink); }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.is-locked { overflow: hidden; }
+    ::selection { background: var(--ink); color: var(--paper); }
+    a { color: inherit; }
+    button, input, select, textarea { font: inherit; }
+    button { color: inherit; }
+    img, svg { display: block; max-width: 100%; }
+    [hidden] { display: none !important; }
+
+    .skip-link {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 999;
+      padding: 10px 14px;
+      background: var(--paper);
+      color: var(--ink);
+      transform: translateY(-160%);
+      transition: transform .2s ease;
+      border: 1px solid var(--ink);
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    :focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 4px;
+    }
+
+    .site-shell { min-height: 100vh; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      height: 58px;
+      padding: 0 var(--pad);
+      background: rgba(242,242,239,.94);
+      border-bottom: 1px solid var(--ink);
+      backdrop-filter: blur(10px);
+    }
+    .brand {
+      text-decoration: none;
+      font-weight: 800;
+      letter-spacing: -.03em;
+      white-space: nowrap;
+    }
+    .topbar .center-note {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #555555;
+    }
+    .nav {
+      justify-self: end;
+      display: flex;
+      gap: 18px;
+      align-items: center;
+    }
+    .nav a {
+      font-size: 12px;
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    .nav a:hover { text-decoration: line-through; }
+
+    .hero {
+      min-height: calc(100vh - 58px);
+      padding: var(--pad);
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(280px, .5fr);
+      grid-template-rows: 1fr auto;
+      gap: 30px;
+      background: var(--ink);
+      color: var(--paper);
+      overflow: hidden;
+    }
+    .hero-title {
+      align-self: center;
+      margin: 0;
+      font-size: clamp(74px, 15vw, 260px);
+      line-height: .72;
+      letter-spacing: -.085em;
+      font-weight: 800;
+      text-transform: uppercase;
+      max-width: 8ch;
+    }
+    .hero-title span {
+      display: block;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-style: italic;
+      letter-spacing: -.07em;
+      transform: translateX(.23em);
+    }
+    .hero-aside {
+      align-self: end;
+      border-top: 1px solid #5f5f5f;
+      padding-top: 14px;
+    }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      margin: 0 0 14px;
+    }
+    .hero-aside p {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(20px, 2vw, 32px);
+      line-height: 1.05;
+    }
+    .hero-meta {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      border-top: 1px solid #5f5f5f;
+      padding-top: 12px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: #bcbcbc;
+    }
+    .hero-meta span:last-child { text-align: right; }
+
+    .statement {
+      padding: clamp(80px, 12vw, 180px) var(--pad);
+      display: grid;
+      grid-template-columns: 1fr 3fr;
+      gap: 30px;
+      border-bottom: 1px solid var(--ink);
+    }
+    .statement blockquote {
+      margin: 0;
+      max-width: 19ch;
+      font-family: var(--serif);
+      font-size: clamp(38px, 6vw, 92px);
+      line-height: .96;
+      letter-spacing: -.045em;
+    }
+    .statement blockquote em { font-weight: 400; }
+
+    .series-index {
+      padding: 0 var(--pad);
+      border-bottom: 1px solid var(--ink);
+    }
+    .series-head {
+      min-height: 92px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      border-bottom: 1px solid var(--ink);
+    }
+    .section-title {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 56px);
+      letter-spacing: -.05em;
+      text-transform: uppercase;
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    .filter {
+      border: 1px solid var(--ink);
+      background: transparent;
+      padding: 8px 10px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .filter[aria-pressed="true"], .filter:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .work-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1px;
+      background: var(--ink);
+      margin: 0 calc(var(--pad) * -1);
+    }
+    .work-card {
+      position: relative;
+      padding: 0;
+      border: 0;
+      background: var(--paper);
+      cursor: zoom-in;
+      overflow: hidden;
+      min-height: 300px;
+      text-align: left;
+    }
+    .work-card:nth-child(1) { grid-column: span 7; }
+    .work-card:nth-child(2) { grid-column: span 5; }
+    .work-card:nth-child(3) { grid-column: span 4; }
+    .work-card:nth-child(4) { grid-column: span 8; }
+    .work-card:nth-child(5) { grid-column: span 6; }
+    .work-card:nth-child(6) { grid-column: span 6; }
+    .work-card:nth-child(7) { grid-column: span 5; }
+    .work-card:nth-child(8) { grid-column: span 7; }
+    .work-card[hidden] { display: none !important; }
+    .work-frame {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: #8c8c8c;
+    }
+    .work-card:nth-child(2) .work-frame,
+    .work-card:nth-child(3) .work-frame,
+    .work-card:nth-child(7) .work-frame { aspect-ratio: 4 / 5; }
+    .work-card:nth-child(4) .work-frame,
+    .work-card:nth-child(8) .work-frame { aspect-ratio: 16 / 9; }
+    .work-frame svg {
+      width: 100%;
+      height: 100%;
+      transition: transform .7s cubic-bezier(.2,.7,.2,1), filter .7s ease;
+      filter: grayscale(1) contrast(1.04);
+    }
+    .work-card:hover .work-frame svg { transform: scale(1.018); filter: grayscale(1) contrast(1.12); }
+    .work-caption {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      padding: 12px 14px 14px;
+      border-top: 1px solid var(--ink);
+      background: var(--paper);
+    }
+    .work-caption strong {
+      font-size: 13px;
+      letter-spacing: -.02em;
+    }
+    .work-caption span {
+      font-family: var(--mono);
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .series-strip {
+      padding: clamp(70px, 9vw, 130px) var(--pad);
+      background: #dbdbdb;
+      border-bottom: 1px solid var(--ink);
+    }
+    .series-strip > header {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 30px;
+      margin-bottom: 54px;
+    }
+    .series-strip h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(46px, 8vw, 120px);
+      line-height: .86;
+      letter-spacing: -.05em;
+    }
+    .series-strip .intro {
+      max-width: 48ch;
+      font-size: clamp(16px, 1.5vw, 22px);
+      line-height: 1.35;
+      margin: 0;
+    }
+    .sequence {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: end;
+      gap: 1px;
+      background: var(--ink);
+      border: 1px solid var(--ink);
+    }
+    .sequence figure {
+      margin: 0;
+      background: var(--paper);
+    }
+    .sequence .mini-art { aspect-ratio: 3 / 4; overflow: hidden; }
+    .sequence figure:nth-child(even) .mini-art { aspect-ratio: 3 / 5; }
+    .sequence svg { width: 100%; height: 100%; }
+    .sequence figcaption {
+      padding: 8px;
+      font-family: var(--mono);
+      font-size: 8px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      border-top: 1px solid var(--ink);
+    }
+
+    .about {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 720px;
+      border-bottom: 1px solid var(--ink);
+    }
+    .about-portrait {
+      min-height: 600px;
+      background: #171717;
+      overflow: hidden;
+    }
+    .about-portrait svg { width: 100%; height: 100%; }
+    .about-copy {
+      padding: var(--pad);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 70px;
+    }
+    .about-copy h2 {
+      margin: 0;
+      max-width: 10ch;
+      font-family: var(--serif);
+      font-size: clamp(44px, 7vw, 96px);
+      line-height: .9;
+      letter-spacing: -.05em;
+      font-weight: 400;
+    }
+    .about-copy .bio {
+      max-width: 52ch;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    .credentials {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--ink);
+      font-family: var(--mono);
+      font-size: 10px;
+      line-height: 1.6;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+    }
+
+    .enquire {
+      background: var(--ink);
+      color: var(--paper);
+      padding: clamp(80px, 10vw, 150px) var(--pad) 50px;
+    }
+    .enquire-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(34px, 8vw, 120px);
+      align-items: start;
+    }
+    .enquire h2 {
+      margin: 0 0 24px;
+      font-size: clamp(62px, 12vw, 180px);
+      line-height: .72;
+      letter-spacing: -.075em;
+      text-transform: uppercase;
+    }
+    .enquire h2 span {
+      display: block;
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 400;
+      transform: translateX(.12em);
+    }
+    .enquire-note {
+      max-width: 36ch;
+      color: #bcbcbc;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .availability {
+      margin-top: 34px;
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    .availability::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--paper);
+      box-shadow: 0 0 0 3px #4e4e4e;
+    }
+    .form { display: grid; gap: 22px; }
+    .field { display: grid; gap: 7px; }
+    .field label {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: #bcbcbc;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      background: transparent;
+      color: var(--paper);
+      border: 0;
+      border-bottom: 1px solid #616161;
+      border-radius: 0;
+      padding: 10px 0 12px;
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-bottom-color: var(--paper); }
+    .field textarea { min-height: 100px; resize: vertical; }
+    .field select { appearance: none; background-image: none; }
+    .field select option { background: var(--ink); color: var(--paper); }
+    .submit {
+      margin-top: 8px;
+      border: 1px solid var(--paper);
+      background: var(--paper);
+      color: var(--ink);
+      padding: 15px 18px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: .09em;
+      font-size: 11px;
+      transition: background .2s ease, color .2s ease;
+    }
+    .submit:hover, .submit:focus-visible { background: var(--ink); color: var(--paper); }
+    .form-status { min-height: 18px; margin: 0; font-size: 12px; color: #bcbcbc; }
+    .footer {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: end;
+      margin-top: 100px;
+      padding-top: 16px;
+      border-top: 1px solid #555555;
+      font-family: var(--mono);
+      font-size: 9px;
+      color: #aaa;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    .footer a { color: var(--paper); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+    dialog {
+      width: 100vw;
+      max-width: none;
+      height: 100vh;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: rgba(10,10,10,.98);
+      color: var(--paper);
+    }
+    dialog::backdrop { background: #0a0a0a; }
+    .lightbox-inner {
+      min-height: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+    }
+    .lightbox-stage {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: clamp(58px, 7vw, 110px);
+      background: #0a0a0a;
+    }
+    .lightbox-stage .work-frame {
+      width: min(100%, 1100px);
+      max-height: 76vh;
+      aspect-ratio: auto;
+      background: transparent;
+    }
+    .lightbox-stage .work-frame svg { width: 100%; height: auto; max-height: 76vh; }
+    .lightbox-meta {
+      border-left: 1px solid #4d4d4d;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .close {
+      align-self: flex-end;
+      border: 1px solid #7e7e7e;
+      background: transparent;
+      color: var(--paper);
+      width: 42px;
+      height: 42px;
+      cursor: pointer;
+      font-size: 20px;
+      line-height: 1;
+    }
+    .lightbox-copy h3 {
+      margin: 0 0 12px;
+      font-family: var(--serif);
+      font-size: 40px;
+      font-weight: 400;
+      line-height: .95;
+    }
+    .lightbox-copy p {
+      margin: 0 0 24px;
+      color: #bcbcbc;
+      line-height: 1.45;
+      font-size: 13px;
+    }
+    .lightbox-count {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .lightbox-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .lightbox-nav button {
+      border: 1px solid #6c6c6c;
+      background: transparent;
+      color: var(--paper);
+      padding: 11px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      font-size: 9px;
+    }
+    .lightbox-nav button:hover { background: var(--paper); color: var(--ink); }
+
+    .grain {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      opacity: .04;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+    }
+
+    @media (max-width: 920px) {
+      .topbar { grid-template-columns: 1fr auto; }
+      .topbar .center-note { display: none; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-title { align-self: end; }
+      .hero-aside { max-width: 520px; }
+      .hero-meta { grid-template-columns: 1fr 1fr; }
+      .hero-meta span:last-child { text-align: left; }
+      .statement { grid-template-columns: 1fr; }
+      .series-strip > header { grid-template-columns: 1fr; }
+      .sequence { grid-template-columns: repeat(3, 1fr); }
+      .sequence figure:nth-child(4), .sequence figure:nth-child(5) { display: none; }
+      .about { grid-template-columns: 1fr; }
+      .about-portrait { min-height: 70vw; }
+      .enquire-grid { grid-template-columns: 1fr; }
+      .lightbox-inner { grid-template-columns: 1fr; }
+      .lightbox-stage { min-height: 68vh; padding: 70px 18px 20px; }
+      .lightbox-meta { border-left: 0; border-top: 1px solid #4d4d4d; }
+    }
+
+    @media (max-width: 700px) {
+      .topbar { height: 52px; }
+      .nav a:not(:last-child) { display: none; }
+      .hero { min-height: calc(100svh - 52px); }
+      .hero-title { font-size: clamp(64px, 23vw, 116px); }
+      .hero-meta { font-size: 8px; }
+      .series-head { align-items: flex-start; flex-direction: column; padding: 22px 0; }
+      .filter-row { justify-content: flex-start; }
+      .work-card:nth-child(n) { grid-column: span 12; }
+      .work-card:nth-child(n) .work-frame { aspect-ratio: 4 / 3; }
+      .work-card:nth-child(2) .work-frame, .work-card:nth-child(7) .work-frame { aspect-ratio: 4 / 5; }
+      .series-strip { padding-left: 18px; padding-right: 18px; }
+      .sequence { grid-template-columns: 1fr 1fr; }
+      .sequence figure:nth-child(3) { display: none; }
+      .credentials { grid-template-columns: 1fr; }
+      .footer { grid-template-columns: 1fr; }
+      .grain { opacity: .025; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#work">Skip to selected work</a>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="site-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Silver Static home">SILVER STATIC</a>
+      <span class="center-note">Mara Voss / documentary photographer</span>
+      <nav class="nav" aria-label="Primary navigation">
+        <a href="#work">Work</a>
+        <a href="#about">About</a>
+        <a href="#enquire">Enquire</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <h1 class="hero-title" id="hero-title">Silver <span>Static</span></h1>
+        <div class="hero-aside">
+          <p class="eyebrow">Field note 01 / Johannesburg — Rotterdam</p>
+          <p>Photographs about systems that keep moving after people go home.</p>
+        </div>
+        <div class="hero-meta" aria-label="Practice details">
+          <span>Night infrastructure</span>
+          <span>Editorial / commissioned</span>
+          <span>Medium format / 35mm</span>
+          <span>Available worldwide · 2027</span>
+        </div>
+      </section>
+
+      <section class="statement" aria-label="Artist statement">
+        <p class="eyebrow">Practice</p>
+        <blockquote>“I photograph the hour when a city stops performing and starts <em>operating</em>.”</blockquote>
+      </section>
+
+      <section class="series-index" id="work" aria-labelledby="work-title">
+        <div class="series-head">
+          <h2 class="section-title" id="work-title">Selected work</h2>
+          <div class="filter-row" aria-label="Filter work by series">
+            <button class="filter" type="button" data-filter="all" aria-pressed="true">All</button>
+            <button class="filter" type="button" data-filter="night-freight" aria-pressed="false">Night Freight</button>
+            <button class="filter" type="button" data-filter="residual-heat" aria-pressed="false">Residual Heat</button>
+            <button class="filter" type="button" data-filter="closed-circuit" aria-pressed="false">Closed Circuit</button>
+          </div>
+        </div>
+
+        <div class="work-grid" id="workGrid">
+          <button class="work-card" type="button" data-series="night-freight" data-title="Switchyard, 02:17" data-year="2026" data-note="A sodium-lit switching yard rendered as a study in rails, waiting, and machine time." aria-label="Open Switchyard, 02:17 from Night Freight">
+            <div class="work-frame" aria-hidden="true">
+              <svg viewBox="0 0 1200 900" xmlns="http://www.w3.org/2000/svg" role="img">
+                <defs>
+                  <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d7d7d7"/><stop offset=".55" stop-color="#767676"/><stop offset="1" stop-color="#111"/></linearGradient>
+                  <filter id="noise1"><feTurbulence baseFrequency=".55" numOctaves="3" seed="4" type="fractalNoise"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 .18 0"/></filter>
+                </defs>
+                <rect width="1200" height="900" fill="url(#g1)"/>
+                <rect x="0" y="490" width="1200" height="410" fill="#171717"/>
+                <g stroke="#bcbcbc" stroke-width="9" opacity=".78">
+                  <path d="M-80 900 L500 500"/><path d="M150 900 L580 500"/><path d="M980 900 L660 500"/><path d="M1200 830 L730 500"/>
+                </g>
+                <g stroke="#1c1c1c" stroke-width="12"><path d="M94 0V520"/><path d="M1030 0V510"/></g>
+                <g stroke="#262626" stroke-width="5"><path d="M94 95L500 460"/><path d="M1030 110L710 460"/></g>
+                <rect x="520" y="320" width="205" height="115" fill="#303030"/><rect x="548" y="345" width="38" height="22" fill="#d8d8d8"/>
+                <circle cx="927" cy="286" r="13" fill="#eee"/><circle cx="927" cy="286" r="52" fill="#eee" opacity=".15"/>
+                <rect width="1200" height="900" filter="url(#noise1)" opacity=".45"/>
+              </svg>
+            </div>
+            <div class="work-caption"><strong>Switchyard, 02:17</strong><span>Night Freight / 01</span></div>
+          </button>
+
+          <button class="work-card" type="button" data-series="residual-heat" data-title="Cooling Tower Stair" data-year="2025" data-note="A maintenance stairway at a district energy plant, held between steam and hard fluorescent light." aria-label="Open Cooling Tower Stair from Residual Heat">
+            <div class="work-frame" aria-hidden="true">
+              <svg viewBox="0 0 800 1000" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="g2" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#dfdfdf"/><stop offset=".42" stop-color="#7d7d7d"/><stop offset="1" stop-color="#101010"/></radialGradient>
+                  <filter id="blur2"><feGaussianBlur stdDeviation="14"/></filter>
+                </defs>
+                <rect width="800" height="1000" fill="url(#g2)"/>
+                <g opacity=".35" filter="url(#blur2)" fill="#f3f3f3"><ellipse cx="210" cy="280" rx="150" ry="300"/><ellipse cx="615" cy="360" rx="130" ry="260"/></g>
+                <g fill="none" stroke="#202020" stroke-width="18">
+                  <path d="M160 0V1000"/><path d="M610 0V1000"/><path d="M160 850L610 560L160 300L610 60"/>
+                </g>
+                <g fill="none" stroke="#c5c5c5" stroke-width="3" opacity=".8"><path d="M220 1000L220 0"/><path d="M545 1000L545 0"/></g>
+                <rect x="0" y="885" width="800" height="115" fill="#111" opacity=".86"/>
+              </svg>
+            </div>
+            <div class="work-caption"><strong>Cooling Tower Stair</strong><span>Residual Heat / 03</span></div>
+          </button>
+
+          <button class="work-card" type="button" data-series="closed-circuit" data-title="Camera 14 / Loading Bay" data-year="2026" data-note="A loading bay photographed from beneath its own surveillance camera — observation looking back at observation." aria-label="Open Camera 14 / Loading Bay from Closed Circuit">
+            <div class="work-frame" aria-hidden="true">
+              <svg viewBox="0 0 800 1000" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="g3" x1="0" x2="1"><stop stop-color="#111"/><stop offset=".64" stop-color="#8b8b8b"/><stop offset="1" stop-color="#d9d9d9"/></linearGradient></defs>
+                <rect width="800" height="1000" fill="url(#g3)"/>
+                <rect x="120" y="85" width="520" height="700" fill="#1d1d1d" stroke="#acacac" stroke-width="4"/>
+                <rect x="160" y="135" width="440" height="590" fill="#5f5f5f"/>
+                <path d="M160 725L365 480L600 725Z" fill="#242424"/>
+                <rect x="373" y="85" width="12" height="700" fill="#bbbbbb" opacity=".5"/>
+                <circle cx="666" cy="150" r="58" fill="#121212"/><circle cx="666" cy="150" r="17" fill="#e5e5e5"/>
+                <g stroke="#cecece" stroke-width="2" opacity=".35"><path d="M0 220H800"/><path d="M0 540H800"/><path d="M0 830H800"/></g>
+              </svg>
+            </div>
+            <div class="work-caption"><strong>Camera 14 / Loading Bay</strong><span>Closed Circuit / 04</span></div>
+          </button>
+
+          <button class="work-card" type="button" data-series="night-freight" data-title="Container Weather" data-year="2026" data-note="Rain moves sideways across a freight stack while a single gantry lamp catches the spray." aria-label="Open Container Weather from Night Freight">
+            <div class="work-frame" aria-hidden="true">
+              <svg viewBox="0 0 1400 800" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1b1b1b"/><stop offset=".45" stop-color="#616161"/><stop offset="1" stop-color="#111"/></linearGradient>
+                  <filter id="n4"><feTurbulence baseFrequency=".9" numOctaves="2" seed="8"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 .22 0"/></filter>
+                </defs>
+                <rect width="1400" height="800" fill="url(#g4)"/>
+                <g fill="#202020" stroke="#898989" stroke-width="2">
+                  <rect x="50" y="330" width="320" height="190"/><rect x="360" y="280" width="355" height="240"/><rect x="700" y="355" width="310" height="165"/><rect x="995" y="250" width="360" height="270"/>
+                </g>
+                <path d="M150 0V620M1220 0V620M150 80H1220" stroke="#111" stroke-width="22"/>
+                <circle cx="1055" cy="145" r="36" fill="#ebebeb"/><circle cx="1055" cy="145" r="115" fill="#ebebeb" opacity=".1"/>
+                <g stroke="#ececec" stroke-width="2" opacity=".32"><path d="M-30 120L500 520"/><path d="M80 40L620 500"/><path d="M500 0L1180 500"/><path d="M760 20L1410 510"/></g>
+                <rect width="1400" height="800" filter="url(#n4)" opacity=".5"/>
+              </svg>
+            </div>
+            <div class="work-caption"><strong>Container Weather</strong><span>Night Freight / 06</span></div>
+          </button>
+
+          <button class="work-card" type="button" data-series="residual-heat" data-title="Pipe Room, Winter" data-year="2025" data-note="Insulated pipes cross a municipal plant room with the strange domesticity of a hallway." aria-label="Open Pipe Room, Winter from Residual Heat">
+            <div class="work-frame" aria-hidden="true">
+              <svg viewBox="0 0 1200 900" xmlns="http://www.w3.org/2000/svg">
+                <rect width="1200" height="900" fill="#a4a4a4"/>
+                <rect y="530" width="1200" height="370" fill="#252525"/>
+                <g fill="none" stroke-linecap="round">
+                  <path d="M-100 180H850Q960 180 960 290V900" stroke="#d8d8d8" stroke-width="104"/>
+                  <path d="M-100 180H850Q960 180 960 290V900" stroke="#333" stroke-width="4" opacity=".65"/>
+                  <path d="M200 -80V310Q200 390 280 390H1300" stroke="#5f5f5f" stroke-width="74"/>
+                  <path d="M540 -50V580" stroke="#dfdfdf" stroke-width="55"/>
+                </g>
+                <g fill="#181818"><rect x="90" y="620" width="340" height="210"/><rect x="730" y="655" width="230" height="175"/></g>
+                <g stroke="#9a9a9a" stroke-width="3"><path d="M0 690H1200"/><path d="M0 760H1200"/></g>
+              </svg>
+            </div>
+            <div class="work-caption"><strong>Pipe Room, Winter</strong><span>Residual Heat / 07</span></div>
+          </button>
+
+          <button class="work-card" type="button" data-series="closed-circuit" data-title="Barrier Arm, 04:41" data-year="2026" data-note="A car park barrier divides an empty frame just before the first shift arrives." aria-label="Open Barrier Arm, 04:41 from Closed Circuit">
+            <div class="work-frame" aria-hidden="true">
+              <svg viewBox="0 0 1200 900" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="g6" y1="0" y2="1"><stop stop-color="#d0d0d0"/><stop offset=".55" stop-color="#696969"/><stop offset="1" stop-color="#202020"/></linearGradient></defs>
+                <rect width="1200" height="900" fill="url(#g6)"/>
+                <rect y="560" width="1200" height="340" fill="#252525"/>
+                <path d="M-80 465L1100 650" stroke="#e1e1e1" stroke-width="44"/>
+                <g fill="#111"><rect x="88" y="315" width="85" height="270"/><rect x="1025" y="410" width="95" height="220"/></g>
+                <rect x="630" y="120" width="2" height="570" fill="#ececec" opacity=".45"/>
+                <g stroke="#bbbbbb" stroke-width="2" opacity=".5"><path d="M0 700H1200"/><path d="M0 770H1200"/></g>
+              </svg>
+            </div>
+            <div class="work-caption"><strong>Barrier Arm, 04:41</strong><span>Closed Circuit / 09</span></div>
+          </button>
+
+          <button class="work-card" type="button" data-series="night-freight" data-title="Signal Cabin" data-year="2024" data-note="A signal cabin in fog, photographed from the last platform before the line closes for maintenance." aria-label="Open Signal Cabin from Night Freight">
+            <div class="work-frame" aria-hidden="true">
+              <svg viewBox="0 0 800 1000" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="g7" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ededed"/><stop offset="1" stop-color="#555555"/></linearGradient></defs>
+                <rect width="800" height="1000" fill="url(#g7)"/>
+                <rect y="710" width="800" height="290" fill="#262626"/>
+                <path d="M130 700L235 370H580L690 700Z" fill="#323232"/>
+                <rect x="285" y="452" width="240" height="128" fill="#cfcfcf"/>
+                <g fill="#191919"><rect x="315" y="478" width="72" height="76"/><rect x="422" y="478" width="72" height="76"/></g>
+                <path d="M95 1000L330 700M705 1000L530 700" stroke="#bcbcbc" stroke-width="8"/>
+                <circle cx="610" cy="220" r="9" fill="#111"/><path d="M610 0V710" stroke="#202020" stroke-width="7"/>
+              </svg>
+            </div>
+            <div class="work-caption"><strong>Signal Cabin</strong><span>Night Freight / 11</span></div>
+          </button>
+
+          <button class="work-card" type="button" data-series="residual-heat" data-title="Ventilation Study" data-year="2025" data-note="Concrete ventilation stacks outside an underground station, recorded just after rainfall." aria-label="Open Ventilation Study from Residual Heat">
+            <div class="work-frame" aria-hidden="true">
+              <svg viewBox="0 0 1400 800" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="g8" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#111"/><stop offset=".28" stop-color="#545454"/><stop offset=".72" stop-color="#c8c8c8"/><stop offset="1" stop-color="#4c4c4c"/></linearGradient></defs>
+                <rect width="1400" height="800" fill="url(#g8)"/>
+                <g fill="#252525"><rect x="150" y="160" width="250" height="520"/><rect x="470" y="80" width="340" height="600"/><rect x="885" y="220" width="210" height="460"/></g>
+                <g fill="#a8a8a8"><rect x="190" y="205" width="170" height="165"/><rect x="530" y="145" width="220" height="210"/><rect x="925" y="270" width="130" height="145"/></g>
+                <g stroke="#171717" stroke-width="12"><path d="M190 245H360"/><path d="M190 290H360"/><path d="M530 200H750"/><path d="M530 258H750"/><path d="M925 315H1055"/></g>
+                <rect y="680" width="1400" height="120" fill="#161616"/>
+                <path d="M0 725H1400" stroke="#d3d3d3" stroke-width="2" opacity=".45"/>
+              </svg>
+            </div>
+            <div class="work-caption"><strong>Ventilation Study</strong><span>Residual Heat / 12</span></div>
+          </button>
+        </div>
+      </section>
+
+      <section class="series-strip" aria-labelledby="series-title">
+        <header>
+          <div>
+            <p class="eyebrow">Current series / 2026–ongoing</p>
+            <h2 id="series-title">Night<br>Freight</h2>
+          </div>
+          <p class="intro">A study of freight infrastructure between 00:00 and first light. The work follows sidings, port roads, dispatch rooms and yards across Johannesburg, Durban, Rotterdam and Antwerp — spaces designed for circulation, not spectatorship.</p>
+        </header>
+        <div class="sequence" aria-label="Night Freight contact-sheet sequence">
+          <figure>
+            <div class="mini-art"><svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="400" fill="#242424"/><rect x="34" y="160" width="235" height="135" fill="#8e8e8e"/><path d="M0 330L130 250L300 330" fill="#111"/><circle cx="220" cy="85" r="18" fill="#eee"/></svg></div>
+            <figcaption>NF-014 / City Deep</figcaption>
+          </figure>
+          <figure>
+            <div class="mini-art"><svg viewBox="0 0 300 500" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="500" fill="#b7b7b7"/><path d="M45 500V0M238 500V0" stroke="#202020" stroke-width="22"/><path d="M45 390L238 230L45 90" fill="none" stroke="#555" stroke-width="12"/></svg></div>
+            <figcaption>NF-021 / Germiston</figcaption>
+          </figure>
+          <figure>
+            <div class="mini-art"><svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="400" fill="#161616"/><rect x="50" y="80" width="200" height="190" fill="#535353"/><rect x="76" y="112" width="148" height="90" fill="#cecece"/><path d="M0 360L300 300" stroke="#999" stroke-width="4"/></svg></div>
+            <figcaption>NF-033 / Durban Port</figcaption>
+          </figure>
+          <figure>
+            <div class="mini-art"><svg viewBox="0 0 300 500" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="500" fill="#686868"/><rect y="340" width="300" height="160" fill="#151515"/><path d="M30 500L140 340M270 500L175 340" stroke="#d5d5d5" stroke-width="5"/><path d="M0 150H300" stroke="#202020" stroke-width="16"/></svg></div>
+            <figcaption>NF-040 / Waalhaven</figcaption>
+          </figure>
+          <figure>
+            <div class="mini-art"><svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="400" fill="#d3d3d3"/><rect x="25" y="70" width="250" height="250" fill="#303030"/><rect x="60" y="105" width="180" height="95" fill="#989898"/><circle cx="205" cy="247" r="11" fill="#eee"/></svg></div>
+            <figcaption>NF-052 / Antwerp</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="about" id="about" aria-labelledby="about-title">
+        <div class="about-portrait" aria-hidden="true">
+          <svg viewBox="0 0 900 1100" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="portrait-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#111"/><stop offset="1" stop-color="#5a5a5a"/></linearGradient>
+              <filter id="soft"><feGaussianBlur stdDeviation="8"/></filter>
+            </defs>
+            <rect width="900" height="1100" fill="url(#portrait-bg)"/>
+            <ellipse cx="470" cy="430" rx="185" ry="235" fill="#afafaf" filter="url(#soft)"/>
+            <path d="M275 1100Q300 690 470 670Q650 700 710 1100Z" fill="#1a1a1a"/>
+            <path d="M330 380Q420 150 585 290Q660 390 590 580Q490 645 385 555Q320 505 330 380Z" fill="#c0c0c0"/>
+            <path d="M300 385Q350 170 560 230Q670 270 650 450Q600 330 485 315Q390 300 330 450Z" fill="#252525"/>
+            <rect x="0" y="850" width="900" height="250" fill="#0f0f0f" opacity=".45"/>
+            <g stroke="#cfcfcf" stroke-width="2" opacity=".22"><path d="M0 180H900"/><path d="M0 560H900"/><path d="M0 920H900"/></g>
+          </svg>
+        </div>
+        <div class="about-copy">
+          <div>
+            <p class="eyebrow">Mara Voss / photographer</p>
+            <h2 id="about-title">Looking at the machinery of ordinary life.</h2>
+          </div>
+          <div class="bio">
+            <p>Mara Voss is a Johannesburg-based documentary photographer working between Southern Africa and Northern Europe. Her long-form projects examine logistics, public works, industrial edges and the quiet architecture that makes daily life possible.</p>
+            <p>She works slowly, mostly at night, often returning to the same site across seasons. Commissioned work follows the same method: research first, then images with enough room to breathe.</p>
+            <div class="credentials">
+              <span>Selected clients<br>Transit Review<br>Neue Räume<br>Port &amp; City Journal</span>
+              <span>Representation<br>Independent worldwide<br>Prints by request<br>Editorial licensing available</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="enquire" id="enquire" aria-labelledby="enquire-title">
+        <div class="enquire-grid">
+          <div>
+            <p class="eyebrow">Commission / assignment / print</p>
+            <h2 id="enquire-title">Start <span>a brief</span></h2>
+            <p class="enquire-note">For editorial assignments, architectural commissions, transport and infrastructure stories, exhibitions, or print enquiries. Include a location and a useful date range; replies are normally sent within two working days.</p>
+            <p class="availability">Taking commissions from February 2027</p>
+          </div>
+
+          <form class="form" id="enquiryForm">
+            <div class="field">
+              <label for="name">Your name</label>
+              <input id="name" name="name" autocomplete="name" required>
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" autocomplete="email" required>
+            </div>
+            <div class="field">
+              <label for="type">Project type</label>
+              <select id="type" name="type" required>
+                <option value="">Select one</option>
+                <option>Editorial assignment</option>
+                <option>Commercial commission</option>
+                <option>Architecture / built environment</option>
+                <option>Print or exhibition</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="location">Location + timing</label>
+              <input id="location" name="location" placeholder="e.g. Durban / March 2027" required>
+            </div>
+            <div class="field">
+              <label for="message">What are we making?</label>
+              <textarea id="message" name="message" required></textarea>
+            </div>
+            <button class="submit" type="submit">Open email draft</button>
+            <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+        <footer class="footer">
+          <span>© 2026 Silver Static / Mara Voss · All images are authored graphic studies for this portfolio.</span>
+          <span><a href="mailto:studio@silverstatic.studio">studio@silverstatic.studio</a> · Johannesburg / Rotterdam</span>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="lightbox" aria-labelledby="lightboxTitle">
+    <div class="lightbox-inner">
+      <div class="lightbox-stage" id="lightboxStage"></div>
+      <aside class="lightbox-meta">
+        <button class="close" id="closeLightbox" type="button" aria-label="Close image">×</button>
+        <div class="lightbox-copy">
+          <p class="eyebrow" id="lightboxSeries">Series</p>
+          <h3 id="lightboxTitle">Image title</h3>
+          <p id="lightboxNote"></p>
+          <span class="lightbox-count" id="lightboxCount"></span>
+        </div>
+        <div class="lightbox-nav" aria-label="Image navigation">
+          <button type="button" id="prevImage">← Previous</button>
+          <button type="button" id="nextImage">Next →</button>
+        </div>
+      </aside>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      const filters = [...document.querySelectorAll('.filter')];
+      const cards = [...document.querySelectorAll('.work-card')];
+      const dialog = document.getElementById('lightbox');
+      const stage = document.getElementById('lightboxStage');
+      const title = document.getElementById('lightboxTitle');
+      const note = document.getElementById('lightboxNote');
+      const series = document.getElementById('lightboxSeries');
+      const count = document.getElementById('lightboxCount');
+      const closeBtn = document.getElementById('closeLightbox');
+      const prevBtn = document.getElementById('prevImage');
+      const nextBtn = document.getElementById('nextImage');
+      let activeIndex = 0;
+      let lastTrigger = null;
+
+      const pretty = slug => slug.split('-').map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
+      const visibleCards = () => cards.filter(card => !card.hidden);
+
+      filters.forEach(button => {
+        button.addEventListener('click', () => {
+          const value = button.dataset.filter;
+          filters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+          cards.forEach(card => {
+            card.hidden = value !== 'all' && card.dataset.series !== value;
+          });
+        });
+      });
+
+      function renderLightbox(card) {
+        const list = visibleCards();
+        activeIndex = list.indexOf(card);
+        stage.replaceChildren(card.querySelector('.work-frame').cloneNode(true));
+        title.textContent = card.dataset.title;
+        note.textContent = card.dataset.note;
+        series.textContent = `${pretty(card.dataset.series)} / ${card.dataset.year}`;
+        count.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(list.length).padStart(2, '0')}`;
+      }
+
+      function openLightbox(card) {
+        lastTrigger = card;
+        renderLightbox(card);
+        dialog.showModal();
+        document.body.classList.add('is-locked');
+        closeBtn.focus();
+      }
+
+      function move(direction) {
+        const list = visibleCards();
+        if (!list.length) return;
+        activeIndex = (activeIndex + direction + list.length) % list.length;
+        renderLightbox(list[activeIndex]);
+      }
+
+      cards.forEach(card => card.addEventListener('click', () => openLightbox(card)));
+      closeBtn.addEventListener('click', () => dialog.close());
+      prevBtn.addEventListener('click', () => move(-1));
+      nextBtn.addEventListener('click', () => move(1));
+
+      dialog.addEventListener('click', event => {
+        const rect = dialog.getBoundingClientRect();
+        if (event.target === dialog && event.clientX >= rect.left && event.clientX <= rect.right) dialog.close();
+      });
+      dialog.addEventListener('close', () => {
+        document.body.classList.remove('is-locked');
+        if (lastTrigger) lastTrigger.focus();
+      });
+      dialog.addEventListener('keydown', event => {
+        if (event.key === 'ArrowLeft') move(-1);
+        if (event.key === 'ArrowRight') move(1);
+      });
+
+      const form = document.getElementById('enquiryForm');
+      const status = document.getElementById('formStatus');
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        const data = new FormData(form);
+        const subject = `Commission enquiry — ${data.get('type')} — ${data.get('name')}`;
+        const body = [
+          `Name: ${data.get('name')}`,
+          `Email: ${data.get('email')}`,
+          `Project: ${data.get('type')}`,
+          `Location / timing: ${data.get('location')}`,
+          '',
+          String(data.get('message'))
+        ].join('\n');
+        const href = `mailto:studio@silverstatic.studio?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        status.textContent = 'Opening a pre-filled email draft in your default mail app.';
+        window.location.href = href;
+      });
+    })();
+  </script>
+</body>
+</html>
