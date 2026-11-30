@@ -1,62 +1,32 @@
-# Test Bench
+# TEST BENCH
 
-A benchmark for comparing how AI models build complete, working single-file web artifacts from fixed prompts. Results are collected as run folders, ingested by GitHub Actions, and browsed in a dashboard.
+100 numbered challenges, one canonical suite in `prompts/001-*.md` through `100-*.md`. The previous `data/prompts.json` is retained as historical material and is no longer used by the dashboard. The importer generates `data/catalog.json` from the 100 Markdown briefs, appending a consistent submission contract.
 
-## Naming schema
+## Submit a run
 
-**Run folder:** `<model>__<harness>__<YYYY-MM-DD>[__rN]`
+1. Open the dashboard and copy a challenge prompt (including ZIP instructions).
+2. Build one project and ZIP its folder or contents. Include index.html, meta.json and local assets. ZIP filename is arbitrary.
+3. Upload to [inbox](https://github.com/itsnotalwin/TEST-BENCH/upload/main/inbox) on main. Actions validates, routes, rebuilds the index and deploys Pages. Rejections remain in inbox/rejected with an error file.
 
-- `model`: the model id, lowercase, e.g. `claude-opus-5-5`
-- `harness`: where it was run, e.g. `claude-ai`, `claude-code`, `api`, `cursor`, `chatgpt-web`
-- `date`: the UTC date the run started
-- `rN`: optional rerun counter. The first run has no suffix, and reruns use `__r2`, `__r3` and so on.
+Example meta.json:
 
-Example: `claude-opus-5-5__claude-ai__2026-11-30`
-
-**Output files** inside the run folder:
-
-- `<prompt-id>.html` for a single-file output, e.g. `web-01.html`
-- `<prompt-id>/index.html` for multi-file output, e.g. `web-01/index.html`
-
-**Scores:** `scores.json` inside the run folder, or `<run-folder>.scores.json` uploaded to the inbox to score a run that already exists.
-
-**Zip:** the zip name must match the run folder, e.g. `claude-opus-5-5__claude-ai__2026-11-30.zip`.
-
-## Repo layout
-
-```
-data/prompts.json      the prompt suite (single source of truth)
-runs/                  ingested run folders plus index.json
-inbox/                 upload zips and score files here
-inbox/rejected/        files that failed validation, with .errors.txt notes
-scripts/               ingest, validate and packaging scripts
-.github/workflows/     ingest, validate and Pages deploy
-dashboard.html         browse runs, preview outputs, score them
-SCORING.md             the rubric
+```json
+{"schema_version":1,"model":"gpt-6.2","harness":"chatgpt-web","date":"2026-11-30","version":1,"entry":"index.html","prompt":"001-monochrome-photography-portfolio"}
 ```
 
-## Workflow
+Use the exact numbered prompt ID, not an old ModelBench category. Different challenges from the same model/harness/date/version group into one run. Duplicate outputs are rejected. Version 1 is the default; increment only for intentional reruns. Old filename-only ZIPs are not accepted; add metadata and repackage. Keep submissions self-contained and do not upload confidential data. Preview in the isolated dashboard iframe rather than opening untrusted HTML directly.
 
-1. Run each prompt from `data/prompts.json` in the model under test, using no extra instructions.
-2. Save the outputs into a run folder using the naming schema above.
-3. Score the outputs in `dashboard.html` (serve the folder over HTTP, or use GitHub Pages), then export `<run>.scores.json`. Scores are optional at first.
-4. Zip the run folder. `python scripts/make_zip.py <run-folder>` validates it and writes `dist/<run>.zip`.
-5. Upload the zip to `inbox/` on the `main` branch (Add file > Upload files on GitHub).
-6. The **Ingest inbox** workflow validates the zip, moves it to `runs/`, rebuilds `runs/index.json` and commits the result. Rejected files go to `inbox/rejected/` with the reasons in the matching `.errors.txt`.
-7. **Validate** runs on pull requests and checks the prompts, run folders and index. **Deploy dashboard** publishes the site to GitHub Pages.
+## Ratings
 
-## Setup
+Select Runs or Compare, rate the five criteria from 0–2, then export the selected run's scores JSON and upload it to inbox to persist ratings. Local drafts remain in browser storage. Leaderboard averages only completed ratings.
 
-```bash
-cd test-bench
-git init && git add . && git commit -m "Initial test bench"
-git branch -M main
-git remote add origin https://github.com/YOUR_USER/test-bench.git
-git push -u origin main
+## Local checks
+
+```sh
+python -m unittest discover -s scripts -p 'test_*.py' -v
+python scripts/ingest.py
+python scripts/validate.py
+python -m http.server 8000
 ```
 
-Then enable Pages under Settings > Pages, with source set to GitHub Actions.
-
-## Adding prompts
-
-Append an object to `data/prompts.json` with a unique `id` (for example `web-16`), a `category`, a `difficulty` of easy, medium or hard, a `title` and the `prompt` text. Categories are free text, so new categories can be added without changes to the scripts. Run `python scripts/validate.py` to check the file.
+Open /dashboard.html. GitHub Pages source must be GitHub Actions; workflow permissions must permit committing imports.

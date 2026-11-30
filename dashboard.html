@@ -1,183 +1,51 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Model Bench</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TEST BENCH — Model evaluation lab</title>
 <style>
-:root{--bg:#fff;--fg:#111;--mut:#666;--line:#ddd;--card:#f5f5f5}
-@media (prefers-color-scheme:dark){:root{--bg:#0d0d0d;--fg:#eee;--mut:#999;--line:#333;--card:#171717}}
-*{box-sizing:border-box}
-body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
-header{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-h1{font-size:20px;margin:0}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-button,select,input,textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
-button{cursor:pointer}
-main{display:grid;grid-template-columns:1fr;gap:16px;padding:20px}
-@media(min-width:960px){main{grid-template-columns:2fr 1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
-.card h3{margin:6px 0 8px;font-size:17px}
-.tag{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-right:6px}
-pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);padding:10px;border-radius:6px;max-height:140px;overflow:auto;margin:8px 0}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line)}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin:8px 0}
-.row label{display:flex;flex-direction:column;font-size:12px;color:var(--mut)}
-.total{font-size:22px;font-weight:600;margin-left:auto}
-.total small{font-size:13px;color:var(--mut);font-weight:400}
-.muted{color:var(--mut);font-size:13px}
-.msg{color:var(--mut);padding:20px}
-</style>
-</head>
-<body>
-<header>
-  <div><h1>Model Bench</h1><div id="stats" class="muted"></div></div>
-  <div class="bar">
-    <input id="model" placeholder="Model name, e.g. claude-opus-5-5" size="26">
-    <select id="cat"><option value="">All categories</option></select>
-    <select id="status"><option value="">All</option><option value="todo">Unrated for this model</option><option value="done">Rated for this model</option></select>
-    <button id="exportJson">Export JSON</button>
-    <button id="exportCsv">Export CSV</button>
-    <button id="importBtn">Import JSON</button>
-    <input type="file" id="importFile" accept=".json" hidden>
-  </div>
-</header>
-<main>
-  <section id="list"><p class="msg">Loading prompts...</p></section>
-  <aside><div class="card"><h3 style="margin-top:0">Leaderboard</h3><div id="board" class="muted">No ratings yet.</div></div></aside>
-</main>
+:root{color-scheme:dark;--bg:#0c0d0e;--panel:#141617;--line:#2b2d30;--text:#f3f4f5;--muted:#a3a6ab;--accent:#d2f57c;--radius:12px}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 system-ui,sans-serif}button,input,select,textarea{font:inherit;color:inherit}button,a.action,select,input,textarea{border:1px solid var(--line);border-radius:8px;background:#1b1d1f;padding:9px 12px}button,a.action{cursor:pointer;text-decoration:none;color:var(--text)}button:hover,a.action:hover{border-color:var(--accent)}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button.primary,a.primary{background:var(--accent);color:#111;border-color:var(--accent);font-weight:700}header{display:flex;align-items:center;justify-content:space-between;padding:20px 32px;border-bottom:1px solid var(--line);gap:16px;flex-wrap:wrap}.brand{font-size:20px;font-weight:850;letter-spacing:-1px}.eyebrow{font:11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:2px;color:var(--muted)}.layout{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:90vh}aside{border-right:1px solid var(--line);padding:24px 16px}nav{display:grid;gap:5px}nav button{background:none;text-align:left;border-color:transparent}nav button.active{background:var(--panel);border-color:var(--line);color:var(--accent)}main{padding:30px;max-width:1500px;width:100%;margin:auto;align-self:start}h1{font-size:clamp(28px,4vw,44px);letter-spacing:-2px;line-height:1.1;margin:10px 0}h2{font-size:19px;letter-spacing:-.4px;margin:0 0 12px}h3{font-size:17px;margin:10px 0 6px}.muted{color:var(--muted)}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px 0}.metric,.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:17px}.metric strong{display:block;font-size:31px;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.toolbar input{flex:1;min-width:130px}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}.card{min-width:0}.cardtop,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.num{font-family:ui-monospace,monospace;font-size:13px;color:var(--accent)}.tag{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.8px}.bar{height:5px;background:#303236;border-radius:8px;overflow:hidden;margin:12px 0}.bar span{display:block;background:var(--accent);height:100%}.card p{margin:8px 0 15px}.actions{display:flex;gap:7px;flex-wrap:wrap}.empty{padding:40px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}dialog{width:min(1000px,94vw);max-height:92vh;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:22px}dialog::backdrop{background:#000b}pre{white-space:pre-wrap;overflow:auto;max-height:58vh;background:#0c0d0e;padding:16px;border-radius:8px;line-height:1.65;font:13px/1.65 ui-monospace,monospace}iframe{width:100%;height:64vh;background:white;border:0;border-radius:8px}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-size:12px}.scroll{overflow:auto}.scoregrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}.scoregrid label{display:grid;gap:4px;font-size:12px}.scoregrid select{width:100%}.subtle{font-size:12px}.notice{padding:10px 14px;background:#1b2414;border:1px solid #3e512b;border-radius:8px;margin:12px 0}a{color:var(--accent)}textarea{width:100%;resize:vertical}#toast{position:fixed;bottom:18px;right:18px;background:var(--accent);color:#111;padding:12px 18px;border-radius:8px;display:none;z-index:5}@media(max-width:800px){.layout{display:block}aside{border:0;border-bottom:1px solid var(--line);padding:10px 16px}nav{display:flex;overflow:auto}nav button{white-space:nowrap}main{padding:20px 16px}header{padding:16px}.metrics{grid-template-columns:repeat(2,1fr)}.scoregrid{grid-template-columns:repeat(2,1fr)}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head><body>
+<header><div><div class="brand">TEST / BENCH</div><div class="eyebrow">Independent model evaluation · 100 challenges</div></div><div class="actions"><a class="action" href="https://github.com/itsnotalwin/TEST-BENCH/actions" target="_blank" rel="noopener">Import status</a><a class="action primary" href="https://github.com/itsnotalwin/TEST-BENCH/upload/main/inbox" target="_blank" rel="noopener">＋ Upload ZIP</a></div></header>
+<div class="layout"><aside><div class="eyebrow">Workspace</div><nav id="nav"><button data-view="challenges" class="active">01 · Challenges</button><button data-view="runs">02 · Runs</button><button data-view="compare">03 · Compare</button><button data-view="leaderboard">04 · Leaderboard</button></nav><p class="muted subtle">One ZIP. One project. Metadata routes every submission.</p><button id="guide">Submission guide</button></aside>
+<main><div class="eyebrow" id="sectionLabel">Challenge library</div><h1 id="heading">100 ways to test a model.</h1><p class="muted" id="intro">A structured collection of creative and technical challenges.</p><div id="metrics" class="metrics"></div><div id="content" aria-live="polite">Loading benchmark…</div></main></div>
+<dialog id="modal"><div class="row"><h2 id="modalTitle"></h2><button id="close">Close ×</button></div><div id="modalBody"></div></dialog><div id="toast" role="status"></div>
 <script>
-const KEY='modelbench:v1';
-const SUBS=[['Functionality','Core features work as described'],['Spec adherence','Covers every requirement in the prompt'],['Visual design','Matches the requested aesthetic'],['Code quality','Clean single file, sensible structure'],['Polish','No errors, responsive, accessible']];
-let prompts=[];
-let db=loadDb();
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-function loadDb(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
-function save(){localStorage.setItem(KEY,JSON.stringify(db))}
-function getR(pid,m){return (db[pid]&&db[pid][m])||null}
-function total(r){if(!r)return null;const v=r.subs.filter(x=>x!==null);return v.length?v.reduce((a,b)=>a+b,0):null}
-function complete(r){return !!r&&r.subs.every(x=>x!==null)}
-
-function filtered(){
-  const cat=$('cat').value, st=$('status').value, m=$('model').value.trim();
-  return prompts.filter(p=>{
-    if(cat&&p.category!==cat)return false;
-    if(st){const done=m?complete(getR(p.id,m)):false;if(st==='done'&&!done)return false;if(st==='todo'&&done)return false;}
-    return true;
-  });
-}
-
-function card(p,i){
-  const m=$('model').value.trim();
-  const r=m?getR(p.id,m):null;
-  const t=total(r);
-  const subs=SUBS.map((s,k)=>`<label title="${esc(s[1])}">${s[0]} (0-2)<select data-pid="${esc(p.id)}" data-k="${k}">
-      <option value=""${r&&r.subs[k]===null||!r?' selected':''}>-</option>
-      ${[0,1,2].map(v=>`<option value="${v}"${r&&r.subs[k]===v?' selected':''}>${v}</option>`).join('')}
-    </select></label>`).join('');
-  return `<div class="card">
-    <div><span class="tag">${esc(p.category)}</span><span class="tag">${esc(p.difficulty)}</span><span class="tag">${esc(p.id)}</span></div>
-    <h3>${esc(p.title)}</h3>
-    <pre>${esc(p.prompt)}</pre>
-    <div class="row">
-      <button data-copy="${i}">Copy prompt</button>
-      <div class="total">${t===null?'&ndash;':t}<small>/10${r&&!complete(r)&&t!==null?' partial':''}</small></div>
-    </div>
-    <div class="row">${subs}</div>
-    <div class="row">
-      <label style="flex:1">Output link or file<input data-pid="${esc(p.id)}" data-field="url" value="${esc(r?.url||'')}" style="width:100%"></label>
-      <label style="flex:2">Notes<input data-pid="${esc(p.id)}" data-field="notes" value="${esc(r?.notes||'')}" style="width:100%"></label>
-    </div>
-  </div>`;
-}
-
-function render(){
-  const list=filtered();
-  $('list').innerHTML=list.length?list.map(p=>card(p,prompts.indexOf(p))).join(''):'<p class="msg">No prompts match these filters.</p>';
-  renderStats();
-  renderBoard();
-}
-
-function renderStats(){
-  let pairs=0;const models=new Set();
-  for(const pid in db)for(const m in db[pid]){models.add(m);if(complete(db[pid][m]))pairs++;}
-  $('stats').textContent=`${prompts.length} prompts | ${models.size} models | ${pairs} complete ratings`;
-}
-
-function renderBoard(){
-  const agg={};
-  for(const pid in db)for(const m in db[pid]){
-    const t=total(db[pid][m]);if(!complete(db[pid][m]))continue;
-    (agg[m]=agg[m]||{sum:0,n:0,cats:{}});agg[m].sum+=t;agg[m].n++;
-  }
-  const rows=Object.entries(agg).map(([m,a])=>({m,avg:a.sum/a.n,n:a.n})).sort((a,b)=>b.avg-a.avg);
-  $('board').innerHTML=rows.length?`<table><tr><th>Model</th><th>Avg /10</th><th>Rated</th></tr>${rows.map(r=>`<tr><td>${esc(r.m)}</td><td>${r.avg.toFixed(1)}</td><td>${r.n}/${prompts.length}</td></tr>`).join('')}</table>`:'No complete ratings yet.';
-}
-
-function update(pid,field,value){
-  const m=$('model').value.trim();
-  if(!m){alert('Enter a model name first.');render();return;}
-  db[pid]=db[pid]||{};
-  db[pid][m]=db[pid][m]||{subs:[null,null,null,null,null],url:'',notes:'',updated:null};
-  if(field==='url'||field==='notes')db[pid][m][field]=value;
-  else db[pid][m].subs[field]=value===''?null:parseInt(value,10);
-  db[pid][m].updated=new Date().toISOString();
-  save();render();
-}
-
-$('list').addEventListener('change',e=>{
-  const t=e.target;
-  if(t.dataset.k!==undefined)update(t.dataset.pid,+t.dataset.k,t.value);
-  else if(t.dataset.field)update(t.dataset.pid,t.dataset.field,t.value);
-});
-$('list').addEventListener('click',e=>{
-  const b=e.target.closest('[data-copy]');
-  if(b){const p=prompts[+b.dataset.copy];navigator.clipboard.writeText(p.prompt).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy prompt',1200)});}
-});
-['cat','status','model'].forEach(id=>$(id).addEventListener('input',render));
-
-function download(name,text,type){
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();
-}
-$('exportJson').onclick=()=>download('results.json',JSON.stringify({version:1,exportedAt:new Date().toISOString(),results:db},null,2),'application/json');
-$('exportCsv').onclick=()=>{
-  const head=['prompt_id','category','model','functionality','spec','visual','code','polish','total','url','notes'];
-  const rows=[];
-  for(const p of prompts)for(const m in (db[p.id]||{})){
-    const r=db[p.id][m];
-    rows.push([p.id,p.category,m,...r.subs.map(x=>x??''),total(r)??'',r.url,r.notes].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
-  }
-  download('results.csv',[head.join(','),...rows].join('\n'),'text/csv');
-};
-$('importBtn').onclick=()=>$('importFile').click();
-$('importFile').onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;
-  try{
-    const data=JSON.parse(await f.text());
-    const incoming=data.results||data;
-    for(const pid in incoming)for(const m in incoming[pid]){
-      db[pid]=db[pid]||{};db[pid][m]=incoming[pid][m];
-    }
-    save();render();alert('Import merged.');
-  }catch(err){alert('Could not read that file: '+err.message);}
-  e.target.value='';
-};
-
-fetch('data/prompts.json')
-  .then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
-  .then(data=>{
-    prompts=data;
-    const cats=[...new Set(prompts.map(p=>p.category))];
-    $('cat').innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option value="${c}">${c}</option>`).join('');
-    render();
-  })
-  .catch(()=>{
-    $('list').innerHTML='<p class="msg">Could not load data/prompts.json. Serve this folder over HTTP, for example: python3 -m http.server</p>';
-  });
-</script>
-</body>
-</html>
+'use strict';
+const $=id=>document.getElementById(id), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let prompts=[],runs=[],view='challenges',query='',category='',status='',selected='',compareA='',compareB='';
+const key='test-bench:ratings:v2';
+let local={};try{local=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
+const labels=['Functionality','Spec adherence','Visual design','Code quality','Polish'];
+const categories={monochrome:'Monochrome',website:'Websites',css:'CSS',game2d:'2D games',game3d:'3D games',scene3d:'3D scenes',app:'Applications',dataviz:'Data visualisation',saas:'SaaS',audio:'Audio',simulation:'Simulation',code:'Code'};
+const catName=c=>categories[c]||c;
+const getRun=id=>runs.find(r=>r.run===id);
+const getPrompt=id=>prompts.find(p=>p.id===id);
+const score=(r,p)=>local[r.run]?.[p]||r.scores?.[p]||null;
+const total=s=>s&&Array.isArray(s.subs)&&s.subs.length===5&&s.subs.every(x=>Number.isInteger(x)&&x>=0&&x<=2)?s.subs.reduce((a,b)=>a+b,0):null;
+const outputs=r=>Object.keys(r.outputs||{});
+const summary=r=>{const values=outputs(r).map(p=>total(score(r,p))).filter(x=>x!==null);return{n:values.length,avg:values.length?values.reduce((a,b)=>a+b,0)/values.length:null}};
+function notify(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2200)}
+function store(){try{localStorage.setItem(key,JSON.stringify(local))}catch{notify('Local storage unavailable; export scores before leaving.')}}
+function saveFile(name,data){const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function exportRun(r){const scores={};for(const p of outputs(r)){const s=score(r,p);if(total(s)!==null)scores[p]=s}saveFile(r.run+'.scores.json',{run:r.run,scores});notify('Upload the score JSON to inbox to publish ratings.')}
+function path(r,p){return 'runs/'+encodeURIComponent(r.run)+'/'+r.outputs[p].split('/').map(encodeURIComponent).join('/')}
+function open(title,body){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;if(!$('modal').open)$('modal').showModal()}
+$('close').onclick=()=>$('modal').close();$('modal').addEventListener('close',()=>$('modalBody').replaceChildren());
+function preview(r,p){open(getPrompt(p)?.title||p,'<p class="muted">Isolated preview · '+esc(r.model)+' / '+esc(r.harness)+'</p><iframe title="Benchmark output" sandbox="allow-scripts" referrerpolicy="no-referrer" src="'+esc(path(r,p))+'"></iframe><p class="subtle muted">Preview intentionally isolates submissions from dashboard storage. Some permission-dependent features may be restricted.</p>')}
+async function copy(p){try{await navigator.clipboard.writeText(p.prompt);notify('Prompt and ZIP contract copied')}catch{open(p.title,'<pre>'+esc(p.prompt)+'</pre>')}}
+function rate(r,p){const s=score(r,p)||{subs:[null,null,null,null,null],notes:''};open('Rate · '+(getPrompt(p)?.title||p),'<p class="muted">'+esc(r.run)+'</p><form id="rating"><div class="scoregrid">'+labels.map((l,i)=>'<label>'+l+'<select required name="s'+i+'"><option value="">—</option>'+[0,1,2].map(n=>'<option value="'+n+'" '+(s.subs[i]===n?'selected':'')+'>'+n+'</option>').join('')+'</select></label>').join('')+'</div><label>Notes<textarea name="notes" rows="4">'+esc(s.notes||'')+'</textarea></label><div class="actions"><button class="primary" type="submit">Save rating</button></div></form>');$('rating').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);local[r.run]??={};local[r.run][p]={subs:labels.map((_,i)=>Number(f.get('s'+i))),notes:String(f.get('notes')||'')};store();$('modal').close();render();notify('Rating saved locally')}}
+function buttons(r,p){return '<div class="actions"><button data-action="preview" data-run="'+esc(r.run)+'" data-p="'+esc(p)+'">Preview</button><button data-action="rate" data-run="'+esc(r.run)+'" data-p="'+esc(p)+'">Rate '+(total(score(r,p))??'—')+'/10</button></div>'}
+function metric(label,value){return '<div class="metric"><div class="eyebrow">'+label+'</div><strong>'+esc(value)+'</strong></div>'}
+function renderMetrics(){const n=runs.reduce((a,r)=>a+outputs(r).length,0),rated=runs.reduce((a,r)=>a+summary(r).n,0);$('metrics').innerHTML=metric('Challenges',prompts.length)+metric('Imported runs',runs.length)+metric('Projects',n)+metric('Rated',rated)}
+function runOptions(current){return '<option value="">Choose run</option>'+runs.map(r=>'<option value="'+esc(r.run)+'" '+(r.run===current?'selected':'')+'>'+esc(r.model+' · '+r.harness+' · '+r.date+(r.rep>1?' · v'+r.rep:''))+'</option>').join('')}
+function challengeCards(){const list=prompts.filter(p=>{const count=runs.filter(r=>r.outputs[p.id]).length;return (!category||p.category===category)&&(!query||[p.title,p.id,catName(p.category)].join(' ').toLowerCase().includes(query.toLowerCase()))&&(!status||(status==='submitted'?count>0:count===0))});return '<div class="muted subtle">'+list.length+' / '+prompts.length+' challenges</div><div class="cards">'+(list.length?list.map(p=>{const rs=runs.filter(r=>r.outputs[p.id]);return '<article class="card"><div class="cardtop"><span class="num">#'+String(p.number).padStart(3,'0')+'</span><span class="tag">'+esc(catName(p.category))+'</span></div><h3>'+esc(p.title)+'</h3><p class="muted">'+rs.length+' submission'+(rs.length===1?'':'s')+'</p><div class="actions"><button data-action="prompt" data-p="'+esc(p.id)+'">Brief</button><button data-action="copy" data-p="'+esc(p.id)+'">Copy prompt</button>'+(rs.length?'<button data-action="submissions" data-p="'+esc(p.id)+'">Results</button>':'')+'</div></article>'}).join(''):'<div class="empty">No matching challenges.</div>')+'</div>'}
+function render(){renderMetrics();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));const titles={challenges:['Challenge library','100 ways to test a model.','Browse the canonical 001–100 prompt suite.'],runs:['Imported projects','Run explorer','Select a run to inspect and score its submitted projects.'],compare:['Head-to-head','Compare runs','Compare two runs on the same challenges; unscored is not zero.'],leaderboard:['Evaluation results','Leaderboard','Ranked by average completed ratings; coverage is shown alongside scores.']};const t=titles[view];$('sectionLabel').textContent=t[0];$('heading').textContent=t[1];$('intro').textContent=t[2];
+if(view==='challenges'){$('content').innerHTML='<div class="toolbar"><input id="search" aria-label="Search challenges" placeholder="Search challenge or number" value="'+esc(query)+'"><select id="category" aria-label="Category"><option value="">All categories</option>'+[...new Set(prompts.map(p=>p.category))].map(c=>'<option value="'+esc(c)+'" '+(c===category?'selected':'')+'>'+esc(catName(c))+'</option>').join('')+'</select><select id="status" aria-label="Submission status"><option value="">All challenges</option><option value="submitted" '+(status==='submitted'?'selected':'')+'>Has submissions</option><option value="missing" '+(status==='missing'?'selected':'')+'>Not submitted</option></select></div><div id="challengeCards">'+challengeCards()+'</div>';$('search').oninput=e=>{query=e.target.value;$('challengeCards').innerHTML=challengeCards()};$('category').onchange=e=>{category=e.target.value;$('challengeCards').innerHTML=challengeCards()};$('status').onchange=e=>{status=e.target.value;$('challengeCards').innerHTML=challengeCards()};}
+if(view==='runs'){const r=getRun(selected)||runs[0];if(r)selected=r.run;$('content').innerHTML=r?'<div class="toolbar"><select id="runPick" aria-label="Select run">'+runOptions(selected)+'</select><button data-action="export" data-run="'+esc(r.run)+'">Export scores</button></div><div class="card"><div class="row"><h2>'+esc(r.model)+'</h2><span class="tag">'+esc(r.harness)+' · '+esc(r.date)+'</span></div><div class="muted">'+outputs(r).length+'/100 submitted · '+summary(r).n+' rated</div><div class="bar"><span style="width:'+outputs(r).length+'%"></span></div></div><div class="cards" style="margin-top:12px">'+outputs(r).map(p=>'<article class="card"><span class="num">'+esc(p.split('-')[0])+'</span><h3>'+esc(getPrompt(p)?.title||p)+'</h3>'+buttons(r,p)+'</article>').join('')+'</div>':'<div class="empty">No runs yet. Upload your first ZIP to the inbox.</div>';if(r)$('runPick').onchange=e=>{selected=e.target.value;render()}}
+if(view==='compare'){if(!compareA)compareA=runs[0]?.run||'';if(!compareB)compareB=runs[1]?.run||'';const a=getRun(compareA),b=getRun(compareB);const ids=prompts.filter(p=>a?.outputs[p.id]||b?.outputs[p.id]);$('content').innerHTML='<div class="toolbar"><select id="a" aria-label="First run">'+runOptions(compareA)+'</select><select id="b" aria-label="Second run">'+runOptions(compareB)+'</select></div>'+(a&&b&&a!==b?'<div class="card scroll"><table><thead><tr><th>Challenge</th><th>'+esc(a.model)+'</th><th>'+esc(b.model)+'</th></tr></thead><tbody>'+ids.map(p=>'<tr><td>'+esc(p.title)+'</td><td>'+(a.outputs[p.id]?buttons(a,p.id):'—')+'</td><td>'+(b.outputs[p.id]?buttons(b,p.id):'—')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Choose two distinct imported runs.</div>');$('a').onchange=e=>{compareA=e.target.value;render()};$('b').onchange=e=>{compareB=e.target.value;render()}}
+if(view==='leaderboard'){const rows=runs.map(r=>({r,...summary(r)})).sort((a,b)=>(b.avg??-1)-(a.avg??-1)||b.n-a.n);$('content').innerHTML=rows.length?'<div class="card scroll"><table><thead><tr><th>Model / harness</th><th>Submitted</th><th>Rated</th><th>Average /10</th></tr></thead><tbody>'+rows.map(({r,n,avg})=>'<tr><td><button data-action="run" data-run="'+esc(r.run)+'">'+esc(r.model)+'</button><div class="muted subtle">'+esc(r.harness+' · '+r.date+' · v'+r.rep)+'</div></td><td>'+outputs(r).length+'/100</td><td>'+n+'</td><td>'+(avg===null?'—':avg.toFixed(2))+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">The leaderboard will appear after imports and ratings.</div>'}}
+$('nav').onclick=e=>{const b=e.target.closest('[data-view]');if(b){view=b.dataset.view;render()}};
+$('guide').onclick=()=>open('ZIP submission guide','<p>Copy a challenge prompt, run it in the model, then upload its finished ZIP to the GitHub inbox. The filename is arbitrary. Include one index.html and one meta.json with the exact challenge ID. The importer groups projects by model, harness, date and version. Duplicate projects are rejected, never overwritten.</p><p>Review failures in inbox/rejected. Rate imported projects, export run scores and upload the score JSON to publish them.</p><a class="action primary" href="https://github.com/itsnotalwin/TEST-BENCH/upload/main/inbox" target="_blank" rel="noopener">Open inbox uploader</a>');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const p=getPrompt(b.dataset.p),r=getRun(b.dataset.run);switch(b.dataset.action){case 'prompt':open(p.title,'<pre>'+esc(p.prompt)+'</pre><button data-action="copy" data-p="'+esc(p.id)+'">Copy complete prompt</button>');break;case 'copy':copy(p);break;case 'submissions':open(p.title,runs.filter(x=>x.outputs[p.id]).map(x=>'<div class="card"><h3>'+esc(x.model)+'</h3><p class="muted">'+esc(x.harness+' · '+x.date)+'</p>'+buttons(x,p.id)+'</div>').join(''));break;case 'preview':preview(r,b.dataset.p);break;case 'rate':rate(r,b.dataset.p);break;case 'export':exportRun(r);break;case 'run':selected=r.run;view='runs';render();break}});
+async function json(p){const r=await fetch(p,{cache:'no-store'});if(!r.ok)throw Error(p+' '+r.status);return r.json()}
+Promise.all([json('data/catalog.json'),json('runs/index.json')]).then(([p,i])=>{prompts=p;runs=i.runs||[];if(prompts.length!==100)throw Error('Canonical catalog must contain 100 prompts');render()}).catch(e=>{$('content').textContent='Unable to load benchmark: '+e.message+'. Check the GitHub import workflow.'});
+</script></body></html>
