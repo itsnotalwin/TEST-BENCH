@@ -1,11 +1,39 @@
 Build a tool for photographers to cull and rate a shoot quickly using the keyboard, working on images loaded locally from the user's disk. Think about speed above all: compare mode, zoom, flags, star ratings, colour labels and an export of the selection as a list. It should feel like a professional tool built by someone who has sat through a thousand-frame cull.
 
-Naming: Invent a distinctive name for this project and use it everywhere: the project folder name, page titles, branding, copy and metadata. The name should be memorable and fit the concept. Generic labels like "my-site", "project-1", "game", "app" or "demo" are a failure.
+Naming: Invent a distinctive name for this project and use it in the actual project's page titles, branding and copy (not the submission folder name). The name should be memorable and fit the concept. Generic labels like "my-site", "project-1", "game", "app" or "demo" are a failure.
 
-Output location: Your work goes in `{model}-{harness}/067-{project-name}/`. `{model}-{harness}` is a single top-level folder named after the model that is writing this and the harness it is running in, in lowercase kebab-case, for example `claude-opus-5-5-claude-code` or `gpt-5-codex-cli`. Identify both yourself, honestly and as precisely as you can: the full model name and version, and the actual tool, app or environment you are operating in. If you do not know one of them, write `unknown` rather than guessing. If that top-level folder already exists, reuse it and add your project beside what is there. `067-{project-name}` is your project folder: the prompt number 067, then the creative name you invented, in kebab-case. Do not write files anywhere else and do not modify any other project's folder.
 
-Deliverable: One single self-contained index.html inside the project folder described above, with HTML, CSS and JavaScript inline, no external requests and no separate asset files. It must open with a double-click and also work when hosted on GitHub Pages.
 
-README.md: Inside your project folder, include a short README.md stating the project name, the prompt ID (067-app-photo-culling), your exact model name, your harness, the date, the idea in one sentence and how to open it. Also put your model and harness in an HTML comment at the top of the main HTML file.
+Deliverable: One single self-contained index.html inside the submission folder specified below, with HTML, CSS and JavaScript inline, no external requests and no separate asset files. It must open with a double-click and also work when hosted on GitHub Pages.
+
+
 
 Quality bar: It should be genuinely useful on first use. Make the core workflow fast, support the keyboard, handle bad input and empty states gracefully, persist work in localStorage where it makes sense, and give it a clear visual identity rather than default form controls.
+
+## Submission contract — mandatory
+
+Resolve your actual model name/version, harness (the tool or environment executing this prompt), and current UTC date yourself. Do not ask the organiser. Normalize model and harness into lowercase slugs using letters, digits, dots and hyphens; replace spaces/underscores and other separators with hyphens, collapse repeated hyphens, and trim punctuation. Use unknown if the actual identity cannot be determined; never guess. Date must be YYYY-MM-DD. Version is always the integer 1 for this submission.
+
+Create exactly one folder at the workspace root named:
+
+**067__MODEL_SLUG__HARNESS_SLUG__RUN_DATE__v1**
+
+Replace MODEL_SLUG, HARNESS_SLUG and RUN_DATE with the resolved values. Do not use a creative folder name or an additional enclosing model/harness directory.
+
+At the root of that folder include index.html and meta.json, with local relative-path source files/assets only where permitted by the creative brief. For a single-file challenge, keep all implementation in index.html; meta.json is the separate required submission manifest. Do not create alternative versions, extra projects, scores, dependency/build folders, or unnecessary documentation.
+
+meta.json must contain:
+
+```json
+{
+  "schema_version": 1,
+  "model": "MODEL_SLUG",
+  "harness": "HARNESS_SLUG",
+  "date": "RUN_DATE",
+  "version": 1,
+  "entry": "index.html",
+  "prompt": "067-app-photo-culling"
+}
+```
+
+Replace the metadata tokens with the same resolved values used in the folder name. The prompt ID is fixed. Package this single folder as a ZIP named after the folder (the importer routes by metadata, not the ZIP filename). Do not paste source code into chat. Report the ZIP or folder path and honest test status.

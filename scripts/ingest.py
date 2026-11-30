@@ -14,7 +14,7 @@ RUN_RE = re.compile(r"^[a-z0-9][a-z0-9.-]{0,99}__[a-z0-9][a-z0-9.-]{0,99}__\d{4}
 PID_RE = re.compile(r"^\d{3}-[a-z0-9]+(?:-[a-z0-9]+)*$")
 SLUG = re.compile(r"^[a-z0-9][a-z0-9.-]{0,99}$")
 SKIP = {"__MACOSX", ".DS_Store"}
-CONTRACT = "SUBMISSION CONTRACT (overrides earlier folder/output instructions): Build one finished project with index.html and local relative-path assets. Include meta.json at project root with schema_version: 1, model: your actual lowercase model slug, harness: your actual lowercase environment slug, date: actual UTC YYYY-MM-DD, version: 1, entry: \"index.html\", prompt: the exact ID below. Use unknown if identity is unavailable; do not invent it. ZIP the single project folder or its contents. Do not include scores, dependencies, secrets or other projects. Deliver the ZIP, not pasted source code."
+
 
 def now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -32,11 +32,11 @@ def catalog(directory):
         if not PID_RE.fullmatch(p.stem):
             raise ValueError("invalid prompt filename: " + p.name)
         number, category, title = p.stem.split("-", 2)
-        # Replace packaging-only paragraphs while preserving creative requirements.
-        body = p.read_text(encoding="utf-8")
-        body = re.sub(r"(?m)^Output location:.*(?:\n(?!\n).*)*", "", body)
-        body = re.sub(r"(?m)^README\.md:.*(?:\n(?!\n).*)*", "", body)
-        body = body.strip() + "\n\n" + CONTRACT + "\nExact prompt ID: " + p.stem
+        body = p.read_text(encoding="utf-8").strip()
+        expected = f"**{number}__MODEL_SLUG__HARNESS_SLUG__RUN_DATE__v1**"
+        if (body.count("## Submission contract — mandatory") != 1
+            or expected not in body or f'"prompt": "{p.stem}"' not in body):
+            raise ValueError("missing or mismatched submission contract: " + p.name)
         rows.append({"id": p.stem, "number": int(number), "category": category,
                      "title": title.replace("-", " ").title(), "prompt": body})
     if [p["number"] for p in rows] != list(range(1, 101)):

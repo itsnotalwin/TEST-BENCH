@@ -1,11 +1,11 @@
 # TEST BENCH
 
-100 numbered challenges, one canonical suite in `prompts/001-*.md` through `100-*.md`. The previous `data/prompts.json` is retained as historical material and is no longer used by the dashboard. The importer generates `data/catalog.json` from the 100 Markdown briefs, appending a consistent submission contract.
+100 numbered challenges, one canonical suite in `prompts/001-*.md` through `100-*.md`. The previous `data/prompts.json` is retained as historical material and is no longer used by the dashboard. The importer generates `data/catalog.json` from the 100 Markdown briefs, preserving the consistent submission contract embedded in each brief.
 
 ## Submit a run
 
 1. Open the dashboard and copy a challenge prompt (including ZIP instructions).
-2. Build one project and ZIP its folder or contents. Include index.html, meta.json and local assets. ZIP filename is arbitrary.
+2. Build one project in `PROMPT_NUMBER__MODEL_SLUG__HARNESS_SLUG__RUN_DATE__v1` (e.g. `001__gpt-6.2__chatgpt-web__2026-11-30__v1`). Resolve identity and date automatically; include index.html, meta.json and permitted local assets. ZIP the folder, ideally using the same name. The ZIP filename is not a routing input.
 3. Upload to [inbox](https://github.com/itsnotalwin/TEST-BENCH/upload/main/inbox) on main. Actions validates, routes, rebuilds the index and deploys Pages. Rejections remain in inbox/rejected with an error file.
 
 Example meta.json:

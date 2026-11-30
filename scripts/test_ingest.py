@@ -7,7 +7,13 @@ import json
 
 class Intake(unittest.TestCase):
     def test_catalog(self):
-        self.assertEqual(len(catalog(Path("prompts"))), 100)
+        rows = catalog(Path("prompts"))
+        self.assertEqual(len(rows), 100)
+        for p in rows:
+            self.assertIn(f"**{p['number']:03d}__MODEL_SLUG__HARNESS_SLUG__RUN_DATE__v1**", p["prompt"])
+            self.assertIn(f'"prompt": "{p["id"]}"', p["prompt"])
+            self.assertEqual(p["prompt"].count("## Submission contract — mandatory"), 1)
+            self.assertNotIn("{model}-{harness}", p["prompt"])
     def test_import_duplicate_and_scores(self):
         with tempfile.TemporaryDirectory() as t:
             root = Path(t)

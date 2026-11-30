@@ -1,11 +1,39 @@
 Design and build a helpdesk ticketing system with queues, priorities, assignment, canned replies, internal notes and a tidy agent view. Include a customer-facing portal for submitting and following a request. Invent the product and make speed and clarity its main selling points.
 
-Naming: Invent a distinctive name for this project and use it everywhere: the project folder name, page titles, branding, copy and metadata. The name should be memorable and fit the concept. Generic labels like "my-site", "project-1", "game", "app" or "demo" are a failure.
+Naming: Invent a distinctive name for this project and use it in the actual project's page titles, branding and copy (not the submission folder name). The name should be memorable and fit the concept. Generic labels like "my-site", "project-1", "game", "app" or "demo" are a failure.
 
-Output location: Your work goes in `{model}-{harness}/083-{project-name}/`. `{model}-{harness}` is a single top-level folder named after the model that is writing this and the harness it is running in, in lowercase kebab-case, for example `claude-opus-5-5-claude-code` or `gpt-5-codex-cli`. Identify both yourself, honestly and as precisely as you can: the full model name and version, and the actual tool, app or environment you are operating in. If you do not know one of them, write `unknown` rather than guessing. If that top-level folder already exists, reuse it and add your project beside what is there. `083-{project-name}` is your project folder: the prompt number 083, then the creative name you invented, in kebab-case. Do not write files anywhere else and do not modify any other project's folder.
 
-Deliverable: A complete, finished build that deploys on GitHub Pages exactly as delivered. Use relative paths, no build step and no dependencies that can break (inline or self-host everything; fonts must degrade gracefully). Everything lives inside the project folder described above, with index.html as the entry point.
 
-README.md: Inside your project folder, include a short README.md stating the project name, the prompt ID (083-saas-helpdesk), your exact model name, your harness, the date, the idea in one sentence and how to open it. Also put your model and harness in an HTML comment at the top of the main HTML file.
+Deliverable: A complete, finished build that deploys on GitHub Pages exactly as delivered. Use relative paths, no build step and no dependencies that can break (inline or self-host everything; fonts must degrade gracefully). Everything lives inside the submission folder specified below, with index.html as the entry point.
+
+
 
 Quality bar: Treat it as a product someone would pay for. Design the empty, loading and error states, validate input, keep data across reloads with localStorage and seed it with realistic demo data so the first impression is a working, lived-in system. Write real copy and make the interface feel considered, not assembled from defaults.
+
+## Submission contract — mandatory
+
+Resolve your actual model name/version, harness (the tool or environment executing this prompt), and current UTC date yourself. Do not ask the organiser. Normalize model and harness into lowercase slugs using letters, digits, dots and hyphens; replace spaces/underscores and other separators with hyphens, collapse repeated hyphens, and trim punctuation. Use unknown if the actual identity cannot be determined; never guess. Date must be YYYY-MM-DD. Version is always the integer 1 for this submission.
+
+Create exactly one folder at the workspace root named:
+
+**083__MODEL_SLUG__HARNESS_SLUG__RUN_DATE__v1**
+
+Replace MODEL_SLUG, HARNESS_SLUG and RUN_DATE with the resolved values. Do not use a creative folder name or an additional enclosing model/harness directory.
+
+At the root of that folder include index.html and meta.json, with local relative-path source files/assets only where permitted by the creative brief. For a single-file challenge, keep all implementation in index.html; meta.json is the separate required submission manifest. Do not create alternative versions, extra projects, scores, dependency/build folders, or unnecessary documentation.
+
+meta.json must contain:
+
+```json
+{
+  "schema_version": 1,
+  "model": "MODEL_SLUG",
+  "harness": "HARNESS_SLUG",
+  "date": "RUN_DATE",
+  "version": 1,
+  "entry": "index.html",
+  "prompt": "083-saas-helpdesk"
+}
+```
+
+Replace the metadata tokens with the same resolved values used in the folder name. The prompt ID is fixed. Package this single folder as a ZIP named after the folder (the importer routes by metadata, not the ZIP filename). Do not paste source code into chat. Report the ZIP or folder path and honest test status.
