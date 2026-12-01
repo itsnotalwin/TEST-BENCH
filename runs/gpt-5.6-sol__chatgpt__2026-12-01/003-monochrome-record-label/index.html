@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="description" content="DUST RECEIPT — records that sound like machinery remembering a hymn. Independent editions, mail-order vinyl, cassettes and printed matter.">
+  <title>DUST RECEIPT — independent records & printed matter</title>
+  <style>
+    :root{
+      --ink:#0a0a0a;
+      --paper:#f2f2ef;
+      --soft:#c8c8c3;
+      --mid:#777772;
+      --line:#252525;
+      --pad:clamp(18px,3vw,46px);
+      --display:Impact,Haettenschweiler,"Arial Narrow Bold","Arial Black",sans-serif;
+      --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+      --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+      --serif:Georgia,"Times New Roman",serif;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;background:var(--ink);color:var(--paper)}
+    body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--sans);font-size:16px;line-height:1.35;overflow-x:hidden}
+    body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.14;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0,rgba(255,255,255,.035) 1px,transparent 1px,transparent 4px),radial-gradient(circle at 20% 30%,rgba(255,255,255,.08),transparent 22%),radial-gradient(circle at 80% 65%,rgba(255,255,255,.05),transparent 18%);mix-blend-mode:screen}
+    ::selection{background:#fff;color:#000}
+    a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.18em}
+    button,input,select,textarea{font:inherit}
+    button{color:inherit}
+    button,a,input,select,textarea{outline:none}
+    :focus-visible{outline:2px solid #fff;outline-offset:4px}
+    .skip{position:fixed;left:12px;top:12px;z-index:100;transform:translateY(-160%);background:#fff;color:#000;padding:10px 14px;font-family:var(--mono);font-size:12px;text-transform:uppercase}.skip:focus{transform:none}
+    .shell{min-height:100vh}
+    .site-head{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:58px;padding:0 var(--pad);background:rgba(10,10,10,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+    .brand{justify-self:start;font-family:var(--display);font-size:20px;letter-spacing:.05em;text-decoration:none;text-transform:uppercase}
+    .head-mark{justify-self:center;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--soft)}
+    .head-actions{justify-self:end;display:flex;gap:18px;align-items:center}
+    .plain-btn{appearance:none;border:0;background:none;padding:0;cursor:pointer;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+    .cart-count{display:inline-grid;place-items:center;min-width:18px;height:18px;border:1px solid var(--paper);border-radius:50%;margin-left:5px;font-size:9px}
+    .marquee{overflow:hidden;border-bottom:1px solid var(--line);white-space:nowrap;font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--soft);padding:9px 0}
+    .marquee span{display:inline-block;padding-left:100%;animation:crawl 24s linear infinite}
+    @keyframes crawl{to{transform:translateX(-100%)}}
+    main{display:block}
+    .hero{min-height:calc(100vh - 96px);display:grid;grid-template-columns:minmax(0,1.42fr) minmax(280px,.58fr);border-bottom:1px solid var(--line)}
+    .hero-main{padding:clamp(28px,5vw,76px) var(--pad) 38px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;overflow:hidden}
+    .kicker{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--soft)}
+    .wordmark{margin:.08em 0 .12em;font-family:var(--display);font-size:clamp(84px,16.2vw,250px);line-height:.73;letter-spacing:-.055em;text-transform:uppercase;white-space:nowrap;transform:scaleX(.92);transform-origin:left center}
+    .hero-bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,.55fr);gap:34px;align-items:end}
+    .manifesto{max-width:780px;margin:0;font-family:var(--serif);font-size:clamp(26px,3.3vw,50px);line-height:1.03;letter-spacing:-.025em}
+    .manifesto em{font-style:italic;color:#bcbcb7}
+    .hero-note{font-family:var(--mono);font-size:11px;line-height:1.55;color:var(--soft);text-transform:uppercase;letter-spacing:.05em}
+    .hero-side{position:relative;border-left:1px solid var(--line);padding:var(--pad);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;background:linear-gradient(135deg,#111,#080808)}
+    .dial{aspect-ratio:1;border:1px solid #3b3b3b;border-radius:50%;position:relative;margin:auto 0;box-shadow:inset 0 0 0 2vw #0b0b0b,inset 0 0 0 calc(2vw + 1px) #333,inset 0 0 0 5.5vw #0d0d0d}
+    .dial::before,.dial::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%}
+    .dial::before{width:22%;height:22%;background:#e9e9e5;box-shadow:0 0 0 1px #000}
+    .dial::after{width:4%;height:4%;background:#111}
+    .dial-label{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#858580;transform:rotate(-26deg)}
+    .issue{display:flex;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding-top:12px;font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--soft)}
+    .section{border-bottom:1px solid var(--line)}
+    .section-head{display:grid;grid-template-columns:1fr auto;align-items:end;padding:28px var(--pad) 18px;border-bottom:1px solid var(--line)}
+    .section-title{margin:0;font-family:var(--display);font-size:clamp(46px,8vw,110px);line-height:.78;letter-spacing:-.03em;text-transform:uppercase}
+    .section-note{max-width:270px;text-align:right;font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--soft)}
+    .catalog{display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
+    .release-card{grid-column:span 4;display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-decoration:none;background:#0a0a0a;transition:background .18s ease,color .18s ease}
+    .release-card:nth-child(3n){border-right:0}
+    .release-card:hover,.release-card:focus-visible{background:#ecece8;color:#0a0a0a}
+    .release-art{aspect-ratio:1;overflow:hidden;border-bottom:1px solid var(--line);position:relative;background:#161616}
+    .release-art svg{width:100%;height:100%;display:block;transition:transform .45s cubic-bezier(.2,.7,.2,1),filter .2s}
+    .release-card:hover .release-art svg{transform:scale(1.025);filter:contrast(1.1)}
+    .release-meta{display:grid;grid-template-columns:1fr auto;gap:16px;padding:16px 17px 20px;min-height:116px}
+    .release-meta h3{margin:0 0 3px;font-size:18px;font-weight:650;letter-spacing:-.02em}
+    .release-meta p{margin:0;font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.07em;opacity:.68}
+    .catno{font-family:var(--mono);font-size:10px;white-space:nowrap;opacity:.72}
+    .split{display:grid;grid-template-columns:1fr 1fr}
+    .story{padding:clamp(34px,6vw,90px) var(--pad);border-right:1px solid var(--line)}
+    .story p{max-width:760px;margin:0 0 1.1em;font-family:var(--serif);font-size:clamp(28px,3.6vw,56px);line-height:1.02;letter-spacing:-.025em}
+    .story p.small{font-family:var(--sans);font-size:16px;line-height:1.55;letter-spacing:0;color:var(--soft);max-width:660px}
+    .rules{padding:clamp(34px,6vw,90px) var(--pad);background:#ecece8;color:#0b0b0b}
+    .rules h2{font-family:var(--display);font-size:clamp(56px,9vw,130px);line-height:.76;margin:0 0 .35em;text-transform:uppercase;letter-spacing:-.035em}
+    .rules ol{margin:0;padding:0;list-style:none;border-top:1px solid #222}
+    .rules li{display:grid;grid-template-columns:54px 1fr;gap:15px;padding:16px 0;border-bottom:1px solid #222;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.07em}
+    .roster{display:grid;grid-template-columns:repeat(4,1fr)}
+    .artist{min-height:390px;border-right:1px solid var(--line);padding:22px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+    .artist:last-child{border-right:0}.artist::after{content:attr(data-code);position:absolute;right:-.08em;bottom:-.2em;font-family:var(--display);font-size:180px;line-height:1;color:#171717;z-index:0}
+    .artist>*{position:relative;z-index:1}.artist h3{font-family:var(--display);font-size:clamp(42px,4.5vw,74px);line-height:.78;margin:0;text-transform:uppercase;letter-spacing:-.03em}.artist p{font-family:var(--mono);font-size:10px;text-transform:uppercase;line-height:1.55;letter-spacing:.07em;color:var(--soft);max-width:250px}
+    .dispatch{display:grid;grid-template-columns:1.15fr .85fr}
+    .dispatch-copy{padding:clamp(34px,6vw,86px) var(--pad);border-right:1px solid var(--line)}
+    .dispatch-copy h2{margin:0 0 25px;font-family:var(--display);font-size:clamp(60px,10vw,150px);line-height:.74;text-transform:uppercase;letter-spacing:-.04em}
+    .dispatch-copy p{font-family:var(--serif);font-size:clamp(22px,2.5vw,38px);line-height:1.12;max-width:760px;margin:0}
+    .signup{padding:clamp(34px,6vw,86px) var(--pad);display:flex;flex-direction:column;justify-content:center;gap:18px;background:#121212}.signup label{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--soft)}
+    .signup-row{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid #fff}.signup input{background:none;border:0;color:#fff;padding:14px 0;font-size:18px;min-width:0}.signup button{background:none;border:0;border-left:1px solid #fff;padding:0 18px;cursor:pointer;font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.08em}.signup-status{min-height:1.4em;font-family:var(--mono);font-size:10px;text-transform:uppercase;color:var(--soft)}
+    footer{display:grid;grid-template-columns:1fr 1fr 1fr;padding:24px var(--pad) 36px;gap:28px;font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#a0a09b}footer p{margin:0;max-width:360px}footer .right{text-align:right}
+    .drawer-scrim{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.68);opacity:0;pointer-events:none;transition:opacity .2s}.drawer-scrim.open{opacity:1;pointer-events:auto}
+    .drawer{position:fixed;z-index:70;right:0;top:0;bottom:0;width:min(460px,94vw);background:#ededE9;color:#0a0a0a;transform:translateX(102%);transition:transform .28s cubic-bezier(.22,.76,.26,1);display:grid;grid-template-rows:auto 1fr auto;box-shadow:-12px 0 30px rgba(0,0,0,.3)}.drawer.open{transform:none}
+    .drawer-head{display:flex;justify-content:space-between;align-items:center;padding:18px;border-bottom:1px solid #111}.drawer-head h2{margin:0;font-family:var(--display);font-size:44px;text-transform:uppercase}.drawer-head button{border:1px solid #111;background:none;padding:8px 10px;cursor:pointer;font-family:var(--mono);font-size:10px;text-transform:uppercase}
+    .cart-items{overflow:auto;padding:0 18px}.cart-empty{padding:26px 0;font-family:var(--serif);font-size:24px}.cart-item{display:grid;grid-template-columns:1fr auto;gap:16px;padding:18px 0;border-bottom:1px solid #333}.cart-item h3{margin:0 0 4px;font-size:15px}.cart-item p{margin:0;font-family:var(--mono);font-size:10px;text-transform:uppercase;color:#555}.cart-item button{margin-top:8px;background:none;border:0;border-bottom:1px solid #222;padding:0;cursor:pointer;font-family:var(--mono);font-size:9px;text-transform:uppercase}.cart-price{font-family:var(--mono);font-size:11px}
+    .drawer-foot{padding:18px;border-top:1px solid #111}.total-row{display:flex;justify-content:space-between;margin-bottom:14px;font-family:var(--mono);font-size:11px;text-transform:uppercase}.checkout-btn{width:100%;border:0;background:#0a0a0a;color:#fff;padding:15px 18px;cursor:pointer;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em}.drawer-note{font-family:var(--mono);font-size:9px;line-height:1.45;text-transform:uppercase;color:#555;margin:12px 0 0}
+    .release-page{min-height:100vh}.release-back{display:inline-flex;margin:22px var(--pad);font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.08em}.release-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.release-visual{padding:var(--pad);border-right:1px solid var(--line);display:grid;place-items:center;min-height:75vh}.release-visual .release-art{width:min(100%,760px);border:1px solid #272727}.release-info{padding:clamp(28px,5vw,70px) var(--pad);display:flex;flex-direction:column}.release-info .catline{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--soft)}.release-info h1{font-family:var(--display);font-size:clamp(76px,10vw,152px);line-height:.75;text-transform:uppercase;letter-spacing:-.04em;margin:.14em 0 .22em}.release-info .artistline{font-family:var(--serif);font-size:clamp(24px,3vw,40px);font-style:italic;margin-bottom:30px}.release-copy{font-size:15px;line-height:1.58;color:#c8c8c3;max-width:670px}.buy-row{display:grid;grid-template-columns:1fr auto;gap:12px;margin-top:28px;border-top:1px solid var(--line);padding-top:18px;align-items:center}.price{font-family:var(--display);font-size:42px}.stock{font-family:var(--mono);font-size:9px;text-transform:uppercase;color:var(--soft)}.buy-btn{border:1px solid #fff;background:#fff;color:#000;padding:14px 18px;cursor:pointer;font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.08em}.buy-btn:hover{background:#000;color:#fff}.tracklist{margin-top:30px;border-top:1px solid var(--line)}.track{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.track-num,.track-time{font-family:var(--mono);font-size:9px;color:var(--mid)}.play-btn{border:0;background:none;color:inherit;text-align:left;padding:2px 0;cursor:pointer}.play-btn::before{content:"↳ ";font-family:var(--mono);color:#8f8f8b}.play-btn.playing::before{content:"■ ";color:#fff}.release-notes{display:grid;grid-template-columns:1.2fr .8fr}.liner{padding:clamp(34px,6vw,90px) var(--pad);border-right:1px solid var(--line)}.liner h2,.credits h2{font-family:var(--display);text-transform:uppercase;font-size:clamp(48px,7vw,96px);line-height:.8;margin:0 0 28px}.liner p{font-family:var(--serif);font-size:clamp(24px,3vw,42px);line-height:1.12;max-width:860px}.credits{padding:clamp(34px,6vw,90px) var(--pad);font-family:var(--mono);font-size:10px;line-height:1.8;text-transform:uppercase;color:var(--soft)}
+    .order-modal{border:1px solid #fff;background:#0b0b0b;color:#fff;width:min(620px,calc(100vw - 30px));padding:0;box-shadow:0 24px 80px #000}.order-modal::backdrop{background:rgba(0,0,0,.78)}.order-inner{padding:24px}.order-inner h2{font-family:var(--display);font-size:56px;line-height:.8;text-transform:uppercase;margin:0 0 20px}.order-inner p{color:#bbb;font-size:14px}.order-slip{background:#ecece8;color:#090909;padding:16px;font-family:var(--mono);font-size:10px;white-space:pre-wrap;max-height:240px;overflow:auto;margin:20px 0}.modal-actions{display:flex;gap:8px;flex-wrap:wrap}.modal-actions button,.modal-actions a{border:1px solid #fff;background:#fff;color:#000;padding:11px 14px;font-family:var(--mono);font-size:10px;text-transform:uppercase;text-decoration:none;cursor:pointer}.modal-actions .ghost{background:none;color:#fff}
+    .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+    @media (max-width:980px){.hero{grid-template-columns:1fr}.hero-side{display:none}.hero-bottom{grid-template-columns:1fr}.catalog .release-card{grid-column:span 6}.release-card:nth-child(3n){border-right:1px solid var(--line)}.release-card:nth-child(2n){border-right:0}.split,.dispatch,.release-notes{grid-template-columns:1fr}.story,.dispatch-copy,.liner{border-right:0;border-bottom:1px solid var(--line)}.roster{grid-template-columns:1fr 1fr}.artist:nth-child(2){border-right:0}.artist:nth-child(-n+2){border-bottom:1px solid var(--line)}.release-grid{grid-template-columns:1fr}.release-visual{border-right:0;border-bottom:1px solid var(--line);min-height:auto}.release-visual .release-art{width:min(100%,680px)}}
+    @media (max-width:640px){:root{--pad:18px}.site-head{grid-template-columns:1fr auto}.head-mark{display:none}.wordmark{font-size:clamp(68px,25vw,120px);white-space:normal;line-height:.7;max-width:9ch}.hero-main{min-height:calc(100svh - 96px)}.hero-bottom{gap:26px}.catalog{display:block}.release-card{border-right:0!important}.section-head{grid-template-columns:1fr;gap:14px}.section-note{text-align:left}.roster{grid-template-columns:1fr}.artist{border-right:0!important;border-bottom:1px solid var(--line);min-height:300px}.artist:last-child{border-bottom:0}.dispatch{display:block}footer{grid-template-columns:1fr}.right{text-align:left!important}.release-info h1{font-size:clamp(68px,21vw,110px)}.buy-row{grid-template-columns:1fr}.release-visual{padding:18px}.release-info{padding:32px 18px}.track{grid-template-columns:26px minmax(0,1fr) auto}.site-head{min-height:52px}.head-actions{gap:13px}}
+    @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.marquee span{animation:none;padding-left:var(--pad)}.release-art svg,.release-card,.drawer,.drawer-scrim{transition:none!important}}
+  </style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="shell" id="app">
+  <header class="site-head">
+    <a class="brand" href="#/" aria-label="DUST RECEIPT home">DUST RECEIPT</a>
+    <div class="head-mark">Unpolished sound / exacting objects</div>
+    <div class="head-actions">
+      <a class="plain-btn" href="#catalog">Catalog</a>
+      <button class="plain-btn" id="cartOpen" type="button" aria-haspopup="dialog">Bag <span class="cart-count" id="cartCount">0</span></button>
+    </div>
+  </header>
+  <div class="marquee" aria-hidden="true"><span>DUST RECEIPT · EDITIONS FOR ROOMS WITH ONE LIGHT LEFT ON · SHIPPED WEDNESDAYS FROM ABOVE A LOCKSMITH · NO DELUXE EDITIONS · NO ALGORITHMIC OPTIMISM ·&nbsp;</span></div>
+  <main id="content" tabindex="-1"></main>
+  <footer>
+    <p>DUST RECEIPT is an imaginary independent record label founded wherever fluorescent tubes hum in B-flat.</p>
+    <p>Mail order: records, cassettes, paper. Small runs. No repress promised until it exists.</p>
+    <p class="right">© 2026 DUST RECEIPT<br>Built to survive a static host.</p>
+  </footer>
+</div>
+<div class="drawer-scrim" id="cartScrim" aria-hidden="true"></div>
+<aside class="drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" aria-hidden="true">
+  <div class="drawer-head"><h2 id="cartTitle">Mail Bag</h2><button id="cartClose" type="button">Close</button></div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="drawer-foot">
+    <div class="total-row"><span>Total</span><strong id="cartTotal">R0</strong></div>
+    <button class="checkout-btn" id="checkoutBtn" type="button">Prepare mail-order slip</button>
+    <p class="drawer-note">Static-site checkout: the slip is generated locally. No payment or personal data is transmitted by this page.</p>
+  </div>
+</aside>
+<dialog class="order-modal" id="orderModal">
+  <div class="order-inner">
+    <h2>Order Slip</h2>
+    <p>This is how DUST RECEIPT sells without pretending a static page is a bank. Copy the slip, then email it to the label. The fictional address is included for the experience; no message is actually sent by this site.</p>
+    <div class="order-slip" id="orderSlip"></div>
+    <div class="modal-actions">
+      <button type="button" id="copyOrder">Copy slip</button>
+      <a id="emailOrder" href="#">Open email</a>
+      <button class="ghost" type="button" id="orderClose">Close</button>
+    </div>
+    <p id="copyStatus" class="signup-status" role="status" aria-live="polite"></p>
+  </div>
+</dialog>
+<script>
+(function(){
+  'use strict';
+  const releases = [
+    {id:'dr-017',cat:'DR-017',artist:'Nora Vale',title:'Palace Static',format:'12-inch / 45 rpm',price:430,stock:37,year:'2026',tone:'A hymn dragged through a ventilation shaft.',copy:'Four pieces of devotional electronics built from detuned reed tones, struck steel and a cheap organ that only behaves when the room is cold. Vale leaves the clicks in. The record gets louder as it gets emptier.',liner:'“Palace Static” is about architecture pretending it has no memory. Nora Vale recorded the album between 02:10 and 04:40 over six winter mornings, when the office tower opposite her flat switched its lights on floor by floor. You can hear the lift motor in track three if you stop trying to hear it.',credits:'Written + recorded by Nora Vale\nCut loud by M. Iles\nSleeve assembled from security photocopies\n300 copies / black vinyl / hand-numbered insert',pattern:'rings',tracks:[['North Wing','04:31','low'],['Prayer for the Service Lift','05:08','pulse'],['Vacant Crown','03:47','glass'],['After the Alarm Test','06:02','low']]},
+    {id:'dr-016',cat:'DR-016',artist:'Milk County',title:'No Lamps in the Airport',format:'Cassette + 20pp zine',price:260,stock:12,year:'2026',tone:'Concrete ambient for departures that never board.',copy:'Field recordings from service corridors, parking decks and the dead hour between the last flight and the cleaning shift. Two sides, one long weather system. Comes with a photocopied novella about an airport that slowly forgets its city.',liner:'Milk County make landscapes from places designed to be passed through. Here, the passing stops. Gate chimes become bells. Conveyor belts become drums. A vending machine compressor gets the final word.',credits:'Recorded in transit by Milk County\nDuplicated in real time\nChrome cassette / smoke shell\nZine printed one-sided, folded badly on purpose\n120 copies',pattern:'corridor',tracks:[['Gate Zero','07:22','pulse'],['Car Park Weather','08:10','low'],['Blue Carpet Theology','06:44','glass'],['No Lamps in the Airport','11:03','pulse']]},
+    {id:'dr-015',cat:'DR-015',artist:'Kites / Knives',title:'Exit Interview',format:'7-inch / 33 rpm',price:210,stock:54,year:'2025',tone:'Two songs of hostile dub and office-floor feedback.',copy:'Bass pressure, clipped speech, one snare, no apology. Side A walks out. Side B sends the building an invoice. Cut at 33 because brevity should still feel heavy.',liner:'Kites / Knives are Sera Kade and Milo Thread. They record standing up, with the monitors too close and every cable visible. “Exit Interview” is the sound of deciding not to explain yourself twice.',credits:'Kites / Knives: machines, bass, voice\nMastered by Hana Stork\nSleeve: thermal paper + carbon copy\n500 copies',pattern:'slashes',tracks:[['Exit Interview','04:12','pulse'],['Final Warning (Dub)','05:01','low']]},
+    {id:'dr-014',cat:'DR-014',artist:'Aster Choir',title:'Manual Weather',format:'LP / 140g vinyl',price:480,stock:8,year:'2025',tone:'Synth-pop stripped until the wiring shows.',copy:'Eight monochrome songs about bad forecasts, small rooms and the private life of appliances. Hooks remain; comfort does not. The first pressing includes a foldout weather map of nowhere.',liner:'Aster Choir write pop songs and then remove every part that asks to be liked. What survives is rhythm, voltage and a voice that sounds close enough to fog the glass.',credits:'Songs by Aster Choir\nRecorded at Unit 6 after midnight\nLacquer by S. Bell\n400 copies / first 100 with foldout map',pattern:'weather',tracks:[['Low Pressure Friend','03:18','glass'],['Manual Weather','03:52','pulse'],['Kitchen Light','02:58','low'],['Forecast Error','04:04','glass'],['Warm Front','03:39','pulse']]},
+    {id:'dr-013',cat:'DR-013',artist:'Nora Vale',title:'Blue Office',format:'Cassette',price:190,stock:0,year:'2024',tone:'The cult tape. Fluorescent organ studies.',copy:'The release that made strangers write us actual letters. One organ, one broken dictaphone, rain against wired glass. Sold out twice. We are not repressing it today.',liner:'“Blue Office” was recorded in a rented room scheduled for demolition. The room went first. The songs stayed.',credits:'Nora Vale: organ, tape, room\n80 copies + 80 second run\nNo digital master distributed',pattern:'office',tracks:[['Entry Light','04:02','low'],['Wired Glass','05:27','glass'],['Blue Office','07:13','pulse']]},
+    {id:'dr-012',cat:'DR-012',artist:'Milk County',title:'Drainage Studies',format:'10-inch lathe cut',price:520,stock:3,year:'2024',tone:'Water infrastructure, badly remembered.',copy:'Two long pieces assembled from storm drains, pump stations and bowed aluminium. Individually lathe-cut; surface noise is part of the weather.',liner:'No romance of the abandoned place here. Everything on this record is working: pumps, sluices, municipal pressure. Milk County simply listened longer than anyone was asked to.',credits:'Milk County: field capture + assembly\nLathe cut in editions of 25\nBlack sleeve / grease-pencil numbering',pattern:'drain',tracks:[['Runoff I','09:18','low'],['Runoff II','10:02','pulse']]}
+  ];
+  const artists=[
+    {name:'Nora Vale',code:'NV',desc:'Detuned hymns / contact-mic percussion / rooms after closing.'},
+    {name:'Kites / Knives',code:'K/K',desc:'Hostile dub / bass pressure / feedback with administrative intent.'},
+    {name:'Milk County',code:'MC',desc:'Concrete ambient / infrastructure fieldwork / false geography.'},
+    {name:'Aster Choir',code:'AC',desc:'Exposed-wire pop / cold hooks / domestic machinery.'}
+  ];
+  const main=document.getElementById('content');
+  const money=n=>new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR',maximumFractionDigits:0}).format(n);
+  function art(pattern,label,title){
+    const common=`<rect width="600" height="600" fill="#e9e9e5"/><rect x="24" y="24" width="552" height="552" fill="none" stroke="#111" stroke-width="2"/>`;
+    const defs=`<defs><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="8"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .15"/></feComponentTransfer></filter></defs>`;
+    const text=`<text x="42" y="82" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" fill="#111">${label}</text><text x="42" y="550" font-family="Arial,Helvetica,sans-serif" font-size="15" fill="#111">${title.toUpperCase()}</text>`;
+    let body='';
+    if(pattern==='rings') body=`<g fill="none" stroke="#111">${[0,1,2,3,4,5,6,7].map(i=>`<circle cx="300" cy="300" r="${44+i*27}" stroke-width="${i%2?10:2}"/>`).join('')}</g><path d="M120 300H480" stroke="#111" stroke-width="4"/>`;
+    if(pattern==='corridor') body=`<g fill="none" stroke="#111" stroke-width="3"><path d="M78 90L244 260v250M522 90L356 260v250M78 510L244 352h112L522 510"/><rect x="244" y="260" width="112" height="92" fill="#111"/></g>`;
+    if(pattern==='slashes') body=`<g stroke="#111">${Array.from({length:13},(_,i)=>`<line x1="${-80+i*58}" y1="510" x2="${180+i*58}" y2="90" stroke-width="${i%3===0?18:4}"/>`).join('')}</g>`;
+    if(pattern==='weather') body=`<g fill="none" stroke="#111" stroke-width="2">${[0,1,2,3,4,5].map(i=>`<path d="M40 ${160+i*58} C150 ${100+i*43}, 250 ${220+i*25}, 560 ${125+i*60}"/>`).join('')}</g><circle cx="385" cy="282" r="72" fill="#111"/><circle cx="385" cy="282" r="38" fill="#e9e9e5"/>`;
+    if(pattern==='office') body=`<g stroke="#111" fill="none" stroke-width="2">${Array.from({length:6},(_,y)=>Array.from({length:6},(_,x)=>`<rect x="${82+x*72}" y="${105+y*62}" width="44" height="34" fill="${(x+y)%4===0?'#111':'none'}"/>`).join('')).join('')}</g>`;
+    if(pattern==='drain') body=`<g fill="none" stroke="#111">${Array.from({length:14},(_,i)=>`<path d="M45 ${125+i*27} Q180 ${70+i*29} 300 ${130+i*24} T555 ${115+i*28}" stroke-width="${i%4===0?7:2}"/>`).join('')}</g>`;
+    return `<svg viewBox="0 0 600 600" role="img" aria-label="Abstract monochrome cover art for ${title}">${defs}${common}${body}<rect width="600" height="600" filter="url(#rough)"/>${text}</svg>`;
+  }
+  function card(r){return `<a class="release-card" href="#/release/${r.id}"><div class="release-art">${art(r.pattern,r.cat,r.title)}</div><div class="release-meta"><div><h3>${r.title}</h3><p>${r.artist} · ${r.format}</p></div><span class="catno">${r.cat}<br>${r.stock?money(r.price):'SOLD OUT'}</span></div></a>`}
+  function home(){
+    document.title='DUST RECEIPT — independent records & printed matter';
+    main.innerHTML=`
+      <section class="hero" aria-labelledby="homeTitle">
+        <div class="hero-main"><div><div class="kicker">Independent sound objects · Johannesburg / nowhere in particular · est. 2024</div><h1 class="wordmark" id="homeTitle">Dust<br>Receipt</h1></div><div class="hero-bottom"><p class="manifesto">Records that sound like <em>machinery remembering a hymn.</em></p><p class="hero-note">We issue music for fluorescent rooms, service corridors, wet concrete and the private weather of appliances. Small runs. Exact sleeves. No lifestyle photography.</p></div></div>
+        <aside class="hero-side" aria-label="Label mark"><div class="issue"><span>Office copy</span><span>DR / 2026</span></div><div class="dial"><span class="dial-label">play the room, not the pose</span></div><div class="issue"><span>Mono culture</span><span>45° South-ish</span></div></aside>
+      </section>
+      <section class="section" id="catalog" aria-labelledby="catalogTitle"><div class="section-head"><h2 class="section-title" id="catalogTitle">Current stock</h2><p class="section-note">The catalog is the archive. Click a sleeve for notes, track sketches and edition details.</p></div><div class="catalog">${releases.map(card).join('')}</div></section>
+      <section class="split section"><div class="story"><div class="kicker">Why this label exists</div><p>Music got frictionless. We missed the friction.</p><p class="small">DUST RECEIPT began with a duplicated cassette, a printer that left a grey stripe down every page, and forty-seven people who wanted the second run. We release work that rewards attention rather than demanding it. Every physical edition is made to feel like evidence: numbered, handled, finite.</p></div><div class="rules"><h2>Office<br>rules</h2><ol><li><span>01</span><span>If the surface noise improves it, keep the surface noise.</span></li><li><span>02</span><span>No “deluxe” version until the ordinary version earns a life.</span></li><li><span>03</span><span>Credits are not tiny because people are not metadata.</span></li><li><span>04</span><span>Sold out means sold out, until we physically make more.</span></li><li><span>05</span><span>A record sleeve should survive being left on a bus.</span></li></ol></div></section>
+      <section class="section" aria-labelledby="rosterTitle"><div class="section-head"><h2 class="section-title" id="rosterTitle">Roster / four desks</h2><p class="section-note">No genre family tree. Just a shared allergy to polish for its own sake.</p></div><div class="roster">${artists.map(a=>`<article class="artist" data-code="${a.code}"><h3>${a.name}</h3><p>${a.desc}</p></article>`).join('')}</div></section>
+      <section class="dispatch"><div class="dispatch-copy"><h2>Dead<br>Letter<br>Club</h2><p>One dispatch when there is something worth saying: new editions, restocks, studio notes, and occasionally a photograph of a machine we think has excellent posture.</p></div><form class="signup" id="signupForm"><label for="email">Email for dispatches</label><div class="signup-row"><input id="email" name="email" type="email" autocomplete="email" required placeholder="name@somewhere.com"><button type="submit">Join</button></div><p class="signup-status" id="signupStatus" role="status" aria-live="polite">No weekly content treadmill. No tracking pixel. This demo stores nothing.</p></form></section>`;
+    document.getElementById('signupForm').addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('email');document.getElementById('signupStatus').textContent=input.validity.valid?'Noted for the imaginary mailing list. No data left your browser.':'Enter a valid email-shaped thing.';if(input.validity.valid)input.value='';});
+  }
+  let audioCtx=null,activeNodes=[];
+  function stopTone(){activeNodes.forEach(n=>{try{n.stop()}catch(e){}});activeNodes=[];document.querySelectorAll('.play-btn.playing').forEach(b=>b.classList.remove('playing'));}
+  function synth(type,button){
+    stopTone();
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    button.classList.add('playing');
+    const now=audioCtx.currentTime,master=audioCtx.createGain();master.gain.setValueAtTime(.0001,now);master.gain.exponentialRampToValueAtTime(.09,now+.08);master.gain.exponentialRampToValueAtTime(.0001,now+6.2);master.connect(audioCtx.destination);
+    const freqs=type==='glass'?[233,349,466]:type==='pulse'?[55,82.4,110]:[73.4,110,146.8];
+    freqs.forEach((f,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();o.type=type==='glass'?'sine':i===0?'sawtooth':'triangle';o.frequency.setValueAtTime(f,now);if(type==='pulse')o.detune.setValueAtTime(i*7-6,now);filter.type='lowpass';filter.frequency.setValueAtTime(type==='glass'?1500:430+i*90,now);g.gain.value=1/(i+2);o.connect(filter);filter.connect(g);g.connect(master);o.start(now+i*.035);o.stop(now+6.25);activeNodes.push(o)});
+    if(type==='pulse'){for(let i=0;i<12;i++){const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='square';o.frequency.value=45+(i%3)*12;g.gain.setValueAtTime(.0001,now+i*.48);g.gain.exponentialRampToValueAtTime(.04,now+i*.48+.01);g.gain.exponentialRampToValueAtTime(.0001,now+i*.48+.12);o.connect(g);g.connect(master);o.start(now+i*.48);o.stop(now+i*.48+.14);activeNodes.push(o)}}
+    setTimeout(()=>button.classList.remove('playing'),6250);
+  }
+  function releasePage(r){
+    document.title=`${r.title} — ${r.artist} | DUST RECEIPT`;
+    main.innerHTML=`<article class="release-page"><a class="release-back" href="#/">← Back to catalog</a><div class="release-grid"><div class="release-visual"><div class="release-art">${art(r.pattern,r.cat,r.title)}</div></div><div class="release-info"><div class="catline">${r.cat} · ${r.year} · ${r.format}</div><h1>${r.title}</h1><div class="artistline">${r.artist}</div><p class="release-copy">${r.copy}</p><div class="tracklist" aria-label="Track list">${r.tracks.map((t,i)=>`<div class="track"><span class="track-num">${String(i+1).padStart(2,'0')}</span><button class="play-btn" type="button" data-tone="${t[2]}" aria-label="Play a six-second synthesized sketch inspired by ${t[0]}">${t[0]}</button><span class="track-time">${t[1]}</span></div>`).join('')}</div><div class="buy-row"><div><div class="price">${money(r.price)}</div><div class="stock">${r.stock?`${r.stock} copies currently on shelf`:'Edition unavailable / archive only'}</div></div><button class="buy-btn" type="button" data-buy="${r.id}" ${r.stock?'':'disabled'}>${r.stock?'Add to mail bag':'Sold out'}</button></div><p class="stock" style="margin-top:14px">Track buttons generate a short Web Audio sketch in your browser. They are not excerpts from a recording.</p></div></div><div class="release-notes"><section class="liner"><h2>Office note</h2><p>${r.liner}</p></section><aside class="credits"><h2>Object data</h2>${r.credits.replace(/\n/g,'<br>')}<br><br>DUST RECEIPT / ${r.cat}</aside></div></article>`;
+    document.querySelectorAll('.play-btn').forEach(b=>b.addEventListener('click',()=>synth(b.dataset.tone,b)));
+    const buy=document.querySelector('[data-buy]');if(buy)buy.addEventListener('click',()=>addToCart(r.id));
+  }
+  function route(){stopTone();const m=location.hash.match(/^#\/release\/(dr-\d+)$/);if(m){const r=releases.find(x=>x.id===m[1]);r?releasePage(r):home()}else home();window.scrollTo(0,0);setTimeout(()=>main.focus({preventScroll:true}),0)}
+  let cart=[];try{cart=JSON.parse(localStorage.getItem('dust-receipt-cart')||'[]')}catch(e){cart=[]}
+  function saveCart(){localStorage.setItem('dust-receipt-cart',JSON.stringify(cart));renderCart()}
+  function addToCart(id){const r=releases.find(x=>x.id===id);if(!r||!r.stock)return;if(!cart.includes(id))cart.push(id);saveCart();openCart()}
+  function removeFromCart(id){cart=cart.filter(x=>x!==id);saveCart()}
+  function renderCart(){const items=cart.map(id=>releases.find(r=>r.id===id)).filter(Boolean);document.getElementById('cartCount').textContent=items.length;document.getElementById('cartItems').innerHTML=items.length?items.map(r=>`<div class="cart-item"><div><h3>${r.artist} — ${r.title}</h3><p>${r.cat} · ${r.format}</p><button type="button" data-remove="${r.id}">Remove</button></div><div class="cart-price">${money(r.price)}</div></div>`).join(''):'<p class="cart-empty">Nothing in the bag. A rare moment of restraint.</p>';document.getElementById('cartTotal').textContent=money(items.reduce((s,r)=>s+r.price,0));document.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>removeFromCart(b.dataset.remove)));document.getElementById('checkoutBtn').disabled=!items.length}
+  const drawer=document.getElementById('cartDrawer'),scrim=document.getElementById('cartScrim'),openBtn=document.getElementById('cartOpen'),closeBtn=document.getElementById('cartClose');let lastFocus=null;
+  function openCart(){lastFocus=document.activeElement;drawer.classList.add('open');scrim.classList.add('open');drawer.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';closeBtn.focus()}
+  function closeCart(){drawer.classList.remove('open');scrim.classList.remove('open');drawer.setAttribute('aria-hidden','true');document.body.style.overflow='';if(lastFocus)lastFocus.focus()}
+  openBtn.addEventListener('click',openCart);closeBtn.addEventListener('click',closeCart);scrim.addEventListener('click',closeCart);
+  drawer.addEventListener('keydown',e=>{if(e.key==='Escape')closeCart();if(e.key==='Tab'){const els=[...drawer.querySelectorAll('button:not([disabled]),a[href]')];if(!els.length)return;const f=els[0],l=els[els.length-1];if(e.shiftKey&&document.activeElement===f){e.preventDefault();l.focus()}else if(!e.shiftKey&&document.activeElement===l){e.preventDefault();f.focus()}}});
+  const modal=document.getElementById('orderModal'),slip=document.getElementById('orderSlip'),emailOrder=document.getElementById('emailOrder');
+  document.getElementById('checkoutBtn').addEventListener('click',()=>{const items=cart.map(id=>releases.find(r=>r.id===id)).filter(Boolean);if(!items.length)return;const total=items.reduce((s,r)=>s+r.price,0);const text=['DUST RECEIPT — MAIL ORDER REQUEST','',...items.map(r=>`${r.cat} / ${r.artist} — ${r.title} / ${money(r.price)}`),'',`MERCH TOTAL: ${money(total)}`,'SHIPPING: quote after destination is known','','NAME:','POSTAL ADDRESS:','COUNTRY:','','Please reply with shipping total + payment instructions.'].join('\n');slip.textContent=text;emailOrder.href=`mailto:orders@dustreceipt.example?subject=${encodeURIComponent('Mail order request / DUST RECEIPT')}&body=${encodeURIComponent(text)}`;closeCart();modal.showModal();document.getElementById('copyStatus').textContent='';});
+  document.getElementById('orderClose').addEventListener('click',()=>modal.close());
+  document.getElementById('copyOrder').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(slip.textContent);document.getElementById('copyStatus').textContent='Slip copied.'}catch(e){document.getElementById('copyStatus').textContent='Clipboard blocked. Select the slip text manually.'}});
+  modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
+  window.addEventListener('hashchange',route);renderCart();route();
+})();
+</script>
+</body>
+</html>

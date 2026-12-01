@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tacet — Architecture of Restraint</title>
+<meta name="description" content="Tacet is an architecture office in Hollin. We design houses, libraries and workshops around the quality of light, and we leave out whatever the light does not need.">
+<style>
+:root {
+  --paper: #f5f5f5;
+  --floor: #dcdcdc;
+  --rule: #cccccc;
+  --mute: #5a5a5a;
+  --body: #333333;
+  --ink: #111111;
+  --night: #0d0d0d;
+  --night-ink: #ededed;
+  --night-mute: #b0b0b0;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --gutter: clamp(20px, 4.2vw, 64px);
+  --max: 1480px;
+  --ease: cubic-bezier(.2, .65, .2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1rem/1.62 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* A faint grain over everything, so the paper reads as paper rather than a screen. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: .07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection { background: var(--ink); color: var(--paper); }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.night :focus-visible { outline-color: var(--paper); }
+
+a { color: inherit; }
+svg { display: block; }
+[hidden] { display: none !important; }
+
+.skip {
+  position: absolute;
+  left: 16px;
+  top: -100px;
+  z-index: 100;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 10px 16px;
+  text-decoration: none;
+}
+.skip:focus { top: 12px; }
+
+.wrap {
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; }
+
+.eyebrow {
+  margin: 0;
+  font: 500 .74rem/1.4 var(--sans);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+.site-header .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  min-height: 64px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+.mark {
+  font: 400 1.05rem/1 var(--serif);
+  letter-spacing: .42em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px clamp(16px, 3vw, 40px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+nav a {
+  display: inline-block;
+  padding: 6px 0;
+  font: 500 .72rem/1 var(--sans);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size .45s var(--ease);
+}
+nav a:hover, nav a:focus-visible { background-size: 100% 1px; }
+
+/* ---------- Hero ---------- */
+.hero {
+  padding-top: clamp(56px, 10vh, 128px);
+  padding-bottom: clamp(64px, 9vw, 128px);
+}
+.hero h1 {
+  margin-top: clamp(20px, 3vw, 36px);
+  font-size: clamp(3rem, 9.4vw, 9.6rem);
+  line-height: .94;
+  letter-spacing: -.028em;
+  max-width: 12ch;
+}
+.hero-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: end;
+  margin: clamp(48px, 7vw, 96px) 0 clamp(40px, 5vw, 72px);
+}
+.hero-foot .note { margin: 12px 0 0; max-width: 30ch; color: var(--body); }
+.lede {
+  margin: 0;
+  max-width: 46ch;
+  font-size: clamp(1.12rem, 1.7vw, 1.42rem);
+  line-height: 1.5;
+}
+.hero-fig { margin: 0; }
+.hero-fig svg {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  padding: clamp(12px, 2.4vw, 32px);
+}
+.hero-fig figcaption {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 12px;
+  font-size: .84rem;
+  color: var(--mute);
+}
+#hero-time { font-family: var(--mono); color: var(--ink); }
+
+/* ---------- Shared section layout ---------- */
+.section {
+  padding: clamp(96px, 13vw, 192px) 0;
+  border-top: 1px solid var(--rule);
+}
+.section-head {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(24px, 4vw, 72px);
+  align-items: end;
+  margin-bottom: clamp(56px, 8vw, 112px);
+}
+.section-head h2 {
+  margin-top: 18px;
+  font-size: clamp(2.3rem, 5vw, 4.4rem);
+  line-height: 1.02;
+  letter-spacing: -.018em;
+}
+.intro {
+  margin: 0;
+  max-width: 56ch;
+  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+  line-height: 1.6;
+  color: var(--body);
+}
+
+/* ---------- Principles ---------- */
+.manifesto {
+  margin: 0 0 clamp(64px, 9vw, 120px);
+  max-width: 28ch;
+  font-family: var(--serif);
+  font-size: clamp(1.6rem, 3vw, 2.6rem);
+  line-height: 1.3;
+}
+.principles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.principle {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(24px, 4vw, 72px);
+  padding: clamp(40px, 6vw, 80px) 0;
+  border-top: 1px solid var(--rule);
+}
+.principles li:first-child { border-top-color: var(--ink); }
+.p-num {
+  font: 400 1.05rem/1 var(--serif);
+  letter-spacing: .08em;
+  color: var(--mute);
+}
+.principle h3 {
+  font-size: clamp(2rem, 3.8vw, 3.2rem);
+  line-height: 1.05;
+  letter-spacing: -.015em;
+}
+.principle p { margin: 0; max-width: 60ch; font-size: 1.05rem; }
+.principle p + p { margin-top: 1em; }
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 64px);
+  list-style: none;
+  margin: clamp(64px, 9vw, 120px) 0 0;
+  padding: 0;
+}
+.figures li {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--ink);
+  padding-top: 20px;
+}
+.fig-n {
+  font-family: var(--serif);
+  font-size: clamp(3.4rem, 8vw, 7.2rem);
+  line-height: .95;
+  letter-spacing: -.03em;
+}
+.fig-l {
+  max-width: 26ch;
+  margin-top: 14px;
+  font-size: .95rem;
+  color: var(--mute);
+}
+
+/* ---------- Work ---------- */
+.work-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: clamp(32px, 5vw, 88px);
+  align-items: start;
+}
+.index {
+  position: sticky;
+  top: 96px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+}
+.index-item {
+  display: grid;
+  grid-template-columns: 3.2ch 1fr;
+  column-gap: 12px;
+  align-items: baseline;
+  width: 100%;
+  padding: 22px 14px 22px 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: padding .5s var(--ease), background-color .4s var(--ease);
+}
+.index-item .idx {
+  font: 500 .74rem/1 var(--sans);
+  letter-spacing: .12em;
+  color: var(--mute);
+}
+.index-item:hover .idx-name {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1px;
+}
+.idx-name {
+  display: block;
+  font-family: var(--serif);
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  line-height: 1.1;
+}
+.idx-meta {
+  display: block;
+  margin-top: 8px;
+  font-size: .72rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.index-item[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  padding-left: 14px;
+}
+.index-item[aria-pressed="true"] .idx,
+.index-item[aria-pressed="true"] .idx-meta { color: #c8c8c8; }
+
+.viewer { min-width: 0; }
+#viewer-title {
+  margin-top: 14px;
+  font-size: clamp(2.6rem, 5.2vw, 4.6rem);
+  line-height: 1;
+  letter-spacing: -.02em;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  margin: 36px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--rule);
+}
+.facts dt {
+  font: 500 .7rem/1.3 var(--sans);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.facts dd { margin: 6px 0 0; font-size: .98rem; }
+.viewer-text {
+  max-width: 62ch;
+  margin: 32px 0 0;
+  font-size: 1.08rem;
+  line-height: 1.65;
+}
+.tabs {
+  display: flex;
+  gap: clamp(20px, 3vw, 36px);
+  margin-top: 48px;
+  border-bottom: 1px solid var(--rule);
+  overflow-x: auto;
+}
+.tabs button {
+  appearance: none;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding: 14px 0 12px;
+  font: 500 .74rem/1 var(--sans);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--mute);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tabs button[aria-selected="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+.drawing {
+  margin: 0;
+  padding: clamp(16px, 3vw, 40px);
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+.sheet + .sheet { margin-top: clamp(24px, 3vw, 40px); }
+.drawing svg { width: 100%; height: auto; }
+.caption {
+  margin: 16px 0 0;
+  font-size: .86rem;
+  color: var(--mute);
+}
+.light {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 260px);
+  gap: clamp(20px, 3vw, 40px);
+  align-items: center;
+  margin-top: 28px;
+}
+.time-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font: 500 .74rem/1.4 var(--sans);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+#time-out {
+  font-family: var(--mono);
+  font-size: .95rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+input[type="range"] {
+  display: block;
+  width: 100%;
+  margin: 14px 0 0;
+  accent-color: var(--ink);
+}
+.sun-note {
+  margin: 16px 0 0;
+  max-width: 52ch;
+  font-size: .95rem;
+  color: var(--body);
+}
+#arc-svg { width: 100%; height: auto; }
+
+.lbl { font-family: var(--sans); fill: var(--ink); }
+
+/* ---------- People ---------- */
+.people {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: clamp(28px, 3vw, 44px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.portrait {
+  display: flex;
+  align-items: flex-end;
+  aspect-ratio: 4 / 5;
+  padding: 16px;
+  border: 1px solid var(--ink);
+  background: linear-gradient(160deg, #ececec 0%, #bdbdbd 100%);
+}
+.portrait span {
+  font-family: var(--serif);
+  font-size: clamp(2.6rem, 5vw, 4rem);
+  line-height: 1;
+}
+.person h3 {
+  margin-top: 20px;
+  font-size: 1.6rem;
+  line-height: 1.15;
+}
+.person .role {
+  margin: 8px 0 14px;
+  font: 500 .72rem/1.4 var(--sans);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.person p:last-child { margin: 0; font-size: .97rem; color: var(--body); }
+
+/* ---------- Contact and footer (dark) ---------- */
+.night { background: var(--night); color: var(--night-ink); }
+.night .eyebrow { color: var(--night-mute); }
+.night .intro { color: #c4c4c4; }
+.night .section { border-top-color: #2a2a2a; }
+.contact-big {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(1.7rem, 3.8vw, 3.2rem);
+  line-height: 1.2;
+}
+.contact-big a { text-underline-offset: .18em; text-decoration-thickness: 1px; }
+.address {
+  font-style: normal;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #c4c4c4;
+}
+.foot {
+  padding: 36px 0 44px;
+  border-top: 1px solid #2a2a2a;
+  font-size: .84rem;
+  color: var(--night-mute);
+}
+.foot .wrap {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px 40px;
+}
+.foot p { margin: 0; max-width: 56ch; }
+.foot a { text-underline-offset: 4px; }
+
+/* ---------- Reveal on scroll ---------- */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 1.1s var(--ease), transform 1.1s var(--ease);
+}
+.js .reveal.is-in { opacity: 1; transform: none; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .hero-foot,
+  .section-head,
+  .work-grid,
+  .principle,
+  .contact-grid { grid-template-columns: 1fr; }
+  .index { position: static; }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .figures { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .light { grid-template-columns: 1fr; }
+  .tabs { gap: 20px; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .js .reveal { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Shared hatch patterns for furniture and roof openings. Kept on screen at zero size so the references resolve. -->
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden">
+  <defs>
+    <pattern id="hatch-furn" width=".45" height=".45" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2=".45" stroke="#111" stroke-width=".06"/>
+    </pattern>
+    <pattern id="hatch-slot" width=".5" height=".5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <line x1="0" y1="0" x2="0" y2=".5" stroke="#111" stroke-width=".05"/>
+    </pattern>
+  </defs>
+</svg>
+
+<a class="skip" href="#work">Skip to the work</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="mark" href="#top">Tacet</a>
+    <nav aria-label="Primary">
+      <ul>
+        <li><a href="#principles">Principles</a></li>
+        <li><a href="#work">Work</a></li>
+        <li><a href="#people">People</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <p class="eyebrow">Architecture office · Hollin · since 2011</p>
+    <h1 id="hero-title">A room is a decision about light.</h1>
+
+    <div class="hero-foot">
+      <div>
+        <p class="eyebrow">Now taking on</p>
+        <p class="note">Houses, libraries and workshops. One or two public buildings a year.</p>
+      </div>
+      <p class="lede">We design buildings in which the quality of a single afternoon matters as much as the plan. We remove before we add, and we measure a building in hours of sun rather than in square metres.</p>
+    </div>
+
+    <figure class="hero-fig">
+      <svg id="hero-drawing" role="img" aria-label="Animated section through the Anselm Reading Room. A band of light from the north roof clerestory moves across the reading floor over the course of a day."></svg>
+      <figcaption>
+        <span>Fig. 1 — Anselm Reading Room, section A–A. The roof light moves through one day.</span>
+        <output id="hero-time" aria-hidden="true">09:00</output>
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- Principles -->
+  <section class="section" id="principles" aria-labelledby="principles-title">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <div>
+          <p class="eyebrow">01 — Principles</p>
+          <h2 id="principles-title">What we leave out, and why.</h2>
+        </div>
+        <p class="intro">Tacet takes its name from a musical direction: the instrument rests, and the rest is written into the score. We think of a building the same way. Most of what makes a room good is something that was never built.</p>
+      </header>
+
+      <ol class="principles">
+        <li class="principle reveal">
+          <p class="p-num">I</p>
+          <div>
+            <h3>Subtract first.</h3>
+            <p>Every project begins with a list of things we will not build: the wall nobody needs, the finish we can leave raw, the second staircase that serves no one. The list is always longer than the drawings.</p>
+          </div>
+        </li>
+        <li class="principle reveal">
+          <p class="p-num">II</p>
+          <div>
+            <h3>Let the material keep its age.</h3>
+            <p>We work with few materials and ask each one to be honest. Board-marked concrete, pressed earth, oak that greys, lime plaster that cracks a little. We detail for the tenth year, not for the first photograph.</p>
+          </div>
+        </li>
+        <li class="principle reveal">
+          <p class="p-num">III</p>
+          <div>
+            <h3>Measure in hours.</h3>
+            <p>Every scheme is tested against a whole day. We draw the sun at eight, at noon and at four, and we ask whether the room is still good when the light has moved on. Most rooms fail at four o'clock.</p>
+          </div>
+        </li>
+      </ol>
+
+      <ul class="figures reveal">
+        <li>
+          <span class="fig-n">19</span>
+          <span class="fig-l">buildings completed since the practice opened in 2011.</span>
+        </li>
+        <li>
+          <span class="fig-n">40–60</span>
+          <span class="fig-l">sun studies made for every scheme before it reaches the drawing office.</span>
+        </li>
+        <li>
+          <span class="fig-n">5</span>
+          <span class="fig-l">years a finish spends on our weathering wall before we will specify it.</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Work -->
+  <section class="section" id="work" aria-labelledby="work-title">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <div>
+          <p class="eyebrow">02 — Work</p>
+          <h2 id="work-title">Four buildings, drawn to the hour.</h2>
+        </div>
+        <p class="intro">We do not photograph our buildings, before or after. Each one is shown here as the drawings that made it: a plan, a section, and the light the section lets in across a day. Choose a project to open its drawings.</p>
+      </header>
+
+      <div class="work-grid reveal">
+        <ol class="index" aria-label="Projects">
+          <li>
+            <button class="index-item" type="button" aria-pressed="true" data-index="0">
+              <span class="idx">01</span>
+              <span><span class="idx-name">Tallow Ridge House</span><span class="idx-meta">Private house · 2024</span></span>
+            </button>
+          </li>
+          <li>
+            <button class="index-item" type="button" aria-pressed="false" data-index="1">
+              <span class="idx">02</span>
+              <span><span class="idx-name">Anselm Reading Room</span><span class="idx-meta">Public library · 2025</span></span>
+            </button>
+          </li>
+          <li>
+            <button class="index-item" type="button" aria-pressed="false" data-index="2">
+              <span class="idx">03</span>
+              <span><span class="idx-name">Oast Court Workshop</span><span class="idx-meta">Craft workshop · 2023</span></span>
+            </button>
+          </li>
+          <li>
+            <button class="index-item" type="button" aria-pressed="false" data-index="3">
+              <span class="idx">04</span>
+              <span><span class="idx-name">Saltmarsh Water Office</span><span class="idx-meta">Utility office · 2026</span></span>
+            </button>
+          </li>
+        </ol>
+
+        <article class="viewer" aria-labelledby="viewer-title">
+          <p class="eyebrow" id="viewer-kicker"></p>
+          <h3 id="viewer-title"></h3>
+
+          <dl class="facts">
+            <div><dt>Location</dt><dd id="f-place"></dd></div>
+            <div><dt>Completed</dt><dd id="f-year"></dd></div>
+            <div><dt>Area</dt><dd id="f-area"></dd></div>
+            <div><dt>Lead architect</dt><dd id="f-lead"></dd></div>
+          </dl>
+
+          <p class="viewer-text" id="viewer-text"></p>
+
+          <div class="tabs" role="tablist" aria-label="Drawing type" id="tablist">
+            <button type="button" role="tab" id="tab-plan" data-view="plan" aria-selected="true" aria-controls="drawing-panel" tabindex="0">Plan</button>
+            <button type="button" role="tab" id="tab-section" data-view="section" aria-selected="false" aria-controls="drawing-panel" tabindex="-1">Section</button>
+            <button type="button" role="tab" id="tab-light" data-view="light" aria-selected="false" aria-controls="drawing-panel" tabindex="-1">Light</button>
+          </div>
+
+          <div class="drawing" id="drawing-panel" role="tabpanel" aria-labelledby="tab-plan" tabindex="0">
+            <div class="sheet" id="plan-wrap">
+              <svg id="plan-svg" role="img" aria-label="Plan"></svg>
+            </div>
+            <div class="sheet" id="section-wrap" hidden>
+              <svg id="section-svg" role="img" aria-label="Section"></svg>
+            </div>
+          </div>
+          <p class="caption" id="caption"></p>
+
+          <div class="light" id="light-controls" hidden>
+            <div>
+              <label class="time-label" for="time">
+                <span>Time of day</span>
+                <output id="time-out" for="time">12:00</output>
+              </label>
+              <input id="time" type="range" min="6" max="18" step="0.25" value="12">
+              <p class="sun-note" id="sun-note"></p>
+            </div>
+            <svg id="arc-svg" role="img" aria-label="Path of the sun from 06:00 to 18:00"></svg>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- People -->
+  <section class="section" id="people" aria-labelledby="people-title">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <div>
+          <p class="eyebrow">03 — People</p>
+          <h2 id="people-title">Five people, one drawing set.</h2>
+        </div>
+        <p class="intro">Tacet is small on purpose. Every drawing that leaves the office has passed through at least two of us, and most have passed through all of us.</p>
+      </header>
+
+      <ul class="people">
+        <li class="person reveal">
+          <div class="portrait" aria-hidden="true"><span>IO</span></div>
+          <h3>Iris Okonkwo-Lund</h3>
+          <p class="role">Founding principal</p>
+          <p>Trained in Lisbon and Lagos. Spent eight years on housing in the Sahel before opening Tacet. Leads the house and library work and signs every section drawing.</p>
+        </li>
+        <li class="person reveal">
+          <div class="portrait" aria-hidden="true"><span>TM</span></div>
+          <h3>Teodor Marsh</h3>
+          <p class="role">Founding principal</p>
+          <p>A former structural engineer. Insists on visible fixings, honest joints and details that will still make sense when the building is forty years old.</p>
+        </li>
+        <li class="person reveal">
+          <div class="portrait" aria-hidden="true"><span>AK</span></div>
+          <h3>Ana Keller</h3>
+          <p class="role">Associate architect</p>
+          <p>Runs the daylight studies. Her hour-by-hour sun models test every scheme before it reaches the drawing office.</p>
+        </li>
+        <li class="person reveal">
+          <div class="portrait" aria-hidden="true"><span>SO</span></div>
+          <h3>Sam Oyelaran</h3>
+          <p class="role">Materials lead</p>
+          <p>Keeps the weathering wall in the yard, where each finish spends at least five years in the weather before it is specified.</p>
+        </li>
+        <li class="person reveal">
+          <div class="portrait" aria-hidden="true"><span>RT</span></div>
+          <h3>Ruth Tamm</h3>
+          <p class="role">Drawings and documentation</p>
+          <p>Responsible for the plans, sections and details a builder reads on site. Her rule: if a drawing needs a note, the drawing is not finished.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="section night" id="contact" aria-labelledby="contact-title">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <div>
+          <p class="eyebrow">04 — Contact</p>
+          <h2 id="contact-title">Bring us a room that needs light.</h2>
+        </div>
+        <p class="intro">We take on a few projects a year, mostly houses, libraries and workshops. If you have a site and a question about how the day will move through it, write to us. We reply within five working days.</p>
+      </header>
+
+      <div class="contact-grid reveal" style="display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(32px,5vw,88px);align-items:start">
+        <p class="contact-big"><a href="mailto:studio@tacet.example">studio@tacet.example</a></p>
+        <address class="address">Tacet Architects Ltd<br>Unit 4, Foundry Yard<br>Hollin</address>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="night foot">
+  <div class="wrap">
+    <p>Tacet Architects Ltd · © 2026</p>
+    <p>No photographs are used on this site. Every image here is drawn from the plans and sections of the buildings it describes.</p>
+    <a href="#top">Back to top</a>
+  </div>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  document.documentElement.classList.add('js');
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const MAX_ELEV = 61;          // midsummer solar altitude at 52°N, degrees
+  const HAIR = { 'vector-effect': 'non-scaling-stroke' };
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let uid = 0;
+
+  /* ---------- Project data (metres; plan y runs downward) ---------- */
+  const PROJECTS = [
+    {
+      id: 'tallow-ridge',
+      name: 'Tallow Ridge House',
+      type: 'Private house',
+      place: 'Varne, windward ridge',
+      year: 2024,
+      area: '218 m²',
+      lead: 'Iris Okonkwo-Lund',
+      summary: 'A house on an exposed ridge, built as a long plinth of board-marked concrete. A single roof slot, 2.4 metres wide, runs north to south above the living room and carries the morning light across the floor until the afternoon has taken it. The other rooms are lit from the side through deep reveals, so the slot stays the only rooflight in the house.',
+      bounds: { w: 18, d: 12 },
+      roofH: 4.6,
+      cut: 5.6,
+      walls: [
+        [0, 0, 18, 0.3], [0, 11.7, 18, 0.3], [0, 0, 0.3, 12], [17.7, 0, 0.3, 12],
+        [7.2, 0, 0.3, 7.5], [12, 4.5, 0.3, 7.5]
+      ],
+      furniture: [[1.2, 1.2, 4, 1.4], [13, 8.6, 3.6, 1.8]],
+      slots: [{ x: 9, y: 2, w: 2.4, h: 7.6 }]
+    },
+    {
+      id: 'anselm-reading-room',
+      name: 'Anselm Reading Room',
+      type: 'Public library',
+      place: 'Kestle, former tannery yard',
+      year: 2025,
+      area: '410 m²',
+      lead: 'Teodor Marsh',
+      summary: 'A public library in a converted tannery yard, with one continuous clerestory cut into the north roof plane. The reading tables sit beneath it, so the light reaches the page without touching the shelves. The stacks run along the walls, and the middle of the room is left open for people who come to sit.',
+      bounds: { w: 24, d: 16 },
+      roofH: 7.2,
+      cut: 1.8,
+      walls: [
+        [0, 0, 24, 0.4], [0, 15.6, 24, 0.4], [0, 0, 0.4, 16], [23.6, 0, 0.4, 16],
+        [16, 0.4, 0.25, 4]
+      ],
+      furniture: [
+        [0.6, 2, 0.8, 12], [22.6, 2, 0.8, 12],
+        [7, 8, 3, 1.2], [11, 8, 3, 1.2], [15, 8, 3, 1.2]
+      ],
+      slots: [{ x: 6, y: 1, w: 12, h: 1.6 }]
+    },
+    {
+      id: 'oast-court',
+      name: 'Oast Court Workshop',
+      type: 'Craft workshop',
+      place: 'Hollin, Cinder Lane',
+      year: 2023,
+      area: '296 m²',
+      lead: 'Sam Oyelaran',
+      summary: 'A craft workshop under four sawtooth bays. Each bay gives steady north light across the full depth of the building. The benches run along the south wall, so every bench gets even light and none of the glare that comes from working across the sun. The walls are board-marked concrete and the floor is left as poured, so it is easy to sweep.',
+      bounds: { w: 30, d: 10 },
+      roofH: 5.6,
+      cut: 5,
+      walls: [
+        [0, 0, 30, 0.3], [0, 9.7, 30, 0.3], [0, 0, 0.3, 10], [29.7, 0, 0.3, 10]
+      ],
+      furniture: [[2.5, 8, 8, 1], [12.5, 8, 8, 1], [22.5, 8, 6, 1]],
+      slots: [
+        { x: 2, y: 0, w: 4, h: 10 }, { x: 9, y: 0, w: 4, h: 10 },
+        { x: 16, y: 0, w: 4, h: 10 }, { x: 23, y: 0, w: 4, h: 10 }
+      ]
+    },
+    {
+      id: 'saltmarsh-office',
+      name: 'Saltmarsh Water Office',
+      type: 'Utility office',
+      place: 'Ferrow Bay, sea wall',
+      year: 2026,
+      area: '188 m²',
+      lead: 'Ana Keller',
+      summary: 'Offices for a regional water authority, arranged around a central hall lit from above through a square oculus. The rooms on either side are quiet and keep their own windows. At midday the sun falls on the floor of the hall and never on a desk, and the staff have come to meet there.',
+      bounds: { w: 14, d: 14 },
+      roofH: 6.0,
+      cut: 7,
+      walls: [
+        [0, 0, 14, 0.4], [0, 13.6, 14, 0.4], [0, 0, 0.4, 14], [13.6, 0, 0.4, 14],
+        [4.4, 0, 0.25, 6], [4.4, 8, 0.25, 6], [9.6, 0, 0.25, 6], [9.6, 8, 0.25, 6],
+        [0, 6, 4.4, 0.25], [9.6, 6, 4.4, 0.25], [0, 8, 4.4, 0.25], [9.6, 8, 4.4, 0.25]
+      ],
+      furniture: [[1.2, 1.5, 2, 1], [10.8, 1.5, 2, 1], [1.2, 11.5, 2, 1], [10.8, 11.5, 2, 1]],
+      slots: [{ x: 5.6, y: 5.6, w: 2.8, h: 2.8 }]
+    }
+  ];
+
+  /* ---------- Helpers ---------- */
+  const $ = id => document.getElementById(id);
+
+  const make = (tag, attrs = {}, parent) => {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    if (parent) parent.appendChild(node);
+    return node;
+  };
+  const line = (parent, x1, y1, x2, y2, attrs = {}) => make('line', { x1, y1, x2, y2, ...attrs }, parent);
+  const label = (parent, x, y, text, size, anchor = 'middle') => {
+    const t = make('text', { x, y, 'font-size': size, 'text-anchor': anchor, class: 'lbl' }, parent);
+    t.textContent = text;
+    return t;
+  };
+
+  // Sun model: a simple half-sine across 06:00–18:00. Morning light falls east
+  // of an opening, afternoon light falls west of it; the offset grows as the sun lowers.
+  function sunAt(hours) {
+    const f = (hours - 6) / 12;
+    const elev = Math.max(3, MAX_ELEV * Math.sin(Math.PI * f));
+    return { hours, f, elev, sign: f < 0.5 ? 1 : -1 };
+  }
+  function shift(sun, roofH) {
+    return sun.sign * roofH / Math.tan(sun.elev * Math.PI / 180);
+  }
+  function clock(h) {
+    const total = Math.round(h * 60);
+    return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
+  }
+  // Clamp a horizontal span to the room; returns null when nothing lands inside.
+  function span(a, b, max) {
+    const x0 = Math.max(0, a), x1 = Math.min(max, b);
+    return x1 > x0 ? [x0, x1] : null;
+  }
+  const crossingSlots = (p) => p.slots
+    .filter(s => p.cut >= s.y && p.cut <= s.y + s.h)
+    .sort((a, b) => a.x - b.x);
+
+  /* ---------- Plan ---------- */
+  function drawPlan(svg, p, sun) {
+    svg.textContent = '';
+    const W = p.bounds.w, D = p.bounds.d, fs = W / 30, m = 1.2;
+    svg.setAttribute('viewBox', `${-m} ${-m} ${W + 2 * m} ${D + 2 * m + fs * 2.2}`);
+
+    make('rect', { x: 0, y: 0, width: W, height: D, fill: '#e2e2e2' }, svg);
+
+    if (sun) {
+      const off = shift(sun, p.roofH);
+      p.slots.forEach(s => {
+        const r = span(s.x + off, s.x + s.w + off, W);
+        if (r) make('rect', {
+          x: r[0], y: s.y, width: r[1] - r[0], height: s.h,
+          fill: '#ffffff', stroke: '#111', 'stroke-width': 1, 'stroke-dasharray': '4 3', ...HAIR
+        }, svg);
+      });
+    }
+
+    p.furniture.forEach(([x, y, w, h]) => make('rect', {
+      x, y, width: w, height: h, fill: 'url(#hatch-furn)', stroke: '#111', 'stroke-width': 1, ...HAIR
+    }, svg));
+
+    p.walls.forEach(([x, y, w, h]) => make('rect', { x, y, width: w, height: h, fill: '#111' }, svg));
+
+    p.slots.forEach(s => make('rect', {
+      x: s.x, y: s.y, width: s.w, height: s.h,
+      fill: 'url(#hatch-slot)', stroke: '#111', 'stroke-width': 1, ...HAIR
+    }, svg));
+
+    // Section cut A–A
+    line(svg, -0.6, p.cut, W + 0.6, p.cut, { stroke: '#111', 'stroke-width': 1, 'stroke-dasharray': '10 5', ...HAIR });
+    label(svg, -0.9, p.cut + fs * 0.35, 'A', fs);
+    label(svg, W + 0.9, p.cut + fs * 0.35, 'A', fs);
+
+    // Overall dimension
+    const dy = D + 0.9;
+    line(svg, 0, dy, W, dy, { stroke: '#111', 'stroke-width': 1, ...HAIR });
+    line(svg, 0, dy - 0.25, 0, dy + 0.25, { stroke: '#111', 'stroke-width': 1, ...HAIR });
+    line(svg, W, dy - 0.25, W, dy + 0.25, { stroke: '#111', 'stroke-width': 1, ...HAIR });
+    label(svg, W / 2, dy + fs * 1.5, `${W.toFixed(1)} m`, fs);
+  }
+
+  /* ---------- Section ---------- */
+  function drawSection(svg, p, sun) {
+    svg.textContent = '';
+    const W = p.bounds.w, H = p.roofH, cut = p.cut, slab = 0.35, m = 1.2;
+    const Y = z => H + 0.6 - z;           // svg y for a height z above the floor
+    const clipId = 'sec-clip-' + (++uid);
+    svg.setAttribute('viewBox', `${-m} 0 ${W + 2 * m} ${H + 1.4}`);
+
+    const defs = make('defs', {}, svg);
+    const clip = make('clipPath', { id: clipId }, defs);
+    make('rect', { x: 0, y: Y(H) + slab, width: W, height: H - slab }, clip);
+
+    // Room air, under the roof slab
+    make('rect', { x: 0, y: Y(H) + slab, width: W, height: H - slab, fill: '#e2e2e2' }, svg);
+
+    const crossing = crossingSlots(p);
+    const off = sun ? shift(sun, H) : 0;
+
+    // Light beam and the patch it lands on the floor
+    if (sun) {
+      crossing.forEach(s => {
+        make('polygon', {
+          points: `${s.x},${Y(H) + slab} ${s.x + s.w},${Y(H) + slab} ${s.x + s.w + off},${Y(0)} ${s.x + off},${Y(0)}`,
+          fill: '#ffffff', 'fill-opacity': 0.55, 'clip-path': `url(#${clipId})`
+        }, svg);
+      });
+      crossing.forEach(s => {
+        const r = span(s.x + off, s.x + s.w + off, W);
+        if (r) make('rect', {
+          x: r[0], y: Y(0) - 0.06, width: r[1] - r[0], height: 0.06,
+          fill: '#ffffff', stroke: '#111', 'stroke-width': 1, ...HAIR
+        }, svg);
+      });
+    }
+
+    // Walls that the cut passes through
+    p.walls.forEach(([x, y, w, h]) => {
+      if (cut >= y && cut <= y + h) make('rect', { x, y: Y(H), width: w, height: H, fill: '#111' }, svg);
+    });
+
+    // Floor slab
+    make('rect', { x: 0, y: Y(0), width: W, height: slab, fill: '#111' }, svg);
+    line(svg, -m, Y(0), W + m, Y(0), { stroke: '#111', 'stroke-width': 1, ...HAIR });
+
+    // Roof slab, interrupted by the openings the cut passes through
+    let cur = 0;
+    crossing.forEach(s => {
+      if (s.x > cur) make('rect', { x: cur, y: Y(H), width: s.x - cur, height: slab, fill: '#111' }, svg);
+      cur = Math.max(cur, s.x + s.w);
+    });
+    if (cur < W) make('rect', { x: cur, y: Y(H), width: W - cur, height: slab, fill: '#111' }, svg);
+  }
+
+  /* ---------- Sun path ---------- */
+  function drawArc(svg, sun) {
+    svg.textContent = '';
+    svg.setAttribute('viewBox', '0 0 240 132');
+    make('path', { d: 'M20 110 A100 100 0 0 1 220 110', fill: 'none', stroke: '#111', 'stroke-width': 1, 'stroke-dasharray': '3 4', ...HAIR }, svg);
+    line(svg, 8, 110, 232, 110, { stroke: '#111', 'stroke-width': 1, ...HAIR });
+    [[20, '06'], [120, '12'], [220, '18']].forEach(([x, t]) => label(svg, x, 128, t, 11));
+    if (sun) {
+      const cx = 120 - 100 * Math.cos(Math.PI * sun.f);
+      const cy = 110 - 100 * Math.sin(Math.PI * sun.f) * (sun.elev / MAX_ELEV);
+      line(svg, cx, cy + 7, cx, 110, { stroke: '#111', 'stroke-width': 1, 'stroke-dasharray': '2 3', ...HAIR });
+      make('circle', { cx, cy, r: 6, fill: '#111' }, svg);
+    }
+  }
+
+  /* ---------- Viewer ---------- */
+  const state = { index: 0, view: 'plan', hours: 12 };
+
+  const planWrap = $('plan-wrap');
+  const sectionWrap = $('section-wrap');
+  const planSvg = $('plan-svg');
+  const sectionSvg = $('section-svg');
+  const arcSvg = $('arc-svg');
+  const slider = $('time');
+  const timeOut = $('time-out');
+  const lightBox = $('light-controls');
+  const sunNote = $('sun-note');
+  const caption = $('caption');
+  const indexButtons = [...document.querySelectorAll('.index-item')];
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const tablist = $('tablist');
+  const panel = $('drawing-panel');
+
+  function lightNote(p, sun) {
+    const off = shift(sun, p.roofH);
+    const lands = crossingSlots(p).some(s => span(s.x + off, s.x + s.w + off, p.bounds.w));
+    if (!lands) return 'The sun is too low for this roof. Its light now falls beyond the walls, and the room is in shadow.';
+    if (sun.elev > 50) return 'High sun. Each opening drops its light close beneath it, clear of the walls.';
+    return 'The patch travels across the floor as the sun moves, and its offset from the opening is least at midday.';
+  }
+
+  function captionFor(p, view, sun) {
+    if (view === 'plan') {
+      return `Plan, ${p.bounds.w} × ${p.bounds.d} m. The roof opening is hatched. The dashed line marks the cut for section A–A.`;
+    }
+    if (view === 'section') {
+      return `Section A–A, cut through a roof ${p.roofH} m above the floor. Solid black is structure; the room is grey.`;
+    }
+    return `Plan and section at ${clock(sun.hours)}. The white patch is sunlight on the floor; the lighter band in the section is the beam.`;
+  }
+
+  function renderViewer() {
+    const p = PROJECTS[state.index];
+    const light = state.view === 'light';
+    const sun = light ? sunAt(state.hours) : null;
+
+    planWrap.hidden = state.view === 'section';
+    sectionWrap.hidden = state.view === 'plan';
+    lightBox.hidden = !light;
+
+    planSvg.setAttribute('aria-label', `Plan of the ${p.name}`);
+    sectionSvg.setAttribute('aria-label', `Section A–A through the ${p.name}`);
+
+    drawPlan(planSvg, p, sun);
+    drawSection(sectionSvg, p, sun);
+
+    if (light) {
+      drawArc(arcSvg, sun);
+      timeOut.textContent = `${clock(state.hours)} · sun ${Math.round(sun.elev)}°`;
+      sunNote.textContent = lightNote(p, sun);
+    }
+    caption.textContent = captionFor(p, state.view, sun);
+  }
+
+  function showProject(i) {
+    state.index = i;
+    indexButtons.forEach((b, n) => b.setAttribute('aria-pressed', String(n === i)));
+    const p = PROJECTS[i];
+    $('viewer-kicker').textContent = `${String(i + 1).padStart(2, '0')} — ${p.type}`;
+    $('viewer-title').textContent = p.name;
+    $('f-place').textContent = p.place;
+    $('f-year').textContent = String(p.year);
+    $('f-area').textContent = p.area;
+    $('f-lead').textContent = p.lead;
+    $('viewer-text').textContent = p.summary;
+    renderViewer();
+  }
+
+  function selectTab(tab) {
+    state.view = tab.dataset.view;
+    tabs.forEach(t => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+    });
+    panel.setAttribute('aria-labelledby', tab.id);
+    renderViewer();
+  }
+
+  indexButtons.forEach((b, i) => b.addEventListener('click', () => showProject(i)));
+  tabs.forEach(t => t.addEventListener('click', () => selectTab(t)));
+
+  tablist.addEventListener('keydown', e => {
+    const i = tabs.indexOf(document.activeElement);
+    if (i < 0) return;
+    let n = null;
+    if (e.key === 'ArrowRight') n = (i + 1) % tabs.length;
+    else if (e.key === 'ArrowLeft') n = (i - 1 + tabs.length) % tabs.length;
+    else if (e.key === 'Home') n = 0;
+    else if (e.key === 'End') n = tabs.length - 1;
+    if (n === null) return;
+    e.preventDefault();
+    selectTab(tabs[n]);
+    tabs[n].focus();
+  });
+
+  slider.addEventListener('input', () => {
+    state.hours = Number(slider.value);
+    renderViewer();
+  });
+
+  /* ---------- Hero: one section, one day ---------- */
+  const heroSvg = $('hero-drawing');
+  const heroTime = $('hero-time');
+  const heroProject = PROJECTS.find(p => p.id === 'anselm-reading-room');
+
+  function heroFrame(hours) {
+    drawSection(heroSvg, heroProject, sunAt(hours));
+    heroTime.textContent = clock(hours);
+  }
+
+  if (reduce.matches) {
+    heroFrame(12);
+  } else {
+    heroFrame(9);                                             // draw at once, before the first frame
+    const origin = performance.now();
+    let last = 0;
+    const tick = now => {
+      if (now - last > 40) {
+        last = now;
+        const cycle = ((now - origin) / 40000 + 0.25) % 1;   // 40 seconds per day, starting at 09:00
+        heroFrame(6 + 12 * cycle);
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  /* ---------- Reveal on scroll ---------- */
+  const revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !reduce.matches) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('is-in');
+          io.unobserve(e.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    revealEls.forEach(n => io.observe(n));
+  } else {
+    revealEls.forEach(n => n.classList.add('is-in'));
+  }
+
+  /* ---------- Start ---------- */
+  showProject(0);
+})();
+</script>
+</body>
+</html>

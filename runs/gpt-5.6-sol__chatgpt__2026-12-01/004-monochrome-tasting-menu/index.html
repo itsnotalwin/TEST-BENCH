@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b0b">
+  <meta name="description" content="Stillroom — one tasting menu by chef Anja Vale. Quiet food, precise seasons, a room made for attention.">
+  <title>Stillroom — One Tasting Menu</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f2f2ef;
+      --paper: #0b0b0b;
+      --mist: #b8b8b2;
+      --dim: #777772;
+      --hair: #2b2b29;
+      --soft: #151513;
+      --serif: Georgia, 'Times New Roman', serif;
+      --sans: Arial, Helvetica, sans-serif;
+      --ease: cubic-bezier(.2,.75,.25,1);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--paper); }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 78% 14%, rgba(255,255,255,.045), transparent 24rem),
+        linear-gradient(180deg, #0d0d0c 0%, #090909 100%);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .12;
+      z-index: 99;
+      background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 1px, transparent 1px 4px);
+      mix-blend-mode: soft-light;
+    }
+
+    a { color: inherit; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    ::selection { background: #ededeb; color: #0b0b0b; }
+
+    .skip {
+      position: fixed;
+      top: .75rem;
+      left: .75rem;
+      transform: translateY(-180%);
+      z-index: 200;
+      padding: .6rem .8rem;
+      background: var(--ink);
+      color: var(--paper);
+      text-decoration: none;
+      transition: transform .2s ease;
+    }
+    .skip:focus { transform: translateY(0); }
+
+    :focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 4px;
+    }
+
+    .shell { width: min(100% - 3rem, 1560px); margin-inline: auto; }
+
+    header {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      min-height: 5.75rem;
+      border-bottom: 1px solid var(--hair);
+    }
+
+    .mark {
+      justify-self: center;
+      text-decoration: none;
+      font-family: var(--serif);
+      font-size: 1.1rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    .header-note,
+    .reserve-link {
+      font-size: .69rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--mist);
+    }
+
+    .reserve-link {
+      justify-self: end;
+      border: 0;
+      background: none;
+      padding: .45rem 0;
+      border-bottom: 1px solid var(--mist);
+      cursor: pointer;
+    }
+
+    .hero {
+      min-height: calc(100svh - 5.75rem);
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(18rem, .9fr);
+      gap: clamp(2rem, 6vw, 8rem);
+      align-items: center;
+      padding: clamp(4rem, 10vh, 9rem) 0 clamp(5rem, 12vh, 10rem);
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      margin-bottom: 2.1rem;
+      color: var(--mist);
+      font-size: .68rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before { content: ''; width: 2.8rem; border-top: 1px solid var(--dim); }
+
+    h1 {
+      margin: 0;
+      max-width: 12ch;
+      font-family: var(--serif);
+      font-size: clamp(4.3rem, 10vw, 10.5rem);
+      line-height: .82;
+      font-weight: 400;
+      letter-spacing: -.065em;
+    }
+
+    .hero-copy {
+      margin: 2.5rem 0 0;
+      max-width: 33rem;
+      font-family: var(--serif);
+      font-size: clamp(1.2rem, 1.65vw, 1.65rem);
+      line-height: 1.45;
+      color: #d5d5d0;
+    }
+
+    .plate-wrap {
+      display: grid;
+      place-items: center;
+      min-height: 31rem;
+      position: relative;
+    }
+
+    .plate {
+      width: min(31vw, 31rem);
+      aspect-ratio: 1;
+      border: 1px solid #3a3a37;
+      border-radius: 50%;
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 50%, #111 0 31%, transparent 31.5%),
+        radial-gradient(circle at 47% 44%, rgba(255,255,255,.08), transparent 2.4%),
+        radial-gradient(circle at 52% 54%, rgba(255,255,255,.11), transparent 1.3%),
+        radial-gradient(circle at 45% 52%, rgba(255,255,255,.07), transparent 1.6%);
+      box-shadow: inset 0 0 0 3.6rem rgba(255,255,255,.018), 0 4rem 8rem rgba(0,0,0,.35);
+      animation: breathe 12s var(--ease) infinite alternate;
+    }
+
+    .plate::before,
+    .plate::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.16);
+    }
+    .plate::before { inset: 17%; }
+    .plate::after { inset: 35%; border-color: rgba(255,255,255,.08); }
+
+    .course-label {
+      position: absolute;
+      width: 10rem;
+      right: 0;
+      bottom: 10%;
+      color: var(--mist);
+      font-size: .65rem;
+      line-height: 1.65;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .course-label strong { display: block; color: var(--ink); font-weight: 400; }
+
+    @keyframes breathe {
+      from { transform: scale(.985) rotate(-1deg); }
+      to { transform: scale(1.015) rotate(1deg); }
+    }
+
+    .section {
+      padding: clamp(5rem, 9vw, 10rem) 0;
+      border-top: 1px solid var(--hair);
+    }
+
+    .grid-intro {
+      display: grid;
+      grid-template-columns: .55fr 1.45fr;
+      gap: clamp(2rem, 8vw, 10rem);
+    }
+
+    .section-kicker {
+      color: var(--dim);
+      font-size: .68rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    .manifesto p {
+      margin: 0 0 1.4rem;
+      max-width: 32ch;
+      font-family: var(--serif);
+      font-size: clamp(2rem, 4vw, 4.6rem);
+      line-height: 1.06;
+      letter-spacing: -.035em;
+    }
+    .manifesto p:last-child { color: var(--mist); }
+
+    .menu-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 2rem;
+      margin-bottom: clamp(4rem, 7vw, 7rem);
+    }
+
+    .menu-head h2,
+    .room h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(3rem, 7vw, 7.2rem);
+      font-weight: 400;
+      line-height: .9;
+      letter-spacing: -.05em;
+    }
+
+    .menu-meta {
+      text-align: right;
+      color: var(--mist);
+      font-size: .73rem;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+      line-height: 1.8;
+    }
+
+    .courses { list-style: none; padding: 0; margin: 0; }
+    .course {
+      display: grid;
+      grid-template-columns: 4rem minmax(0, 1fr) minmax(12rem, .5fr);
+      gap: 1.5rem;
+      align-items: baseline;
+      padding: 2rem 0 2.2rem;
+      border-top: 1px solid var(--hair);
+    }
+    .course:last-child { border-bottom: 1px solid var(--hair); }
+
+    .course-num { color: var(--dim); font-size: .68rem; letter-spacing: .16em; }
+    .course-name { font-family: var(--serif); font-size: clamp(1.5rem, 2.2vw, 2.35rem); line-height: 1.15; }
+    .course-note { color: var(--mist); font-size: .84rem; line-height: 1.55; max-width: 28rem; }
+
+    .room-grid {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: clamp(3rem, 8vw, 9rem);
+      align-items: start;
+    }
+
+    .room-visual {
+      min-height: 45rem;
+      border: 1px solid var(--hair);
+      background:
+        linear-gradient(90deg, transparent 0 66%, rgba(255,255,255,.025) 66% 66.3%, transparent 66.3%),
+        linear-gradient(180deg, transparent 0 78%, rgba(255,255,255,.05) 78% 78.2%, transparent 78.2%),
+        radial-gradient(ellipse at 58% 68%, #2b2b29 0 3.5%, transparent 3.8%),
+        radial-gradient(ellipse at 30% 65%, #242422 0 4.2%, transparent 4.5%),
+        linear-gradient(180deg, #11110f 0 67%, #0c0c0b 67% 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .room-visual::before {
+      content: '';
+      position: absolute;
+      width: 1px;
+      height: 58%;
+      left: 41%;
+      top: 7%;
+      background: linear-gradient(#555, transparent);
+      box-shadow: 8rem 1.5rem 0 #30302d;
+      opacity: .55;
+    }
+
+    .room-copy { padding-top: 2rem; }
+    .room-copy p {
+      max-width: 34rem;
+      margin: 2.4rem 0 0;
+      color: var(--mist);
+      font-family: var(--serif);
+      font-size: clamp(1.18rem, 1.6vw, 1.55rem);
+      line-height: 1.55;
+    }
+
+    .chef-note {
+      margin-top: 6rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--hair);
+      max-width: 34rem;
+      color: #d0d0cb;
+      font-size: .9rem;
+      line-height: 1.8;
+    }
+    .chef-note strong { color: var(--ink); font-weight: 400; }
+
+    .reserve-band {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 2rem;
+      align-items: center;
+      padding: clamp(4rem, 7vw, 7rem) 0;
+      border-top: 1px solid var(--hair);
+    }
+
+    .reserve-band h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(2.7rem, 6vw, 6rem);
+      font-weight: 400;
+      letter-spacing: -.045em;
+      line-height: .95;
+    }
+
+    .reserve-band button,
+    .primary {
+      min-height: 3.2rem;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--paper);
+      padding: .9rem 1.25rem;
+      cursor: pointer;
+      font-size: .72rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      transition: background .25s ease, color .25s ease;
+    }
+    .reserve-band button:hover,
+    .primary:hover { background: transparent; color: var(--ink); }
+
+    footer {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 2rem;
+      padding: 2rem 0 3rem;
+      border-top: 1px solid var(--hair);
+      color: var(--dim);
+      font-size: .69rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    footer span:nth-child(2) { text-align: center; }
+    footer span:last-child { text-align: right; }
+
+    dialog {
+      width: min(44rem, calc(100% - 2rem));
+      max-height: calc(100svh - 2rem);
+      border: 1px solid #3a3a37;
+      padding: 0;
+      background: #0c0c0b;
+      color: var(--ink);
+      box-shadow: 0 2rem 8rem rgba(0,0,0,.7);
+    }
+    dialog::backdrop { background: rgba(0,0,0,.82); backdrop-filter: blur(4px); }
+
+    .dialog-inner { padding: clamp(1.5rem, 4vw, 3.25rem); }
+    .dialog-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .dialog-top h2 { margin: 0; font: 400 clamp(2rem, 6vw, 4rem)/1 var(--serif); letter-spacing: -.04em; }
+    .close {
+      border: 0;
+      background: transparent;
+      color: var(--mist);
+      padding: .5rem;
+      cursor: pointer;
+      font-size: .72rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .dialog-intro {
+      margin: 1.4rem 0 2.3rem;
+      color: var(--mist);
+      max-width: 36rem;
+      font-family: var(--serif);
+      font-size: 1.12rem;
+      line-height: 1.55;
+    }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
+    label { display: block; color: var(--mist); font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; }
+    input, select {
+      width: 100%;
+      margin-top: .55rem;
+      padding: .86rem .9rem;
+      border: 1px solid #3d3d39;
+      border-radius: 0;
+      background: #11110f;
+      color: var(--ink);
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--ink); }
+    input[type="date"] { color-scheme: dark; }
+
+    .availability {
+      grid-column: 1 / -1;
+      padding-top: .4rem;
+    }
+    .availability-title { margin-bottom: .65rem; color: var(--dim); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; }
+    .times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    .time-btn {
+      border: 1px solid #3d3d39;
+      background: #10100f;
+      color: var(--ink);
+      padding: .9rem 1rem;
+      text-align: left;
+      cursor: pointer;
+      min-height: 4.3rem;
+      transition: border-color .2s ease, background .2s ease;
+    }
+    .time-btn small { display: block; color: var(--dim); margin-top: .2rem; font-size: .69rem; letter-spacing: .06em; }
+    .time-btn[aria-pressed="true"] { border-color: var(--ink); background: #1d1d1a; }
+    .time-btn:disabled { opacity: .38; cursor: not-allowed; }
+
+    .status {
+      min-height: 1.5rem;
+      margin: 1.2rem 0 .2rem;
+      color: var(--mist);
+      font-size: .83rem;
+    }
+
+    .form-actions { display: flex; justify-content: space-between; gap: 1rem; align-items: center; margin-top: 1rem; }
+    .policy { color: var(--dim); font-size: .72rem; max-width: 24rem; }
+
+    .confirmation {
+      display: none;
+      padding-top: 2rem;
+    }
+    .confirmation.is-visible { display: block; }
+    .confirmation .seal {
+      width: 4rem;
+      height: 4rem;
+      border: 1px solid var(--mist);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-family: var(--serif);
+      font-size: 1.8rem;
+      margin-bottom: 1.8rem;
+    }
+    .confirmation h3 { margin: 0; font: 400 2.2rem/1.1 var(--serif); }
+    .confirmation p { color: var(--mist); line-height: 1.65; }
+    .confirmation .details { margin: 1.6rem 0; padding: 1rem 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+    .confirmation .details div { display: flex; justify-content: space-between; gap: 2rem; padding: .35rem 0; font-size: .85rem; }
+    .confirmation .details span:first-child { color: var(--dim); }
+    .prototype-note { font-size: .72rem; color: var(--dim); }
+
+    @media (max-width: 900px) {
+      .shell { width: min(100% - 2rem, 1560px); }
+      header { grid-template-columns: 1fr auto; }
+      .header-note { display: none; }
+      .mark { justify-self: start; }
+      .hero { grid-template-columns: 1fr; min-height: auto; }
+      .plate-wrap { min-height: 24rem; }
+      .plate { width: min(72vw, 28rem); }
+      .course-label { right: 4%; }
+      .grid-intro, .room-grid { grid-template-columns: 1fr; }
+      .menu-head { grid-template-columns: 1fr; }
+      .menu-meta { text-align: left; }
+      .course { grid-template-columns: 2.5rem 1fr; }
+      .course-note { grid-column: 2; }
+      .room-visual { min-height: 32rem; order: 2; }
+      .room-copy { order: 1; padding-top: 0; }
+      .reserve-band { grid-template-columns: 1fr; }
+      .reserve-band button { justify-self: start; }
+    }
+
+    @media (max-width: 560px) {
+      .hero { padding-top: 3.2rem; }
+      h1 { font-size: clamp(4rem, 23vw, 6rem); }
+      .plate-wrap { min-height: 21rem; }
+      .plate { width: min(83vw, 24rem); }
+      .course-label { width: 8.5rem; bottom: 1%; }
+      .form-grid { grid-template-columns: 1fr; }
+      .availability { grid-column: 1; }
+      .times { grid-template-columns: 1fr; }
+      .form-actions { align-items: stretch; flex-direction: column; }
+      .primary { width: 100%; }
+      footer { grid-template-columns: 1fr; }
+      footer span:nth-child(2), footer span:last-child { text-align: left; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="shell">
+    <header aria-label="Primary">
+      <div class="header-note">One menu · Wed—Sat · 18:30 &amp; 20:45</div>
+      <a class="mark" href="#top" aria-label="Stillroom home">Stillroom</a>
+      <button class="reserve-link" type="button" data-open-reserve>Reserve</button>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div>
+          <div class="eyebrow">The first taste is quiet</div>
+          <h1 id="hero-title">Come<br>hungry<br>for less.</h1>
+          <p class="hero-copy">Stillroom serves one tasting menu, cooked at the pace of the room. No theatre. No substitutions of mood. Just eight small courses that move from bright to deep, then disappear.</p>
+        </div>
+
+        <div class="plate-wrap" aria-label="An abstract monochrome plate suggesting the opening course">
+          <div class="plate" aria-hidden="true"></div>
+          <div class="course-label"><strong>First course</strong>Kohlrabi · green pear · pine whey</div>
+        </div>
+      </section>
+
+      <section class="section grid-intro" aria-labelledby="philosophy-title">
+        <div class="section-kicker" id="philosophy-title">The idea</div>
+        <div class="manifesto">
+          <p>Restraint is not absence. It is deciding what deserves to remain.</p>
+          <p>Chef Anja Vale cooks one menu each night, changing only when the ingredient asks for it.</p>
+        </div>
+      </section>
+
+      <section class="section" id="menu" aria-labelledby="menu-title">
+        <div class="menu-head">
+          <div>
+            <div class="section-kicker">Tonight, in eight movements</div>
+            <h2 id="menu-title">The menu</h2>
+          </div>
+          <div class="menu-meta">R1,850 per guest<br>Optional pairing · R950<br>About 2½ hours</div>
+        </div>
+
+        <ol class="courses">
+          <li class="course">
+            <div class="course-num">01</div>
+            <div class="course-name">Kohlrabi, green pear, pine whey</div>
+            <div class="course-note">Cut thin enough to bend. Cold fruit, cultured milk, and a resinous drop of pine at the finish.</div>
+          </li>
+          <li class="course">
+            <div class="course-num">02</div>
+            <div class="course-name">Brown crab, turnip, chamomile</div>
+            <div class="course-note">Sweet crab under a warm veil of turnip, lifted by chamomile steam and a spoon of its own shell broth.</div>
+          </li>
+          <li class="course">
+            <div class="course-num">03</div>
+            <div class="course-name">Hake, mussel silk, onion ash</div>
+            <div class="course-note">Line-caught hake, just set. Mussel liquor worked until satin; onion taken past gold, almost to smoke.</div>
+          </li>
+          <li class="course">
+            <div class="course-num">04</div>
+            <div class="course-name">Rye, cultured butter, smoked salt</div>
+            <div class="course-note">A small loaf torn at the table. Butter matured for three days and served cool enough to hold a clean edge.</div>
+          </li>
+          <li class="course">
+            <div class="course-num">05</div>
+            <div class="course-name">Quail, quince, black trumpet</div>
+            <div class="course-note">Roasted on the crown, then rested over hay. Quince brings acid; black trumpet carries the earth underneath it.</div>
+          </li>
+          <li class="course">
+            <div class="course-num">06</div>
+            <div class="course-name">Celeriac in hay, aged cheese broth</div>
+            <div class="course-note">A whole root baked until spoon-soft, glazed with its own reduction, with a clear broth of long-aged mountain cheese.</div>
+          </li>
+          <li class="course">
+            <div class="course-num">07</div>
+            <div class="course-name">Milk skin, pear ice, bay</div>
+            <div class="course-note">Barely sweet. A warm milk skin folds over shaved pear ice and fresh bay, like the room cooling after rain.</div>
+          </li>
+          <li class="course">
+            <div class="course-num">08</div>
+            <div class="course-name">Buckwheat, burnt honey, coffee leaf</div>
+            <div class="course-note">Toasted grain, dark honey and the soft bitterness of coffee leaf. The last bite is warm; the room is not.</div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="section room" aria-labelledby="room-title">
+        <div class="room-grid">
+          <div class="room-visual" role="img" aria-label="An abstract dark dining room with sparse tables and low hanging light"></div>
+          <div class="room-copy">
+            <div class="section-kicker">Fourteen seats, no soundtrack</div>
+            <h2 id="room-title">The room keeps its voice down.</h2>
+            <p>Stone floor. Linen without starch. A long oak pass where you can see the hands, not the machinery. There are fourteen chairs and enough distance between them to hear your own table.</p>
+            <p>We do not turn the room. Once you sit, the table is yours for the night.</p>
+            <div class="chef-note"><strong>Anja Vale</strong> grew up between a flower nursery and a ceramics studio. She cooked in Copenhagen, Kyoto and Cape Town before opening Stillroom in a former letterpress workshop. Her food has the same rule as her plates: leave room around the thing that matters.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="reserve-band" aria-labelledby="reserve-title">
+        <h2 id="reserve-title">A table, if the evening allows.</h2>
+        <button type="button" data-open-reserve>Find a table</button>
+      </section>
+    </main>
+
+    <footer>
+      <span>Stillroom · 17 Quarry Lane · Cape Town</span>
+      <span>Wednesday—Saturday</span>
+      <span>One menu. Two starts.</span>
+    </footer>
+  </div>
+
+  <dialog id="reserveDialog" aria-labelledby="booking-title">
+    <div class="dialog-inner">
+      <div class="dialog-top">
+        <h2 id="booking-title">Reserve</h2>
+        <button class="close" type="button" data-close-reserve>Close</button>
+      </div>
+      <p class="dialog-intro">We serve one menu at 18:30 and 20:45, Wednesday through Saturday. Choose a date and party size; available starts will appear below.</p>
+
+      <form id="bookingForm" novalidate>
+        <div class="form-grid" id="bookingFields">
+          <label>Date
+            <input id="dateInput" name="date" type="date" required>
+          </label>
+          <label>Party size
+            <select id="partyInput" name="party" required>
+              <option value="">Choose</option>
+              <option value="1">1 guest</option>
+              <option value="2">2 guests</option>
+              <option value="3">3 guests</option>
+              <option value="4">4 guests</option>
+              <option value="5">5 guests</option>
+              <option value="6">6 guests</option>
+            </select>
+          </label>
+
+          <div class="availability" aria-live="polite">
+            <div class="availability-title">Available starts</div>
+            <div class="times" id="timeButtons">
+              <button class="time-btn" type="button" data-time="18:30" aria-pressed="false" disabled>18:30<small>Select date and party size</small></button>
+              <button class="time-btn" type="button" data-time="20:45" aria-pressed="false" disabled>20:45<small>Select date and party size</small></button>
+            </div>
+          </div>
+
+          <label>Full name
+            <input id="nameInput" name="name" type="text" autocomplete="name" required maxlength="80">
+          </label>
+          <label>Email
+            <input id="emailInput" name="email" type="email" autocomplete="email" required maxlength="120">
+          </label>
+        </div>
+
+        <div class="status" id="bookingStatus" aria-live="polite"></div>
+        <div class="form-actions" id="formActions">
+          <div class="policy">A card is normally held against late cancellation. This static build collects no payment details.</div>
+          <button class="primary" type="submit">Confirm table</button>
+        </div>
+      </form>
+
+      <section class="confirmation" id="confirmation" aria-live="polite">
+        <div class="seal" aria-hidden="true">S</div>
+        <h3>Your table is held.</h3>
+        <p>We look forward to cooking for you. A copy of this confirmation is saved in this browser.</p>
+        <div class="details" id="confirmationDetails"></div>
+        <p class="prototype-note">Prototype note: this GitHub Pages build demonstrates the reservation flow locally; it does not contact a live booking service.</p>
+        <button class="primary" type="button" data-close-reserve>Done</button>
+      </section>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const dialog = document.getElementById('reserveDialog');
+      const form = document.getElementById('bookingForm');
+      const fields = document.getElementById('bookingFields');
+      const actions = document.getElementById('formActions');
+      const dateInput = document.getElementById('dateInput');
+      const partyInput = document.getElementById('partyInput');
+      const nameInput = document.getElementById('nameInput');
+      const emailInput = document.getElementById('emailInput');
+      const status = document.getElementById('bookingStatus');
+      const timeButtons = Array.from(document.querySelectorAll('.time-btn'));
+      const confirmation = document.getElementById('confirmation');
+      const confirmationDetails = document.getElementById('confirmationDetails');
+      let chosenTime = '';
+
+      const pad = n => String(n).padStart(2, '0');
+      const toISODate = date => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const maxDate = new Date(today);
+      maxDate.setDate(maxDate.getDate() + 60);
+      dateInput.min = toISODate(today);
+      dateInput.max = toISODate(maxDate);
+
+      function openDialog() {
+        confirmation.classList.remove('is-visible');
+        form.hidden = false;
+        fields.hidden = false;
+        actions.hidden = false;
+        status.textContent = '';
+        if (typeof dialog.showModal === 'function') {
+          dialog.showModal();
+        } else {
+          dialog.setAttribute('open', '');
+        }
+        window.setTimeout(() => dateInput.focus(), 0);
+      }
+
+      function closeDialog() {
+        if (typeof dialog.close === 'function') dialog.close();
+        else dialog.removeAttribute('open');
+      }
+
+      document.querySelectorAll('[data-open-reserve]').forEach(button => button.addEventListener('click', openDialog));
+      document.querySelectorAll('[data-close-reserve]').forEach(button => button.addEventListener('click', closeDialog));
+
+      dialog.addEventListener('click', event => {
+        const rect = dialog.getBoundingClientRect();
+        const outside = event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
+        if (outside) closeDialog();
+      });
+
+      function availabilityFor(dateString, party) {
+        if (!dateString || !party) return { open: false, reason: 'Choose a date and party size.' };
+        const [y, m, d] = dateString.split('-').map(Number);
+        const date = new Date(y, m - 1, d);
+        const day = date.getDay();
+        if (![3, 4, 5, 6].includes(day)) return { open: false, reason: 'Stillroom opens Wednesday through Saturday.' };
+
+        const key = y * 10000 + m * 100 + d + Number(party) * 17;
+        const early = key % 5 !== 0 || Number(party) <= 2;
+        const late = key % 7 !== 0 || Number(party) <= 4;
+        return { open: true, slots: { '18:30': early, '20:45': late } };
+      }
+
+      function refreshAvailability() {
+        chosenTime = '';
+        timeButtons.forEach(btn => btn.setAttribute('aria-pressed', 'false'));
+        const data = availabilityFor(dateInput.value, partyInput.value);
+
+        if (!dateInput.value || !partyInput.value) {
+          timeButtons.forEach(btn => {
+            btn.disabled = true;
+            btn.querySelector('small').textContent = 'Select date and party size';
+          });
+          status.textContent = '';
+          return;
+        }
+
+        if (!data.open) {
+          timeButtons.forEach(btn => {
+            btn.disabled = true;
+            btn.querySelector('small').textContent = 'Not served this evening';
+          });
+          status.textContent = data.reason;
+          return;
+        }
+
+        let any = false;
+        timeButtons.forEach(btn => {
+          const available = Boolean(data.slots[btn.dataset.time]);
+          btn.disabled = !available;
+          btn.querySelector('small').textContent = available ? 'Available' : 'Fully committed';
+          if (available) any = true;
+        });
+        status.textContent = any ? 'Choose a start time.' : 'This evening is fully committed. Please choose another date.';
+      }
+
+      dateInput.addEventListener('change', refreshAvailability);
+      partyInput.addEventListener('change', refreshAvailability);
+
+      timeButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.disabled) return;
+          chosenTime = btn.dataset.time;
+          timeButtons.forEach(item => item.setAttribute('aria-pressed', String(item === btn)));
+          status.textContent = `${chosenTime} selected.`;
+        });
+      });
+
+      function formatDate(dateString) {
+        const [y, m, d] = dateString.split('-').map(Number);
+        return new Intl.DateTimeFormat('en-ZA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(y, m - 1, d));
+      }
+
+      function makeCode(dateString, party, time) {
+        const compact = dateString.replaceAll('-', '').slice(2);
+        const timeCode = time.replace(':', '');
+        const seed = (Number(party) * 137 + Number(compact.slice(-4)) + Number(timeCode)) % 46656;
+        return `ST-${compact}-${seed.toString(36).toUpperCase().padStart(3, '0')}`;
+      }
+
+      function addDetail(label, value) {
+        const row = document.createElement('div');
+        const key = document.createElement('span');
+        const val = document.createElement('span');
+        key.textContent = label;
+        val.textContent = value;
+        row.append(key, val);
+        confirmationDetails.append(row);
+      }
+
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        status.textContent = '';
+
+        if (!dateInput.value || !partyInput.value || !nameInput.value.trim() || !emailInput.validity.valid) {
+          status.textContent = 'Please complete the date, party size, name and a valid email.';
+          if (!dateInput.value) dateInput.focus();
+          else if (!partyInput.value) partyInput.focus();
+          else if (!nameInput.value.trim()) nameInput.focus();
+          else emailInput.focus();
+          return;
+        }
+
+        const data = availabilityFor(dateInput.value, partyInput.value);
+        if (!data.open || !chosenTime || !data.slots[chosenTime]) {
+          status.textContent = 'Please choose one of the available start times.';
+          return;
+        }
+
+        const code = makeCode(dateInput.value, partyInput.value, chosenTime);
+        const reservation = {
+          code,
+          date: dateInput.value,
+          time: chosenTime,
+          party: Number(partyInput.value),
+          name: nameInput.value.trim(),
+          email: emailInput.value.trim(),
+          createdAt: new Date().toISOString()
+        };
+
+        try {
+          const existing = JSON.parse(localStorage.getItem('stillroomReservations') || '[]');
+          existing.push(reservation);
+          localStorage.setItem('stillroomReservations', JSON.stringify(existing.slice(-10)));
+        } catch (_) {
+          // The flow still completes if storage is unavailable.
+        }
+
+        confirmationDetails.innerHTML = '';
+        addDetail('Reference', code);
+        addDetail('Date', formatDate(reservation.date));
+        addDetail('Start', reservation.time);
+        addDetail('Table', `${reservation.party} ${reservation.party === 1 ? 'guest' : 'guests'}`);
+        addDetail('Name', reservation.name);
+
+        form.hidden = true;
+        confirmation.classList.add('is-visible');
+        confirmation.querySelector('button').focus();
+      });
+    })();
+  </script>
+</body>
+</html>
