@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T23:38:45+00:00",
+  "generated_at": "2026-12-01T12:56:08+00:00",
   "runs": [
     {
       "run": "beam-free__opencode__2026-11-30",
@@ -63,6 +63,29 @@
         "001-monochrome-photography-portfolio": {
           "small": "previews/claude-sonnet-5.5__claude-ai__2026-11-30/001-monochrome-photography-portfolio/thumb.webp",
           "large": "previews/claude-sonnet-5.5__claude-ai__2026-11-30/001-monochrome-photography-portfolio/desktop.webp"
+        }
+      },
+      "scores": {},
+      "scored": 0,
+      "legacy_scored": 0,
+      "avg": null
+    },
+    {
+      "run": "claude-sonnet-5__claude.ai__2026-11-30",
+      "model": "claude-sonnet-5",
+      "harness": "claude.ai",
+      "date": "2026-11-30",
+      "rep": 1,
+      "outputs": {
+        "001-monochrome-photography-portfolio": "001-monochrome-photography-portfolio/index.html"
+      },
+      "titles": {
+        "001-monochrome-photography-portfolio": "Gloaming — long exposure studies of Imogen Rourke"
+      },
+      "previews": {
+        "001-monochrome-photography-portfolio": {
+          "small": "previews/claude-sonnet-5__claude.ai__2026-11-30/001-monochrome-photography-portfolio/thumb.webp",
+          "large": "previews/claude-sonnet-5__claude.ai__2026-11-30/001-monochrome-photography-portfolio/desktop.webp"
         }
       },
       "scores": {},

@@ -1,0 +1,1814 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gloaming — long exposure studies of Imogen Rourke</title>
+<meta name="description" content="Gloaming — the long exposure photography studio of Imogen Rourke. Five bodies of monochrome work: coastline, pylon line, reservoir and flyover, photographed in the hour a place stops performing itself.">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0a0a'/%3E%3Cline x1='2' y1='21' x2='30' y2='21' stroke='%23f3f2ee' stroke-width='1.6'/%3E%3Ccircle cx='16' cy='21' r='6.5' fill='%23f3f2ee'/%3E%3C/svg%3E">
+<style>
+/* ============================= RESET / BASE ============================= */
+*,*::before,*::after{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto;}
+  *,*::before,*::after{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;}
+}
+body{margin:0;}
+img,canvas,svg{display:block;max-width:100%;}
+button,input,select,textarea{font:inherit;color:inherit;}
+a{color:inherit;}
+ul{margin:0;padding:0;list-style:none;}
+h1,h2,h3,h4,p,figure{margin:0;}
+
+:root{
+  --black:#0a0a0a;
+  --ink:#070707;
+  --paper:#f2f1ec;
+  --paper-dim:#e5e3dc;
+  --white:#f8f8f6;
+  --g10:#1a1a1a; --g15:#222222; --g20:#2b2b2b; --g30:#3f3f3f; --g40:#565656;
+  --g50:#6e6e6e; --g60:#888888; --g70:#a3a3a1; --g80:#bebdba; --g90:#d8d7d2;
+  --serif: ui-serif, Georgia, "Iowan Old Style", "Palatino Linotype", "URW Palladio", P052, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --container: min(1320px, 92vw);
+  --ease: cubic-bezier(.22,.61,.36,1);
+  --dur-f: 160ms; --dur-m: 420ms; --dur-s: 760ms;
+}
+
+body{
+  font-family: var(--sans);
+  background: var(--black);
+  color: var(--paper);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================= UTIL ============================= */
+.u-container{width:var(--container); margin-inline:auto;}
+.u-sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
+.eyebrow{
+  font-family: var(--sans);
+  font-size: .72rem;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: inherit;
+  opacity: .62;
+  font-weight: 600;
+}
+.pull{
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.3rem, 1.1rem + 1.6vw, 2.3rem);
+  line-height: 1.32;
+  max-width: 22ch;
+}
+.btn{
+  display:inline-flex; align-items:center; gap:.5em;
+  font-family: var(--sans); font-size: .85rem; letter-spacing:.04em;
+  text-decoration:none; text-transform:uppercase; font-weight:600;
+  border:1px solid currentColor; padding:.85em 1.4em;
+  background:transparent; cursor:pointer;
+  transition: background var(--dur-f) var(--ease), color var(--dur-f) var(--ease);
+}
+.theme-dark .btn:hover, .theme-dark .btn:focus-visible{ background:var(--paper); color:var(--black); }
+.theme-light .btn:hover, .theme-light .btn:focus-visible{ background:var(--ink); color:var(--paper); }
+.link-arrow{
+  text-decoration:none; border-bottom:1px solid currentColor; padding-bottom:.1em;
+  display:inline-flex; align-items:center; gap:.4em; font-weight:600;
+  transition: gap var(--dur-f) var(--ease), opacity var(--dur-f) var(--ease);
+}
+.link-arrow:hover, .link-arrow:focus-visible{ gap:.7em; }
+.link-arrow .ar{ transition: transform var(--dur-f) var(--ease); }
+
+:focus-visible{ outline: 2px solid currentColor; outline-offset: 4px; }
+.skip-link{
+  position:fixed; top:-100%; left:1rem; z-index:999;
+  background:var(--white); color:var(--black); padding:.8em 1.2em;
+  text-decoration:none; font-weight:700; transition: top var(--dur-f) var(--ease);
+}
+.skip-link:focus{ top:1rem; }
+
+/* theme panels */
+.theme-dark{ background:var(--black); color:var(--paper); }
+.theme-ink{ background:var(--ink); color:var(--paper); }
+.theme-light{ background:var(--paper); color:var(--ink); }
+.theme-paper-dim{ background:var(--paper-dim); color:var(--ink); }
+
+/* ============================= HEADER ============================= */
+.site-header{
+  position:fixed; inset:0 0 auto 0; z-index:60;
+  background: rgba(8,8,8,.68);
+  backdrop-filter: blur(10px) saturate(1.1);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.header-inner{
+  width:var(--container); margin-inline:auto;
+  display:flex; align-items:center; justify-content:space-between;
+  height:4.2rem; color:var(--paper);
+}
+.wordmark{
+  font-family: var(--serif); font-size:1.3rem; letter-spacing:.01em;
+  text-decoration:none; color:var(--paper); font-weight:500;
+}
+.wordmark em{ font-style: italic; opacity:.7; font-size:.85em; margin-left:.35em; }
+.main-nav{ display:none; gap:2rem; }
+.main-nav a{
+  text-decoration:none; font-size:.82rem; letter-spacing:.14em; text-transform:uppercase;
+  font-weight:600; opacity:.74; padding:.4em 0; border-bottom:1px solid transparent;
+  transition: opacity var(--dur-f) var(--ease), border-color var(--dur-f) var(--ease);
+}
+.main-nav a:hover, .main-nav a:focus-visible{ opacity:1; }
+.main-nav a[aria-current="page"]{ opacity:1; border-color: currentColor; }
+.menu-toggle{
+  background:none; border:1px solid rgba(255,255,255,.35); color:var(--paper);
+  padding:.55em .9em; font-size:.75rem; letter-spacing:.14em; text-transform:uppercase; cursor:pointer;
+}
+@media (min-width:860px){
+  .main-nav{ display:flex; }
+  .menu-toggle{ display:none; }
+}
+
+.mobile-nav{
+  position:fixed; inset:0; z-index:80; background:var(--black); color:var(--paper);
+  display:flex; flex-direction:column; padding:5.5rem 7vw 3rem;
+}
+.mobile-nav[hidden]{ display:none; }
+.mobile-nav-close{
+  position:absolute; top:1.3rem; right:7vw;
+  background:none; border:1px solid rgba(255,255,255,.35); color:var(--paper);
+  padding:.55em .9em; font-size:.75rem; letter-spacing:.14em; text-transform:uppercase; cursor:pointer;
+}
+.mobile-nav ul{ display:flex; flex-direction:column; gap:1.1rem; margin-top:1rem; }
+.mobile-nav a{
+  font-family: var(--serif); font-size: clamp(2rem,9vw,3.2rem); text-decoration:none;
+  color:var(--paper); border-bottom:1px solid rgba(255,255,255,.14); padding-bottom:.25em;
+}
+.mobile-nav .mn-foot{ margin-top:auto; opacity:.6; font-size:.85rem; }
+
+/* ============================= HOME ============================= */
+.hero{
+  position:relative; min-height: 100svh; display:flex; align-items:flex-end;
+  overflow:hidden; background:var(--black);
+}
+.hero-canvas-wrap{ position:absolute; inset:0; }
+.hero-canvas-wrap canvas{ width:100%; height:100%; object-fit:cover; }
+.hero-scrim{
+  position:absolute; inset:0;
+  background: linear-gradient(180deg, rgba(5,5,5,.15) 0%, rgba(5,5,5,.1) 40%, rgba(5,5,5,.86) 100%);
+}
+.hero-content{
+  position:relative; width:var(--container); margin-inline:auto; padding-bottom: clamp(2.5rem,6vw,5rem);
+  color:var(--white);
+}
+.hero-eyebrow{ font-size:.78rem; letter-spacing:.3em; text-transform:uppercase; opacity:.8; margin-bottom:1rem; }
+.hero-title{
+  font-family: var(--serif); font-weight:500;
+  font-size: clamp(3.4rem, 4.2rem + 6vw, 9.5rem); line-height:.92; letter-spacing:-.01em;
+}
+.hero-tagline{
+  font-size: clamp(1rem,1.3vw + .6rem,1.25rem); max-width:38ch; margin-top:1.4rem; opacity:.92; line-height:1.55;
+}
+.hero-cta{ margin-top:2.2rem; display:flex; gap:1rem; flex-wrap:wrap; }
+.scroll-cue{
+  position:absolute; right: clamp(1.2rem,4vw,3rem); bottom:1.6rem; display:flex; flex-direction:column;
+  align-items:center; gap:.5rem; color:var(--white); opacity:.75; font-size:.7rem; letter-spacing:.2em; text-transform:uppercase;
+}
+.scroll-cue .line{ width:1px; height:2.6rem; background:currentColor; overflow:hidden; position:relative; }
+.scroll-cue .line::after{
+  content:""; position:absolute; left:0; top:-100%; width:100%; height:100%; background:var(--white);
+  animation: scrollpulse 2.2s var(--ease) infinite;
+}
+@media (prefers-reduced-motion: reduce){ .scroll-cue .line::after{ animation:none; top:0; } }
+@keyframes scrollpulse{ 0%{top:-100%;} 60%{top:100%;} 100%{top:100%;} }
+
+.intro-block{ padding: clamp(4rem,10vw,7rem) 0; }
+.intro-grid{ display:grid; gap:2.5rem; }
+.intro-text{ max-width:62ch; font-size:clamp(1.1rem,.9rem + 1vw,1.5rem); line-height:1.6; font-family:var(--serif); }
+.intro-cta{ display:flex; gap:1.6rem; flex-wrap:wrap; margin-top:1.8rem; }
+
+.section-pad{ padding: clamp(3.2rem,8vw,6rem) 0; }
+.section-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:2rem; flex-wrap:wrap; margin-bottom:2.4rem; }
+.section-head h2{ font-family:var(--serif); font-weight:500; font-size:clamp(1.8rem,1.3rem + 2vw,2.8rem); }
+
+.selected-strip{ display:grid; gap:1.6rem; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
+.sel-card{ text-decoration:none; color:inherit; display:block; group:true; }
+.sel-card figure{ border:1px solid rgba(255,255,255,.1); overflow:hidden; background:#000; }
+.sel-card canvas{ width:100%; display:block; transition: transform var(--dur-s) var(--ease), filter var(--dur-s) var(--ease); }
+.sel-card:hover canvas, .sel-card:focus-visible canvas{ transform:scale(1.045); filter:brightness(1.05); }
+.sel-card figcaption{ margin-top:.8rem; }
+.sel-card .sc-num{ font-size:.7rem; letter-spacing:.18em; text-transform:uppercase; opacity:.6; }
+.sel-card .sc-title{ font-family:var(--serif); font-size:1.08rem; margin-top:.25rem; }
+
+/* ============================= WORK INDEX ============================= */
+.work-index-list{ display:flex; flex-direction:column; }
+.series-card{
+  display:grid; grid-template-columns:1fr; gap:1.6rem; align-items:center;
+  padding: 2.4rem 0; border-top:1px solid rgba(255,255,255,.1); text-decoration:none; color:inherit;
+}
+.theme-light .series-card{ border-color: rgba(0,0,0,.14); }
+.series-card:last-child{ border-bottom:1px solid rgba(255,255,255,.1); }
+.theme-light .series-card:last-child{ border-color: rgba(0,0,0,.14); }
+@media (min-width:760px){
+  .series-card{ grid-template-columns: 1.1fr 1.6fr; gap:2.6rem; }
+}
+.series-card .sc-figure{ overflow:hidden; border:1px solid rgba(255,255,255,.1); background:#000; }
+.theme-light .series-card .sc-figure{ border-color:rgba(0,0,0,.14); }
+.series-card canvas{ width:100%; transition: transform var(--dur-s) var(--ease); }
+.series-card:hover canvas, .series-card:focus-visible canvas{ transform:scale(1.04); }
+.series-card .sc-meta-row{ display:flex; gap:1rem; align-items:baseline; margin-bottom:.6rem; }
+.series-card .sc-index{ font-family:var(--serif); font-style:italic; opacity:.5; font-size:1rem; }
+.series-card h3{ font-family:var(--serif); font-weight:500; font-size:clamp(1.5rem,1.1rem + 1.4vw,2.2rem); }
+.series-card .sc-years{ font-size:.75rem; letter-spacing:.12em; text-transform:uppercase; opacity:.58; margin-top:.3rem; }
+.series-card p{ margin-top:1rem; max-width:52ch; opacity:.86; }
+.series-card .sc-link{ margin-top:1.1rem; display:inline-flex; }
+
+/* ============================= SERIES DETAIL ============================= */
+.series-hero{ padding: clamp(7rem,14vw,10rem) 0 clamp(3rem,6vw,4rem); }
+.series-hero .eyebrow{ margin-bottom:1rem; }
+.series-hero h1{ font-family:var(--serif); font-weight:500; font-size:clamp(2.6rem,1.8rem + 4.6vw,5.4rem); line-height:1.02; max-width:16ch; }
+.series-hero .sh-meta{ display:flex; gap:1.6rem; flex-wrap:wrap; margin-top:1.4rem; font-size:.8rem; letter-spacing:.1em; text-transform:uppercase; opacity:.65; }
+.series-hero .sh-blurb{ margin-top:1.6rem; max-width:58ch; font-size:1.05rem; line-height:1.65; opacity:.92; }
+
+.plate-group{ display:grid; gap:1.6rem; margin-bottom:1.6rem; }
+.plate-group.layout-pair{ grid-template-columns:1fr; }
+.plate-group.layout-trio{ grid-template-columns:1fr; }
+@media (min-width:720px){
+  .plate-group.layout-pair{ grid-template-columns:1fr 1fr; }
+  .plate-group.layout-trio{ grid-template-columns:1fr 1fr 1fr; }
+}
+.plate{ border:0; background:none; padding:0; text-align:left; cursor:pointer; color:inherit; width:100%; display:block; }
+.plate figure{ border:1px solid rgba(255,255,255,.1); background:#000; overflow:hidden; margin:0; }
+.theme-light .plate figure{ border-color: rgba(0,0,0,.15); }
+.plate canvas{ width:100%; transition: transform var(--dur-s) var(--ease), filter var(--dur-s) var(--ease); }
+.plate:hover canvas, .plate:focus-visible canvas{ transform:scale(1.035); filter:brightness(1.04); }
+.plate figcaption{ padding-top:.8rem; }
+.plate .p-num{ font-size:.68rem; letter-spacing:.18em; text-transform:uppercase; opacity:.58; }
+.plate .p-title{ font-family:var(--serif); font-size:1.12rem; margin-top:.3rem; }
+.plate .p-note{ font-size:.86rem; opacity:.62; margin-top:.3rem; max-width:48ch; }
+
+.series-pull{ padding: clamp(3.5rem,8vw,6rem) 0; }
+.series-pull blockquote{ margin:0; }
+.series-pull cite{ display:block; font-style:normal; margin-top:1.2rem; font-size:.78rem; letter-spacing:.14em; text-transform:uppercase; opacity:.6; }
+
+.series-foot-nav{ display:flex; justify-content:space-between; gap:1.5rem; flex-wrap:wrap; padding: 3rem 0 5rem; }
+
+/* ============================= ABOUT ============================= */
+.about-statement{ padding: clamp(7rem,14vw,10rem) 0 clamp(4rem,8vw,6rem); }
+.about-statement .pull{ max-width:30ch; font-size:clamp(1.6rem,1.1rem + 2.6vw,3rem); }
+.about-cols{ display:grid; gap:2.6rem; padding-bottom: clamp(3rem,7vw,5rem); }
+@media (min-width:800px){ .about-cols{ grid-template-columns:1fr 1fr; } }
+.about-cols h3{ font-family:var(--serif); font-size:1.3rem; margin-bottom:.9rem; }
+.about-cols p{ opacity:.9; line-height:1.7; }
+.about-cols p + p{ margin-top:1rem; }
+
+.press-list dt{ font-family:var(--serif); font-size:1.05rem; margin-top:1.3rem; }
+.press-list dt:first-child{ margin-top:0; }
+.press-list dd{ margin:.25rem 0 0; opacity:.68; font-size:.88rem; }
+.press-list{ border-top:1px solid rgba(255,255,255,.12); padding-top:1.6rem; }
+
+/* ============================= ENQUIRE ============================= */
+.enquire-head{ padding: clamp(7rem,14vw,10rem) 0 1rem; }
+.enquire-head h1{ font-family:var(--serif); font-weight:500; font-size:clamp(2.6rem,1.9rem + 4vw,4.6rem); }
+.enquire-head p{ max-width:60ch; margin-top:1.2rem; font-size:1.05rem; line-height:1.65; opacity:.9; }
+.edition-note{
+  margin-top:2rem; padding:1.6rem; border:1px solid rgba(255,255,255,.14);
+  max-width:60ch;
+}
+.theme-light .edition-note{ border-color: rgba(0,0,0,.18); }
+.edition-note .eyebrow{ display:block; margin-bottom:.6rem; }
+.edition-note p{ opacity:.85; font-size:.95rem; margin-top:0; }
+
+.enquiry-ref{
+  margin-top:1.6rem; padding:.9rem 1.2rem; border:1px dashed currentColor; opacity:.9; font-size:.88rem; max-width:60ch;
+}
+
+.form-wrap{ padding: clamp(3rem,7vw,5rem) 0 clamp(5rem,9vw,7rem); }
+.enq-form{ max-width:46rem; }
+.f-row{ margin-bottom:1.5rem; }
+.f-row label{ display:block; font-size:.78rem; letter-spacing:.1em; text-transform:uppercase; font-weight:600; margin-bottom:.5rem; opacity:.8; }
+.f-row input, .f-row select, .f-row textarea{
+  width:100%; background:transparent; border:none; border-bottom:1px solid rgba(0,0,0,.3);
+  padding:.7em .1em; font-size:1rem; color:inherit; border-radius:0;
+}
+.f-row textarea{ resize:vertical; min-height:7rem; }
+.f-row input:focus-visible, .f-row select:focus-visible, .f-row textarea:focus-visible{ outline-offset:2px; }
+.f-grid{ display:grid; gap:1.2rem 1.6rem; }
+@media (min-width:600px){ .f-grid.two{ grid-template-columns:1fr 1fr; } }
+.f-hint{ font-size:.8rem; opacity:.6; margin-top:.35rem; }
+.f-error{ font-size:.82rem; margin-top:.4rem; color:var(--ink); font-weight:600; display:none; }
+.f-row.invalid .f-error{ display:block; }
+.f-row.invalid input, .f-row.invalid select, .f-row.invalid textarea{ border-bottom-color: var(--ink); border-bottom-width:2px; }
+.conditional-fields{ display:none; }
+.conditional-fields.active{ display:block; }
+.f-submit-row{ display:flex; align-items:center; gap:1.2rem; margin-top:2rem; flex-wrap:wrap; }
+.f-status{ font-size:.85rem; }
+
+.confirm-panel{ max-width:46rem; border:1px solid rgba(0,0,0,.2); padding:2.2rem; }
+.confirm-panel h2{ font-family:var(--serif); font-size:1.6rem; margin-bottom:.8rem; }
+.confirm-panel p{ opacity:.85; line-height:1.6; }
+.confirm-panel p + p{ margin-top:.8rem; }
+.confirm-summary{ margin-top:1.4rem; padding:1.2rem; background:rgba(0,0,0,.04); font-size:.9rem; }
+.confirm-summary div + div{ margin-top:.5rem; }
+.confirm-summary b{ display:inline-block; min-width:9rem; font-weight:700; }
+
+/* ============================= FOOTER ============================= */
+.site-footer{ background:var(--black); color:var(--paper); padding: clamp(3rem,7vw,5rem) 0 2.4rem; }
+.footer-grid{ display:grid; gap:2.2rem; }
+@media (min-width:760px){ .footer-grid{ grid-template-columns: 1.3fr 1fr 1fr; } }
+.footer-grid h4{ font-size:.72rem; letter-spacing:.18em; text-transform:uppercase; opacity:.55; margin-bottom:.9rem; }
+.footer-grid p{ opacity:.78; font-size:.92rem; line-height:1.6; max-width:40ch; }
+.footer-grid ul{ display:flex; flex-direction:column; gap:.6rem; }
+.footer-grid a{ text-decoration:none; opacity:.78; font-size:.92rem; }
+.footer-grid a:hover, .footer-grid a:focus-visible{ opacity:1; }
+.footer-bottom{ margin-top:3rem; padding-top:1.6rem; border-top:1px solid rgba(255,255,255,.1); display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; font-size:.75rem; opacity:.5; letter-spacing:.03em; }
+
+/* ============================= LIGHTBOX ============================= */
+.lightbox{ position:fixed; inset:0; z-index:100; background:rgba(4,4,4,.97); display:flex; flex-direction:column; }
+.lightbox[hidden]{ display:none; }
+.lb-top{ display:flex; justify-content:space-between; align-items:center; padding:1rem clamp(1rem,4vw,2.2rem); color:var(--paper); }
+.lb-top-meta{ font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; opacity:.7; }
+.lb-close{
+  background:none; border:1px solid rgba(255,255,255,.4); color:var(--paper);
+  padding:.5em .9em; font-size:.75rem; letter-spacing:.1em; text-transform:uppercase; cursor:pointer;
+}
+.lb-stage{ position:relative; flex:1; display:flex; align-items:center; justify-content:center; padding: 0 clamp(.5rem,5vw,3rem); min-height:0; }
+.lb-canvas-wrap{ max-width:100%; max-height:100%; border:1px solid rgba(255,255,255,.14); line-height:0; }
+#lightbox-canvas{ max-width: 82vw; max-height: 62svh; width:auto; height:auto; display:block; }
+.lb-nav{
+  background:none; border:1px solid rgba(255,255,255,.3); color:var(--paper); cursor:pointer;
+  width:2.6rem; height:2.6rem; flex:none; font-size:1.1rem; display:flex; align-items:center; justify-content:center;
+}
+.lb-bottom{ color:var(--paper); padding: 1.1rem clamp(1rem,4vw,2.2rem) clamp(1.4rem,4vw,2.4rem); }
+.lb-bottom-inner{ display:flex; justify-content:space-between; align-items:flex-end; gap:1.2rem; flex-wrap:wrap; }
+.lb-title{ font-family:var(--serif); font-size:clamp(1.1rem,.9rem + 1vw,1.6rem); }
+.lb-sub{ font-size:.82rem; opacity:.6; margin-top:.4rem; max-width:52ch; }
+.lb-actions{ display:flex; gap:.8rem; flex-wrap:wrap; }
+.lb-actions .btn{ font-size:.75rem; padding:.7em 1.1em; }
+
+/* fade-in for pages */
+.page[hidden]{ display:none; }
+
+/* reveal */
+.reveal{ opacity:0; transform: translateY(18px); transition: opacity var(--dur-s) var(--ease), transform var(--dur-s) var(--ease); }
+.reveal.in-view{ opacity:1; transform:none; }
+@media (prefers-reduced-motion: reduce){ .reveal{ opacity:1; transform:none; transition:none; } }
+
+/* scrolled header emphasis (kept subtle; header already has its own bg) */
+.site-header.scrolled{ box-shadow: 0 1px 0 rgba(255,255,255,.08); }
+
+noscript .noscript-box{
+  position:fixed; inset:0; background:#0a0a0a; color:#f2f1ec; z-index:9999;
+  display:flex; align-items:center; justify-content:center; text-align:center; padding:3rem;
+  font-family: Georgia, serif; font-size:1.2rem; line-height:1.6;
+}
+</style>
+</head>
+<body>
+<noscript>
+  <div class="noscript-box">
+    Gloaming is a studio of generated, interactive imagery — it needs JavaScript to render. Please enable it to view the work. Studio contact in the meantime: studio@gloaming.works
+  </div>
+</noscript>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header" id="site-header">
+  <div class="header-inner">
+    <a href="#/" class="wordmark">Gloaming <em>— Imogen Rourke</em></a>
+    <nav class="main-nav" aria-label="Primary">
+      <a href="#/work" data-nav="work">Work</a>
+      <a href="#/about" data-nav="about">About</a>
+      <a href="#/enquire" data-nav="enquire">Enquire</a>
+    </nav>
+    <button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-nav">Menu</button>
+  </div>
+</header>
+
+<div id="mobile-nav" class="mobile-nav" hidden>
+  <button class="mobile-nav-close" id="mobile-nav-close">Close</button>
+  <nav aria-label="Mobile">
+    <ul>
+      <li><a href="#/" data-nav="home">Home</a></li>
+      <li><a href="#/work" data-nav="work">Work</a></li>
+      <li><a href="#/about" data-nav="about">About</a></li>
+      <li><a href="#/enquire" data-nav="enquire">Enquire</a></li>
+    </ul>
+  </nav>
+  <p class="mn-foot">studio@gloaming.works</p>
+</div>
+
+<main id="main">
+
+  <!-- ===================== HOME ===================== -->
+  <section class="page" data-page="home" id="page-home">
+    <div class="hero" id="hero">
+      <div class="hero-canvas-wrap"><canvas id="hero-canvas" aria-hidden="true"></canvas></div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero-content">
+        <p class="hero-eyebrow">Long exposure studies</p>
+        <h1 class="hero-title" id="page-heading-home" tabindex="-1">Gloaming</h1>
+        <p class="hero-tagline">Photographs made in the hour a place stops performing itself — coastline, pylon line, reservoir and flyover, held open until the moving parts disappear.</p>
+        <div class="hero-cta">
+          <a class="btn" href="#/work">View the work</a>
+          <a class="btn" href="#/about">Read the statement</a>
+        </div>
+      </div>
+      <div class="scroll-cue" aria-hidden="true"><span>Scroll</span><span class="line"></span></div>
+    </div>
+
+    <div class="theme-light intro-block">
+      <div class="u-container intro-grid reveal">
+        <p class="intro-text">Everything on this site was shot on a tripod, in monochrome, with exposures between thirty seconds and eight minutes. The method stays almost the same each time: find the edge of something built, stand in front of it for longer than is reasonable, and let the camera do the one thing the eye can't — hold still long enough for the moving parts to disappear.</p>
+        <div class="intro-cta">
+          <a class="link-arrow" href="#/work">Begin with the work <span class="ar">→</span></a>
+          <a class="link-arrow" href="#/about">About the practice <span class="ar">→</span></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="theme-dark section-pad">
+      <div class="u-container">
+        <div class="section-head reveal">
+          <h2>Five places to start</h2>
+          <p style="opacity:.6;max-width:28ch;font-size:.9rem;">One plate from each of the five bodies of work currently open.</p>
+        </div>
+        <div class="selected-strip" id="home-selected-mount"></div>
+      </div>
+    </div>
+
+    <div class="theme-light section-pad">
+      <div class="u-container reveal">
+        <blockquote class="pull">Everything in this studio was photographed in the hour when a place stops performing itself.</blockquote>
+        <p style="margin-top:1.6rem;"><a class="link-arrow" href="#/enquire">Commission new work, or enquire about a print <span class="ar">→</span></a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== WORK INDEX ===================== -->
+  <section class="page" data-page="work" id="page-work" hidden>
+    <div class="theme-light section-pad" style="padding-top:clamp(7rem,14vw,10rem);">
+      <div class="u-container">
+        <p class="eyebrow">Index</p>
+        <h1 class="hero-title" id="page-heading-work" tabindex="-1" style="font-size:clamp(2.4rem,1.7rem + 4vw,4.6rem);margin-top:.6rem;">The work</h1>
+        <p style="max-width:56ch;margin-top:1.3rem;font-size:1.05rem;line-height:1.65;opacity:.85;">Five bodies of work, each built slowly, each still being added to one plate at a time — listed below in the order they were started, not the order they'll be finished, because none of them really are.</p>
+        <div class="work-index-list" id="work-index-mount" style="margin-top:2.6rem;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SERIES DETAIL (generic mount) ===================== -->
+  <section class="page" data-page="series" id="page-series" hidden>
+    <div id="series-mount"></div>
+  </section>
+
+  <!-- ===================== ABOUT ===================== -->
+  <section class="page" data-page="about" id="page-about" hidden>
+    <div class="theme-light about-statement">
+      <div class="u-container">
+        <p class="eyebrow">About</p>
+        <h1 class="u-sr-only" id="page-heading-about" tabindex="-1">About Gloaming</h1>
+        <blockquote class="pull" style="margin-top:1rem;">Imogen Rourke makes long exposure photographs of the hour when a place stops performing itself.</blockquote>
+      </div>
+    </div>
+    <div class="theme-paper-dim">
+      <div class="u-container about-cols">
+        <div class="reveal">
+          <h3>Process</h3>
+          <p>Not sunrise or sunset exactly — the grey minutes either side of them, when the light is even enough that a structure has nowhere left to hide its shape. Find the edge of something built: a pylon line, a flyover, a breakwater. Set the tripod. Expose for longer than is reasonable, and let the camera do the one thing it can do that the eye can't — hold still long enough for movement to disappear.</p>
+          <p>What's left afterwards isn't documentary in the usual sense. It's closer to a record of what doesn't move while everything else does: concrete, steel, the line of a reservoir wall, photographed until the water, the traffic and the weather have all smoothed into tone.</p>
+        </div>
+        <div class="reveal">
+          <h3>Biography</h3>
+          <p>Imogen Rourke (b. 1987) has been photographing the edges of the British coastline and its inland infrastructure since 2017, working mostly alone, mostly at the wrong time of night, from a basecamp on the Northumberland coast.</p>
+          <p>Her work has been shown in a handful of small gallery spaces in the north of England and published in a few places that take long exposure photography more seriously than most people do. Prints are made to order, in small editions, printed on uncoated cotton rag and signed on the verso.</p>
+        </div>
+      </div>
+    </div>
+    <div class="theme-dark section-pad">
+      <div class="u-container reveal">
+        <h3 class="eyebrow" style="font-size:.8rem;margin-bottom:1.2rem;">Exhibitions &amp; press</h3>
+        <dl class="press-list" id="press-mount"></dl>
+      </div>
+    </div>
+    <div class="theme-light section-pad">
+      <div class="u-container reveal">
+        <blockquote class="pull">Five bodies of work. None of them finished. All of them still being walked.</blockquote>
+        <p style="margin-top:1.6rem;"><a class="link-arrow" href="#/enquire">Get in touch about the work <span class="ar">→</span></a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ENQUIRE ===================== -->
+  <section class="page" data-page="enquire" id="page-enquire" hidden>
+    <div class="theme-light enquire-head">
+      <div class="u-container">
+        <p class="eyebrow">Enquire</p>
+        <h1 id="page-heading-enquire" tabindex="-1">Prints, commissions &amp; enquiries</h1>
+        <p>Prints, commissions, exhibitions and licensing all go through the same inbox — there's no gallery handling sales yet, just a reasonably well-organised spreadsheet. Expect a reply within a few days; a little longer around exhibition deadlines.</p>
+        <div class="edition-note">
+          <span class="eyebrow">Prints &amp; editions</span>
+          <p>Every plate on this site is available as a print, made to order on uncoated cotton rag. Three sizes are offered as standard — 30×40cm, 50×65cm and 80×100cm — in editions of 15, 10 and 5 respectively, each signed and numbered on the verso. Bespoke sizes are possible for commissions and exhibitions.</p>
+        </div>
+        <div id="enquiry-ref-mount"></div>
+      </div>
+    </div>
+
+    <div class="theme-paper-dim form-wrap">
+      <div class="u-container" id="enquire-form-mount"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="u-container footer-grid">
+    <div>
+      <h4>Gloaming</h4>
+      <p>The long exposure studio of Imogen Rourke, working across the coastline and inland infrastructure of the north of England since 2017.</p>
+    </div>
+    <div>
+      <h4>Navigate</h4>
+      <ul>
+        <li><a href="#/work">The work</a></li>
+        <li><a href="#/about">About &amp; statement</a></li>
+        <li><a href="#/enquire">Prints &amp; commissions</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Studio</h4>
+      <ul>
+        <li><a href="mailto:studio@gloaming.works">studio@gloaming.works</a></li>
+        <li>Based on the Northumberland coast</li>
+      </ul>
+    </div>
+  </div>
+  <div class="u-container footer-bottom">
+    <span id="footer-copy">© 2019–2026 Imogen Rourke.</span>
+    <span>Every plate on this site is a generated tonal composition made for this concept build, not an actual photograph. No trackers. No accent colours.</span>
+  </div>
+</footer>
+
+<!-- ===================== LIGHTBOX ===================== -->
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+  <div class="lb-top">
+    <span class="lb-top-meta" id="lightbox-series-label"></span>
+    <button class="lb-close" id="lightbox-close">Close ✕</button>
+  </div>
+  <div class="lb-stage">
+    <button class="lb-nav" id="lightbox-prev" aria-label="Previous plate">←</button>
+    <div class="lb-canvas-wrap">
+      <canvas id="lightbox-canvas" aria-describedby="lightbox-desc"></canvas>
+    </div>
+    <button class="lb-nav" id="lightbox-next" aria-label="Next plate">→</button>
+  </div>
+  <div class="lb-bottom">
+    <div class="lb-bottom-inner">
+      <div>
+        <p class="lb-title" id="lightbox-title"></p>
+        <p class="lb-sub" id="lightbox-sub"></p>
+        <p class="u-sr-only" id="lightbox-desc"></p>
+      </div>
+      <div class="lb-actions">
+        <button class="btn" id="lightbox-enquire">Enquire about this plate</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ===================================================================
+   DATA
+=================================================================== */
+var MOTIF_DESC = {
+  'skyline': "a city skyline reduced to blocks and a handful of lit windows",
+  'silo': "a gasholder frame standing alone against the sky",
+  'cooling-tower': "the hourglass shapes of decommissioned cooling towers",
+  'water-tower': "a single water tower on thin legs",
+  'bridge': "a bridge deck and its piers, one pale light trail crossing it",
+  'pylon': "a line of electricity pylons marching toward the horizon",
+  'groyne': "a row of wooden posts receding into smoothed water",
+  'breakwater': "a jagged mass of breakwater rock at the tideline",
+  'reservoir': "flat standing water with a thin, distant shoreline",
+  'quarry': "a cliff face of a flooded quarry reflected in still water",
+  'flyover': "the curved concrete mass of a motorway flyover",
+  'horizon-only': "an almost empty horizon with a single small marker"
+};
+
+var SERIES = [
+  {
+    slug:'gloaming-hour', num:'01', title:'The Gloaming Hour', years:'2021–present',
+    cardLine:'Skylines, held still in the hour between daylight and streetlight.',
+    blurb:"Started as a single frame taken from a flyover car park at dusk, this is the series that gave the studio its name. Each plate is a long exposure of a skyline in the hour between daylight and streetlight — the moment a city stops being legible as architecture and becomes instead a held breath of tone and edge.",
+    pullQuote:"A skyline at dusk isn't a view. It's a held breath with the streetlights starting to disagree.",
+    layout:['full','pair','pair','full'],
+    pieces:[
+      {id:'gh-01', title:'First Light Held Back', year:'2021', motif:'skyline', mood:'dusk', aspect:'wide', water:true, note:"Four minutes, looking east over the river, shot before the sky committed to a decision."},
+      {id:'gh-02', title:'Nine Minutes Over the Ring Road', year:'2021', motif:'flyover', mood:'dusk', aspect:'wide', note:"Nine minutes from a footbridge nobody else was standing on."},
+      {id:'gh-03', title:'The Gasholder Frame', year:'2022', motif:'silo', mood:'dusk', aspect:'tall', note:"The gasholder came down eight months after this was taken."},
+      {id:'gh-04', title:'Office Lights, Switched Off in Sequence', year:'2022', motif:'skyline', mood:'night', aspect:'wide', flags:{lights:true}, note:"Six minutes; you can read the cleaners' route in the order the lights went out."},
+      {id:'gh-05', title:'Dusk Over the Cooling Towers', year:'2023', motif:'cooling-tower', mood:'dusk', aspect:'wide', note:"Decommissioned, still standing — shot the day before planning permission was granted to take them down."},
+      {id:'gh-06', title:'The Last Train Crossing', year:'2023', motif:'bridge', mood:'night', aspect:'wide', water:true, flags:{trail:true}, note:"One train, eleven minutes, a single pale line where it used to be."}
+    ]
+  },
+  {
+    slug:'tideline', num:'02', title:'Tideline', years:'2019–2022',
+    cardLine:'Three winters of groynes, breakwaters, and a tide that keeps editing the coast.',
+    blurb:"Shot across three winters on a stretch of coast where the groynes are older than anyone who still walks past them. Tideline is a study in erosion and return — water smoothed by long exposure until it reads as mist, structures reduced to their plainest geometry by a tide that has outlasted every fence built to stop it.",
+    pullQuote:"The sea doesn't erase a coastline. It just edits it very slowly, and never asks permission.",
+    layout:['pair','full','trio'],
+    pieces:[
+      {id:'tl-01', title:'Groyne at Low Water', year:'2019', motif:'groyne', mood:'overcast', aspect:'wide', water:true, note:"Low water, first winter of the project, learning what four minutes does to a tide."},
+      {id:'tl-02', title:'The Seventh Post', year:'2019', motif:'groyne', mood:'fog', aspect:'tall', water:true, note:"Counted from the car park. It leans two degrees further than it did the winter before."},
+      {id:'tl-03', title:'Breakwater, Incoming', year:'2020', motif:'breakwater', mood:'overcast', aspect:'wide', water:true, note:"Shot with the tide coming in fast enough that the bottom third of the frame changed between exposures."},
+      {id:'tl-04', title:'Markers for a Tide Nobody Checks Anymore', year:'2020', motif:'groyne', mood:'dawn', aspect:'square', water:true, note:"The chart they were built from was decommissioned in the nineties."},
+      {id:'tl-05', title:'Slack Water', year:'2021', motif:'horizon-only', mood:'fog', aspect:'square', water:true, note:"The fifteen minutes between tides, when the whole estuary seems to hold its breath."},
+      {id:'tl-06', title:'What the Spring Tide Left Standing', year:'2022', motif:'breakwater', mood:'dusk', aspect:'square', water:true, note:"After the biggest tide of the year, this was the only post still upright."}
+    ]
+  },
+  {
+    slug:'pylon-psalms', num:'03', title:'Pylon Psalms', years:'2020–2023',
+    cardLine:'Four hundred electricity pylons, photographed like they might eventually run out.',
+    blurb:"Electricity pylons crossing the Fens in long, flat lines, photographed from the same stretch of footpath over four seasons. The title is only half a joke — there is something liturgical about standing under four hundred of them, repeated to the horizon, carrying a current you can hear before you can see.",
+    pullQuote:"Four hundred pylons and not one of them photographs like the last one.",
+    layout:['full','trio','pair'],
+    pieces:[
+      {id:'pp-01', title:'Furrow', year:'2020', motif:'pylon', mood:'overcast', aspect:'wide', note:"Same footpath, same fourteen pylons, different field underneath each year."},
+      {id:'pp-02', title:'Fortieth Tower, Counting from the Sluice', year:'2020', motif:'pylon', mood:'dusk', aspect:'square', note:"A six-mile walk to get one frame with even light."},
+      {id:'pp-03', title:'Hum', year:'2021', motif:'pylon', mood:'night', aspect:'square', note:"You can hear this photograph before you can see it clearly."},
+      {id:'pp-04', title:'Pylons in Fog, No Horizon', year:'2021', motif:'pylon', mood:'fog', aspect:'square', flags:{fogHeavy:true}, note:"The horizon is in here somewhere. I couldn't find it either."},
+      {id:'pp-05', title:'The Field That Grows Only Steel', year:'2022', motif:'pylon', mood:'overcast', aspect:'wide', flags:{dense:true}, note:"Nothing has been planted in this field in nine years."},
+      {id:'pp-06', title:'Last Pylon Before the Coast Road', year:'2023', motif:'pylon', mood:'dusk', aspect:'wide', note:"Where the National Grid gives up and the sea takes over."}
+    ]
+  },
+  {
+    slug:'standing-water', num:'04', title:'Standing Water', years:'2018–2020',
+    cardLine:'Reservoirs and flooded quarries, exposed until nothing in the frame is still moving.',
+    blurb:"Reservoirs, flooded quarries and a water tower that hasn't held water in thirty years. Standing Water is the quietest of the five bodies of work — exposures of four minutes or longer, made to let any remaining movement in the water disappear entirely, leaving only what does not move.",
+    pullQuote:"Nothing in this series is moving. That was the entire point.",
+    layout:['pair','pair','full','full'],
+    pieces:[
+      {id:'sw-01', title:'Reservoir, No Wind', year:'2018', motif:'reservoir', mood:'overcast', aspect:'wide', water:true, note:"Eight minutes; the longest exposure in the whole series."},
+      {id:'sw-02', title:'The Water Tower at Marsh Lane', year:'2018', motif:'water-tower', mood:'dusk', aspect:'tall', note:"Decommissioned in 1994. Still the tallest thing for three miles."},
+      {id:'sw-03', title:'Flooded Quarry, West Face', year:'2019', motif:'quarry', mood:'overcast', aspect:'wide', water:true, note:"The quarry face is forty metres down. You'd never know from the surface."},
+      {id:'sw-04', title:'Mirror Without a Frame', year:'2019', motif:'reservoir', mood:'dawn', aspect:'wide', water:true, note:"No wind, no boats, no reason for the water to do anything at all."},
+      {id:'sw-05', title:'Drawdown', year:'2020', motif:'reservoir', mood:'overcast', aspect:'wide', water:true, flags:{drawdown:true}, note:"The reservoir two metres below its usual line, the old towpath visible for the first time in a decade."},
+      {id:'sw-06', title:'The Last Four Minutes of Light', year:'2020', motif:'horizon-only', mood:'dusk', aspect:'square', water:true, note:"The final frame of the series, though I didn't know it at the time."}
+    ]
+  },
+  {
+    slug:'flyover-country', num:'05', title:'Flyover Country', years:'2022–present',
+    cardLine:'Motorway interchanges after midnight, when the concrete outweighs the traffic.',
+    blurb:"Motorway interchanges photographed between midnight and three in the morning, when the concrete outweighs the traffic. Long exposures turn headlights into pale threads and the engineering into something closer to geology — mass that happens to have a speed limit painted on it.",
+    pullQuote:"At two in the morning the concrete outweighs the traffic by about a hundred to one.",
+    layout:['full','pair','trio'],
+    pieces:[
+      {id:'fc-01', title:'Interchange, Northbound', year:'2022', motif:'flyover', mood:'night', aspect:'wide', flags:{trail:true}, note:"One in the morning, four lanes, two headlights the whole exposure."},
+      {id:'fc-02', title:'The Underside of the A-Road', year:'2022', motif:'flyover', mood:'night', aspect:'tall', flags:{variant:'underside'}, note:"Shot lying on a groundsheet, looking straight up through a six-minute exposure."},
+      {id:'fc-03', title:'Three Lanes, One Car', year:'2023', motif:'flyover', mood:'night', aspect:'wide', flags:{trail:true}, note:"The car is in there somewhere, reduced to about a hundred metres of pale line."},
+      {id:'fc-04', title:'Concrete Weather', year:'2023', motif:'flyover', mood:'overcast', aspect:'square', note:"Shot in actual rain, which the long exposure flattens into something closer to static."},
+      {id:'fc-05', title:'Slip Road at 2 a.m.', year:'2024', motif:'flyover', mood:'night', aspect:'square', flags:{variant:'slip', trail:true}, note:"The curve of the slip road only reads properly after dark."},
+      {id:'fc-06', title:'Where the Flyover Meets the Field', year:'2024', motif:'flyover', mood:'dusk', aspect:'wide', note:"The newest plate in the newest series — the series isn't finished, and neither, really, is the flyover."}
+    ]
+  }
+];
+
+var PRESS = [
+  {y:'2024', t:'Concrete Weather — solo exhibition, The Siding Gallery, Newcastle'},
+  {y:'2023', t:'Longform: Six Photographers on Stillness — group show, Kiln Project Space'},
+  {y:'2022', t:'Featured artist, Lowtide Quarterly, Issue 14'},
+  {y:'2021', t:'Tideline — solo exhibition, The Boathouse Project'},
+  {y:'2019', t:'Northern Light Award — shortlisted'}
+];
+
+function findSeries(slug){ for(var i=0;i<SERIES.length;i++){ if(SERIES[i].slug===slug) return SERIES[i]; } return null; }
+function findPiece(seriesSlug, pieceId){
+  var s = findSeries(seriesSlug); if(!s) return null;
+  for(var i=0;i<s.pieces.length;i++){ if(s.pieces[i].id===pieceId) return s.pieces[i]; }
+  return null;
+}
+
+/* ===================================================================
+   PROCEDURAL IMAGE GENERATOR
+=================================================================== */
+var ASPECTS = { wide:[3,2], xwide:[16,9], tall:[4,5], square:[1,1] };
+
+var MOODS = {
+  dusk:    { skyTop:'#18181a', skyHorizon:'#4c4b46', groundTop:'#2a2a28', groundBottom:'#121212', structure:'#050505', highlight:'#6f6e68', lights:'#d8d6cc' },
+  night:   { skyTop:'#0d0d0f', skyHorizon:'#302f2d', groundTop:'#1e1e1c', groundBottom:'#0b0b0b', structure:'#000000', highlight:'#3c3b38', lights:'#e4e2d6' },
+  dawn:    { skyTop:'#2c2c2a', skyHorizon:'#78776f', groundTop:'#3a3a37', groundBottom:'#19191a', structure:'#0a0a0a', highlight:'#8f8e86', lights:'#eae8df' },
+  overcast:{ skyTop:'#9b9b95', skyHorizon:'#c8c7c0', groundTop:'#8f8f89', groundBottom:'#5a5a55', structure:'#2a2a28', highlight:'#eceae4', lights:'#fbfaf7' },
+  fog:     { skyTop:'#bababb', skyHorizon:'#dad9d4', groundTop:'#afaeab', groundBottom:'#8e8d89', structure:'#55544f', highlight:'#f0efec', lights:'#fbfaf7' }
+};
+function mixHex(hexA, hexB, t){
+  var a = hexToRgb(hexA), b = hexToRgb(hexB);
+  var r = Math.round(lerp(a.r,b.r,t)), g = Math.round(lerp(a.g,b.g,t)), bl = Math.round(lerp(a.b,b.b,t));
+  return 'rgb('+r+','+g+','+bl+')';
+}
+
+function mulberry32(a){
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hashStr(s){
+  var h = 1779033703 ^ s.length;
+  for (var i = 0; i < s.length; i++){
+    h = Math.imul(h ^ s.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  h = Math.imul(h ^ (h >>> 16), 2246822507);
+  h = Math.imul(h ^ (h >>> 13), 3266489909);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+function lerp(a,b,t){ return a + (b-a)*t; }
+function rand(rng,min,max){ return min + rng()*(max-min); }
+function hexToRgb(hex){
+  var h = hex.replace('#','');
+  return { r:parseInt(h.substring(0,2),16), g:parseInt(h.substring(2,4),16), b:parseInt(h.substring(4,6),16) };
+}
+function hexToRgba(hex,a){ var c = hexToRgb(hex); return 'rgba('+c.r+','+c.g+','+c.b+','+a+')'; }
+
+var noisePattern = null;
+function buildNoisePattern(){
+  var size = 180;
+  var nc = document.createElement('canvas');
+  nc.width = size; nc.height = size;
+  var nctx = nc.getContext('2d');
+  var imgData = nctx.createImageData(size,size);
+  var rng = mulberry32(42);
+  for(var i=0;i<imgData.data.length;i+=4){
+    var v = Math.floor(rng()*255);
+    imgData.data[i]=v; imgData.data[i+1]=v; imgData.data[i+2]=v;
+    imgData.data[i+3]=Math.floor(20+rng()*70);
+  }
+  nctx.putImageData(imgData,0,0);
+  var probe = document.createElement('canvas').getContext('2d');
+  noisePattern = probe.createPattern(nc,'repeat');
+}
+
+function applyGrain(ctx,w,h){
+  if(!noisePattern) buildNoisePattern();
+  ctx.save();
+  ctx.globalCompositeOperation = 'overlay';
+  ctx.globalAlpha = 0.9;
+  ctx.fillStyle = noisePattern;
+  ctx.fillRect(0,0,w,h);
+  ctx.restore();
+}
+function applyVignette(ctx,w,h){
+  var g = ctx.createRadialGradient(w*0.5,h*0.56, Math.min(w,h)*0.18, w*0.5,h*0.56, Math.max(w,h)*0.78);
+  g.addColorStop(0,'rgba(0,0,0,0)');
+  g.addColorStop(1,'rgba(0,0,0,0.4)');
+  ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+}
+function drawSky(ctx,w,hy,pal,rng){
+  var g = ctx.createLinearGradient(0,0,0,hy);
+  g.addColorStop(0,pal.skyTop); g.addColorStop(1,pal.skyHorizon);
+  ctx.fillStyle=g; ctx.fillRect(0,0,w,hy);
+  for(var i=0;i<5;i++){
+    var y = rng()*hy*0.85;
+    var a = 0.02+rng()*0.05;
+    var sh = 2+rng()*9;
+    var light = rng()>0.5;
+    ctx.fillStyle = light ? 'rgba(255,255,255,'+a+')' : 'rgba(0,0,0,'+a+')';
+    ctx.fillRect(0,y,w,sh);
+  }
+}
+function drawWaterStreaks(ctx,w,h,hy,pal,rng){
+  var bands = 36+Math.floor(rng()*34);
+  for(var i=0;i<bands;i++){
+    var y = hy + rng()*(h-hy);
+    var a = 0.03+rng()*0.08;
+    var light = rng()>0.5;
+    ctx.fillStyle = light ? 'rgba(255,255,255,'+a+')' : 'rgba(0,0,0,'+a+')';
+    var bh = 0.6+rng()*2.1;
+    ctx.fillRect(0,y,w,bh);
+  }
+  var rh = (h-hy)*0.35;
+  var rg = ctx.createLinearGradient(0,hy,0,hy+rh);
+  rg.addColorStop(0, hexToRgba(pal.skyHorizon,0.22));
+  rg.addColorStop(1, hexToRgba(pal.skyHorizon,0));
+  ctx.fillStyle=rg; ctx.fillRect(0,hy,w,rh);
+}
+function drawGround(ctx,w,h,hy,pal,rng,piece){
+  var g = ctx.createLinearGradient(0,hy,0,h);
+  g.addColorStop(0,pal.groundTop); g.addColorStop(1,pal.groundBottom);
+  ctx.fillStyle=g; ctx.fillRect(0,hy,w,h-hy);
+  if(piece.water) drawWaterStreaks(ctx,w,h,hy,pal,rng);
+}
+function drawFog(ctx,w,h,pal,rng,intensity){
+  for(var i=0;i<6;i++){
+    var x=rng()*w, y=h*(0.28+rng()*0.5), r=w*(0.22+rng()*0.34);
+    var g = ctx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0, hexToRgba(pal.highlight, intensity*0.5));
+    g.addColorStop(1, hexToRgba(pal.highlight,0));
+    ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+  }
+}
+function drawLightTrail(ctx,w,hy,rng,pal){
+  var y0 = hy*(0.78+rng()*0.14);
+  var y1 = y0 + rand(rng,-18,18);
+  var x0 = -w*0.05, x1 = w*1.05;
+  var cx = w*0.5, cy = Math.min(y0,y1) - rand(rng,10,40);
+  var trailColor = pal.lights || pal.highlight;
+  var passes = [[8,0.05],[4,0.12],[1.4,0.72]];
+  for(var i=0;i<passes.length;i++){
+    ctx.beginPath();
+    ctx.moveTo(x0,y0);
+    ctx.quadraticCurveTo(cx,cy,x1,y1);
+    ctx.lineWidth = passes[i][0];
+    ctx.strokeStyle = hexToRgba(trailColor, passes[i][1]);
+    ctx.lineCap='round';
+    ctx.stroke();
+  }
+}
+function drawDistantMarker(ctx,ctxObj){
+  var w=ctxObj.w, hy=ctxObj.hy, rng=ctxObj.rng, pal=ctxObj.pal;
+  var x = rand(rng, w*0.35, w*0.65);
+  var hgt = rand(rng, 10, 22);
+  ctx.strokeStyle = pal.structure;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(x,hy); ctx.lineTo(x,hy-hgt); ctx.stroke();
+}
+function drawSkylineFn(ctx,o){
+  var w=o.w, hy=o.hy, rng=o.rng, pal=o.pal, lights = o.piece.flags && o.piece.flags.lights;
+  var farTone = mixHex(pal.skyHorizon, pal.structure, 0.6);
+  var farCount = 7+Math.floor(rng()*5);
+  for(var i=0;i<farCount;i++){
+    var bw = rand(rng, w*0.03, w*0.09);
+    var bx = rand(rng,0,w-bw);
+    var bh = rand(rng, hy*0.08, hy*0.3);
+    ctx.fillStyle = farTone;
+    ctx.fillRect(bx, hy-bh, bw, bh);
+  }
+  var nearCount = 5+Math.floor(rng()*4);
+  for(var j=0;j<nearCount;j++){
+    var bw2 = rand(rng, w*0.05, w*0.14);
+    var bx2 = rand(rng,0,w-bw2);
+    var bh2 = rand(rng, hy*0.18, hy*0.52);
+    ctx.fillStyle = pal.structure;
+    ctx.fillRect(bx2, hy-bh2, bw2, bh2);
+    if(lights){
+      var winCount = Math.floor(rand(rng,2,7));
+      for(var k=0;k<winCount;k++){
+        if(rng()>0.45) continue;
+        var wx = bx2 + rand(rng, bw2*0.15, bw2*0.85);
+        var wy = hy - bh2 + rand(rng, bh2*0.1, bh2*0.9);
+        ctx.fillStyle = hexToRgba(pal.lights || pal.highlight, rand(rng,0.3,0.85));
+        ctx.fillRect(wx,wy,1.6,1.6);
+      }
+    }
+  }
+}
+function drawSiloFn(ctx,o){
+  var w=o.w, hy=o.hy, rng=o.rng, pal=o.pal;
+  var count = 1+Math.floor(rng()*2);
+  for(var i=0;i<count;i++){
+    var cw = rand(rng, w*0.14, w*0.22);
+    var cx = rand(rng, w*0.25, w*0.75) + i*cw*1.4 - cw*0.6;
+    var cxc = Math.max(cw*0.6, Math.min(w-cw*0.6, cx));
+    var ch = rand(rng, hy*0.4, hy*0.62);
+    var top = hy-ch;
+    ctx.fillStyle = pal.structure;
+    roundedRect(ctx, cxc-cw/2, top, cw, ch, cw*0.14);
+    ctx.fill();
+    ctx.fillStyle = hexToRgba(pal.highlight,0.12);
+    ctx.fillRect(cxc-cw/2+cw*0.12, top+ch*0.08, cw*0.08, ch*0.84);
+    var rings = 3+Math.floor(rng()*3);
+    ctx.strokeStyle = hexToRgba(pal.skyHorizon,0.35);
+    ctx.lineWidth=1;
+    for(var r=0;r<rings;r++){
+      var ry = top + (ch/(rings+1))*(r+1);
+      ctx.beginPath(); ctx.moveTo(cxc-cw/2,ry); ctx.lineTo(cxc+cw/2,ry); ctx.stroke();
+    }
+  }
+}
+function drawCoolingTowerFn(ctx,o){
+  var w=o.w, hy=o.hy, rng=o.rng, pal=o.pal;
+  var count=2;
+  for(var i=0;i<count;i++){
+    var cw = rand(rng, w*0.15, w*0.21);
+    var baseX = w*(0.32+i*0.3) + rand(rng,-10,10);
+    var ch = rand(rng, hy*0.42, hy*0.58);
+    var top = hy-ch;
+    var baseHalf = cw/2;
+    var waistHalf = cw*0.3;
+    var topHalf = cw*0.42;
+    var waistY = top + ch*0.58;
+    ctx.beginPath();
+    ctx.moveTo(baseX-baseHalf, hy);
+    ctx.bezierCurveTo(baseX-baseHalf, hy-ch*0.3, baseX-waistHalf, waistY+ch*0.12, baseX-waistHalf, waistY);
+    ctx.bezierCurveTo(baseX-waistHalf, waistY-ch*0.18, baseX-topHalf, top+ch*0.08, baseX-topHalf, top);
+    ctx.lineTo(baseX+topHalf, top);
+    ctx.bezierCurveTo(baseX+topHalf, top+ch*0.08, baseX+waistHalf, waistY-ch*0.18, baseX+waistHalf, waistY);
+    ctx.bezierCurveTo(baseX+waistHalf, waistY+ch*0.12, baseX+baseHalf, hy-ch*0.3, baseX+baseHalf, hy);
+    ctx.closePath();
+    ctx.fillStyle = pal.structure;
+    ctx.fill();
+    ctx.fillStyle = hexToRgba(pal.highlight,0.14);
+    ctx.fillRect(baseX-cw*0.28, top+ch*0.12, cw*0.09, ch*0.5);
+  }
+  drawFog(ctx,w,hy,pal,rng,0.16);
+}
+function drawWaterTowerFn(ctx,o){
+  var w=o.w, hy=o.hy, rng=o.rng, pal=o.pal;
+  var cx = rand(rng, w*0.4, w*0.6);
+  var legH = rand(rng, hy*0.3, hy*0.44);
+  var tankW = rand(rng, w*0.1, w*0.15);
+  var tankH = tankW*0.55;
+  var tankY = hy-legH-tankH;
+  ctx.strokeStyle = pal.structure;
+  ctx.lineWidth = 2;
+  var spread = tankW*0.55;
+  [-1,1].forEach(function(s){
+    ctx.beginPath();
+    ctx.moveTo(cx+s*spread, hy);
+    ctx.lineTo(cx+s*tankW*0.3, tankY+tankH*0.5);
+    ctx.stroke();
+  });
+  ctx.fillStyle = pal.structure;
+  roundedRect(ctx, cx-tankW/2, tankY, tankW, tankH, tankH*0.3);
+  ctx.fill();
+}
+function roundedRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function drawBridgeFn(ctx,o){
+  var w=o.w, hy=o.hy, rng=o.rng, pal=o.pal, piece=o.piece;
+  var deckY = hy - rand(rng, hy*0.04, hy*0.1);
+  var deckH = rand(rng,3,6);
+  ctx.fillStyle = pal.structure;
+  ctx.fillRect(0, deckY, w, deckH);
+  var piers = 4+Math.floor(rng()*3);
+  for(var i=0;i<piers;i++){
+    var px = (w/(piers+1))*(i+1) + rand(rng,-10,10);
+    var pw = rand(rng,6,12);
+    ctx.fillRect(px-pw/2, deckY, pw, hy-deckY+rand(rng,20,60));
+  }
+  if(piece.flags && piece.flags.trail){ drawLightTrail(ctx,w,deckY,rng,pal); }
+}
+function drawPylonSingle(ctx,x,baseY,scale,pal){
+  var h = 150*scale, halfBase = 32*scale, halfTop = 6*scale, armW = 60*scale;
+  ctx.strokeStyle = pal.structure;
+  ctx.lineWidth = Math.max(1, 2.2*scale);
+  ctx.beginPath();
+  ctx.moveTo(x-halfBase, baseY); ctx.lineTo(x-halfTop, baseY-h);
+  ctx.moveTo(x+halfBase, baseY); ctx.lineTo(x+halfTop, baseY-h);
+  ctx.moveTo(x-halfBase, baseY); ctx.lineTo(x+halfBase, baseY);
+  var rungs=4;
+  for(var i=1;i<=rungs;i++){
+    var t=i/(rungs+1);
+    var lx = lerp(x-halfBase,x-halfTop,t), rx=lerp(x+halfBase,x+halfTop,t), yy=baseY-h*t;
+    ctx.moveTo(lx,yy); ctx.lineTo(rx,yy);
+  }
+  ctx.moveTo(x-armW, baseY-h*0.78); ctx.lineTo(x+armW, baseY-h*0.78);
+  ctx.moveTo(x-armW*0.7, baseY-h*0.92); ctx.lineTo(x+armW*0.7, baseY-h*0.92);
+  ctx.stroke();
+  return {topY: baseY-h*0.78, armW:armW};
+}
+function drawPylonLineFn(ctx,o){
+  var w=o.w, hy=o.hy, rng=o.rng, pal=o.pal, piece=o.piece;
+  var dense = piece.flags && piece.flags.dense;
+  var count = dense ? 7 : 5;
+  var pts = [];
+  for(var i=0;i<count;i++){
+    var t = i/(count-1);
+    var x = lerp(w*0.08, w*0.92, t) + rand(rng,-14,14);
+    var scale = lerp(1.1, 0.42, t);
+    var baseY = hy + rand(rng,-4,8);
+    var r = drawPylonSingle(ctx, x, baseY, scale, pal);
+    pts.push({x:x, y:r.topY, armW:r.armW});
+  }
+  ctx.strokeStyle = hexToRgba(pal.structure, 0.7);
+  ctx.lineWidth = 1;
+  for(var j=0;j<pts.length-1;j++){
+    var a=pts[j], b=pts[j+1];
+    for(var k=-1;k<=1;k++){
+      ctx.beginPath();
+      ctx.moveTo(a.x+a.armW*0.6, a.y+k*4);
+      ctx.quadraticCurveTo((a.x+b.x)/2, Math.max(a.y,b.y)+16, b.x-b.armW*0.6, b.y+k*4);
+      ctx.stroke();
+    }
+  }
+  if(piece.flags && piece.flags.fogHeavy){
+    drawFog(ctx,w,o.h,pal,rng,0.62);
+    var bandH = o.h*0.22;
+    var g = ctx.createLinearGradient(0,hy-bandH/2,0,hy+bandH/2);
+    g.addColorStop(0, hexToRgba(pal.highlight,0));
+    g.addColorStop(0.5, hexToRgba(pal.highlight,0.6));
+    g.addColorStop(1, hexToRgba(pal.highlight,0));
+    ctx.fillStyle=g; ctx.fillRect(0,hy-bandH/2,w,bandH);
+  }
+}
+function drawGroyneFn(ctx,o){
+  var w=o.w, hy=o.hy, rng=o.rng, pal=o.pal;
+  var count = 9+Math.floor(rng()*4);
+  var vanishX = w*(0.4+rng()*0.2);
+  for(var i=0;i<count;i++){
+    var t = i/(count-1);
+    var x = lerp(vanishX, w*(rng()>0.5?-0.1:1.1), Math.pow(t,1.4));
+    var hgt = lerp(4, 52, t);
+    var wgt = lerp(1.2, 6, t);
+    var y = hy + lerp(2, 30, t);
+    ctx.fillStyle = hexToRgba(pal.structure, lerp(0.5,0.95,t));
+    ctx.fillRect(x-wgt/2, y-hgt, wgt, hgt);
+  }
+}
+function drawBreakwaterFn(ctx,o){
+  var w=o.w, hy=o.hy, rng=o.rng, pal=o.pal;
+  var startX = rand(rng, -w*0.1, w*0.3);
+  var span = rand(rng, w*0.45, w*0.8);
+  var pts = [];
+  var steps = 24;
+  for(var i=0;i<=steps;i++){
+    var t=i/steps;
+    pts.push({ x: startX+span*t, y: hy - Math.abs(Math.sin(t*7+rng()*4))*rand(rng,8,26) - rng()*6 });
+  }
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, hy+40);
+  for(var j=0;j<pts.length;j++){ ctx.lineTo(pts[j].x, pts[j].y); }
+  ctx.lineTo(pts[pts.length-1].x, hy+40);
+  ctx.closePath();
+  ctx.fillStyle = pal.structure;
+  ctx.fill();
+}
+function drawReservoirFn(ctx,o){
+  var w=o.w, hy=o.hy, rng=o.rng, pal=o.pal, piece=o.piece;
+  ctx.fillStyle = hexToRgba(pal.structure,0.8);
+  ctx.fillRect(0,hy-2,w,2.4);
+  if(piece.flags && piece.flags.drawdown){
+    var bandH = rand(rng,10,22);
+    ctx.fillStyle = hexToRgba(pal.highlight,0.18);
+    ctx.fillRect(0,hy-bandH,w,bandH);
+  }
+}
+function drawQuarryFn(ctx,o){
+  var w=o.w, h=o.h, hy=o.hy, rng=o.rng, pal=o.pal;
+  var cliffW = w*rand(rng,0.26,0.36);
+  var pts=[]; var steps=16;
+  for(var i=0;i<=steps;i++){
+    var t=i/steps;
+    pts.push(cliffW*(0.55+rng()*0.45*Math.sin(t*6)));
+  }
+  ctx.beginPath();
+  ctx.moveTo(0,0);
+  for(var j=0;j<=steps;j++){ ctx.lineTo(pts[j], hy*(j/steps)); }
+  ctx.lineTo(0,hy); ctx.closePath();
+  ctx.fillStyle = pal.structure;
+  ctx.fill();
+  ctx.save();
+  ctx.globalAlpha = 0.22;
+  ctx.translate(0, hy*2);
+  ctx.scale(1,-1);
+  ctx.beginPath();
+  ctx.moveTo(0,0);
+  for(var k=0;k<=steps;k++){ ctx.lineTo(pts[k], hy*(k/steps)); }
+  ctx.lineTo(0,hy); ctx.closePath();
+  ctx.fillStyle = pal.structure;
+  ctx.fill();
+  ctx.restore();
+}
+function drawFlyoverFn(ctx,o){
+  var w=o.w, h=o.h, hy=o.hy, rng=o.rng, pal=o.pal, piece=o.piece;
+  var variant = (piece.flags && piece.flags.variant) || 'cross';
+  ctx.fillStyle = pal.structure;
+  if(variant==='underside'){
+    ctx.beginPath();
+    ctx.moveTo(-10, h*0.2);
+    ctx.bezierCurveTo(w*0.3,h*0.05, w*0.7,h*0.45, w+10,h*0.22);
+    ctx.lineTo(w+10,-10); ctx.lineTo(-10,-10); ctx.closePath();
+    ctx.fill();
+    for(var i=0;i<6;i++){
+      var x = rand(rng,w*0.1,w*0.9);
+      ctx.fillStyle = hexToRgba(pal.highlight,0.06);
+      ctx.fillRect(x,0,3,h*0.5);
+    }
+  } else if(variant==='slip'){
+    ctx.beginPath();
+    ctx.moveTo(-10,h);
+    ctx.bezierCurveTo(w*0.2,h*0.5, w*0.55,h*0.78, w+10,h*0.42);
+    ctx.lineTo(w+10,h*0.58);
+    ctx.bezierCurveTo(w*0.55,h*0.95, w*0.2,h*0.68, -10,h+10);
+    ctx.closePath();
+    ctx.fill();
+  } else {
+    for(var ramp=0; ramp<2; ramp++){
+      var yOff = hy - ramp*hy*0.22;
+      var amp = rand(rng, hy*0.08, hy*0.2);
+      ctx.beginPath();
+      ctx.moveTo(-10, yOff+amp);
+      ctx.bezierCurveTo(w*0.3, yOff-amp, w*0.7, yOff+amp*1.3, w+10, yOff-amp*0.6);
+      ctx.lineTo(w+10, yOff+amp*2.2);
+      ctx.bezierCurveTo(w*0.7, yOff+amp*3.6, w*0.3, yOff+amp*1.4, -10, yOff+amp*3);
+      ctx.closePath();
+      ctx.globalAlpha = ramp===0?1:0.88;
+      ctx.fill();
+      ctx.globalAlpha=1;
+    }
+    var pierCount=4;
+    for(var p=0;p<pierCount;p++){
+      var px = (w/(pierCount+1))*(p+1);
+      ctx.fillRect(px-6, hy, 12, h-hy);
+    }
+  }
+  if(piece.flags && piece.flags.trail){ drawLightTrail(ctx,w,hy,rng,pal); }
+}
+
+var MOTIF_DRAW = {
+  'skyline': drawSkylineFn,
+  'silo': drawSiloFn,
+  'cooling-tower': drawCoolingTowerFn,
+  'water-tower': drawWaterTowerFn,
+  'bridge': drawBridgeFn,
+  'pylon': drawPylonLineFn,
+  'groyne': drawGroyneFn,
+  'breakwater': drawBreakwaterFn,
+  'reservoir': drawReservoirFn,
+  'quarry': drawQuarryFn,
+  'flyover': drawFlyoverFn,
+  'horizon-only': drawDistantMarker
+};
+
+function renderPiece(canvas, piece, targetW){
+  try{
+    var ratio = ASPECTS[piece.aspect] || ASPECTS.wide;
+    var w = Math.max(80, Math.round(targetW));
+    var h = Math.round(w * ratio[1] / ratio[0]);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = w*dpr; canvas.height = h*dpr;
+    canvas.style.aspectRatio = ratio[0] + ' / ' + ratio[1];
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    var rng = mulberry32(hashStr(piece.id));
+    var pal = MOODS[piece.mood] || MOODS.dusk;
+    var horizonFrac = 0.52 + (rng()-0.5)*0.14;
+    var hy = h*horizonFrac;
+    drawSky(ctx,w,hy,pal,rng);
+    drawGround(ctx,w,h,hy,pal,rng,piece);
+    if(piece.mood==='fog' && !(piece.flags && piece.flags.fogHeavy)) drawFog(ctx,w,h,pal,rng,0.3);
+    var fn = MOTIF_DRAW[piece.motif];
+    if(fn) fn(ctx, {w:w,h:h,hy:hy,rng:rng,pal:pal,piece:piece});
+    applyVignette(ctx,w,h);
+    applyGrain(ctx,w,h);
+  }catch(err){
+    console.error('renderPiece failed for', piece && piece.id, err);
+    var cctx = canvas.getContext('2d');
+    cctx.fillStyle = '#222'; cctx.fillRect(0,0,canvas.width,canvas.height);
+  }
+}
+
+/* ===================================================================
+   DOM HELPERS
+=================================================================== */
+function el(tag, attrs, children){
+  var node = document.createElement(tag);
+  attrs = attrs || {};
+  for(var k in attrs){
+    if(k==='html'){ node.innerHTML = attrs[k]; }
+    else if(k.indexOf('on')===0 && typeof attrs[k]==='function'){ node.addEventListener(k.substring(2), attrs[k]); }
+    else { node.setAttribute(k, attrs[k]); }
+  }
+  (children||[]).forEach(function(c){
+    if(c==null) return;
+    if(typeof c === 'string'){ node.appendChild(document.createTextNode(c)); }
+    else { node.appendChild(c); }
+  });
+  return node;
+}
+function clearMount(node){ while(node.firstChild) node.removeChild(node.firstChild); }
+
+var lazyObserver = null;
+function getLazyObserver(){
+  if(lazyObserver) return lazyObserver;
+  if(!('IntersectionObserver' in window)){ return null; }
+  lazyObserver = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        var canvas = entry.target;
+        var pieceId = canvas.getAttribute('data-piece-id');
+        var seriesSlug = canvas.getAttribute('data-series-slug');
+        var piece = findPiece(seriesSlug, pieceId);
+        if(piece){
+          var w = canvas.getBoundingClientRect().width || canvas.parentElement.getBoundingClientRect().width || 400;
+          renderPiece(canvas, piece, w);
+        }
+        lazyObserver.unobserve(canvas);
+      }
+    });
+  }, { rootMargin: '220px 0px' });
+  return lazyObserver;
+}
+function lazyRender(canvas){
+  var obs = getLazyObserver();
+  if(obs){ obs.observe(canvas); }
+  else {
+    var w = canvas.parentElement ? canvas.parentElement.getBoundingClientRect().width || 400 : 400;
+    var seriesSlug = canvas.getAttribute('data-series-slug');
+    var pieceId = canvas.getAttribute('data-piece-id');
+    var piece = findPiece(seriesSlug, pieceId);
+    if(piece) renderPiece(canvas, piece, w);
+  }
+}
+
+var revealObserver = null;
+function observeReveal(scope){
+  var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var nodes = (scope||document).querySelectorAll('.reveal:not(.in-view)');
+  if(prefersReduced){
+    nodes.forEach(function(n){ n.classList.add('in-view'); });
+    return;
+  }
+  if(!revealObserver && 'IntersectionObserver' in window){
+    revealObserver = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){ entry.target.classList.add('in-view'); revealObserver.unobserve(entry.target); }
+      });
+    }, { threshold: 0.12 });
+  }
+  if(revealObserver){
+    nodes.forEach(function(n){ revealObserver.observe(n); });
+  } else {
+    nodes.forEach(function(n){ n.classList.add('in-view'); });
+  }
+}
+
+/* ===================================================================
+   PLATE / CARD BUILDERS
+=================================================================== */
+function makePlateFigure(piece, seriesSlug, size){
+  var canvas = el('canvas', {
+    'data-piece-id': piece.id,
+    'data-series-slug': seriesSlug,
+    'aria-hidden': 'true'
+  });
+  var ratio = ASPECTS[piece.aspect] || ASPECTS.wide;
+  canvas.style.aspectRatio = ratio[0] + ' / ' + ratio[1];
+  var figure = el('figure', {}, [canvas]);
+  lazyRender(canvas);
+  return { figure: figure, canvas: canvas };
+}
+
+function makePlateButton(seriesSlug, piece, index){
+  var built = makePlateFigure(piece, seriesSlug, 500);
+  var num = el('p', {class:'p-num'}, ['Plate ' + String(index+1).padStart(2,'0') + ' · ' + piece.year]);
+  var title = el('p', {class:'p-title'}, [piece.title]);
+  var note = el('p', {class:'p-note'}, [piece.note]);
+  var figcap = el('figcaption', {}, [num, title, note]);
+  built.figure.appendChild(figcap);
+  var btn = el('button', {
+    class:'plate', type:'button',
+    'aria-label':'Open plate: ' + piece.title + ', ' + piece.year,
+    onclick: function(){ openLightbox(seriesSlug, piece.id, btn); }
+  }, [built.figure]);
+  return btn;
+}
+
+function buildSelectedStrip(mount){
+  clearMount(mount);
+  SERIES.forEach(function(s){
+    var piece = s.pieces[0];
+    var built = makePlateFigure(piece, s.slug, 360);
+    var num = el('p', {class:'sc-num'}, [s.title]);
+    var title = el('p', {class:'sc-title'}, [piece.title]);
+    var figcap = el('figcaption', {}, [num, title]);
+    var card = el('a', {
+      class:'sel-card reveal', href:'#/work/'+s.slug,
+      onclick: function(slug, id){ return function(){ pendingOpen = {slug:slug, id:id}; }; }(s.slug, piece.id)
+    }, [built.figure, figcap]);
+    built.figure.appendChild(figcap);
+    mount.appendChild(card);
+  });
+  observeReveal(mount);
+}
+
+function buildWorkIndex(mount){
+  clearMount(mount);
+  SERIES.forEach(function(s){
+    var piece = s.pieces[0];
+    var built = makePlateFigure(piece, s.slug, 560);
+    var figWrap = el('div', {class:'sc-figure'}, [built.figure]);
+    var metaRow = el('div', {class:'sc-meta-row'}, [
+      el('span', {class:'sc-index'}, [s.num]),
+    ]);
+    var h3 = el('h3', {}, [s.title]);
+    var years = el('p', {class:'sc-years'}, [s.years + ' · ' + s.pieces.length + ' plates']);
+    var p = el('p', {}, [s.cardLine]);
+    var link = el('span', {class:'link-arrow sc-link'}, ['View the series ', el('span',{class:'ar'},['→'])]);
+    var textCol = el('div', {}, [metaRow, h3, years, p, link]);
+    var card = el('a', {class:'series-card reveal', href:'#/work/'+s.slug}, [figWrap, textCol]);
+    mount.appendChild(card);
+  });
+  observeReveal(mount);
+}
+
+function buildPressList(mount){
+  clearMount(mount);
+  PRESS.forEach(function(item){
+    mount.appendChild(el('dt', {}, [item.y]));
+    mount.appendChild(el('dd', {}, [item.t]));
+  });
+}
+
+/* ===================================================================
+   SERIES DETAIL RENDER
+=================================================================== */
+function renderSeriesPage(slug){
+  var mount = document.getElementById('series-mount');
+  clearMount(mount);
+  var s = findSeries(slug);
+  if(!s){
+    mount.appendChild(el('div', {class:'theme-light section-pad'}, [
+      el('div', {class:'u-container'}, [
+        el('h1', {id:'page-heading-series', tabindex:'-1'}, ['Series not found']),
+        el('p', {}, ['Try the ', el('a',{href:'#/work'},['work index']), ' instead.'])
+      ])
+    ]));
+    return;
+  }
+
+  var hero = el('div', {class:'theme-light series-hero'}, [
+    el('div', {class:'u-container'}, [
+      el('p', {class:'eyebrow'}, ['Series ' + s.num + ' of ' + SERIES.length]),
+      el('h1', {id:'page-heading-series', tabindex:'-1'}, [s.title]),
+      el('div', {class:'sh-meta'}, [el('span',{},[s.years]), el('span',{},[s.pieces.length + ' plates'])]),
+      el('p', {class:'sh-blurb'}, [s.blurb])
+    ])
+  ]);
+  mount.appendChild(hero);
+
+  // Build the gallery as a sequence of full-width bands so the pull-quote
+  // can sit as its own light band, correctly interleaved after the first
+  // group of plates, rather than nested inside the dark gallery container.
+  var idx = 0;
+  var bandBefore = el('div', {class:'theme-dark section-pad'}, []);
+  var bandBeforeInner = el('div', {class:'u-container'}, []);
+  bandBefore.appendChild(bandBeforeInner);
+
+  var firstGroupType = s.layout[0];
+  var firstCount = firstGroupType==='full' ? 1 : (firstGroupType==='pair' ? 2 : 3);
+  var firstGroup = el('div', {class:'plate-group layout-'+firstGroupType}, []);
+  for(var fi=0; fi<firstCount && idx<s.pieces.length; fi++){
+    firstGroup.appendChild(makePlateButton(s.slug, s.pieces[idx], idx));
+    idx++;
+  }
+  bandBeforeInner.appendChild(firstGroup);
+  mount.appendChild(bandBefore);
+
+  var pullBand = el('div', {class:'theme-light series-pull'}, [
+    el('div', {class:'u-container'}, [
+      el('blockquote', {class:'pull'}, [s.pullQuote]),
+      el('cite', {}, ['— from the field notes, ' + s.title])
+    ])
+  ]);
+  mount.appendChild(pullBand);
+
+  var bandAfter = el('div', {class:'theme-dark section-pad'}, []);
+  var bandAfterInner = el('div', {class:'u-container'}, []);
+  bandAfter.appendChild(bandAfterInner);
+  for(var gi=1; gi<s.layout.length; gi++){
+    var type = s.layout[gi];
+    var count = type==='full' ? 1 : (type==='pair' ? 2 : 3);
+    var group = el('div', {class:'plate-group layout-'+type}, []);
+    for(var i=0;i<count && idx<s.pieces.length;i++){
+      group.appendChild(makePlateButton(s.slug, s.pieces[idx], idx));
+      idx++;
+    }
+    bandAfterInner.appendChild(group);
+  }
+  mount.appendChild(bandAfter);
+
+  var curIndex = SERIES.findIndex(function(x){ return x.slug===slug; });
+  var prevS = SERIES[(curIndex-1+SERIES.length)%SERIES.length];
+  var nextS = SERIES[(curIndex+1)%SERIES.length];
+  var footNav = el('div', {class:'theme-light'}, [
+    el('div', {class:'u-container series-foot-nav'}, [
+      el('a', {class:'link-arrow', href:'#/work/'+prevS.slug}, [el('span',{class:'ar'},['←']), ' ' + prevS.title]),
+      el('a', {class:'link-arrow', href:'#/work'}, ['All series']),
+      el('a', {class:'link-arrow', href:'#/work/'+nextS.slug}, [nextS.title + ' ', el('span',{class:'ar'},['→'])])
+    ])
+  ]);
+  mount.appendChild(footNav);
+
+  observeReveal(mount);
+
+  if(pendingOpen && pendingOpen.slug===slug){
+    var toOpen = pendingOpen;
+    pendingOpen = null;
+    setTimeout(function(){ openLightbox(toOpen.slug, toOpen.id); }, 60);
+  }
+}
+
+/* ===================================================================
+   LIGHTBOX
+=================================================================== */
+var lbState = { slug:null, index:0, lastFocused:null };
+var pendingEnquiryRef = null;
+var pendingOpen = null;
+
+function openLightbox(slug, pieceId, triggerEl){
+  var s = findSeries(slug);
+  if(!s) return;
+  var idx = s.pieces.findIndex(function(p){ return p.id===pieceId; });
+  if(idx<0) idx=0;
+  lbState.slug = slug; lbState.index = idx;
+  lbState.lastFocused = triggerEl || document.activeElement;
+  renderLightboxCurrent();
+  var box = document.getElementById('lightbox');
+  box.hidden = false;
+  document.body.style.overflow = 'hidden';
+  document.getElementById('lightbox-close').focus();
+  document.addEventListener('keydown', lbKeydown);
+}
+function closeLightbox(){
+  var box = document.getElementById('lightbox');
+  box.hidden = true;
+  document.body.style.overflow = '';
+  document.removeEventListener('keydown', lbKeydown);
+  if(lbState.lastFocused && typeof lbState.lastFocused.focus === 'function'){
+    lbState.lastFocused.focus();
+  }
+}
+function lbStep(delta){
+  var s = findSeries(lbState.slug);
+  if(!s) return;
+  lbState.index = (lbState.index + delta + s.pieces.length) % s.pieces.length;
+  renderLightboxCurrent();
+}
+function renderLightboxCurrent(){
+  var s = findSeries(lbState.slug);
+  if(!s) return;
+  var piece = s.pieces[lbState.index];
+  var canvas = document.getElementById('lightbox-canvas');
+  var stage = document.querySelector('.lb-stage');
+  var targetW = Math.min(1500, Math.round((stage.getBoundingClientRect().width || 900) * 0.82));
+  renderPiece(canvas, piece, targetW);
+  document.getElementById('lightbox-series-label').textContent = s.title + ' — Plate ' + String(lbState.index+1).padStart(2,'0') + ' / ' + s.pieces.length;
+  document.getElementById('lightbox-title').textContent = piece.title + ', ' + piece.year;
+  document.getElementById('lightbox-sub').textContent = piece.note;
+  var desc = MOTIF_DESC[piece.motif] || 'a monochrome long exposure study';
+  document.getElementById('lightbox-desc').textContent = 'Generated tonal composition suggesting ' + desc + '.';
+}
+function lbKeydown(e){
+  if(e.key==='Escape'){ closeLightbox(); return; }
+  if(e.key==='ArrowRight'){ lbStep(1); return; }
+  if(e.key==='ArrowLeft'){ lbStep(-1); return; }
+  if(e.key==='Tab'){
+    var box = document.getElementById('lightbox');
+    var focusables = box.querySelectorAll('button');
+    if(!focusables.length) return;
+    var first = focusables[0], last = focusables[focusables.length-1];
+    if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+  }
+}
+
+/* ===================================================================
+   ENQUIRE FORM
+=================================================================== */
+var ENQUIRY_TYPES = [
+  {value:'general', label:'General enquiry'},
+  {value:'print', label:'Purchase a print'},
+  {value:'commission', label:'Commission new work'},
+  {value:'press', label:'Exhibition, press or licensing'}
+];
+
+function buildEnquireRefNote(mount){
+  clearMount(mount);
+  if(pendingEnquiryRef){
+    mount.appendChild(el('p', {class:'enquiry-ref'}, ['Enquiring about: ' + pendingEnquiryRef.title + ' — this has been added to the form below.']));
+  }
+}
+
+function buildEnquireForm(mount){
+  clearMount(mount);
+
+  var form = el('form', {class:'enq-form', novalidate:'novalidate'}, []);
+
+  var typeSelect = el('select', {id:'f-type', required:'required'},
+    ENQUIRY_TYPES.map(function(t){ return el('option', {value:t.value}, [t.label]); })
+  );
+  var typeRow = el('div', {class:'f-row'}, [
+    el('label', {for:'f-type'}, ['What brings you here?']),
+    typeSelect
+  ]);
+
+  var nameInput = el('input', {type:'text', id:'f-name', required:'required', autocomplete:'name'});
+  var emailInput = el('input', {type:'email', id:'f-email', required:'required', autocomplete:'email'});
+  var nameRow = el('div', {class:'f-row'}, [
+    el('label', {for:'f-name'}, ['Name']),
+    nameInput,
+    el('p', {class:'f-error'}, ['Please enter your name.'])
+  ]);
+  var emailRow = el('div', {class:'f-row'}, [
+    el('label', {for:'f-email'}, ['Email']),
+    emailInput,
+    el('p', {class:'f-error'}, ['Please enter a valid email address.'])
+  ]);
+  var nameEmailGrid = el('div', {class:'f-grid two'}, [nameRow, emailRow]);
+
+  // conditional: print
+  var refInput = el('input', {type:'text', id:'f-ref'});
+  var sizeSelect = el('select', {id:'f-size'}, [
+    el('option', {value:''}, ['Not sure yet']),
+    el('option', {value:'30x40'}, ['30×40cm, edition of 15']),
+    el('option', {value:'50x65'}, ['50×65cm, edition of 10']),
+    el('option', {value:'80x100'}, ['80×100cm, edition of 5'])
+  ]);
+  var printFields = el('div', {class:'conditional-fields', id:'cf-print'}, [
+    el('div', {class:'f-grid two'}, [
+      el('div', {class:'f-row'}, [el('label',{for:'f-ref'},['Plate reference']), refInput, el('p',{class:'f-hint'},['e.g. "Slack Water" or "Tideline, Plate 05"'])]),
+      el('div', {class:'f-row'}, [el('label',{for:'f-size'},['Preferred size']), sizeSelect])
+    ])
+  ]);
+
+  // conditional: commission
+  var projectInput = el('input', {type:'text', id:'f-project'});
+  var locationInput = el('input', {type:'text', id:'f-location'});
+  var commissionFields = el('div', {class:'conditional-fields', id:'cf-commission'}, [
+    el('div', {class:'f-grid two'}, [
+      el('div', {class:'f-row'}, [el('label',{for:'f-project'},['Project type']), projectInput, el('p',{class:'f-hint'},['Architectural documentation, private landscape, editorial, etc.'])]),
+      el('div', {class:'f-row'}, [el('label',{for:'f-location'},['Location & rough timing']), locationInput])
+    ])
+  ]);
+
+  // conditional: press
+  var orgInput = el('input', {type:'text', id:'f-org'});
+  var pressFields = el('div', {class:'conditional-fields', id:'cf-press'}, [
+    el('div', {class:'f-row'}, [el('label',{for:'f-org'},['Organisation']), orgInput])
+  ]);
+
+  var messageInput = el('textarea', {id:'f-message', required:'required'}, []);
+  var messageRow = el('div', {class:'f-row'}, [
+    el('label', {for:'f-message'}, ['Message']),
+    messageInput,
+    el('p', {class:'f-error'}, ['Please add a short message.'])
+  ]);
+
+  var statusEl = el('p', {class:'f-status', role:'status', 'aria-live':'polite'}, []);
+  var submitBtn = el('button', {class:'btn', type:'submit'}, ['Send enquiry']);
+  var submitRow = el('div', {class:'f-submit-row'}, [submitBtn, statusEl]);
+
+  form.appendChild(typeRow);
+  form.appendChild(nameEmailGrid);
+  form.appendChild(printFields);
+  form.appendChild(commissionFields);
+  form.appendChild(pressFields);
+  form.appendChild(messageRow);
+  form.appendChild(submitRow);
+
+  function syncConditional(){
+    printFields.classList.toggle('active', typeSelect.value==='print');
+    commissionFields.classList.toggle('active', typeSelect.value==='commission');
+    pressFields.classList.toggle('active', typeSelect.value==='press');
+  }
+  typeSelect.addEventListener('change', syncConditional);
+
+  if(pendingEnquiryRef){
+    typeSelect.value = 'print';
+    refInput.value = pendingEnquiryRef.title + ' (' + pendingEnquiryRef.year + ')';
+    messageInput.value = "Hello — I'd like to ask about a print of \"" + pendingEnquiryRef.title + "\".";
+  }
+  syncConditional();
+
+  function setInvalid(row, isInvalid){ row.classList.toggle('invalid', !!isInvalid); }
+  function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var ok = true;
+    setInvalid(nameRow, !nameInput.value.trim()); if(!nameInput.value.trim()) ok=false;
+    var emailValid = validEmail(emailInput.value.trim());
+    setInvalid(emailRow, !emailValid); if(!emailValid) ok=false;
+    setInvalid(messageRow, !messageInput.value.trim()); if(!messageInput.value.trim()) ok=false;
+
+    if(!ok){
+      statusEl.textContent = 'Please check the highlighted fields.';
+      var firstInvalid = form.querySelector('.invalid input, .invalid textarea');
+      if(firstInvalid) firstInvalid.focus();
+      return;
+    }
+
+    var typeLabel = ENQUIRY_TYPES.filter(function(t){return t.value===typeSelect.value;})[0].label;
+    var lines = [];
+    lines.push('Enquiry type: ' + typeLabel);
+    lines.push('Name: ' + nameInput.value.trim());
+    lines.push('Email: ' + emailInput.value.trim());
+    if(typeSelect.value==='print'){
+      if(refInput.value.trim()) lines.push('Plate reference: ' + refInput.value.trim());
+      if(sizeSelect.value) lines.push('Preferred size: ' + sizeSelect.options[sizeSelect.selectedIndex].text);
+    }
+    if(typeSelect.value==='commission'){
+      if(projectInput.value.trim()) lines.push('Project type: ' + projectInput.value.trim());
+      if(locationInput.value.trim()) lines.push('Location & timing: ' + locationInput.value.trim());
+    }
+    if(typeSelect.value==='press'){
+      if(orgInput.value.trim()) lines.push('Organisation: ' + orgInput.value.trim());
+    }
+    lines.push('');
+    lines.push('Message:');
+    lines.push(messageInput.value.trim());
+
+    var subject = '[' + typeLabel + '] enquiry from ' + nameInput.value.trim();
+    var body = lines.join('\n');
+    var mailto = 'mailto:studio@gloaming.works?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+
+    showConfirmation(mount, {
+      typeLabel: typeLabel, name: nameInput.value.trim(), email: emailInput.value.trim(),
+      message: messageInput.value.trim(), mailto: mailto
+    });
+
+    try{ window.location.href = mailto; }catch(err){ /* ignore */ }
+  });
+
+  mount.appendChild(form);
+}
+
+function showConfirmation(mount, data){
+  clearMount(mount);
+  var panel = el('div', {class:'confirm-panel'}, [
+    el('h2', {}, ['Your enquiry is ready to send']),
+    el('p', {}, ["Your email client should now have a drafted message addressed to the studio. If nothing opened, you can send it directly — the message is reproduced below."]),
+    el('p', {}, [el('a', {class:'link-arrow', href:data.mailto}, ['Open in email client ', el('span',{class:'ar'},['→'])])]),
+    el('div', {class:'confirm-summary'}, [
+      el('div', {}, [el('b',{},['Type: ']), data.typeLabel]),
+      el('div', {}, [el('b',{},['From: ']), data.name + ' (' + data.email + ')']),
+      el('div', {}, [el('b',{},['Message: ']), data.message])
+    ]),
+    el('button', {class:'btn', type:'button', style:'margin-top:1.6rem;', onclick:function(){
+      pendingEnquiryRef = null;
+      buildEnquireRefNote(document.getElementById('enquiry-ref-mount'));
+      buildEnquireForm(mount);
+    }}, ['Start a new enquiry'])
+  ]);
+  mount.appendChild(panel);
+  panel.querySelector('h2').setAttribute('tabindex','-1');
+  panel.querySelector('h2').focus();
+}
+
+/* ===================================================================
+   ROUTER
+=================================================================== */
+var PAGES = ['home','work','series','about','enquire'];
+function showPage(name){
+  PAGES.forEach(function(p){
+    var sec = document.getElementById('page-'+p);
+    if(sec) sec.hidden = (p!==name);
+  });
+}
+function setActiveNav(key){
+  document.querySelectorAll('[data-nav]').forEach(function(a){
+    if(a.getAttribute('data-nav')===key){ a.setAttribute('aria-current','page'); }
+    else { a.removeAttribute('aria-current'); }
+  });
+}
+function focusHeading(id, title){
+  document.title = title + ' — Gloaming';
+  var h = document.getElementById(id);
+  if(h){ h.focus({preventScroll:true}); }
+}
+
+function router(){
+  var hash = (window.location.hash || '#/').replace(/^#\/?/, '');
+  var parts = hash.split('/').filter(Boolean);
+  window.scrollTo(0,0);
+
+  if(parts.length===0){
+    showPage('home'); setActiveNav('home');
+    if(!window.__homeInit){ window.__homeInit = true; buildSelectedStrip(document.getElementById('home-selected-mount')); }
+    focusHeading('page-heading-home', 'Gloaming');
+    return;
+  }
+  if(parts[0]==='work' && parts.length===1){
+    showPage('work'); setActiveNav('work');
+    buildWorkIndex(document.getElementById('work-index-mount'));
+    focusHeading('page-heading-work', 'The work');
+    return;
+  }
+  if(parts[0]==='work' && parts.length>=2){
+    showPage('series'); setActiveNav('work');
+    renderSeriesPage(parts[1]);
+    var s = findSeries(parts[1]);
+    focusHeading('page-heading-series', s ? s.title : 'Series');
+    return;
+  }
+  if(parts[0]==='about'){
+    showPage('about'); setActiveNav('about');
+    if(!window.__aboutInit){ window.__aboutInit = true; buildPressList(document.getElementById('press-mount')); }
+    focusHeading('page-heading-about', 'About');
+    return;
+  }
+  if(parts[0]==='enquire'){
+    showPage('enquire'); setActiveNav('enquire');
+    buildEnquireRefNote(document.getElementById('enquiry-ref-mount'));
+    buildEnquireForm(document.getElementById('enquire-form-mount'));
+    focusHeading('page-heading-enquire', 'Enquire');
+    return;
+  }
+  showPage('home'); setActiveNav('home');
+  focusHeading('page-heading-home', 'Gloaming');
+}
+
+/* ===================================================================
+   NAV / MENU / MISC
+=================================================================== */
+function initMobileNav(){
+  var toggle = document.getElementById('menu-toggle');
+  var nav = document.getElementById('mobile-nav');
+  var closeBtn = document.getElementById('mobile-nav-close');
+  function open(){
+    nav.hidden = false; toggle.setAttribute('aria-expanded','true');
+    document.body.style.overflow = 'hidden';
+    closeBtn.focus();
+  }
+  function close(){
+    nav.hidden = true; toggle.setAttribute('aria-expanded','false');
+    document.body.style.overflow = '';
+    toggle.focus();
+  }
+  toggle.addEventListener('click', open);
+  closeBtn.addEventListener('click', close);
+  nav.addEventListener('keydown', function(e){ if(e.key==='Escape') close(); });
+  nav.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', close); });
+}
+
+function initHeaderScroll(){
+  var header = document.getElementById('site-header');
+  function onScroll(){
+    if(window.scrollY > 12) header.classList.add('scrolled');
+    else header.classList.remove('scrolled');
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+}
+
+function initLightboxControls(){
+  document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+  document.getElementById('lightbox-prev').addEventListener('click', function(){ lbStep(-1); });
+  document.getElementById('lightbox-next').addEventListener('click', function(){ lbStep(1); });
+  document.getElementById('lightbox').addEventListener('click', function(e){
+    if(e.target.id==='lightbox') closeLightbox();
+  });
+  document.getElementById('lightbox-enquire').addEventListener('click', function(){
+    var s = findSeries(lbState.slug);
+    if(!s) return;
+    var piece = s.pieces[lbState.index];
+    pendingEnquiryRef = { title: piece.title, year: piece.year };
+    closeLightbox();
+    window.location.hash = '#/enquire';
+  });
+}
+
+function initFooterCopy(){
+  var span = document.getElementById('footer-copy');
+  var year = new Date().getFullYear();
+  span.textContent = '© 2019–' + Math.max(year,2026) + ' Imogen Rourke.';
+}
+
+function initHero(){
+  var canvas = document.getElementById('hero-canvas');
+  var piece = { id:'hero-cover', title:'The Gloaming Hour — Cover Plate', year:'2021', motif:'skyline', mood:'dusk', aspect:'xwide', water:true, flags:{lights:true}, note:'' };
+  function render(){
+    var w = window.innerWidth;
+    renderPiece(canvas, piece, Math.min(2000, w));
+  }
+  render();
+  var resizeTimer;
+  window.addEventListener('resize', function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(render, 250);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  buildNoisePattern();
+  initMobileNav();
+  initHeaderScroll();
+  initLightboxControls();
+  initFooterCopy();
+  initHero();
+  window.addEventListener('hashchange', router);
+  router();
+  observeReveal(document);
+});
+
+})();
+</script>
+</body>
+</html>
