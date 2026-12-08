@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Grid — City Builder</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#050508;color:#eaeaea;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+  canvas{display:block;width:100vw;height:100vh}
+  #ui{position:absolute;inset:0;pointer-events:none;padding:1rem;font-family:ui-monospace,monospace;font-size:0.8rem;color:#8a8a8a;display:flex;justify-content:space-between}
+  #overlay{position:absolute;inset:0;background:#050508;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;text-align:center}
+  h1{font-size:2.5rem;font-weight:800;letter-spacing:0.2em;margin-bottom:1rem;text-transform:uppercase}
+  p{max-width:40ch;color:#8a8a8a;line-height:1.7;margin-bottom:1.5rem}
+  button{background:#eaeaea;color:#050508;border:none;padding:0.9rem 2rem;font-family:inherit;font-size:0.9rem;font-weight:600;cursor:pointer;text-transform:uppercase;letter-spacing:0.1em}
+  button:hover{opacity:0.9}
+  button:focus-visible{outline:2px solid #eaeaea;outline-offset:2px}
+  .hint{color:#555;font-size:0.7rem;margin-top:1rem}
+  .toolbar{position:absolute;bottom:1rem;left:1rem;display:flex;gap:0.5rem;pointer-events:auto}
+  .tool{width:40px;height:40px;border:1px solid rgba(255,255,255,0.3);color:#8a8a8a;font-size:0.7rem;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:3px;background:rgba(255,255,255,0.03)}
+  .tool.active{border-color:#00ff88;color:#00ff88;background:rgba(0,255,136,0.15)}
+  @media (prefers-reduced-motion: reduce){*, *::before, *::after{animation-duration:0.01ms !important;transition-duration:0.01ms !important}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="ui">
+  <div>FUNDS <span id="funds">500</span>₡</div>
+  <div>POWER <span id="power">100</span>%</div>
+  <div>CITIZENS <span id="pop">0</span></div>
+</div>
+<div class="toolbar">
+  <div class="tool active" title="Road">road</div>
+  <div class="tool" title="Residential">res</div>
+  <div class="tool" title="Power">pow</div>
+  <div class="tool" title="Bulldoze">del</div>
+</div>
+<div id="overlay">
+  <h1>Neon Grid</h1>
+  <p>Build a city. Zone residential blocks, connect them with roads, and power them. Citizens move in when power reaches them. Watch your funds.</p>
+  <button id="start">Start Building</button>
+  <div class="hint">Double-click to open · Works offline · All audio synthesised</div>
+</div>
+<div id="pause" style="display:none;position:absolute;inset:0;background:rgba(5,5,8,0.8);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:60;text-align:center">
+  <h1 style="font-size:2rem;margin-bottom:0.5rem">Paused</h1>
+  <button id="resume">Resume</button>
+</div>
+<script>
+const canvas=document.getElementById('gl');
+const gl=canvas.getContext('webgl');
+if(!gl){alert('WebGL not supported');}
+const fundsEl=document.getElementById('funds'),powerEl=document.getElementById('power'),popEl=document.getElementById('pop');
+const overlay=document.getElementById('overlay'),pause=document.getElementById('pause'),startBtn=document.getElementById('start'),resumeBtn=document.getElementById('resume');
+
+const VS=`attribute vec3 p;attribute vec3 c;uniform mat4 mvp;varying vec3 vC;void main(){gl_Position=mvp*vec4(p,1);vC=c;}`;
+const FS=`precision mediump float;varying vec3 vC;void main(){gl_FragColor=vec4(vC,1);}`;
+function createShader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s;}
+const prog=gl.createProgram();
+gl.attachShader(prog,createShader(gl.VERTEX_SHADER,VS));
+gl.attachShader(prog,createShader(gl.FRAGMENT_SHADER,FS));
+gl.linkProgram(prog);
+gl.useProgram(prog);
+const locP=gl.getAttribLocation(prog,'p');
+const locC=gl.getAttribLocation(prog,'c');
+const locMVP=gl.getUniformLocation(prog,'mvp');
+
+function setGeo(vertices,colors){
+  const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
+  const cb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,cb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(colors),gl.STATIC_DRAW);
+  return {vb,cb,n:vertices.length/3};
+}
+function box(w,h,d,c){
+  const s=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+  const v=[],col=[];
+  const f=[[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,7,4],[1,2,6,5]];
+  for(const q of f){for(let i=0;i<4;i++){const pi=q[i];v.push(s[pi][0]*w/2,s[pi][1]*h/2,s[pi][2]*d/2);col.push(...c);}}
+  return setGeo(v,col);
+}
+const roadGeo=box(1,0.1,1,[0.25,0.25,0.3]);
+const resGeo=box(1,2,1,[0.3,0.5,1]);
+const powGeo=box(1,3,1,[0,1,0.5]);
+const ground=box(60,0.2,60,[0.12,0.12,0.15]);
+
+let W,H;
+function resize(){W=canvas.width=canvas.clientWidth*window.devicePixelRatio;H=canvas.height=canvas.clientHeight*window.devicePixelRatio;gl.viewport(0,0,W,H);}
+window.addEventListener('resize',resize);resize();
+
+let state='menu';
+let pitch=-0.7,yaw=-0.4;
+let cx=0,cy=10,cz=-20;
+let funds=500,power=100,pop=0;
+let tool='road';
+let buildings=[];
+const GRID=20;
+
+function drawGeo(geo,mvp){
+  gl.bindBuffer(gl.ARRAY_BUFFER,geo.vb);gl.enableVertexAttribArray(locP);gl.vertexAttribPointer(locP,3,gl.FALSE,0,0);
+  gl.bindBuffer(gl.ARRAY_BUFFER,geo.cb);gl.enableVertexAttribArray(locC);gl.vertexAttribPointer(locC,3,gl.FALSE,0,0);
+  gl.uniformMatrix4fv(locMVP,false,mvp);
+  gl.drawArrays(gl.TRIANGLES,0,geo.n);
+}
+function mat4(){return new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);}
+function mul(a,b){
+  const r=new Float32Array(16);
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[i*4+k]*b[k*4+j];r[i*4+j]=s;}
+  return r;
+}
+function translate(x,y,z){const m=mat4();m[12]=x;m[13]=y;m[14]=z;return m;}
+function rotateY(a){const c=Math.cos(a),s=Math.sin(a);const m=mat4();m[0]=c;m[2]=-s;m[8]=s;m[10]=c;return m;}
+function rotateX(a){const c=Math.cos(a),s=Math.sin(a);const m=mat4();m[5]=c;m[6]=s;m[9]=-s;m[10]=c;return m;}
+function perspective(fov,aspect,near,far){
+  const f=1/Math.tan(fov/2),nf=1/(near-far);const m=mat4();
+  m[0]=f/aspect;m[5]=f;m[10]=(far+near)*nf;m[11]=-1;m[14]=2*far*near*nf;m[15]=0;return m;
+}
+function lookAt(eye,center,up){
+  const f=[center[0]-eye[0],center[1]-eye[1],center[2]-eye[2]];const fl=Math.sqrt(f[0]*f[0]+f[1]*f[1]+f[2]*f[2]);f[0]/=fl;f[1]/=fl;f[2]/=fl;
+  const s=[f[1]*up[2]-f[2]*up[1],f[2]*up[0]-f[0]*up[2],f[0]*up[1]-f[1]*up[0]];const sl=Math.sqrt(s[0]*s[0]+s[1]*s[1]+s[2]*s[2]);s[0]/=sl;s[1]/=sl;s[2]/=sl;
+  const u=[s[1]*f[2]-s[2]*f[1],s[2]*f[0]-s[0]*f[2],s[0]*f[1]-s[1]*f[0]];
+  const m=mat4();m[0]=s[0];m[1]=u[0];m[2]=-f[0];m[4]=s[1];m[5]=u[1];m[6]=-f[1];m[8]=s[2];m[9]=u[2];m[10]=-f[2];
+  m[12]=-(s[0]*eye[0]+s[1]*eye[1]+s[2]*eye[2]);m[13]=-(u[0]*eye[0]+u[1]*eye[1]+u[2]*eye[2]);m[14]=f[0]*eye[0]+f[1]*eye[1]+f[2]*eye[2];return m;
+}
+function synth(freq,type,duration,vol=0.1){
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const osc=ctx.createOscillator();const g=ctx.createGain();
+  osc.type=type;osc.frequency.value=freq;g.gain.setValueAtTime(vol,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+duration);
+  osc.connect(g);g.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+duration);
+}
+function snap(v){return Math.round(v/GRID)*GRID;}
+function getCell(x,z){return buildings.find(b=>b.x===x&&b.z===z);}
+function place(x,z){
+  const cell=getCell(x,z);
+  if(cell)return;
+  let cost=0,t=0;
+  if(tool==='road'){cost=20;t='road';}
+  else if(tool==='res'){cost=100;t='res';}
+  else if(tool==='pow'){cost=150;t='pow';}
+  if(funds<cost)return;
+  funds-=cost;
+  buildings.push({x,z,t});
+  synth(300,'sine',0.05);
+}
+function update(){
+  if(state!=='play')return;
+  // economy tick
+  if(Date.now()%60<1){
+    // power spreads from power plants along roads
+    power=100;
+    let powered=0;
+    buildings.forEach(b=>{
+      if(b.t==='res'){
+        // check adjacent powered
+        const adj=buildings.some(o=>(o.t==='pow'||o.t==='road')&&Math.abs(o.x-b.x)<=GRID&&o.z===b.z)||buildings.some(o=>(o.t==='pow'||o.t==='road')&&Math.abs(o.z-b.z)<=GRID&&o.x===b.x);
+        if(adj){powered++;power=Math.min(100,power+5);}
+      }
+    });
+    pop=powered*10;
+    funds+=Math.floor(pop*0.1);
+  }
+  fundsEl.textContent=funds;powerEl.textContent=Math.round(power);popEl.textContent=pop;
+}
+let last=0;
+function loop(t){
+  const dt=t-last;last=t;
+  gl.clearColor(0.02,0.02,0.03,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+  if(state==='play')update();
+  const eye=[cx,cy,cz];
+  const center=[cx-Math.sin(yaw)*Math.cos(pitch),cy+Math.sin(pitch),cz-Math.cos(yaw)*Math.cos(pitch)];
+  const proj=perspective(Math.PI/4,W/H,0.1,300);
+  const view=lookAt(eye,center,[0,1,0]);
+  const vp=mul(proj,view);
+  drawGeo(ground,mul(vp,translate(0,0,0)));
+  buildings.forEach(b=>{
+    let geo,col;
+    if(b.t==='road'){geo=roadGeo;col=[0.25,0.25,0.3];}
+    else if(b.t==='res'){geo=resGeo;col=[0.3,0.5,1];}
+    else {geo=powGeo;col=[0,1,0.5];}
+    drawGeo(geo,mul(vp,translate(b.x,0,b.z)));
+  });
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+startBtn.addEventListener('click',()=>{state='play';overlay.style.display='none';});
+resumeBtn.addEventListener('click',()=>{state='play';pause.style.display='none';});
+window.addEventListener('keydown',e=>{
+  if(e.code==='KeyP'){state=state==='play'?'pause':'play';pause.style.display=state==='pause'?'flex':'none';}
+  if(e.code==='Digit1'){tool='road';}
+  if(e.code==='Digit2'){tool='res';}
+  if(e.code==='Digit3'){tool='pow';}
+  if(e.code==='Digit4'){tool='del';}
+});
+window.addEventListener('mousedown',e=>{
+  if(state!=='play'||e.button!==0)return;
+  // raycast into grid (simple: place near camera center)
+  const vx=-Math.sin(yaw)*Math.cos(pitch),vy=Math.sin(pitch),vz=-Math.cos(yaw)*Math.cos(pitch);
+  const t=40/vz;
+  const wx=cx+vx*t,wz=cz+vz*t;
+  place(snap(wx),snap(wz));
+});
+document.querySelectorAll('.tool').forEach(el=>{
+  el.addEventListener('click',()=>{
+    tool=el.title;
+    document.querySelectorAll('.tool').forEach(x=>x.classList.remove('active'));
+    el.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

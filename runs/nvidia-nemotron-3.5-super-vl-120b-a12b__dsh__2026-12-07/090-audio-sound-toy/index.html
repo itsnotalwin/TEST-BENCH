@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bloom — Sound Toy</title>
+<style>
+  :root{
+    --bg:#05070a;
+    --panel:#0e1116;
+    --ink:#e8eaed;
+    --muted:#6b707a;
+    --line:#1f2430;
+    --accent:#22d3ee;
+    --accent-2:#a855f7;
+    --font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.5;-webkit-font-smoothing:antialiased;overflow:hidden;touch-action:none}
+  header{background:var(--panel);border-bottom:1px solid var(--line);padding:1rem 1.5rem;position:sticky;top:0;z-index:10}
+  .brand{display:flex;align-items:center;gap:0.75rem}
+  .mark{width:34px;height:34px;border:2px solid var(--accent);border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:0.9rem;color:var(--accent)}
+  h1{font-size:1.1rem;font-weight:800;letter-spacing:0.05em;text-transform:uppercase}
+  .sub{font-size:0.75rem;color:var(--muted);margin-top:0.2rem}
+  main{display:flex;gap:1rem;padding:1.5rem;max-width:1400px;margin:0 auto;overflow-y:auto;height:calc(100vh-4rem)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem;flex-shrink:0}
+  .panel h2{font-size:0.8rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:0.75rem}
+  .grid{display:grid;gap:0.75rem}
+  .grid-3{grid-template-columns:repeat(3,1fr)}
+  .grid-2{grid-template-columns:repeat(2,1fr)}
+  .control{display:flex;flex-direction:column;gap:0.4rem}
+  .control label{font-size:0.75rem;color:var(--muted);font-family:var(--mono)}
+  .control input[type=range]{width:100%;accent-color:var(--accent)}
+  button.sel{background:transparent;border:1px solid var(--line);color:var(--ink);padding:0.5rem 0.75rem;border-radius:6px;font-family:inherit;font-size:0.8rem;cursor:pointer;text-align:left}
+  button.sel:hover{border-color:var(--accent)}
+  button.sel.active{background:var(--accent);color:#000;border-color:var(--accent)}
+  .stage{flex:1;background:#030407;border:1px solid var(--line);border-radius:12px;position:relative;overflow:hidden;cursor:crosshair}
+  canvas{display:block;width:100%;height:100%}
+  .hint{font-size:0.7rem;color:var(--muted);margin-top:0.75rem;font-family:var(--mono)}
+  .mode-hint{font-size:0.7rem;color:var(--accent);font-weight:700;margin-top:0.35rem;font-family:var(--mono)}
+  .overlay{position:absolute;top:1rem;left:1rem;pointer-events:none;font-size:0.8rem;color:var(--muted);font-family:var(--mono)}
+  @media (max-width:900px){main{flex-direction:column}}
+  @media (prefers-reduced-motion: reduce){*, *::before, *::after{animation-duration:0.01ms !important;transition-duration:0.01ms !important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark">∴</div>
+    <div>
+      <h1>Bloom</h1>
+      <div class="sub">Interactive sound toy · Impossible to sound bad · Pentatonic bloom</div>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="panel" style="width:300px">
+    <h2>Modes</h2>
+    <div id="modes"></div>
+    <h2 style="margin-top:1.5rem">Texture</h2>
+    <div class="control">
+      <label>Reverb</label><input type="range" min="0" max="1" step="0.05" value="0.4" id="rev">
+      <span id="rev-val" class="note">0.4</span>
+    </div>
+    <div class="control">
+      <label>Tempo (auto bloom)</label><input type="range" min="0" max="200" value="60" id="tempo">
+      <span id="tempo-val" class="note">60 BPM</span>
+    </div>
+    <div class="mode-hint" id="mode-desc">Touch anywhere — each bloom plays a note.</div>
+    <div class="hint">Drag to bloom · Hold for swell · Modes change the scale &amp; voice</div>
+  </section>
+  <section class="panel" style="flex:1">
+    <div class="stage" id="stage"><canvas id="cv"></canvas></div>
+    <div class="overlay">Bloom — sound toy</div>
+  </section>
+</main>
+<script>
+const AudioCtx=window.AudioContext||window.webkitAudioContext;
+let ctx;
+function ensure(){if(!ctx){ctx=new AudioCtx();ctx.resume();}}
+const SCALES={
+  'Cloud':[0,2,4,7,9],
+  'Deep':[0,3,5,7,10],
+  'Arc':[0,2,5,7,9],
+  'Haze':[0,2,4,6,9],
+};
+const MODES=[
+  {name:'Cloud',scale:'Cloud',voice:'sine',desc:'Pure sine blooms, soft and round'},
+  {name:'Deep',scale:'Deep',voice:'square',desc:'Square wave pulses, hollow and warm'},
+  {name:'Arc',scale:'Arc',voice:'sawtooth',desc:'Bright sawtooth arcs, metallic shine'},
+  {name:'Haze',scale:'Haze',voice:'triangle',desc:'Breathy triangle swells, airy'},
+];
+let state={mode:0,rev:0.4,tempo:60,playing:false};
+let notes=[],autoT=0;
+const PENT=[0,2,4,7,9];
+function baseFreq(){return 261.63;}
+function noteFromIdx(i){const s=SCALES[MODES[state.mode].scale];return baseFreq()*Math.pow(2,(s[i%5]+Math.floor(i/5)*12)/12);}
+function playNote(i,x,y){
+  ensure();
+  const f=noteFromIdx(i);const o=ctx.createOscillator();const g=ctx.createGain();const f2=ctx.createBiquadFilter();
+  o.type=MODES[state.mode].voice;o.frequency.value=f;o.connect(f2);f2.connect(g);g.connect(ctx.destination);
+  f2.type='lowpass';f2.frequency.value=800+i*40;f2.Q.value=1;
+  const now=ctx.currentTime;const dur=0.6+Math.random()*0.8;
+  g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(0.08,now+0.05);g.gain.exponentialRampToValueAtTime(0.0005,now+dur);
+  o.start(now);o.stop(now+dur+0.1);
+  notes.push({x,y,r:0,max:60+Math.random()*80,life:1,color:i%2===0?'#22d3ee':'#a855f7'});
+}
+function autoBloom(){
+  if(!state.playing)return;
+  if(state.tempo>0){autoT+=1/60;const spb=60/state.tempo;if(autoT>=spb){autoT=0;playNote(Math.floor(Math.random()*20),Math.random()*innerWidth,Math.random()*innerHeight);}}
+  requestAnimationFrame(autoBloom);
+}
+document.getElementById('modes').innerHTML='';
+MODES.forEach((m,i)=>{
+  const b=document.createElement('button');b.className='sel'+(i===0?' active':'');b.textContent=m.name;
+  b.onclick=()=>{state.mode=i;document.querySelectorAll('#modes button').forEach((bb,j)=>bb.classList.toggle('active',j===i));document.getElementById('mode-desc').textContent=m.desc;};
+  document.getElementById('modes').appendChild(b);
+});
+document.getElementById('rev').addEventListener('input',e=>{state.rev=parseFloat(e.target.value);document.getElementById('rev-val').textContent=state.rev;});
+document.getElementById('tempo').addEventListener('input',e=>{state.tempo=parseInt(e.target.value);document.getElementById('tempo-val').textContent=state.tempo+' BPM';});
+
+const stage=document.getElementById('stage');const cv=document.getElementById('cv');const c=cv.getContext('2d');let w,h;
+function resize(){const dpr=window.devicePixelRatio||1;w=stage.clientWidth*dpr||800;h=stage.clientHeight*dpr||500;cv.width=w;cv.height=h;c.scale(dpr,dpr);}
+window.addEventListener('resize',resize);resize();
+function bloom(x,y,i){
+  notes.push({x:x/w*100,y:y/h*100,r:0,max:60+Math.random()*100,life:1,color:i%2===0?'#22d3ee':'#a855f7',freq:i});
+}
+stage.addEventListener('mousedown',e=>{const r=stage.getBoundingClientRect();playNote(Math.floor(Math.random()*20),(e.clientX-r.left)/(r.width-r.left?1:1),(e.clientY-r.top)/(r.height-r.top?1:1));bloom(e.clientX-r.left,e.clientY-r.top,Math.floor(Math.random()*20));});
+stage.addEventListener('mousemove',e=>{if(e.buttons&1){const r=stage.getBoundingClientRect();playNote(Math.floor(Math.random()*20),(e.clientX-r.left)/r.width*20,(e.clientY-r.top)/r.height*20);bloom(e.clientX-r.left,e.clientY-r.top,Math.floor(Math.random()*20));}});
+stage.addEventListener('touchstart',e=>{e.preventDefault();const t=e.touches[0];const r=stage.getBoundingClientRect();playNote(Math.floor(Math.random()*20),(t.clientX-r.left)/r.width*20,(t.clientY-r.top)/r.height*20);bloom(t.clientX-r.left,t.clientY-r.top,Math.floor(Math.random()*20));},{passive:false});
+stage.addEventListener('touchmove',e=>{e.preventDefault();const t=e.touches[0];const r=stage.getBoundingClientRect();playNote(Math.floor(Math.random()*20),(t.clientX-r.left)/r.width*20,(t.clientY-r.top)/r.height*20);bloom(t.clientX-r.left,t.clientY-r.top,Math.floor(Math.random()*20));},{passive:false});
+
+function draw(){
+  c.clearRect(0,0,w,h);
+  c.fillStyle='rgba(3,4,7,0.35)';c.fillRect(0,0,w,h);
+  for(let i=notes.length-1;i>=0;i--){
+    const n=notes[i];n.r+=2;n.life-=0.015;
+    if(n.life<=0){notes.splice(i,1);continue;}
+    c.save();c.translate(n.x/100*w,n.y/100*h);
+    c.fillStyle=n.color;c.globalAlpha=0.25*n.life;
+    c.beginPath();c.arc(0,0,n.r*n.life,0,Math.PI*2);c.fill();
+    c.strokeStyle=n.color;c.globalAlpha=0.6*n.life;c.lineWidth=2;
+    c.beginPath();c.arc(0,0,n.r*n.life*0.6,0,Math.PI*2);c.stroke();
+    c.restore();
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+state.playing=true;autoBloom();
+window.addEventListener('beforeunload',()=>{if(ctx)ctx.close();});
+</script>
+</body>
+</html>

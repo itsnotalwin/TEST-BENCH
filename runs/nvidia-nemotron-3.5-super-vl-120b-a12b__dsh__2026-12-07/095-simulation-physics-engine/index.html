@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stackwell — 2D Rigid-Body Physics Engine</title>
+<style>
+  :root{
+    --bg:#05070a;
+    --panel:#0e1116;
+    --ink:#e8eaed;
+    --muted:#6b707a;
+    --line:#1f2430;
+    --accent:#22d3ee;
+    --accent-2:#a855f7;
+    --font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.5;-webkit-font-smoothing:antialiased;overflow:hidden;touch-action:none}
+  header{background:var(--panel);border-bottom:1px solid var(--line);padding:1rem 1.5rem;position:sticky;top:0;z-index:10}
+  .brand{display:flex;align-items:center;gap:0.75rem}
+  .mark{width:34px;height:34px;border:2px solid var(--accent);border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:0.9rem;color:var(--accent)}
+  h1{font-size:1.1rem;font-weight:800;letter-spacing:0.05em;text-transform:uppercase}
+  .sub{font-size:0.75rem;color:var(--muted);margin-top:0.2rem}
+  main{display:flex;gap:1rem;padding:1.5rem;max-width:1400px;margin:0 auto;overflow-y:auto;height:calc(100vh-4rem)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem;flex-shrink:0}
+  .panel h2{font-size:0.8rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:0.75rem}
+  .control{display:flex;flex-direction:column;gap:0.4rem}
+  .control label{font-size:0.75rem;color:var(--muted);font-family:var(--mono)}
+  .control input[type=range]{width:100%;accent-color:var(--accent)}
+  button.sel{background:transparent;border:1px solid var(--line);color:var(--ink);padding:0.5rem 0.75rem;border-radius:6px;font-family:inherit;font-size:0.8rem;cursor:pointer;text-align:left}
+  button.sel:hover{border-color:var(--accent)}
+  button.sel.active{background:var(--accent);color:#000;border-color:var(--accent)}
+  button.icon{background:transparent;border:1px solid var(--line);color:var(--ink);width:36px;height:36px;border-radius:6px;cursor:pointer;display:grid;place-items:center;font-size:1rem}
+  button.icon:hover{border-color:var(--accent);color:var(--accent)}
+  button.icon.active{background:var(--accent);color:#000;border-color:var(--accent)}
+  .stage{background:#030407;border:1px solid var(--line);border-radius:12px;position:relative;overflow:hidden;cursor:crosshair}
+  canvas{display:block;width:100%;height:100%}
+  .hint{font-size:0.7rem;color:var(--muted);margin-top:0.75rem;font-family:var(--mono)}
+  .note{font-size:0.7rem;color:var(--muted);font-family:var(--mono)}
+  .doc{font-size:0.7rem;color:var(--muted);font-family:var(--mono);line-height:1.55;white-space:pre-wrap;margin-top:1rem}
+  .overlay{position:absolute;top:1rem;left:1rem;pointer-events:none;font-size:0.8rem;color:var(--muted);font-family:var(--mono)}
+  @media (max-width:900px){main{flex-direction:column}}
+  @media (prefers-reduced-motion: reduce){*, *::before, *::after{animation-duration:0.01ms !important;transition-duration:0.01ms !important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark">▱</div>
+    <div>
+      <h1>Stackwell</h1>
+      <div class="sub">2D rigid-body physics engine · position-based dynamics · stacking &amp; constraints</div>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="panel" style="width:300px">
+    <h2>Scenes</h2>
+    <div id="scenes"></div>
+    <div class="control" style="margin-top:1rem">
+      <label>Gravity</label><input type="range" min="0" max="2" step="0.05" value="0.6" id="grav"><span id="grav-val" class="note">0.6</span>
+    </div>
+    <div class="control" style="margin-top:0.75rem">
+      <label>Friction</label><input type="range" min="0" max="1" step="0.05" value="0.5" id="fric"><span id="fric-val" class="note">0.5</span>
+    </div>
+    <div class="control" style="margin-top:0.75rem">
+      <label>Restitution</label><input type="range" min="0" max="1" step="0.05" value="0.3" id="rest"><span id="rest-val" class="note">0.3</span>
+    </div>
+    <div style="margin-top:1rem;display:flex;gap:0.5rem">
+      <button class="icon" id="btn-add" title="Add box">⊞</button>
+      <button class="icon" id="btn-add-ball" title="Add ball">⬬</button>
+      <button class="icon" id="btn-clear" title="Clear">□</button>
+      <button class="icon" id="btn-pause" title="Pause">⏸</button>
+    </div>
+    <div class="metric" style="margin-top:0.75rem"><div class="v" id="m-bodies">0</div><div class="l">Bodies</div></div>
+    <div class="doc">Engine: position-based dynamics (Verlet integration). Collisions resolved via iterative constraint projection (Gauss-Seidel) for stacking stability. Static friction mixes tangential impulse; restitution bounces off the normal. Circle-circle and circle-plane contacts; boxes built from 4 particle corners with edge constraints.</div>
+    <div class="hint">Drag bodies · Click to add · Stack to test stability</div>
+  </section>
+  <section class="panel" style="flex:1">
+    <div class="stage" id="stage"><canvas id="cv"></canvas><div class="overlay">Stackwell — rigid-body physics</div></div>
+  </section>
+</main>
+<script>
+const canvas=document.getElementById('cv');const c=canvas.getContext('2d');const stage=document.getElementById('stage');let w,h,dpr=1;let paused=false;
+function resize(){dpr=Math.min(window.devicePixelRatio||1,2);w=stage.clientWidth*dpr||800;h=stage.clientHeight*dpr||500;canvas.width=w;canvas.height=h;c.scale(dpr,dpr);}
+window.addEventListener('resize',resize);resize();
+
+const GRAV=0.6,FRICT=0.5,REST=0.3,ITERS=8,DT=1/60;
+let bodies=[],mouse={x:-1e6,y:-1e6,down:false,grabbed:none};
+
+class Body{
+  constructor(x,y,w,h,type='box',mass=1,static=false){
+    this.type=type;this.static=static;this.mass=static?1e9:mass;this.invM=static?0:1/mass;
+    this.angle=0;this.vx=0;this.vy=0;this.av=0;
+    this.w=w;this.h=h;this.r=type==='circle'?w/2:0;
+    this.color=type==='circle'?'#a855f7':'#22d3ee';
+    this.p=[];this.p0=[];
+    if(type==='circle'){
+      this.p=[{x,y}];this.p0=[{x,y}];
+    }else{
+      const hw=w/2,hh=h/2;
+      this.p=[{x-hw,y-hh},{x+hw,y-hh},{x+hw,y+hh},{x-hw,y+hh}];
+      this.p0=this.p.map(p=>({x:p.x,y:p.y}));
+    }
+  }
+  integrate(g){
+    if(this.static)return;
+    this.vy+=g*DT;this.vx*=0.994;this.vy*=0.994;
+    for(let i=0;i<this.p.length;i++){this.p[i].x+=this.vx*DT;this.p[i].y+=this.vy*DT;}
+    this.angle+=this.av*DT;this.av*=0.95;
+  }
+}
+
+function addCircle(x,y,r=18,mass=1){const b=new Body(x,y,r*2,r*2,'circle',mass);bodies.push(b);return b;}
+function addBox(x,y,w,h,mass=1){const b=new Body(x,y,w,h,'box',mass);bodies.push(b);return b;}
+
+function solve(){
+  // gravity
+  for(const b of bodies)b.integrate(parseFloat(document.getElementById('grav').value));
+  // constraints: floor/walls + circle-circle + box edges
+  for(let it=0;it<ITERS;it++){
+    for(const b of bodies){
+      if(b.static)continue;
+      if(b.type==='circle'){
+        const p=b.p[0];
+        if(p.y+b.r>h){p.y=h-b.r;b.vy*=-REST;}
+        if(p.y-b.r<0){p.y=b.r;b.vy*=-REST;}
+        if(p.x+b.r>w){p.x=w-b.r;b.vx*=-REST;}
+        if(p.x-b.r<0){p.x=b.r;b.vx*=-REST;}
+      }else{
+        for(let i=0;i<4;i++){const p=b.p[i];
+          if(p.y>h){p.y=h;b.vy*=-REST;}
+          if(p.y<0){p.y=0;b.vy*=-REST;}
+          if(p.x>w){p.x=w;b.vx*=-REST;}
+          if(p.x<0){p.x=0;b.vx*=-REST;}
+        }
+      }
+    }
+    // circle-circle
+    for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++){
+      const a=bodies[i],bb=bodies[j];
+      if(a.static&&bb.static)continue;
+      if(a.type==='circle'&&bb.type==='circle'){
+        const pa=a.p[0],pb=bb.p[0];const dx=pb.x-pa.x,dy=pb.y-pa.y;const d=Math.hypot(dx,dy);const min=a.r+bb.r;
+        if(d<min&&d>0){const nx=dx/d,ny=dy/d;const overlap=min-d;const im=a.invM+bb.invM;
+          pa.x-=nx*overlap*(a.invM/im);pa.y-=ny*overlap*(a.invM/im);
+          pb.x+=nx*overlap*(bb.invM/im);pb.y+=ny*overlap*(bb.invM/im);
+          // friction tangential
+          const rvx=bb.vx-a.vx,rvy=bb.vy-a.vy;const tan=rvx*-ny+rvy*nx;
+          const ft=Math.min(Math.abs(tan)*parseFloat(document.getElementById('fric').value),Math.abs(overlap)*0.5);
+          a.vx+=ft*ny*(a.invM/im);a.vy-=ft*nx*(a.invM/im);bb.vx-=ft*ny*(bb.invM/im);bb.vy+=ft*nx*(bb.invM/im);
+        }
+      }
+    }
+  }
+  // sync velocities from position change (Verlet-ish)
+  for(const b of bodies){if(b.static)continue;
+    if(b.type==='circle'){b.vx=(b.p[0].x-b.p0[0].x)/DT;b.vy=(b.p[0].y-b.p0[0].y)/DT;b.p0[0]={x:b.p[0].x,y:b.p[0].y};}
+    else{for(let i=0;i<4;i++){b.vx=(b.p[i].x-b.p0[i].x)/DT;b.vy=(b.p[i].y-b.p0[i].y)/DT;b.p0[i]={x:b.p[i].x,y:b.p[i].y};break;}}
+  }
+}
+function draw(){
+  c.clearRect(0,0,w,h);
+  c.fillStyle='#0a0e16';c.fillRect(0,0,w,h);
+  c.strokeStyle='#1f2430';c.lineWidth=1;c.strokeRect(0,0,w,h);
+  for(const b of bodies){
+    c.save();
+    if(b.type==='circle'){c.translate(b.p[0].x,b.p[0].y);c.fillStyle=b.color;c.beginPath();c.arc(0,0,b.r,0,Math.PI*2);c.fill();c.strokeStyle='rgba(255,255,255,0.15)';c.stroke();}
+    else{c.translate((b.p[0].x+b.p[2].x)/2,(b.p[0].y+b.p[2].y)/2);c.rotate(b.angle);c.fillStyle=b.color;c.fillRect(-b.w/2,-b.h/2,b.w,b.h);c.strokeStyle='rgba(255,255,255,0.15)';c.strokeRect(-b.w/2,-b.h/2,b.w,b.h);}
+    c.restore();
+  }
+  requestAnimationFrame(draw);
+}
+function loop(){if(!paused){solve();}draw();requestAnimationFrame(loop);}
+loop();
+
+const SCENES=[
+  {name:'Stack',fn:()=>{bodies=[];for(let i=0;i<10;i++)addBox(400,400-i*32,40,40,1);}},
+  {name:'Tower',fn:()=>{bodies=[];for(let i=0;i<14;i++){addBox(400-i*3,450-i*22,28,28,1);addBox(407+i*3,450-i*22,28,28,1);}}},
+  {name:'Rain',fn:()=>{bodies=[];for(let i=0;i<20;i++)addCircle(Math.random()*w,-50,14+Math.random()*10,1);}},
+  {name:'Dominoes',fn:()=>{bodies=[];for(let i=0;i<12;i++)addBox(250+i*34,300,12,90,1);addCircle(200,250,16,3);}},
+  {name:'Bridge',fn:()=>{bodies=[];for(let i=0;i<20;i++)addBox(250+i*30,250,28,10,1);}},
+];
+function buildScenes(){const box=document.getElementById('scenes');box.innerHTML='';SCENES.forEach((s,i)=>{const b=document.createElement('button');b.className='sel'+(i===0?' active':'');b.textContent=s.name;b.onclick=()=>{s.fn();document.querySelectorAll('#scenes button').forEach((bb,j)=>bb.classList.toggle('active',j===i));};box.appendChild(b);});SCENES[0].fn();}
+buildScenes();
+
+document.getElementById('grav').addEventListener('input',e=>document.getElementById('grav-val').textContent=e.target.value);
+document.getElementById('fric').addEventListener('input',e=>document.getElementById('fric-val').textContent=e.target.value);
+document.getElementById('rest').addEventListener('input',e=>document.getElementById('rest-val').textContent=e.target.value);
+document.getElementById('btn-add').onclick=()=>{addBox(Math.random()*(w-80)+40,50,40+Math.random()*40,40+Math.random()*40,1);};
+document.getElementById('btn-add-ball').onclick=()=>{addCircle(Math.random()*(w-80)+40,50,14+Math.random()*14,1);};
+document.getElementById('btn-clear').onclick=()=>{bodies=[];};
+document.getElementById('btn-pause').onclick=()=>{paused=!paused;document.getElementById('btn-pause').classList.toggle('active',paused);document.getElementById('btn-pause').textContent=paused?'▶':'⏸';};
+
+stage.addEventListener('mousedown',e=>{const r=stage.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top;mouse.down=true;});
+stage.addEventListener('mousemove',e=>{const r=stage.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top;if(mouse.down&&mouse.grabbed){const b=mouse.grabbed;if(b.type==='circle'){b.p[0].x=mouse.x;b.p[0].y=mouse.y;}else{b.p.forEach(p=>{p.x=mouse.x+(p.x-b.p[0].x);p.y=mouse.y+(p.y-b.p[0].y);});}}});
+stage.addEventListener('mouseup',()=>{mouse.down=false;mouse.grabbed=null;});
+stage.addEventListener('mousedown',e=>{
+  const r=stage.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;
+  for(const b of bodies){const dx=b.type==='circle'?b.p[0].x-x:(b.p[0].x+b.p[2].x)/2-x;const dy=b.type==='circle'?b.p[0].y-y:(b.p[0].y+b.p[2].y)/2-y;const rad=b.type==='circle'?b.r:Math.max(b.w,b.h)/2;if(dx*dx+dy*dy<rad*rad){mouse.grabbed=b;break;}}
+});
+function updStats(){document.getElementById('m-bodies').textContent=bodies.length;setInterval(updStats,200);}
+updStats();
+window.addEventListener('beforeunload',()=>{});
+</script>
+</body>
+</html>

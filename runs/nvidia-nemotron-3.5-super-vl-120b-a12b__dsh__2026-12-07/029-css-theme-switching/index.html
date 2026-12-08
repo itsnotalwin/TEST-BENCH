@@ -1,0 +1,311 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aether Dashboard &mdash; Light &amp; Dark Themes</title>
+<style>
+  :root{
+    --bg:#f8fafc;
+    --surface:#ffffff;
+    --surface-2:#f1f5f9;
+    --ink:#0f172a;
+    --muted:#64748b;
+    --line:#e2e8f0;
+    --accent:#2563eb;
+    --accent-soft:#dbeafe;
+    --text-on-accent:#ffffff;
+    --shadow:0 10px 30px -10px rgba(2,6,23,0.08);
+    --shadow-2:0 4px 12px -4px rgba(2,6,23,0.06);
+    --radius:1rem;
+    --transition:all 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+  [data-theme="dark"]{
+    --bg:#0b0f19;
+    --surface:#121926;
+    --surface-2:#1c2533;
+    --ink:#f1f5f9;
+    --muted:#94a3b8;
+    --line:#1e293b;
+    --accent:#3b82f6;
+    --accent-soft:#1e3a8a;
+    --text-on-accent:#ffffff;
+    --shadow:0 10px 30px -10px rgba(0,0,0,0.45);
+    --shadow-2:0 4px 12px -4px rgba(0,0,0,0.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{
+    transition:background-color .5s ease,color .5s ease;
+  }
+  body{
+    font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.5;
+    transition:background-color .5s ease,color .5s ease;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  /* ===== SHELL ===== */
+  .shell{
+    max-width:1100px;margin:0 auto;padding:2rem 1rem 6rem;
+  }
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:2rem 0 1rem;
+  }
+  .brand{
+    display:flex;align-items:center;gap:.75rem;
+    font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+    font-size:.9rem;color:var(--muted);
+  }
+  .brand .mark{
+    width:26px;height:26px;border-radius:8px;
+    background:linear-gradient(135deg,var(--accent),#a855f7);
+    box-shadow:var(--shadow-2);
+  }
+  .toggle-wrap{
+    position:relative;display:flex;align-items:center;gap:.5rem;
+    font-size:.85rem;color:var(--muted);font-weight:600;
+  }
+  .toggle{
+    position:relative;width:56px;height:28px;
+    background:var(--surface-2);border:1px solid var(--line);
+    border-radius:999px;cursor:pointer;
+    transition:background .3s ease,border-color .3s ease;
+    display:inline-block;
+  }
+  [data-theme="dark"] .toggle{background:var(--line)}
+  .thumb{
+    position:absolute;top:2px;left:2px;width:24px;height:24px;
+    background:#fff;border-radius:50%;
+    box-shadow:var(--shadow-2);
+    transition:transform .5s cubic-bezier(0.4,0,0.2,1),background .3s ease;
+  }
+  [data-theme="dark"] .thumb{transform:translateX(28px)}
+  .toggle .sun,.toggle .moon{
+    position:absolute;top:50%;transform:translateY(-50%);
+    font-size:1rem;pointer-events:none;transition:opacity .3s ease,transform .3s ease;
+  }
+  .toggle .sun{left:10px;color:var(--accent)}
+  .toggle .moon{right:10px;color:var(--muted);opacity:0}
+  [data-theme="dark"] .toggle .moon{opacity:1;color:#fbbf24}
+  [data-theme="dark"] .toggle .sun{opacity:0}
+  .subtle{
+    font-size:.8rem;color:var(--muted);margin-left:.5rem;
+  }
+  /* ===== HERO ===== */
+  .hero{
+    padding:4rem 0 3rem;
+  }
+  .hero h1{
+    font-size:clamp(2rem,6vw,3.25rem);
+    font-weight:800;line-height:1.05;
+    letter-spacing:-0.02em;margin-bottom:1rem;
+  }
+  .hero p{
+    font-size:clamp(1rem,2vw,1.25rem);
+    color:var(--muted);max-width:46ch;margin-bottom:2rem;
+  }
+  .hero .chip{
+    display:inline-flex;align-items:center;gap:.5rem;
+    padding:.5rem 1rem;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:999px;font-size:.85rem;font-weight:600;color:var(--ink);
+  }
+  .chip .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  /* ===== GRID ===== */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:1.25rem;
+    margin-bottom:4rem;
+  }
+  .widget{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:1.5rem;
+    box-shadow:var(--shadow);
+    transition:var(--transition);
+    position:relative;overflow:hidden;
+  }
+  .widget::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,var(--accent),#a855f7);
+    transform:scaleX(0);transform-origin:left;
+    transition:transform .5s ease;
+  }
+  .widget:hover{transform:translateY(-4px);box-shadow:0 20px 40px -12px rgba(2,6,23,0.12)}
+  .widget:hover::before{transform:scaleX(1)}
+  [data-theme="dark"] .widget:hover{box-shadow:0 20px 40px -12px rgba(0,0,0,0.5)}
+  .widget h3{font-size:1.1rem;font-weight:700;margin-bottom:.5rem}
+  .widget .big{font-size:2.25rem;font-weight:800;color:var(--ink);margin-bottom:.25rem}
+  [data-theme="dark"] .widget .big{color:#f8fafc}
+  .widget .lbl{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .widget .spark{
+    margin-top:1rem;height:4px;background:var(--line);
+    border-radius:99px;overflow:hidden;
+  }
+  .widget .spark-bar{
+    height:100%;background:linear-gradient(90deg,var(--accent),#a855f7);
+    width:68%;border-radius:99px;
+  }
+  /* ===== CHART ===== */
+  .chart-card{grid-column:1/-1;min-height:300px;padding:2rem}
+  .chart-card h3{margin-bottom:1rem}
+  .chart{
+    display:flex;align-items:flex-end;gap:.75rem;height:180px;
+    padding-bottom:1rem;
+  }
+  .bar{
+    flex:1;background:var(--surface-2);border-radius:6px 6px 0 0;
+    position:relative;transition:height .8s ease,background .5s ease;
+  }
+  .bar .val{position:absolute;top:-1.4rem;left:50%;transform:translateX(-50%);
+    font-size:.75rem;font-weight:700;color:var(--muted);white-space:nowrap}
+  .bar .fill{
+    position:absolute;bottom:0;left:0;right:0;top:0;
+    background:linear-gradient(to top,var(--accent),#a855f7);
+    border-radius:6px 6px 0 0;transform:scaleY(1);
+  }
+  .bar:hover{filter:brightness(1.1)}
+  .bar:hover .fill{opacity:.9}
+  .axis{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);padding-top:.5rem}
+  /* ===== FEATURES ===== */
+  .features{
+    max-width:700px;margin:0 auto 4rem;
+    display:grid;gap:1rem;
+  }
+  .feature{
+    display:flex;align-items:center;gap:1rem;
+    padding:1rem;background:var(--surface-2);border-radius:.75rem;
+    border:1px solid var(--line);
+    font-size:.95rem;color:var(--muted);
+  }
+  .feature .mark{
+    width:26px;height:26px;border-radius:8px;
+    background:var(--line);display:grid;place-items:center;
+    font-size:1.1rem;flex-shrink:0;
+  }
+  /* ===== FOOTER ===== */
+  footer{
+    border-top:1px solid var(--line);padding:3rem 0;
+    text-align:center;color:var(--muted);font-size:.85rem;
+  }
+  /* ===== REDUCED MOTION ===== */
+  @media(prefers-reduced-motion:reduce){
+    *, *::before, *::after{transition-duration:.001ms!important;animation-duration:.001ms!important}
+  }
+  @media(max-width:640px){
+    .shell{padding:1.5rem 1rem 4rem}
+    header{flex-direction:column;align-items:flex-start;gap:1rem}
+    .hero{padding:2.5rem 0 1.5rem}
+  }
+</style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><div class="mark"></div><span>Aether</span></div>
+      <div class="toggle-wrap">
+        <span>Theme</span>
+        <label class="toggle" role="switch" aria-checked="false" aria-label="Switch theme">
+          <input type="checkbox" id="theme">
+          <span class="thumb"></span>
+          <span class="sun">&#9728;</span>
+          <span class="moon">&#9788;</span>
+        </label>
+        <span class="subtle" id="themeLabel">Light</span>
+      </div>
+    </header>
+
+    <div class="hero">
+      <h1>Dashboards that feel good in any light</h1>
+      <p>Aether switches between light and dark without losing its sense of space. Surfaces, shadows and accents all respond&mdash;not just the background.</p>
+      <div class="chip"><div class="dot"></div><span id="currentTheme">Light mode active</span></div>
+    </div>
+
+    <div class="grid">
+      <div class="widget">
+        <h3>Revenue</h3>
+        <div class="big">$84,231</div>
+        <div class="lbl">Month to date &middot; +12%</div>
+        <div class="spark"><div class="spark-bar"></div></div>
+      </div>
+      <div class="widget">
+        <h3>Active users</h3>
+        <div class="big">12,450</div>
+        <div class="lbl">Daily &middot; +4%</div>
+        <div class="spark"><div class="spark-bar" style="width:52%"></div></div>
+      </div>
+      <div class="widget">
+        <h3>Conversion</h3>
+        <div class="big">3.4%</div>
+        <div class="lbl">Sign-up rate &middot; -0.6%</div>
+        <div class="spark"><div class="spark-bar" style="width:34%"></div></div>
+      </div>
+      <div class="widget chart-card">
+        <h3>Activity over time</h3>
+        <div class="chart">
+          <div class="bar"><span class="val">42</span><div class="fill" style="height:42%"></div></div>
+          <div class="bar"><span class="val">61</span><div class="fill" style="height:61%"></div></div>
+          <div class="bar"><span class="val">53</span><div class="fill" style="height:53%"></div></div>
+          <div class="bar"><span class="val">78</span><div class="fill" style="height:78%"></div></div>
+          <div class="bar"><span class="val">71</span><div class="fill" style="height:71%"></div></div>
+          <div class="bar"><span class="val">89</span><div class="fill" style="height:89%"></div></div>
+          <div class="bar"><span class="val">64</span><div class="fill" style="height:64%"></div></div>
+          <div class="bar"><span class="val">92</span><div class="fill" style="height:92%"></div></div>
+        </div>
+        <div class="axis"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span><span>Mon</span></div>
+      </div>
+    </div>
+
+    <div class="features">
+      <div class="feature"><div class="mark">&#10003;</div><span>System preference detected on first visit</span></div>
+      <div class="feature"><div class="mark">&#10003;</div><span>Manual choice saved and restored on reload</span></div>
+      <div class="feature"><div class="mark">&#10003;</div><span>Animated transition between themes</span></div>
+      <div class="feature"><div class="mark">&#10003;</div><span>Charts, surfaces and shadows adapt per theme</span></div>
+    </div>
+
+    <footer>
+      Aether &middot; Theme switching demo &middot; No external assets
+    </footer>
+  </div>
+  <script>
+    (function(){
+      const KEY='aether-theme';
+      const checkbox=document.getElementById('theme');
+      const label=document.getElementById('themeLabel');
+      const current=document.getElementById('currentTheme');
+      const html=document.documentElement;
+
+      function apply(theme){
+        html.setAttribute('data-theme',theme);
+        checkbox.checked = theme==='dark';
+        label.textContent = theme==='dark'?'Dark':'Light';
+        current.textContent = theme==='dark'?'Dark mode active':'Light mode active';
+      }
+
+      function resolve(){
+        var stored = localStorage.getItem(KEY);
+        if(stored==='light'||stored==='dark') return stored;
+        return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+      }
+
+      apply(resolve());
+
+      checkbox.addEventListener('change',function(){
+        var next = checkbox.checked?'dark':'light';
+        localStorage.setItem(KEY,next);
+        apply(next);
+      });
+
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(e){
+        if(!localStorage.getItem(KEY)){
+          apply(e.matches?'dark':'light');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

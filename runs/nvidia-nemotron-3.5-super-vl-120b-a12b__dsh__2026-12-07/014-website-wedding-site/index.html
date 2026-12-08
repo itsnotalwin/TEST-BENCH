@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sam &amp; Jordan are getting married</title>
+<style>
+  :root{
+    --ink:#5b2a1e;--cream:#fdf8f1;--rose:#c96a5a;--rose2:#d4a373;--sage:#8aa88a;--line:#e9ded4;--radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
+  body{font-family:"Georgia","Times New Roman",serif;background:var(--cream);color:var(--ink);line-height:1.6}
+  a{color:inherit;text-decoration:none}button{cursor:pointer;font:inherit;border:none;background:none;padding:0;color:inherit}
+  img{max-width:100%;display:block}
+  .skip{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}.skip:focus{left:50%;top:1rem;transform:translateX(-50%);width:auto;height:auto;padding:.5rem 1rem;background:var(--rose);color:#fff;border-radius:6px;font-weight:700;z-index:100}
+  header{position:sticky;top:0;z-index:50;background:rgba(253,248,241,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1.2rem;gap:1rem;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:.55rem;font-style:italic;font-weight:700;font-size:1.15rem;letter-spacing:.04em}
+  .brand .heart{font-size:1rem}
+  nav ul{display:flex;gap:1rem;list-style:none;flex-wrap:wrap}nav a{padding:.4rem .75rem;border-radius:8px;font-weight:600;font-size:.9rem}
+  nav a:hover{background:#fff3e8}nav a:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+  .menu{display:none;border:2px solid var(--ink);border-radius:8px;padding:.4rem .7rem;font-weight:700}
+  /* hero */
+  .hero{background:linear-gradient(135deg,#fde6e3 0%,#e8e8e8 55%,#efe8d5 100%);padding:4rem 1.2rem;text-align:center;position:relative;overflow:hidden}
+  .hero .rings{position:absolute;inset:-10%;opacity:.5;pointer-events:none;
+    background:radial-gradient(circle at 30% 30%,rgba(201,106,90,.35) 0%,transparent 40%),
+                radial-gradient(circle at 70% 70%,rgba(138,168,138,.3) 0%,transparent 40%);}
+  .hero .inner{position:relative;z-index:2}
+  .hero h1{font-size:clamp(2rem,7vw,3.4rem);font-weight:700;line-height:1.05;letter-spacing:.02em;color:#4a1e13}
+  .hero h1 span{color:var(--rose)}
+  .hero .when{font-size:clamp(1.1rem,2vw,1.4rem);margin-top:.8rem;font-style:italic;color:#6b4a3b}
+  .hero .who{font-size:clamp(1rem,2vw,1.25rem);margin-top:.5rem;color:var(--ink)}
+  .cta{margin-top:1.5rem;display:inline-flex;gap:.8rem}
+  .btn{padding:.7rem 1.4rem;border-radius:10px;font-weight:700;font-size:.95rem;font-family:inherit}
+  .btn.solid{background:var(--rose);color:#fff;border:2px solid var(--rose)}
+  .btn.solid:hover{background:#b35748}
+  .btn.soft{background:transparent;border:2px solid var(--ink);color:var(--ink)}
+  .btn.solid:focus-visible,.btn.soft:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
+  /* sections */
+  section{padding:3.5rem 1.2rem}
+  .sec-head{margin-bottom:2.5rem}
+  .sec-head .tag{display:inline-block;padding:.25rem .8rem;border-radius:99px;background:rgba(201,106,90,.12);color:var(--rose);font-weight:800;font-size:.8rem;letter-spacing:.08em;margin-bottom:.6rem}
+  .sec-head h2{font-size:clamp(1.5rem,3vw,2rem);font-weight:700;line-height:1.1;margin-bottom:.5rem}
+  .sec-head p{color:#6b4a3b;font-size:1.05rem;max-width:650px}
+  /* story */
+  .story{max-width:700px;margin:0 auto;text-align:center;font-style:italic;color:#6b4a3b;font-size:1.1rem}
+  .story b{color:var(--ink);font-style:normal}
+  /* schedule */
+  .sched{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.2rem;max-width:860px;margin:0 auto}
+  .slot{border:2px solid var(--line);border-radius:14px;padding:1.4rem;background:#fff;text-align:center}
+  .slot .time{font-weight:800;color:var(--rose);font-size:1.1rem;display:block;margin-bottom:.4rem}
+  .slot .what{font-weight:700;margin-bottom:.3rem}
+  .slot .where{font-size:.9rem;color:#6b4a3b}
+  /* gallery */
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;max-width:900px;margin:0 auto}
+  .gal{aspect-ratio:1;border-radius:12px;border:4px solid var(--ink);overflow:hidden;background:linear-gradient(135deg,#fde6e3,#efe8d5);position:relative}
+  .gal::after{content:attr(data-cap);position:absolute;bottom:.5rem;left:.5rem;right:.5rem;background:rgba(253,248,241,.85);padding:.35rem .6rem;border-radius:6px;font-size:.85rem;font-weight:700;color:var(--ink);pointer-events:none}
+  /* RSVP */
+  .rsvp{max-width:520px;margin:0 auto;background:#fff;border:3px solid var(--ink);border-radius:var(--radius);padding:2rem}
+  .rsvp h3{font-size:1.3rem;font-weight:700;margin-bottom:1rem}
+  .rsvp p{color:#6b4a3b;margin-bottom:1.2rem;font-size:.95rem}
+  .rsvp label{display:block;margin:.75rem 0 .3rem;font-weight:700;font-size:.95rem}
+  .rsvp input,.rsvp select,.rsvp textarea{width:100%;padding:.6rem .8rem;border-radius:8px;border:2px solid var(--line);background:#fff;font:inherit;font-size:.95rem}
+  .rsvp input:focus,.rsvp select:focus,.rsvp textarea:focus{border-color:var(--rose);outline:none}
+  .rsvp textarea{min-height:90px;resize:vertical;font-family:inherit}
+  .rsvp fieldset{border:none;padding:0;margin:1rem 0 0}
+  .rsvp fieldset legend{font-weight:800;margin-bottom:.5rem;color:var(--ink)}
+  .rsvp .opts{display:flex;gap:1rem;flex-wrap:wrap}
+  .rsvp .opt{display:flex;align-items:center;gap:.45rem;font-size:.95rem;color:#4a1e13}
+  .rsvp input[type=radio]{width:18px;height:18px;accent-color:var(--rose)}
+  .rsvp button{width:100%;padding:.9rem;border-radius:10px;background:var(--rose);color:#fff;font-weight:800;font-size:1rem;margin-top:1.2rem}
+  .rsvp button:hover{background:#b35748}
+  .rsvp button:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
+  .rsvp #rsvp-msg{margin-top:1rem;font-weight:700;min-height:1.4rem}
+  .rsvp #rsvp-msg.ok{color:var(--sage)}.rsvp #rsvp-msg.err{color:#b35748}
+  /* travel */
+  .travel{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.25rem;max-width:860px;margin:0 auto}
+  .tcard{border:2px solid var(--line);border-radius:14px;padding:1.5rem;background:#fff}
+  .tcard b{display:block;color:var(--rose);font-size:.9rem;letter-spacing:.08em;margin-bottom:.4rem}
+  .tcard p{color:#6b4a3b;font-size:.95rem;margin:.3rem 0}
+  /* gifts */
+  .gifts{max-width:600px;margin:0 auto;text-align:center}
+  .gifts h3{font-size:1.3rem;margin-bottom:1rem}
+  .gifts p{color:#6b4a3b;margin-bottom:1.4rem}
+  .gift-list{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+  .gift{border:2px solid var(--line);border-radius:12px;padding:1rem 1.4rem;background:#fff;font-weight:700;color:var(--ink);font-size:.95rem;min-width:150px;text-align:center}
+  footer{background:var(--ink);color:#e9ded4;padding:2.5rem 1.2rem;text-align:center;font-size:.9rem;border-top:1px solid #7a5243}
+  footer a{color:var(--rose2);text-decoration:underline}
+  @media (max-width:640px){.rsvp{padding:1.5rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header>
+  <div class="bar">
+    <div class="brand"><span class="heart">&#10084;</span>Sam &amp; Jordan</div>
+    <nav><ul>
+      <li><a href="#story">Our story</a></li>
+      <li><a href="#schedule">The day</a></li>
+      <li><a href="#travel">Travel</a></li>
+      <li><a href="#gifts">Gifts</a></li>
+      <li><a href="#rsvp">RSVP</a></li>
+    </ul></nav>
+    <button class="menu" aria-label="Menu">&#9776;</button>
+  </div>
+</header>
+<main id="content">
+  <section class="hero">
+    <div class="inner">
+      <h1>Sam <span>&amp;</span> Jordan</h1>
+      <div class="when">Saturday, 12 September 2026 &#8226; 3:00 pm</div>
+      <div class="who">The Garden House, Willow Creek &#8226; You&#8217;re invited</div>
+      <div class="cta">
+        <button class="btn solid" onclick="scrollTo('#rsvp')">RSVP now</button>
+        <button class="btn soft" onclick="scrollTo('#schedule')">See the day</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="story">
+    <div class="sec-head">
+      <span class="tag">How we met</span>
+      <h2>A slightly ridiculous story</h2>
+      <p>We met at a board-game cafe where Jordan tried to teach Sam Catan and Sam immediately built a settlement on Jordan&#8217;s only sheep tile. It&#8217;s been downhill ever since &#8212; in the best possible way.</p>
+    </div>
+    <div class="story">
+      <p>Sam is a librarian who organises their spice rack alphabetically and cries at dog adoption videos. Jordan is a ceramicist who makes excellent soup and cannot fold a fitted sheet to save their life.</p>
+      <p style="margin-top:1rem">Together they live in a flat full of plants, half-finished mugs and one very opinionated cat named Miso. They&#8217;re getting married because they already do everything together &#8212; this is just the party.</p>
+    </div>
+    <div class="gallery" style="margin-top:2rem">
+      <div class="gal" data-cap="Sam at the spice rack"></div>
+      <div class="gal" data-cap="Jordan with a lopsided bowl"></div>
+      <div class="gal" data-cap="Miso judging everyone"></div>
+      <div class="gal" data-cap="The cafe where it began"></div>
+    </div>
+  </section>
+
+  <section id="schedule">
+    <div class="sec-head">
+      <span class="tag">The day</span>
+      <h2>Schedule</h2>
+      <p>A rough plan &#8212; we&#8217;ll probably run late, and that&#8217;s fine.</p>
+    </div>
+    <div class="sched">
+      <div class="slot"><span class="time">3:00 pm</span><span class="what">Ceremony</span><span class="where">The Garden House, Willow Creek</span></div>
+      <div class="slot"><span class="time">4:30 pm</span><span class="what">Drinks &amp; canapés</span><span class="where">Courtyard</span></div>
+      <div class="slot"><span class="time">6:00 pm</span><span class="what">Dinner</span><span class="where">Marquee, seated</span></div>
+      <div class="slot"><span class="time">8:00 pm</span><span class="what">Dancing</span><span class="where">Strictly optional, enthusiastically encouraged</span></div>
+      <div class="slot"><span class="time">11:00 pm</span><span class="what">Last call</span><span class="where">Taxi queues form</span></div>
+    </div>
+  </section>
+
+  <section id="travel">
+    <div class="sec-head">
+      <span class="tag">Getting here</span>
+      <h2>Travel &amp; staying over</h2>
+      <p>Willow Creek is a train ride away, or a very scenic drive if you like sheep.</p>
+    </div>
+    <div class="travel">
+      <div class="tcard"><b>By train</b><p>Willow Creek station, then a 10-minute walk (or taxi) to the venue.</p></div>
+      <div class="tcard"><b>Where to stay</b><p>The Willow Inn &#8212; mention &#8220;Sam &amp; Jordan&#8221; for a 15% discount. Book by 1 August.</p></div>
+      <div class="tcard"><b>Parking</b><p>Free behind the village hall. Follow the hand-painted signs (we made them).</p></div>
+      <div class="tcard"><b>Accessibility</b><p>Step-free throughout the venue. Let us know if you need anything.</p></div>
+    </div>
+  </section>
+
+  <section id="gifts">
+    <div class="sec-head">
+      <span class="tag">Gifts</span>
+      <h2>Presents</h2>
+      <p>Your presence is the gift. If you&#8217;d like to bring something, we&#8217;d love:</p>
+    </div>
+    <div class="gifts">
+      <div class="gift-list">
+        <div class="gift">A good bottle of something</div>
+        <div class="gift">Houseplants (hard to kill)</div>
+        <div class="gift">Contribution to the honeymoon fund</div>
+        <div class="gift">A recipe written on actual paper</div>
+      </div>
+      <p style="margin-top:1.4rem;font-size:.9rem;color:#6b4a3b">No pressure whatsoever. We registered nowhere because we already own three toasters.</p>
+    </div>
+  </section>
+
+  <section id="rsvp">
+    <div class="sec-head">
+      <span class="tag">RSVP</span>
+      <h2>Will you come?</h2>
+      <p>Please let us know by 15 August so we can order enough cake.</p>
+    </div>
+    <div class="rsvp">
+      <h3>RSVP form</h3>
+      <form id="rsvp-form" novalidate>
+        <label>Your name<span style="font-weight:400"> (who are you?)</span></label>
+        <input type="text" id="name" required placeholder="Sam Example">
+        <label>Attending?</label>
+        <fieldset>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="attend" value="yes" required checked>Yes, we&#8217;ll be there</label>
+            <label class="opt"><input type="radio" name="attend" value="no">Unfortunately not</label>
+          </div>
+        </fieldset>
+        <label>Plus-one?</label>
+        <fieldset id="plusone-fieldset">
+          <legend>Plus-one&#8217;s name (if any)</legend>
+          <input type="text" id="plusone" placeholder="Name">
+        </fieldset>
+        <label>Dietary needs</label>
+        <select id="diet">
+          <option value="none">None</option>
+          <option value="vegetarian">Vegetarian</option>
+          <option value="vegan">Vegan</option>
+          <option value="gluten-free">Gluten-free</option>
+          <option value="other">Other (we&#8217;ll ask)</option>
+        </select>
+        <label>Anything else?</label>
+        <textarea id="notes" placeholder="Allergies, songs you want to hear, Miso warnings..."></textarea>
+        <button type="submit">Send RSVP</button>
+      </form>
+      <div id="rsvp-msg"></div>
+    </div>
+  </section>
+</main>
+<footer>
+  Sam &amp; Jordan &#169; 2026 &bull; Built for the 100-prompt benchmark<br>
+  <a href="#top" style="text-decoration:underline">Back to top</a>
+</footer>
+
+<script>
+(function(){
+  const form=document.getElementById('rsvp-form');const msg=document.getElementById('rsvp-msg');
+  const attendRadios=form.elements['attend'];const plusoneField=document.getElementById('plusone-fieldset');
+  const plusoneInput=document.getElementById('plusone');
+  function togglePlus(){const yes=Array.from(attendRadios).some(r=>r.checked&&r.value==='yes');plusoneField.disabled=!yes;plusoneInput.disabled=!yes;}
+  attendRadios.forEach(r=>r.addEventListener('change',togglePlus));togglePlus();
+  form.addEventListener('submit',e=>{
+    e.preventDefault();msg.textContent='';msg.className='';
+    const data={name:form.name.value,attend:Array.from(attendRadios).find(r=>r.checked).value,plusone:plusoneInput.value||'(none)',diet:form.diet.value,notes:form.notes.value};
+    // simulate sending (no external endpoint); store locally and confirm
+    try{localStorage.setItem('rsvp_'+form.name.value,JSON.stringify(data));}catch(e){}
+    msg.textContent='Thanks &#10084; &#10084; &#10084; — your RSVP is recorded (stored locally in this browser).';
+    msg.className='ok';form.reset();togglePlus();
+  });
+  function scrollTo(id){const el=document.querySelector(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+})();
+</script>
+</body>
+</html>

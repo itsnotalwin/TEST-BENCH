@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Daily Plain — News That Doesn't Shout</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }
+  :root { --bg: #ffffff; --fg: #111111; --muted: #666666; --border: #cccccc; --accent: #000000; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0a0a0a; --fg: #e8e8e8; --muted: #888888; --border: #333333; --accent: #ffffff; } }
+  body { background: var(--bg); color: var(--fg); font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif; line-height: 1.7; }
+  .skip-link { position: absolute; top: -100px; left: 0; background: var(--accent); color: var(--bg); padding: 0.5rem 1rem; z-index: 999; text-decoration: none; transition: top 0.3s ease; }
+  .skip-link:focus { top: 0; }
+  header { border-bottom: 2px solid var(--border); padding: 1.5rem 0; position: sticky; top: 0; background: var(--bg); z-index: 100; }
+  .container { max-width: 1000px; margin: 0 auto; padding: 0 2rem; }
+  nav { max-width: 1000px; margin: 0 auto; padding: 0 2rem; display: flex; justify-content: space-between; align-items: center; }
+  .logo { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.03em; text-decoration: none; color: var(--fg); text-transform: uppercase; letter-spacing: 0.1em; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+  .nav-links { display: flex; gap: 2rem; list-style: none; align-items: center; }
+  .nav-links a { text-decoration: none; color: var(--muted); font-size: 0.875rem; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; text-transform: uppercase; letter-spacing: 0.1em; }
+  .nav-links a:hover { color: var(--fg); }
+  .theme-toggle { background: none; border: 1px solid var(--border); color: var(--fg); padding: 0.4rem 0.8rem; font-family: inherit; font-size: 0.75rem; cursor: pointer; text-transform: uppercase; letter-spacing: 0.1em; }
+  .theme-toggle:hover { background: var(--fg); color: var(--bg); }
+  .hero { padding: 5rem 0 3rem; border-bottom: 1px solid var(--border); }
+  .hero-category { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.15em; display: block; margin-bottom: 0.5rem; }
+  .hero h1 { font-size: clamp(2.5rem, 6vw, 4rem); line-height: 1.05; margin-bottom: 1rem; color: var(--fg); letter-spacing: -0.03em; }
+  .hero-standfirst { font-size: 1.25rem; color: var(--muted); max-width: 650px; margin-bottom: 2rem; }
+  .hero-meta { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 0.875rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+  .section { padding: 4rem 0; border-bottom: 1px solid var(--border); }
+  .section-title { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 1.25rem; color: var(--fg); margin-bottom: 2rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; }
+  .story { display: flex; flex-direction: column; }
+  .story-category { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 0.25rem; }
+  .story h3 { font-size: 1.25rem; line-height: 1.2; margin-bottom: 0.5rem; color: var(--fg); }
+  .story p { color: var(--muted); font-size: 0.95rem; line-height: 1.6; margin-bottom: 1rem; }
+  .story-meta { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: auto; }
+  .article { max-width: 650px; margin: 0 auto; padding: 4rem 0; }
+  .article-category { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.15em; display: block; margin-bottom: 0.5rem; }
+  .article h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; margin-bottom: 1.5rem; color: var(--fg); letter-spacing: -0.02em; }
+  .article-standfirst { font-size: 1.25rem; color: var(--muted); margin-bottom: 2.5rem; }
+  .article p { margin-bottom: 1.5rem; font-size: 1.1rem; line-height: 1.8; }
+  .article h2 { font-size: 1.5rem; margin: 2.5rem 0 1rem; color: var(--fg); letter-spacing: -0.02em; }
+  .article img { width: 100%; margin: 2rem 0; display: block; }
+  .article-caption { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 0.875rem; color: var(--muted); margin-bottom: 2rem; font-style: italic; }
+  .article-byline { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 0.875rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1rem; display: block; }
+  footer { padding: 4rem 0; border-top: 2px solid var(--border); text-align: center; }
+  footer p { color: var(--muted); font-size: 0.875rem; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+  @media (max-width: 768px) { .container { padding: 0 1rem; } }
+</style>
+</head>
+<body>
+  <a href="#content" class="skip-link">Skip to content</a>
+  <header>
+    <nav>
+      <a href="#" class="logo">The Daily Plain</a>
+      <ul class="nav-links">
+        <li><a href="#front">Front Page</a></li>
+        <li><a href="#culture">Culture</a></li>
+        <li><a href="#city">City</a></li>
+        <li><a href="#books">Books</a></li>
+      </ul>
+      <button class="theme-toggle" id="themeToggle">Dark Mode</button>
+    </nav>
+  </header>
+  <main id="content">
+    <section class="hero" id="front">
+      <div class="container">
+        <span class="hero-category">Front Page</span>
+        <h1>The Quiet Crisis in Local News</h1>
+        <p class="hero-standfirst">As regional newspapers close and digital-only outlets chase clicks, what happens to the stories that only matter to the people who live them?</p>
+        <div class="hero-meta">By Eliza Chen · 12 March 2026 · 8 min read</div>
+      </div>
+    </section>
+    <section class="section" id="culture">
+      <div class="container">
+        <h2 class="section-title">Culture</h2>
+        <div class="grid">
+          <div class="story">
+            <span class="story-category">Review</span>
+            <h3>The Last Record Store on the High Street</h3>
+            <p>Vinyl is back, but the shops that built the culture are disappearing. We visited the ones still holding out.</p>
+            <div class="story-meta">By Marcus Bell · 10 Mar</div>
+          </div>
+          <div class="story">
+            <span class="story-category">Essay</span>
+            <h3>Why We Still Go to the Cinema</h3>
+            <p>Streaming is convenient, but there is something about sitting in a dark room with strangers that cannot be replicated.</p>
+            <div class="story-meta">By Sarah Wong · 8 Mar</div>
+          </div>
+          <div class="story">
+            <span class="story-category">Interview</span>
+            <h3>In Conversation: A Potter in East London</h3>
+            <p>Studio potter Amina Khalid on throwing clay, running a kiln, and resisting the urge to scale.</p>
+            <div class="story-meta">By Tom Fraser · 5 Mar</div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="city">
+      <div class="container">
+        <h2 class="section-title">City</h2>
+        <div class="grid">
+          <div class="story">
+            <span class="story-category">Report</span>
+            <h3>The Bus Route Nobody Rides</h3>
+            <p>Route 47 runs once an hour. We rode it end to end to see who still depends on it.</p>
+            <div class="story-meta">By Eliza Chen · 9 Mar</div>
+          </div>
+          <div class="story">
+            <span class="story-category">Feature</span>
+            <h3>Allotments in the Shadow of Development</h3>
+            <p>Community gardens are being pushed out by new housing. The gardeners are not going quietly.</p>
+            <div class="story-meta">By Diane Okoro · 6 Mar</div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="books">
+      <div class="container">
+        <h2 class="section-title">Books</h2>
+        <div class="grid">
+          <div class="story">
+            <span class="story-category">Review</span>
+            <h3>A Novel About Walking</h3>
+            <p>The new book from J.M. Coetzee is about exactly what you think it is — and more.</p>
+            <div class="story-meta">By Henry Vale · 11 Mar</div>
+          </div>
+          <div class="story">
+            <span class="story-category">Essay</span>
+            <h3>Why Print Still Matters</h3>
+            <p>We asked five booksellers what keeps them opening the shop every morning.</p>
+            <div class="story-meta">By Sarah Wong · 7 Mar</div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="article">
+      <div class="container">
+        <span class="article-category">Front Page</span>
+        <h1>The Quiet Crisis in Local News</h1>
+        <p class="article-standfirst">As regional newspapers close and digital-only outlets chase clicks, what happens to the stories that only matter to the people who live them?</p>
+        <span class="article-byline">By Eliza Chen · 12 March 2026 · 8 min read</span>
+        <p>The town council met on Tuesday evening. Three people attended: the clerk, the chair, and a reporter from the local paper. The agenda included potholes, a planning application for a new housing estate, and the future of the library. None of it made the national news. None of it will trend online. But it matters.</p>
+        <p>This is the quiet crisis. Not the loud, dramatic collapse of institutions, but the slow disappearance of the people who show up. The journalists who sit through planning meetings, who phone the council for comment, who know which roads need gritting in winter and which pubs are closing next month.</p>
+        <p>Over the past decade, more than 300 local newspapers have closed in the UK. Those that remain have been hollowed out — reporters replaced by algorithms, local editions consolidated into regional ones, and newsrooms moved hundreds of miles from the towns they claim to cover.</p>
+        <h2>What Gets Lost</h2>
+        <p>When a local paper closes, the stories do not stop happening. They simply stop being recorded. The school governor who campaigned for better dinners, the campaign to save the community centre, the small business that opened on the high street — these are the stories that build a sense of place. Without them, a town becomes a collection of postcodes rather than a community.</p>
+        <p>Digital outlets have tried to fill the gap. Hyperlocal blogs, Facebook groups, and newsletter startups all promise to cover what the mainstream misses. But few have the resources to attend council meetings, to file freedom of information requests, or to stay on a story long enough to see it through.</p>
+        <h2>What Might Help</h2>
+        <p>There is no single fix. But there are models that work: nonprofit newsrooms funded by readers, cooperative ownership, and local journalism supported by public grants without editorial interference. The Daily Plain is one attempt at a different model — reader-supported, locally focused, and committed to showing up.</p>
+        <div class="article-caption">Image: The Weston Gazette newsroom, 1987. Photograph by the author.</div>
+      </div>
+    </section>
+    <footer>
+      <div class="container">
+        <p>&copy; 2026 The Daily Plain. All rights reserved.</p>
+      </div>
+    </footer>
+  </main>
+  <script>
+    const toggle = document.getElementById('themeToggle');
+    const root = document.documentElement;
+    const isDark = localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    if (isDark) { root.classList.add('dark'); toggle.textContent = 'Light Mode'; }
+    toggle.addEventListener('click', function() {
+      const dark = root.classList.toggle('dark');
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
+      toggle.textContent = dark ? 'Light Mode' : 'Dark Mode';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grey Space — Contemporary Art Exhibition</title>
+<meta name="description"content="Grey Space — a contemporary art exhibition, the page as the gallery wall. Monochrome.">
+<style>
+  :root{
+    --bg:#ffffff;
+    --fg:#000000;
+    --muted:#555555;
+    --line:#cccccc;
+    --accent-bg:#f5f5f5;
+    --font-stack: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *, *::before, *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}
+  }
+  body{
+    background:var(--bg);
+    color:var(--fg);
+    font-family:var(--font-stack);
+    line-height:1.6;
+    min-height:100vh;
+  }
+  a{color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line)}
+  a:hover,a:focus{border-bottom-color:var(--fg)}
+  a:focus-visible{outline:2px solid var(--fg);outline-offset:2px;border-radius:2px}
+  .skip-link{
+    position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden
+  }
+  .skip-link:focus{
+    position:static;width:auto;height:auto;padding:0.5rem 1rem;background:var(--fg);color:var(--bg)
+  }
+  header{
+    padding:1.5rem 1rem;
+    border-bottom:1px solid var(--line);
+    background:var(--bg);
+    position:sticky;top:0;z-index:50
+  }
+  .brand{display:flex;align-items:center;gap:0.75rem;max-width:1200px;margin:0 auto}
+  .brand-mark{
+    width:44px;height:44px;border:1px solid var(--line);
+    display:grid;place-items:center;font-family:var(--mono);font-size:0.7rem;letter-spacing:0.2em
+  }
+  h1{font-size:1.5rem;font-weight:700;letter-spacing:0.05em}
+  nav{margin-top:0.75rem}
+  nav a{color:var(--muted);font-size:0.85rem;margin-right:1.5rem;font-family:var(--mono)}
+  nav a:hover,nav a:focus{color:var(--fg)}
+  main{max-width:1200px;margin:0 auto;padding:2rem 1rem}
+  .intro{max-width:60ch;margin-bottom:3rem}
+  .intro p{color:var(--muted);font-size:1.05rem}
+  .wall-text{
+    max-width:60ch;margin:0 auto 3rem;padding:1.5rem;border:1px solid var(--line);
+    background:var(--accent-bg);font-style:italic
+  }
+  .wall-text p{color:var(--muted);margin:0}
+  .gallery{
+    max-width:800px;margin:0 auto 3rem
+  }
+  .work{
+    margin-bottom:4rem;border:1px solid var(--line);overflow:hidden
+  }
+  .work:focus-within{border-color:var(--fg)}
+  .work-visual{
+    width:100%;aspect-ratio:1;background:radial-gradient(circle at 50% 50%,#222 0%,#000 100%);
+    display:flex;align-items:center;justify-content:center;position:relative
+  }
+  .work-study{
+    width:50%;height:50%;border:2px solid var(--fg);
+    display:grid;place-items:center;font-family:var(--mono);font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;background:#000;opacity:0.9
+  }
+  .work-info{padding:1.5rem}
+  .work-info h3{font-size:1rem;margin-bottom:0.25rem}
+  .work-info p{font-size:0.85rem;color:var(--muted);margin-bottom:0.5rem}
+  .work-meta{font-family:var(--mono);font-size:0.7rem;color:var(--muted)}
+  .floor-plan{
+    max-width:60ch;margin:0 auto 3rem;border:1px solid var(--line);background:var(--accent-bg);
+    padding:1.5rem;font-family:var(--mono);font-size:0.8rem
+  }
+  .floor-plan h2{font-size:1rem;margin-bottom:0.5rem}
+  .floor-plan p{color:var(--muted);margin-bottom:0.5rem}
+  .takeaway{
+    max-width:60ch;margin:3rem auto;text-align:center
+  }
+  .takeaway h2{font-size:1rem;margin-bottom:0.5rem}
+  .takeaway p{color:var(--muted);font-size:0.9rem;margin-bottom:1rem}
+  .btn{
+    display:inline-block;border:1px solid var(--fg);color:var(--fg);padding:0.7rem 1.4rem;
+    font-family:inherit;font-size:0.9rem;cursor:pointer;text-decoration:none
+  }
+  .btn:hover{background:var(--fg);color:var(--bg)}
+  .btn:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+  footer{
+    border-top:1px solid var(--line);padding:2rem 1rem;max-width:1200px;margin:0 auto;
+    font-size:0.75rem;color:var(--muted);font-family:var(--mono)
+  }
+  @media (max-width:600px){
+    header{padding:1rem}
+    h1{font-size:1.25rem}
+    nav{display:none}
+  }
+</style>
+</head>
+<body>
+<a href="#gallery" class="skip-link">Skip to the gallery</a>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">GS</div>
+    <h1>Grey Space</h1>
+  </div>
+  <nav>
+    <a href="#about">About the Show</a>
+    <a href="#gallery">The Gallery</a>
+    <a href="#plan">Floor Plan</a>
+    <a href="#takeaway">Takeaway</a>
+  </nav>
+</header>
+
+<main>
+  <section id="about" class="intro">
+    <p>Grey Space is a one-room exhibition by Mara Voss, working in graphite, ink and found paper. The show brings together seven drawings made over two years, each one a record of looking. The page is the gallery wall — move through it as you would a room, left to right, one work at a time.</p>
+  </section>
+
+  <section class="wall-text">
+    <p>"These drawings are not about what is there, but about what remains when something is taken away. A line erased, a sheet folded, a shadow left on paper — the absent is as present as the drawn." — Mara Voss</p>
+  </section>
+
+  <section id="gallery" aria-label="Art exhibition works">
+    <div class="gallery">
+      <article class="work" tabindex="0" aria-label="Work 01 — graphite on paper, 2023">
+        <div class="work-visual">
+          <div class="work-study">Work 01</div>
+        </div>
+        <div class="work-info">
+          <h3>Erased Horizon</h3>
+          <p>Graphite on paper, 56 × 76 cm. A landscape drawn and then erased until only the ghost of a line remains.</p>
+          <span class="work-meta">2023 &bull; Graphite</span>
+        </div>
+      </article>
+      <article class="work" tabindex="0" aria-label="Work 02 — ink on paper, 2023">
+        <div class="work-visual">
+          <div class="work-study">Work 02</div>
+        </div>
+        <div class="work-info">
+          <h3>Fold Line</h3>
+          <p>Ink on folded paper, 42 × 30 cm. A single black line follows the crease of a folded sheet.</p>
+          <span class="work-meta">2023 &bull; Ink</span>
+        </div>
+      </article>
+      <article class="work" tabindex="0" aria-label="Work 03 — charcoal on paper, 2024">
+        <div class="work-visual">
+          <div class="work-study">Work 03</div>
+        </div>
+        <div class="work-info">
+          <h3>Negative Space</h3>
+          <p>Charcoal on paper, 76 × 56 cm. A figure drawn in the space left around an empty chair.</p>
+          <span class="work-meta">2024 &bull; Charcoal</span>
+        </div>
+      </article>
+      <article class="work" tabindex="0" aria-label="Work 04 — graphite and ink, 2024">
+        <div class="work-visual">
+          <div class="work-study">Work 04</div>
+        </div>
+        <div class="work-info">
+          <h3>Layer One</h3>
+          <p>Graphite and ink on tracing paper, 30 × 42 cm. Transparent sheets layered so lines align only from one angle.</p>
+          <span class="work-meta">2024 &bull; Graphite, Ink</span>
+        </div>
+      </article>
+      <article class="work" tabindex="0" aria-label="Work 05 — found paper, 2024">
+        <div class="work-visual">
+          <div class="work-study">Work 05</div>
+        </div>
+        <div class="work-info">
+          <h3>Found Sheet</h3>
+          <p>Found graph paper, annotated in ink. Margins filled with numbers that do not add up.</p>
+          <span class="work-meta">2024 &bull; Found paper</span>
+        </div>
+      </article>
+      <article class="work" tabindex="0" aria-label="Work 06 — pencil on paper, 2024">
+        <div class="work-visual">
+          <div class="work-study">Work 06</div>
+        </div>
+        <div class="work-info">
+          <h3>Waiting Room</h3>
+          <p>Pencil on paper, 56 × 76 cm. Empty chairs arranged in rows, drawn from memory.</p>
+          <span class="work-meta">2024 &bull; Pencil</span>
+        </div>
+      </article>
+      <article class="work" tabindex="0" aria-label="Work 07 — ink wash, 2024">
+        <div class="work-visual">
+          <div class="work-study">Work 07</div>
+        </div>
+        <div class="work-info">
+          <h3>Fade</h3>
+          <p>Ink wash on paper, 76 × 56 cm. A shape painted with water, left to evaporate unevenly.</p>
+          <span class="work-meta">2024 &bull; Ink wash</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="plan" class="floor-plan">
+    <h2>Floor Plan</h2>
+    <p>Enter left, move right. Seven works, one wall, no labels on the works themselves — only here.</p>
+    <p>1 Erased Horizon &bull; 2 Fold Line &bull; 3 Negative Space &bull; 4 Layer One &bull; 5 Found Sheet &bull; 6 Waiting Room &bull; 7 Fade</p>
+  </section>
+
+  <section id="takeaway" class="takeaway">
+    <h2>Takeaway</h2>
+    <p>Before you leave, take a screenshot of the work that stayed with you. It is yours to keep.</p>
+    <button class="btn" onclick="alert('Saved. The image is yours.')">Download screenshot</button>
+  </section>
+</main>
+
+<footer>
+  <p>Grey Space &middot; Mara Voss &middot. Seven drawings &middot. One room</p>
+</footer>
+
+<script>
+  document.querySelectorAll('.work').forEach(work=>{
+    work.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){
+        e.preventDefault();
+        work.focus();
+      }
+    });
+  });
+</script>
+</body>
+</html>

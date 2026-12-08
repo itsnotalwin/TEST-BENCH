@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coastline Walk — A Photo Essay</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }
+  body { background: #0a0a0a; color: #e8e8e8; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; line-height: 1.7; }
+  .skip-link { position: absolute; top: -100px; left: 0; background: #fff; color: #000; padding: 0.5rem 1rem; z-index: 999; text-decoration: none; transition: top 0.3s ease; }
+  .skip-link:focus { top: 0; }
+  header { border-bottom: 1px solid #222; padding: 2rem 0; position: sticky; top: 0; background: rgba(10,10,10,0.8); backdrop-filter: blur(8px); z-index: 100; }
+  .container { max-width: 800px; margin: 0 auto; padding: 0 2rem; }
+  nav { max-width: 800px; margin: 0 auto; padding: 0 2rem; display: flex; justify-content: space-between; align-items: center; }
+  .logo { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.03em; text-decoration: none; color: #fff; text-transform: uppercase; letter-spacing: 0.15em; }
+  .nav-links { display: flex; gap: 2rem; list-style: none; align-items: center; }
+  .nav-links a { text-decoration: none; color: #aaa; font-size: 0.875rem; font-family: ui-monospace, monospace; text-transform: uppercase; letter-spacing: 0.1em; }
+  .nav-links a:hover { color: #fff; }
+  .section { padding: 6rem 0; border-bottom: 1px solid #222; }
+  .section-title { font-size: clamp(2rem, 5vw, 3.5rem); margin-bottom: 2rem; color: #fff; letter-spacing: -0.02em; }
+  .chapter { margin-bottom: 5rem; }
+  .chapter-img { width: 100%; aspect-ratio: 16/9; background: #111; border: 1px solid #222; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: center; font-family: ui-monospace, monospace; font-size: 0.75rem; color: #555; position: relative; overflow: hidden; }
+  .chapter-img::before { content: attr(data-alt); position: absolute; bottom: 1rem; left: 1rem; right: 1rem; background: rgba(0,0,0,0.7); padding: 0.75rem; font-size: 0.875rem; color: #e8e8e8; border: 1px solid #333; }
+  .chapter h3 { font-size: clamp(1.5rem, 3vw, 2rem); color: #fff; margin-bottom: 0.75rem; letter-spacing: -0.02em; }
+  .chapter p { color: #aaa; font-size: 1rem; line-height: 1.8; max-width: 600px; }
+  .chapter-num { font-family: ui-monospace, monospace; font-size: 0.75rem; color: #666; text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 0.5rem; }
+  .epilogue { text-align: center; padding: 8rem 0; }
+  .epilogue h2 { font-size: clamp(2rem, 5vw, 3.5rem); color: #fff; margin-bottom: 1.5rem; letter-spacing: -0.02em; }
+  .epilogue p { color: #999; max-width: 500px; margin: 0 auto 2rem; font-size: 1.1rem; }
+  .end-card { display: inline-block; background: #fff; color: #000; padding: 1.5rem 3rem; text-decoration: none; font-family: ui-monospace, monospace; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.1em; transition: transform 0.2s ease; }
+  .end-card:hover { transform: translateY(-2px); }
+  footer { padding: 4rem 0; border-top: 1px solid #222; text-align: center; }
+  footer p { color: #666; font-size: 0.875rem; font-family: ui-monospace, monospace; }
+  @media (max-width: 768px) { .container { padding: 0 1rem; } }
+</style>
+</head>
+<body>
+  <a href="#content" class="skip-link">Skip to content</a>
+  <header>
+    <nav>
+      <a href="#" class="logo">Coastline Walk</a>
+      <ul class="nav-links">
+        <li><a href="#start">Begin</a></li>
+        <li><a href="#about">About</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="content">
+    <section class="section" id="start">
+      <div class="container">
+        <div class="chapter">
+          <span class="chapter-num">Prologue</span>
+          <h3>The South-West Coast Path</h3>
+          <p>I walked 630 miles from Minehead to Poole. Not because I had to, but because I needed to see what the land looks like when you move through it slowly — one foot in front of the other, the sea always on your right.</p>
+          <div class="chapter-img" data-alt="Cliffs at dawn, Somerset"></div>
+        </div>
+        <div class="chapter">
+          <span class="chapter-num">Chapter 1</span>
+          <h3>Minehead to Porlock</h3>
+          <p>The first day is all uphill. Your calves burn, your pack rubs, and you wonder why you didn't train. But then you crest a hill and the Bristol Channel opens below you — grey water, grey sky, grey stone. Everything in shades, everything in focus.</p>
+          <div class="chapter-img" data-alt="Exmoor coastline, misty morning"></div>
+          <p>The cliff path here is narrow. One side drops to the sea, the other rises to heather and gorse. You walk close to the fence and don't look down.</p>
+        </div>
+        <div class="chapter">
+          <span class="chapter-num">Chapter 2</span>
+          <h3>Lynmouth to Woolacombe</h3>
+          <p>Lynmouth is clinging to the side of a hill, half village, half memory of the 1952 flood. The cliff railway still works — a water-powered funicular that carries you down to the harbour where fishing boats bob in grey water.</p>
+          <div class="chapter-img" data-alt="Woolacombe beach, wide and empty"></div>
+          <p>Beyond Lynmouth the path opens onto Exmoor's high plateau. Woolacombe Beach stretches three miles of sand, empty even in August. You walk the tide line and leave footprints that the sea will erase.</p>
+        </div>
+        <div class="chapter">
+          <span class="chapter-num">Chapter 3</span>
+          <h3>Ilfracombe to Clovelly</h3>
+          <p>Clovelly has no cars. Nothing with an engine. You walk down cobbled streets steep enough to make your knees ache, past white cottages with flowers in the window boxes, to a harbour so small you can throw a stone across it.</p>
+          <div class="chapter-img" data-alt="Clovelly harbour, cobbled street"></div>
+          <p>The fisherman at the quay mends nets in silence. He doesn't look up when you pass. The sea here is darker, deeper, like it remembers things.</p>
+        </div>
+        <div class="chapter">
+          <span class="chapter-num">Chapter 4</span>
+          <h3>Dartmoor to the Coast</h3>
+          <p>Inland now, away from the sea. Dartmoor's tors rise like grey bones from the moor. The path crosses bog and bracken, stone walls built two centuries ago by hands you'll never know.</p>
+          <div class="chapter-img" data-alt="Dartmoor tors, granite outcrops"></div>
+          <p>You camp one night under a stone shelter. Rain drums on the roof all evening. In the morning the world is washed clean, every surface grey and bright.</p>
+        </div>
+        <div class="chapter">
+          <span class="chapter-num">Chapter 5</span>
+          <h3>The Final Miles</span>
+          <p>Poole Harbour is wide and sheltered. The path ends on a quay where yachts bob beside working boats. You've walked 630 miles. Your boots are worn through, your pack is lighter, and you're not the person who started in Minehead.</p>
+          <div class="chapter-img" data-alt="Poole Harbour, boats at mooring"></div>
+          <p>You sit on the quay wall and watch the water. The walk is over. The seeing continues.</p>
+        </div>
+      </div>
+    </section>
+    <section class="epilogue">
+      <div class="container">
+        <h2>Thank You for Walking</h2>
+        <p>This journey exists only in words and the spaces between them. The coast is still there, waiting.</p>
+        <a href="#start" class="end-card">Start Again</a>
+      </div>
+    </section>
+    <footer>
+      <div class="container">
+        <p>&copy; 2026 Coastline Walk. All rights reserved.</p>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

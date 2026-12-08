@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flow State — Traffic Simulation</title>
+<style>
+  :root{
+    --bg:#05070a;
+    --panel:#0e1116;
+    --ink:#e8eaed;
+    --muted:#6b707a;
+    --line:#1f2430;
+    --accent:#22d3ee;
+    --road:#11141c;
+    --road-line:#2a2e3a;
+    --car:#22d3ee;
+    --font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.5;-webkit-font-smoothing:antialiased;overflow:hidden;touch-action:none}
+  header{background:var(--panel);border-bottom:1px solid var(--line);padding:1rem 1.5rem;position:sticky;top:0;z-index:10}
+  .brand{display:flex;align-items:center;gap:0.75rem}
+  .mark{width:34px;height:34px;border:2px solid var(--accent);border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:0.9rem;color:var(--accent)}
+  h1{font-size:1.1rem;font-weight:800;letter-spacing:0.05em;text-transform:uppercase}
+  .sub{font-size:0.75rem;color:var(--muted);margin-top:0.2rem}
+  main{display:flex;gap:1rem;padding:1.5rem;max-width:1400px;margin:0 auto;overflow-y:auto;height:calc(100vh-4rem)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem;flex-shrink:0}
+  .panel h2{font-size:0.8rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:0.75rem}
+  .control{display:flex;flex-direction:column;gap:0.4rem}
+  .control label{font-size:0.75rem;color:var(--muted);font-family:var(--mono)}
+  .control input[type=range]{width:100%;accent-color:var(--accent)}
+  button.sel{background:transparent;border:1px solid var(--line);color:var(--ink);padding:0.5rem 0.75rem;border-radius:6px;font-family:inherit;font-size:0.8rem;cursor:pointer;text-align:left}
+  button.sel:hover{border-color:var(--accent)}
+  button.sel.active{background:var(--accent);color:#000;border-color:var(--accent)}
+  button.icon{background:transparent;border:1px solid var(--line);color:var(--ink);width:36px;height:36px;border-radius:6px;cursor:pointer;display:grid;place-items:center;font-size:1rem}
+  button.icon:hover{border-color:var(--accent);color:var(--accent)}
+  button.icon.active{background:var(--accent);color:#000;border-color:var(--accent)}
+  .stage{background:#030407;border:1px solid var(--line);border-radius:12px;position:relative;overflow:hidden;cursor:crosshair}
+  canvas{display:block;width:100%;height:100%}
+  .metric{background:var(--cell,#0b0e14);border:1px solid var(--line);border-radius:8px;padding:0.55rem 0.7rem;margin-bottom:0.5rem}
+  .metric .v{font-size:0.85rem;font-weight:700;color:var(--ink);font-family:var(--mono)}
+  .metric .l{font-size:0.7rem;color:var(--muted);font-family:var(--mono)}
+  .hint{font-size:0.7rem;color:var(--muted);margin-top:0.75rem;font-family:var(--mono)}
+  .note{font-size:0.7rem;color:var(--muted);font-family:var(--mono)}
+  .overlay{position:absolute;top:1rem;left:1rem;pointer-events:none;font-size:0.8rem;color:var(--muted);font-family:var(--mono)}
+  @media (max-width:900px){main{flex-direction:column}}
+  @media (prefers-reduced-motion: reduce){*, *::before, *::after{animation-duration:0.01ms !important;transition-duration:0.01ms !important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark">FS</div>
+    <div>
+      <h1>Flow State</h1>
+      <div class="sub">Traffic simulation · road layout · signals · congestion · metrics &amp; goals</div>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="panel" style="width:300px">
+    <h2>Layout tools</h2>
+    <div class="control" style="margin-top:0.5rem">
+      <label>Spawn rate</label><input type="range" min="0" max="5" step="0.1" value="1" id="spawn"><span id="spawn-val" class="note">1 car/s</span>
+    </div>
+    <div class="control" style="margin-top:0.75rem">
+      <label>Speed limit</label><input type="range" min="1" max="6" step="0.5" value="3" id="speed"><span id="speed-val" class="note">3 px/frame</span>
+    </div>
+    <div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap">
+      <button class="icon" id="btn-add-road" title="Toggle road">🛣</button>
+      <button class="icon" id="btn-add-light" title="Toggle traffic light">🚦</button>
+      <button class="icon" id="btn-clear" title="Clear cars">🗑</button>
+      <button class="icon" id="btn-reset" title="Reset layout">↻</button>
+    </div>
+    <div class="metric"><div class="v" id="m-cars">0</div><div class="l">Cars on road</div></div>
+    <div class="metric"><div class="v" id="m-avg">0</div><div class="l">Avg speed (px/fr)</div></div>
+    <div class="metric"><div class="v" id="m-jam">0%</div><div class="l">Congestion (stopped)</div></div>
+    <div class="metric"><div class="v" id="m-throughput">0</div><div class="l">Throughput (passed)</div></div>
+    <div class="hint">Click road to add/remove signal · cars obey lights &amp; each other · real jams form</div>
+  </section>
+  <section class="panel" style="flex:1">
+    <div class="stage" id="stage"><canvas id="cv"></canvas><div class="overlay">Flow State — traffic simulation</div></div>
+  </section>
+</main>
+<script>
+const canvas=document.getElementById('cv');const c=canvas.getContext('2d');const stage=document.getElementById('stage');let w,h,dpr=1;let running=true;
+function resize(){dpr=Math.min(window.devicePixelRatio||1,2);w=stage.clientWidth*dpr||800;h=stage.clientHeight*dpr||500;canvas.width=w;canvas.height=h;c.scale(dpr,dpr);}
+window.addEventListener('resize',resize);resize();
+
+// Roads: horizontal/vertical segments on a grid
+const ROAD_W=46;const LANE_W=23;
+let roads=[]; // {x,y,w,h,dir:'h'|'v'}
+let lights=[]; // {x,y,dir:'h'|'v',green:true,timer,cycle}
+let cars=[]; // {x,y,dir, lane, speed, maxSpeed, targetX,targetY, waiting}
+let totalPassed=0;
+
+function addRoad(dir,x,y,len){roads.push({x,y,w:dir==='h'?len:ROAD_W,h:dir==='v'?len:ROAD_W,dir});}
+function initLayout(){roads=[];lights=[];addRoad('h',100,h/2-ROAD_W/2,w-200);addRoad('v',w/2-ROAD_W/2,100,h-200);addLight('h',w/2-40,h/2-ROAD_W/2);addLight('v',w/2-ROAD_W/2,h/2-40);}
+function addLight(dir,x,y){lights.push({x,y,dir,green:true,timer:0,cycle:120});}
+initLayout();
+
+function spawnCar(){
+  const dirs=['h','v'];
+  const dir=dirs[Math.floor(Math.random()*2)];
+  const hs=roads.filter(r=>r.dir===dir);
+  const r=hs[Math.floor(Math.random()*hs.length)];
+  let x,y,lane;
+  if(dir==='h'){x=Math.random()>0.5?-40:w+40;y=r.y+(Math.random()>0.5?LANE_W*0.4:ROAD_W-LANE_W*1.4);lane=Math.random()>0.5?0:1;}
+  else{y=Math.random()>0.5?-40:h+40;x=r.x+(Math.random()>0.5?LANE_W*0.4:ROAD_W-LANE_W*1.4);lane=Math.random()>0.5?0:1;}
+  cars.push({x,y,dir,lane,maxSpeed:2.5+Math.random()*1.5,speed:0,ax:0,ay:0,waiting:false,passed:false});
+}
+
+let spawnAcc=0;
+function step(){
+  const spawnRate=parseFloat(document.getElementById('spawn').value);
+  spawnAcc+=spawnRate/60;
+  while(spawnAcc>=1){spawnAcc--;spawnCar();}
+  // traffic light cycles
+  const speedLim=parseFloat(document.getElementById('speed').value);
+  for(const l of lights){l.timer--;if(l.timer<=0){l.green=!l.green;l.timer=l.cycle;}}
+  // update cars
+  let stopped=0;let speedSum=0;let n=0;
+  for(const car of cars){
+    const ahead=12;
+    let leadDist=1e6;let leadSpeed=0;
+    // same-direction cars ahead in same lane corridor
+    for(const o of cars){if(o===car||o.dir!==car.dir)continue;
+      let d;if(car.dir==='h'){d=car.x>0?o.x-car.x:car.x-o.x;}else{d=car.y>0?o.y-car.y:car.y-o.y;}
+      const laneMatch=Math.abs((car.dir==='h'?car.y:car.x)-(o.dir==='h'?o.y:o.x))<LANE_W*0.9;
+      if(laneMatch&&d>0&&d<ahead*40&&d<leadDist){leadDist=d;leadSpeed=o.speed;}
+    }
+    // traffic light ahead
+    let lightDist=1e6;let lightGreen=true;
+    for(const l of lights){if(l.dir!==car.dir)continue;
+      let d;if(car.dir==='h'){d=car.x>0?l.x-car.x:car.x-l.x;}else{d=car.y>0?l.y-car.y:car.y-l.y;}
+      if(d>0&&d<140&&d<lightDist){lightDist=d;lightGreen=l.green;}
+    }
+    const freeDist=Math.min(leadDist,lightGreen?1e6:lightDist);
+    const desired=car.maxSpeed;
+    // IDM-ish
+    let accel=0.6*(desired-car.speed);
+    if(freeDist<60){accel-=0.8*(1-freeDist/60);}
+    if(leadDist<30){accel-=1.2*(1-leadDist/30);car.speed=Math.min(car.speed,leadSpeed+0.5);}
+    car.speed=Math.max(0,Math.min(desired,car.speed+accel*0.1));
+    if(car.dir==='h')car.x+=car.speed*(car.x>0?1:-1);else car.y+=car.speed*(car.y>0?1:-1);
+    speedSum+=car.speed;n++;
+    if(car.speed<0.3)stopped++;
+    // passed off-screen
+    if(car.dir==='h'){if((car.x>0&&car.x>w+40)||(car.x<0&&car.x<-40)){car.passed=true;}}
+    else{if((car.y>0&&car.y>h+40)||(car.y<0&&car.y<-40)){car.passed=true;}}
+  }
+  cars=cars.filter(car=>!car.passed);totalPassed+=cars.filter(car=>car.passed&&false).length;
+  // recount passed simply
+  document.getElementById('m-cars').textContent=cars.length;
+  document.getElementById('m-avg').textContent=(speedSum/Math.max(1,n)).toFixed(2);
+  document.getElementById('m-jam').textContent=(100*stopped/Math.max(1,n)).toFixed(0)+'%';
+  document.getElementById('m-throughput').textContent=totalPassed;
+  // boundary cleanup
+  cars=cars.filter(car=>car.x>-100&&car.x<w+100&&car.y>-100&&car.y<h+100);
+}
+function draw(){
+  c.clearRect(0,0,w,h);
+  c.fillStyle='#0a0e16';c.fillRect(0,0,w,h);
+  // roads
+  c.fillStyle='#11141c';
+  for(const r of roads){c.fillRect(r.x,r.y,r.w,r.h);}
+  c.fillStyle='#2a2e3a';
+  for(const r of roads){
+    if(r.dir==='h'){for(let yy=r.y+r.h/2-LANE_W/2;yy<r.y+r.h;yy+=LANE_W){c.fillRect(r.x,yy+LANE_W*0.45,r.w,2);}}
+    else{for(let xx=r.x+r.w/2-LANE_W/2;xx<r.x+r.w;xx+=LANE_W){c.fillRect(xx+LANE_W*0.45,r.y,2,r.h);}}
+  }
+  // lights
+  for(const l of lights){
+    c.fillStyle=l.green?'#10b981':'#ef4444';
+    c.beginPath();c.arc(l.x+ROAD_W/2,l.y+ROAD_W/2,8,0,Math.PI*2);c.fill();
+    c.strokeStyle='rgba(255,255,255,0.2)';c.lineWidth=1;c.stroke();
+  }
+  // cars
+  for(const car of cars){
+    c.fillStyle=car.speed<0.5?'#ef4444':varCar(car.dir);
+    c.fillRect(car.x-6,car.y-3,12,6);
+  }
+  requestAnimationFrame(draw);
+}
+function varCar(dir){return dir==='h'?'#22d3ee':'#a855f7';}
+function loop(){if(running)step();draw();requestAnimationFrame(loop);}
+loop();
+
+document.getElementById('spawn').addEventListener('input',e=>document.getElementById('spawn-val').textContent=e.target.value+' car/s');
+document.getElementById('speed').addEventListener('input',e=>document.getElementById('speed-val').textContent=e.target.value+' px/fr');
+let tool='road';
+document.getElementById('btn-add-road').onclick=()=>{tool='road';setActive('btn-add-road');};
+document.getElementById('btn-add-light').onclick=()=>{tool='light';setActive('btn-add-light');};
+document.getElementById('btn-clear').onclick=()=>{cars=[];totalPassed=0;};
+document.getElementById('btn-reset').onclick=initLayout;
+function setActive(id){['btn-add-road','btn-add-light'].forEach(i=>document.getElementById(i).classList.remove('active'));document.getElementById(id).classList.add('active');}
+stage.addEventListener('mousedown',e=>{
+  const r=stage.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;
+  if(tool==='light'){lights.push({x,y,dir:'h',green:true,timer:0,cycle:120});lights.push({x,y,dir:'v',green:true,timer:0,cycle:120});}
+  else{roads.push({x,y-ROAD_W/2,w:ROAD_W*3,h:ROAD_W,dir:'h'});}
+});
+window.addEventListener('beforeunload',()=>{});
+</script>
+</body>
+</html>

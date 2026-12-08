@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sonder — Learn Without the Drudgery</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }
+  body { background: #faf9f7; color: #1a1a1a; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; line-height: 1.7; }
+  .skip-link { position: absolute; top: -100px; left: 0; background: #000; color: #fff; padding: 0.5rem 1rem; z-index: 999; text-decoration: none; transition: top 0.3s ease; }
+  .skip-link:focus { top: 0; }
+  header { border-bottom: 1px solid #e8e5e0; padding: 1.5rem 0; position: sticky; top: 0; background: rgba(250,249,247,0.9); backdrop-filter: blur(8px); z-index: 100; }
+  .container { max-width: 1000px; margin: 0 auto; padding: 0 2rem; }
+  nav { max-width: 1000px; margin: 0 auto; padding: 0 2rem; display: flex; justify-content: space-between; align-items: center; }
+  .logo { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.03em; text-decoration: none; color: #000; text-transform: uppercase; letter-spacing: 0.15em; }
+  .nav-links { display: flex; gap: 2rem; list-style: none; align-items: center; }
+  .nav-links a { text-decoration: none; color: #666; font-size: 0.875rem; font-family: ui-monospace, monospace; text-transform: uppercase; letter-spacing: 0.1em; }
+  .nav-links a:hover { color: #000; }
+  .hero { padding: 6rem 0 4rem; }
+  .hero h1 { font-size: clamp(2.5rem, 6vw, 4rem); line-height: 1.05; margin-bottom: 1.5rem; color: #000; letter-spacing: -0.03em; }
+  .hero p { color: #666; max-width: 500px; margin-bottom: 2rem; font-size: 1.125rem; }
+  .cta { display: inline-block; background: #000; color: #fff; padding: 1rem 2rem; text-decoration: none; font-family: ui-monospace, monospace; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.1em; transition: transform 0.2s ease; }
+  .cta:hover { transform: translateY(-2px); }
+  .section { padding: 6rem 0; border-bottom: 1px solid #e8e5e0; }
+  .section-title { font-size: clamp(1.75rem, 4vw, 2.5rem); margin-bottom: 3rem; color: #000; letter-spacing: -0.02em; }
+  .catalogue { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+  .course { background: #fff; border: 1px solid #e8e5e0; padding: 2rem; }
+  .course h3 { font-size: 1.25rem; color: #000; margin-bottom: 0.5rem; letter-spacing: -0.02em; }
+  .course-meta { font-family: ui-monospace, monospace; font-size: 0.75rem; color: #999; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1rem; display: block; }
+  .course p { color: #666; font-size: 0.95rem; line-height: 1.7; margin-bottom: 1.5rem; }
+  .course-btn { background: #000; color: #fff; border: none; padding: 0.75rem 1.5rem; font-family: ui-monospace, monospace; font-size: 0.875rem; text-transform: uppercase; cursor: pointer; width: 100%; }
+  .course-btn:hover { opacity: 0.9; }
+  .course-player { background: #fff; border: 1px solid #e8e5e0; padding: 3rem 0; }
+  .player-container { max-width: 800px; margin: 0 auto; }
+  .lesson-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+  .lesson-title { font-size: 1.5rem; color: #000; letter-spacing: -0.02em; }
+  .progress-badge { font-family: ui-monospace, monospace; font-size: 0.875rem; color: #666; background: #f5f4f0; border: 1px solid #e8e5e0; padding: 0.5rem 1rem; border-radius: 999px; }
+  .video-placeholder { width: 100%; aspect-ratio: 16/9; background: #f5f4f0; border: 1px solid #e8e5e0; margin-bottom: 2rem; display: flex; align-items: center; justify-content: center; font-family: ui-monospace, monospace; font-size: 0.875rem; color: #999; }
+  .lesson-notes { background: #faf9f7; border: 1px solid #e8e5e0; padding: 2rem; margin-bottom: 2rem; }
+  .lesson-notes h4 { font-size: 1rem; color: #000; margin-bottom: 0.75rem; letter-spacing: -0.02em; }
+  .lesson-notes p { color: #666; line-height: 1.7; margin-bottom: 1rem; }
+  .lesson-actions { display: flex; gap: 1rem; }
+  .mark-done { background: #000; color: #fff; border: none; padding: 0.75rem 1.5rem; font-family: ui-monospace, monospace; font-size: 0.875rem; text-transform: uppercase; cursor: pointer; }
+  .mark-done.done { background: #000; opacity: 0.5; cursor: not-allowed; }
+  .next-lesson { background: #fff; color: #000; border: 1px solid #000; padding: 0.75rem 1.5rem; font-family: ui-monospace, monospace; font-size: 0.875rem; text-transform: uppercase; cursor: pointer; }
+  .progress-bar { width: 100%; height: 4px; background: #e8e5e0; margin-top: 1rem; position: relative; overflow: hidden; }
+  .progress-fill { height: 100%; background: #000; width: 0%; transition: width 0.3s ease; }
+  .progress-text { font-family: ui-monospace, monospace; font-size: 0.875rem; color: #999; text-transform: uppercase; letter-spacing: 0.1em; margin-top: 0.5rem; }
+  footer { padding: 4rem 0; border-top: 1px solid #e8e5e0; text-align: center; }
+  footer p { color: #999; font-size: 0.875rem; font-family: ui-monospace, monospace; }
+  @media (max-width: 768px) { .container { padding: 0 1rem; } }
+</style>
+</head>
+<body>
+  <a href="#content" class="skip-link">Skip to content</a>
+  <header>
+    <nav>
+      <a href="#" class="logo">Sonder</a>
+      <ul class="nav-links">
+        <li><a href="#catalogue">Catalogue</a></li>
+        <li><a href="#courses">Courses</a></li>
+        <li><a href="#about">About</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="content">
+    <section class="hero">
+      <div class="container">
+        <h1>Sonder</h1>
+        <p>Courses for people who want to learn without the drudgery. We build short, focused courses on the things that actually matter — writing, making, thinking.</p>
+        <a href="#catalogue" class="cta">Browse Courses</a>
+      </div>
+    </section>
+    <section class="section" id="catalogue">
+      <div class="container">
+        <h2 class="section-title">The Catalogue</h2>
+        <div class="catalogue">
+          <div class="course">
+            <span class="course-meta">Writing · 4 weeks</span>
+            <h3>Clear Thinking on the Page</h3>
+            <p>Learn to write sentences that do work. Not beautiful sentences — useful ones. For essays, emails, and anything that needs to be understood.</p>
+            <button class="course-btn" onclick="startCourse('clear-thinking')">Start Course</button>
+          </div>
+          <div class="course">
+            <span class="course-meta">Design · 6 weeks</span>
+            <h3>Layout Without Rules</h3>
+            <p>How to arrange things on a page so they make sense. Grid, hierarchy, white space — and when to break all of it.</p>
+            <button class="course-btn" onclick="startCourse('layout')">Start Course</button>
+          </div>
+          <div class="course">
+            <span class="course-meta">Code · 5 weeks</span>
+            <h3>HTML &amp; CSS by Hand</h3>
+            <p>Build websites without frameworks. Just you, a text editor, and the browser. No build step, no dependencies.</p>
+            <button class="course-btn" onclick="startCourse('html-css')">Start Course</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="course-player" id="courses" style="display:none;">
+      <div class="container">
+        <div class="player-container">
+          <div class="lesson-header">
+            <h2 class="lesson-title" id="lessonTitle">Lesson</h2>
+            <div class="progress-badge" id="progressBadge">0% complete</div>
+          </div>
+          <div class="video-placeholder">Video lesson plays here</div>
+          <div class="lesson-notes">
+            <h4 id="lessonNotesTitle">Notes</h4>
+            <p id="lessonNotes">Lesson notes appear here.</p>
+          </div>
+          <div class="lesson-actions">
+            <button class="mark-done" id="markDone">Mark Complete</button>
+            <button class="next-lesson" id="nextLesson" style="display:none;">Next Lesson</button>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="progress-text" id="progressText">0% complete</div>
+        </div>
+      </div>
+    </section>
+    <footer>
+      <div class="container">
+        <p>&copy; 2026 Sonder. All rights reserved.</p>
+      </div>
+    </footer>
+  </main>
+  <script>
+    const courses = {
+      'clear-thinking': {
+        title: 'Clear Thinking on the Page',
+        lessons: [
+          { title: 'The Sentence as a Tool', notes: 'A sentence should do one thing. If it does two, split it.' },
+          { title: 'Active Voice', notes: 'Passive voice hides who did what. Name the actor.' },
+          { title: 'Cut the Fluff', notes: 'Remove every word that does not earn its place.' }
+        ]
+      },
+      'layout': {
+        title: 'Layout Without Rules',
+        lessons: [
+          { title: 'The Grid', notes: 'Columns and rows are scaffolding, not the building.' },
+          { title: 'Visual Hierarchy', notes: 'The most important thing should look the most important.' },
+          { title: 'Breaking the Grid', notes: 'Once you know the rules, you can break them with intent.' }
+        ]
+      },
+      'html-css': {
+        title: 'HTML & CSS by Hand',
+        lessons: [
+          { title: 'Semantic HTML', notes: 'Use the right tag for the job. A button is not a div.' },
+          { title: 'The Box Model', notes: 'Margin, border, padding, content — in that order.' },
+          { title: 'Layout with Flexbox', notes: 'One dimension at a time. Row or column, never both.' }
+        ]
+      }
+    };
+    let currentCourse = null;
+    let currentLessonIndex = 0;
+    let completedLessons = JSON.parse(localStorage.getItem('sonderProgress') || '{}');
+    function startCourse(courseKey) {
+      currentCourse = courses[courseKey];
+      currentLessonIndex = 0;
+      document.getElementById('courses').style.display = 'block';
+      document.getElementById('catalogue').style.display = 'none';
+      loadLesson();
+      updateProgress();
+    }
+    function loadLesson() {
+      const lesson = currentCourse.lessons[currentLessonIndex];
+      document.getElementById('lessonTitle').textContent = lesson.title;
+      document.getElementById('lessonNotesTitle').textContent = lesson.title + ' — Notes';
+      document.getElementById('lessonNotes').textContent = lesson.notes;
+      const doneKey = currentCourse.title + ':' + lesson.title;
+      const markDone = document.getElementById('markDone');
+      const nextLesson = document.getElementById('nextLesson');
+      if (completedLessons[doneKey]) {
+        markDone.classList.add('done');
+        markDone.textContent = 'Completed';
+        markDone.disabled = true;
+        if (currentLessonIndex < currentCourse.lessons.length - 1) {
+          nextLesson.style.display = 'inline-block';
+        }
+      } else {
+        markDone.classList.remove('done');
+        markDone.textContent = 'Mark Complete';
+        markDone.disabled = false;
+        nextLesson.style.display = 'none';
+      }
+      window.scrollTo(0, 0);
+    }
+    document.getElementById('markDone').addEventListener('click', function() {
+      const lesson = currentCourse.lessons[currentLessonIndex];
+      const doneKey = currentCourse.title + ':' + lesson.title;
+      completedLessons[doneKey] = true;
+      localStorage.setItem('sonderProgress', JSON.stringify(completedLessons));
+      loadLesson();
+      updateProgress();
+    });
+    document.getElementById('nextLesson').addEventListener('click', function() {
+      currentLessonIndex++;
+      loadLesson();
+    });
+    function updateProgress() {
+      if (!currentCourse) return;
+      const done = Object.keys(completedLessons).filter(k => k.startsWith(currentCourse.title + ':')).length;
+      const total = currentCourse.lessons.length;
+      const pct = Math.round((done / total) * 100);
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('progressText').textContent = pct + '% complete';
+      document.getElementById('progressBadge').textContent = pct + '% complete';
+    }
+  </script>
+</body>
+</html>

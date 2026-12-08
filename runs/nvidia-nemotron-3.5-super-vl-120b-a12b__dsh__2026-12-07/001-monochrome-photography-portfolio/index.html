@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Silver Frame — Monochrome Photography</title>
+<meta name="description" content="Monochrome street and documentary photography portfolio by Elias Vale. Black, white and grey only.">
+<style>
+  :root{
+    --bg:#0a0a0a;
+    --fg:#f5f5f5;
+    --muted:#8a8a8a;
+    --line:#333333;
+    --accent-bg:#1a1a1a;
+    --font-stack: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *, *::before, *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}
+  }
+  body{
+    background:var(--bg);
+    color:var(--fg);
+    font-family:var(--font-stack);
+    line-height:1.6;
+    min-height:100vh;
+  }
+  a{color:var(--fg);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+  a:focus-visible{outline:2px solid var(--fg);outline-offset:2px;border-radius:2px}
+  .skip-link{
+    position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden
+  }
+  .skip-link:focus{
+    position:static;width:auto;height:auto;padding:0.5rem 1rem;background:var(--fg);color:var(--bg)
+  }
+  header{
+    padding:1.5rem 1rem;
+    border-bottom:1px solid var(--line);
+    background:var(--bg);
+    position:sticky;top:0;z-index:50
+  }
+  .brand{display:flex;align-items:center;gap:0.75rem;max-width:1200px;margin:0 auto}
+  .brand-mark{
+    width:40px;height:40px;border:1px solid var(--line);
+    display:grid;place-items:center;font-family:var(--mono);font-size:0.75rem;letter-spacing:0.1em
+  }
+  h1{font-size:1.5rem;font-weight:700;letter-spacing:-0.02em}
+  nav{margin-top:0.75rem}
+  nav a{color:var(--muted);text-decoration:none;font-size:0.9rem;margin-right:1.5rem}
+  nav a:hover,nav a:focus{color:var(--fg)}
+  main{max-width:1200px;margin:0 auto;padding:2rem 1rem}
+  .intro{max-width:64ch;margin-bottom:3rem}
+  .intro p{color:var(--muted);font-size:1.05rem}
+  .series-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+    gap:1.5rem;
+    margin-bottom:3rem
+  }
+  .series-card{
+    position:relative;aspect-ratio:1;overflow:hidden;background:var(--accent-bg);
+    border:1px solid var(--line);cursor:pointer;display:flex;flex-direction:column
+  }
+  .series-card:focus-within{border-color:var(--fg)}
+  .series-visual{
+    width:100%;height:100%;background:linear-gradient(135deg,#1a1a1a 0%,#2a2a2a 100%);
+    display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden
+  }
+  .series-visual::before{
+    content:"";position:absolute;inset:0;
+    background-image:radial-gradient(circle at 50% 50%, transparent 0%, #000 100%);
+    opacity:0.6
+  }
+  .series-study{
+    width:70%;height:70%;border:2px solid var(--fg);
+    display:grid;place-items:center;font-family:var(--mono);font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;
+    background:#000;opacity:0.9;filter:grayscale(1)
+  }
+  .series-info{padding:1rem;background:var(--bg);border-top:1px solid var(--line)}
+  .series-info h3{font-size:1rem;margin-bottom:0.25rem}
+  .series-info p{font-size:0.85rem;color:var(--muted)}
+  .series-count{font-family:var(--mono);font-size:0.75rem;color:var(--muted);margin-top:0.5rem}
+  .enquiry{
+    max-width:64ch;margin:3rem auto;background:var(--accent-bg);border:1px solid var(--line);
+    padding:2rem;text-align:center
+  }
+  .enquiry h2{font-size:1.25rem;margin-bottom:0.5rem}
+  .enquiry p{color:var(--muted);font-size:0.95rem;margin-bottom:1.5rem}
+  .btn{
+    display:inline-block;background:var(--fg);color:var(--bg);border:none;padding:0.8rem 1.6rem;
+    font-family:inherit;font-size:0.95rem;font-weight:600;cursor:pointer;text-decoration:none;
+    border-radius:0;transition:background 0.2s,color 0.2s
+  }
+  .btn:hover{background:#e0e0e0}
+  .btn:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+  footer{
+    border-top:1px solid var(--line);padding:2rem 1rem;max-width:1200px;margin:0 auto;
+    font-size:0.8rem;color:var(--muted)
+  }
+  @media (max-width:600px){
+    header{padding:1rem}
+    h1{font-size:1.25rem}
+    .series-grid{grid-template-columns:1fr}
+    nav{display:none}
+  }
+</style>
+</head>
+<body>
+<a href="#work" class="skip-link">Skip to work</a>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">SF</div>
+    <h1>Silver Frame</h1>
+  </div>
+  <nav>
+    <a href="#about">About</a>
+    <a href="#work">Work</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <section id="about" class="intro">
+    <p>Elias Vale is a street and documentary photographer working exclusively in black and white. Silver Frame collects series shot on film across London, Tokyo and Mexico City — unposed moments, quiet geometry, and the tonal spaces between.</p>
+  </section>
+
+  <section id="work" aria-label="Photography series">
+    <div class="series-grid">
+      <article class="series-card" tabindex="0" aria-label="Urban Silence — street photography, 24 images">
+        <div class="series-visual">
+          <div class="series-study">Urban Silence</div>
+        </div>
+        <div class="series-info">
+          <h3>Urban Silence</h3>
+          <p>Street scenes where the city holds its breath. Shot on 35mm film, London 2023&ndash;2024.</p>
+          <span class="series-count">24 images</span>
+        </div>
+      </article>
+      <article class="series-card" tabindex="0" aria-label="Neon & Grey — night photography, 18 images">
+        <div class="series-visual">
+          <div class="series-study">Neon &amp; Grey</div>
+        </div>
+        <div class="series-info">
+          <h3>Neon &amp; Grey</h3>
+          <p>Night work in monochrome — light without colour. Tokyo 2024.</p>
+          <span class="series-count">18 images</span>
+        </div>
+      </article>
+      <article class="series-card" tabindex="0" aria-label="Market Light — documentary, 31 images">
+        <div class="series-visual">
+          <div class="series-study">Market Light</div>
+        </div>
+        <div class="series-info">
+          <h3>Market Light</h3>
+          <p>Documentary work from the markets of Mexico City. People, produce, and patience.</p>
+          <span class="series_count">31 images</span>
+        </div>
+      </article>
+      <article class="series-card" tabindex="0" aria-label="Architectural Plain — buildings, 12 images">
+        <div class="series-visual">
+          <div class="series-study">Architectural Plain</div>
+        </div>
+        <div class="series-info">
+          <h3>Architectural Plain</h3>
+          <p>Buildings reduced to line, shadow and proportion. London 2024.</p>
+          <span class="series-count">12 images</span>
+        </div>
+      </article>
+      <article class="series-card" tabindex="0" aria-label="Transit — motion and pause, 19 images">
+        <div class="series-visual">
+          <div class="series-study">Transit</div>
+        </div>
+        <div class="series-info">
+          <h3>Transit</h3>
+          <p>Stations, platforms and the in-between. Long exposures, slow film.</p>
+          <span class="series-count">19 images</span>
+        </div>
+      </article>
+      <article class="series-card" tabindex="0" aria-label="Portraits — faces in grey, 15 images">
+        <div class="series-visual">
+          <div class="series-study">Portraits</div>
+        </div>
+        <div class="series-info">
+          <h3>Portraits</h3>
+          <p>Sitters in natural light, no retouching. Ongoing series.</p>
+          <span class="series-count">15 images</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="contact" class="enquiry">
+    <h2>Enquire or book</h2>
+    <p>Available for editorial, documentary and portrait commissions. Get in touch.</p>
+    <a href="mailto:hello@silverframe.studio" class="btn">hello@silverframe.studio</a>
+  </section>
+</main>
+
+<footer>
+  <p>Silver Frame &middot; Monochrome photography &middot; All work shot on film</p>
+</footer>
+
+<script>
+  // Keyboard activation for series cards (Enter/Space)
+  document.querySelectorAll('.series-card').forEach(card=>{
+    card.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){
+        e.preventDefault();
+        card.focus();
+      }
+    });
+  });
+</script>
+</body>
+</html>

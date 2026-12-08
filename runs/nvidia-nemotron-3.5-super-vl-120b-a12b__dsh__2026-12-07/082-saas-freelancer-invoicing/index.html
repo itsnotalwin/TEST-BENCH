@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ledger &amp; Co. — Freelancer Invoicing SaaS</title>
+<meta name="description" content="Simple, beautiful invoicing for freelancers. Create invoices, track payments, manage clients.">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f172a;
+    color: #f8fafc;
+    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+  }
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+  header {
+    border-bottom: 1px solid #334155;
+    padding: 1.5rem 0;
+    position: sticky; top: 0; background: rgba(15, 23, 42, 0.9); z-index: 100;
+  }
+  nav { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+  .logo { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; text-decoration: none; color: #fff; }
+  .logo span { color: #818cf8; }
+  .nav-links { display: flex; gap: 2rem; list-style: none; align-items: center; }
+  .nav-links a { text-decoration: none; color: #94a3b8; font-size: 0.875rem; }
+  .nav-links a:hover { color: #fff; }
+  .btn { display: inline-block; background: #818cf8; color: #1e1b4b; padding: 0.625rem 1.25rem; border-radius: 6px; text-decoration: none; font-size: 0.875rem; font-weight: 600; }
+  .btn:hover { background: #a5b4fc; }
+  .hero { padding: 5rem 0; text-align: center; }
+  .hero h1 { font-size: clamp(2.5rem, 5vw, 4rem); margin-bottom: 1rem; letter-spacing: -0.03em; }
+  .hero p { font-size: 1.25rem; color: #94a3b8; max-width: 600px; margin: 0 auto 2rem; }
+  .demo { max-width: 800px; margin: 0 auto; background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 2rem; }
+  .invoice-preview { background: #fff; color: #0f172a; padding: 2rem; border-radius: 8px; font-family: ui-serif, Georgia, serif; }
+  .invoice-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem; }
+  .invoice-title { font-size: 1.5rem; font-weight: 700; color: #4f46e5; }
+  .invoice-number { font-family: ui-monospace, monospace; background: #eef2ff; padding: 0.25rem 0.75rem; border-radius: 4px; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; }
+  th { text-align: left; padding: 0.75rem; border-bottom: 2px solid #e2e8f0; color: #64748b; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  td { padding: 1rem 0.75rem; border-bottom: 1px solid #f1f5f9; }
+  .total { font-size: 1.25rem; font-weight: 700; text-align: right; }
+  .total-label { color: #64748b; }
+  .highlight { color: #4f46e5; }
+  @media (max-width: 768px) { .hero { padding: 3rem 1rem; } .container { padding: 0 1rem; } }
+</style>
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="#" class="logo">Ledger<span>&amp; Co.</span></a>
+      <ul class="nav-links">
+        <li><a href="#">Invoices</a></li>
+        <li><a href="#">Clients</a></li>
+        <li><a href="#">Payments</a></li>
+        <li><a href="#" class="btn">Get Started</a></li>
+      </ul>
+    </nav>
+  </header>
+  <section class="hero">
+    <div class="container">
+      <h1>Invoicing that feels like breathing.</h1>
+      <p>Create professional invoices, track payments, and manage clients — all in one place. Built for freelancers who want to get paid on time.</p>
+      <a href="#" class="btn">Start invoicing free</a>
+    </div>
+  </section>
+  <section class="demo">
+    <div class="container" style="max-width: 800px; margin: 0 auto;">
+      <h2 style="margin-bottom: 1.5rem; color: #f8fafc;">Invoice Preview</h2>
+      <div class="invoice-preview">
+        <div class="invoice-header">
+          <div>
+            <div class="invoice-title">INVOICE</div>
+            <div class="invoice-number">INV-2026-0042</div>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 0.875rem; color: #64748b;">Date: Dec 7, 2026</div>
+            <div style="font-size: 0.875rem; color: #64748b;">Due: Dec 21, 2026</div>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Description</th><th>Hours</th><th>Rate</th><th>Amount</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Brand identity design</td><td>12</td><td>$150</td><td>$1,800</td></tr>
+            <tr><td>Website redesign</td><td>8</td><td>$150</td><td>$1,200</td></tr>
+            <tr><td>Consultation call</td><td>2</td><td>$150</td><td>$300</td></tr>
+          </tbody>
+        </table>
+        <div style="display: flex; justify-content: flex-end;">
+          <div>
+            <div style="display: flex; justify-content: space-between;"><span class="total-label">Subtotal</span><span>$3,300</span></div>
+            <div style="display: flex; justify-content: space-between;"><span class="total-label">Tax</span><td>$0</td></div>
+            <div style="display: flex; justify-content: space-between;"><span class="total-label highlight">Total</span><span class="total highlight">$3,300</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

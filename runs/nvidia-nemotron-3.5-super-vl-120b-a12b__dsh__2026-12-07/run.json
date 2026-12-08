@@ -1,0 +1,7 @@
+{
+  "run": "nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07",
+  "model": "nvidia-nemotron-3.5-super-vl-120b-a12b",
+  "harness": "dsh",
+  "date": "2026-12-07",
+  "rep": 1
+}

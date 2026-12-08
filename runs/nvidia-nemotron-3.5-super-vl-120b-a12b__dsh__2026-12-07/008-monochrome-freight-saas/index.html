@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clear Passage — Freight Forwarding</title>
+<meta name="description"content="Clear Passage — freight forwarding software that stays out of your way. Monochrome.">
+<style>
+  :root{
+    --bg:#ffffff;
+    --fg:#000000;
+    --muted:#555555;
+    --line:#cccccc;
+    --accent-bg:#f5f5f5;
+    --font-stack: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *, *::before, *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}
+  }
+  body{
+    background:var(--bg);
+    color:var(--fg);
+    font-family:var(--font-stack);
+    line-height:1.6;
+    min-height:100vh;
+  }
+  a{color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line)}
+  a:hover,a:focus{border-bottom-color:var(--fg)}
+  a:focus-visible{outline:2px solid var(--fg);outline-offset:2px;border-radius:2px}
+  .skip-link{
+    position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden
+  }
+  .skip-link:focus{
+    position:static;width:auto;height:auto;padding:0.5rem 1rem;background:var(--fg);color:var(--bg)
+  }
+  header{
+    padding:1.5rem 1rem;
+    border-bottom:1px solid var(--line);
+    background:var(--bg);
+    position:sticky;top:0;z-index:50
+  }
+  .brand{display:flex;align-items:center;justify-content:space-between;max-width:1200px;margin:0 auto}
+  .brand-mark{
+    width:44px;height:44px;border:1px solid var(--line);
+    display:grid;place-items:center;font-family:var(--mono);font-size:0.7rem;letter-spacing:0.2em
+  }
+  h1{font-size:1.25rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase}
+  nav{margin-top:0.75rem}
+  nav a{color:var(--muted);font-size:0.85rem;margin-right:1.5rem;font-family:var(--mono)}
+  nav a:hover,nav a:focus{color:var(--fg)}
+  .btn{
+    border:1px solid var(--fg);color:var(--fg);padding:0.6rem 1.2rem;
+    font-family:inherit;font-size:0.85rem;cursor:pointer;text-decoration:none;background:transparent
+  }
+  .btn:hover{background:var(--fg);color:var(--bg)}
+  .btn:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+  main{max-width:1200px;margin:0 auto;padding:2rem 1rem}
+  .hero{max-width:60ch;margin-bottom:3rem}
+  .hero p{color:var(--muted);font-size:1.05rem;line-height:1.7}
+  .features{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.5rem;margin-bottom:3rem
+  }
+  .feature{border:1px solid var(--line);padding:1.5rem;background:var(--accent-bg)}
+  .feature h3{font-size:0.95rem;margin-bottom:0.5rem}
+  .feature p{font-size:0.85rem;color:var(--muted)}
+  .app-preview{
+    border:1px solid var(--line);background:var(--accent-bg);padding:2rem;
+    max-width:800px;margin:0 auto 3rem
+  }
+  .app-preview h2{font-size:1rem;margin-bottom:1rem}
+  .shipment-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:0.8rem}
+  .shipment-table th,.shipment-table td{padding:0.75rem;border-bottom:1px solid var(--line);text-align:left}
+  .shipment-table th{color:var(--muted);font-size:0.7rem;text-transform:uppercase}
+  .status{font-weight:600}
+  footer{
+    border-top:1px solid var(--line);padding:2rem 1rem;max-width:1200px;margin:0 auto;
+    font-size:0.75rem;color:var(--muted);font-family:var(--mono)
+  }
+  @media (max-width:600px){
+    header{padding:1rem}
+    nav{display:none}
+    .features{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<a href="#features" class="skip-link">Skip to features</a>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">CP</div>
+    <h1>Clear Passage</h1>
+  </div>
+  <nav>
+    <a href="#features">Features</a>
+    <a href="#app">The App</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <a href="#app" class="btn">Open the app</a>
+</header>
+
+<main>
+  <section id="about" class="hero">
+    <p>Clear Passage is freight forwarding software for teams that have been burned by clunky logistics platforms. It does one thing well: it tracks a shipment from booking to delivery, keeps the documents attached to the right job, and stays out of your way while you do your work.</p>
+    <p>No pop-ups, no training required, no bright colours demanding your attention. Just information, where you expect to find it.</p>
+  </section>
+
+  <section id="features">
+    <div class="features">
+      <div class="feature">
+        <h3>Quoting</h3>
+        <p>Create a quote in three fields. Rate, route, reference. Save it as a draft or send it to a client with one click.</p>
+      </div>
+      <div class="feature">
+        <h3>Tracking</h3>
+        <p>Every shipment gets a timeline — booked, collected, cleared, delivered. You see the same view your client sees.</p>
+      </div>
+      <div class="feature">
+        <h3>Documents</h3>
+        <p>Bill of lading, packing list, customs invoice. Attached to the shipment, not lost in an inbox.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="app">
+    <div class="app-preview">
+      <h2>Shipments</h2>
+      <table class="shipment-table">
+        <thead>
+          <tr>
+            <th>Reference</th><th>Route</th><th>Status</th><th>ETA</th><th>Documents</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>CP-2024-0142</td><td>Shanghai → Felixstowe</td><td><span class="status">In transit</span></td><td>12 Mar</td><td>3</td></tr>
+          <tr><td>CP-2024-0143</td><td>Rotterdam → Lagos</td><td><span class="status">Customs</span></td><td>14 Mar</td><td>4</td></tr>
+          <tr><td>CP-2024-0144</td><td>Hamburg → Mombasa</td><td><span class="status">Delivered</span></td><td>10 Mar</td><td>2</td></tr>
+          <tr><td>CP-2024-0145</td><td>Singapore → Durban</td><td><span class="status">Booked</span></td><td>18 Mar</td><td>1</td></tr>
+          <tr><td>CP-2024-0146</td><td>Los Angeles → Auckland</td><td><span class="status">In transit</span></td><td>22 Mar</td><td>3</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="hero" style="max-width:60ch">
+      <p>Ready to try it? Create an account and import your first shipment in under two minutes.</p>
+      <a href="#app" class="btn" style="margin-top:1rem;display:inline-block">Start importing</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Clear Passage &middot; Freight forwarding software &middot; No training required</p>
+</footer>
+</body>
+</html>

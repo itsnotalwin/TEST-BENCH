@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Quiet Page — Long-form Magazine</title>
+<meta name="description" content="The Quiet Page — a long-form editorial magazine. Monochrome typography, slow reading.">
+<style>
+  :root{
+    --bg:#ffffff;
+    --fg:#111111;
+    --muted:#555555;
+    --line:#cccccc;
+    --accent-bg:#f5f5f5;
+    --font-stack: ui-serif, "Iowan Old Style", "Apple Garamond", "Times New Roman", Times, serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *, *::before, *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}
+  }
+  body{
+    background:var(--bg);
+    color:var(--fg);
+    font-family:var(--font-stack);
+    line-height:1.8;
+    min-height:100vh;
+  }
+  a{color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line)}
+  a:hover,a:focus{border-bottom-color:var(--fg)}
+  a:focus-visible{outline:2px solid var(--fg);outline-offset:2px;border-radius:2px}
+  .skip-link{
+    position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden
+  }
+  .skip-link:focus{
+    position:static;width:auto;height:auto;padding:0.5rem 1rem;background:var(--fg);color:var(--bg)
+  }
+  header{
+    padding:2rem 1rem;
+    border-bottom:1px solid var(--line);
+    background:var(--bg);
+    position:sticky;top:0;z-index:50
+  }
+  .brand{display:flex;align-items:center;gap:0.75rem;max-width:1200px;margin:0 auto}
+  .brand-mark{
+    width:44px;height:44px;border:1px solid var(--line);
+    display:grid;place-items:center;font-family:var(--mono);font-size:0.7rem;letter-spacing:0.2em
+  }
+  h1{font-size:2rem;font-weight:400;letter-spacing:0.03em}
+  nav{margin-top:0.75rem}
+  nav a{color:var(--muted);font-size:0.85rem;margin-right:1.5rem;font-family:var(--mono)}
+  nav a:hover,nav a:focus{color:var(--fg)}
+  main{max-width:1200px;margin:0 auto;padding:2rem 1rem}
+  .intro{max-width:60ch;margin-bottom:3rem}
+  .intro p{color:var(--muted);font-size:1.05rem}
+  .issue-index{
+    max-width:60ch;margin:0 auto 3rem;border:1px solid var(--line);
+    padding:1.5rem 2rem;background:var(--accent-bg)
+  }
+  .issue-index h2{font-size:1.1rem;margin-bottom:0.75rem}
+  .issue-index ul{list-style:none}
+  .issue-index li{margin-bottom:0.5rem}
+  .issue-index a{color:var(--fg);border-bottom:none}
+  .issue-index a:hover{text-decoration:underline}
+  .article{
+    max-width:42ch;margin:0 auto 4rem;padding:0 1rem
+  }
+  .article header{margin-bottom:2rem}
+  .article-kicker{font-family:var(--mono);font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:0.75rem}
+  .article h1{font-size:2.5rem;font-weight:400;line-height:1.1;letter-spacing:-0.01em;margin-bottom:0.75rem}
+  .article-meta{font-family:var(--mono);font-size:0.75rem;color:var(--muted);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:0.75rem 0;margin-bottom:2rem}
+  .article p{margin-bottom:1.5rem;text-align:justify}
+  .article p:first-of-type::first-letter{font-size:3rem;float:left;line-height:0.9;padding-right:0.25rem;padding-top:0.1rem}
+  .pull-quote{
+    margin:2rem 0;font-size:1.4rem;font-style:italic;line-height:1.4;
+    border-left:3px solid var(--fg);padding-left:1.5rem
+  }
+  .footnote{font-size:0.8rem;font-family:var(--mono);color:var(--muted);border-top:1px solid var(--line);padding-top:0.75rem;margin-top:2rem}
+  .footnote p{margin-bottom:0.5rem;text-align:left}
+  .pagination{
+    max-width:42ch;margin:0 auto 4rem;padding:0 1rem;display:flex;justify-content:space-between;align-items:center
+  }
+  .pagination a{color:var(--muted);font-family:var(--mono);font-size:0.8rem;border-bottom:none}
+  .pagination a:hover{color:var(--fg);text-decoration:underline}
+  .pagination .sep{color:var(--line)}
+  footer{
+    border-top:1px solid var(--line);padding:2rem 1rem;max-width:1200px;margin:0 auto;
+    font-size:0.75rem;color:var(--muted);font-family:var(--mono)
+  }
+  @media (max-width:600px){
+    header{padding:1rem}
+    h1{font-size:1.6rem}
+    .article h1{font-size:2rem}
+    nav{display:none}
+  }
+</style>
+</head>
+<body>
+<a href="#article" class="skip-link">Skip to the article</a>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">QP</div>
+    <h1>The Quiet Page</h1>
+  </div>
+  <nav>
+    <a href="#issue">Issue 01</a>
+    <a href="#about">About</a>
+  </nav>
+</header>
+
+<main>
+  <section id="about" class="intro">
+    <p>The Quiet Page is a magazine for slow reading. One long article per issue, no advertisements, no tracking, nothing to interrupt the sentence. Black ink on white paper, as it should be.</p>
+  </section>
+
+  <section id="issue" class="issue-index">
+    <h2>Issue 01 — Winter</h2>
+    <ul>
+      <li><a href="#article">On Silence and the Sound of a Page Turning</a></li>
+    </ul>
+  </section>
+
+  <article id="article" class="article" aria-label="On Silence and the Sound of a Page Turning">
+    <header>
+      <div class="article-kicker">Essay</div>
+      <h1>On Silence and the Sound of a Page Turning</h1>
+      <div class="article-meta">By Elias Vale &bull; 12 min read &bull; Issue 01</div>
+    </header>
+
+    <p>There is a particular silence that falls between the end of one paragraph and the beginning of the next. It is not the silence of absence, but the silence of pause — the breath a reader takes before turning the page, the moment the eye finds the margin and the hand reaches for the corner of the sheet. In a magazine built for the screen, that silence is harder to find. The scroll is relentless; the next thing is always already there, waiting below the fold.</p>
+
+    <p>This publication is an attempt to build something else: a room with good light, a comfortable chair, and nothing else demanding your attention. The words are the furniture. The typography is the architecture. You are invited to stay for ten minutes, or twenty, or an hour.</p>
+
+    <div class="pull-quote">The page does not scroll. The page waits.</div>
+
+    <p>Silence, in this context, is not the lack of sound but the presence of choice. You may read the first sentence and close the tab. You may read the third paragraph and walk to the window. You may read to the end and begin again. The magazine does not plead for your attention; it simply makes itself available, like a book left open on a table.</p>
+
+    <p>Consider the measure — the width of the column of text. Too wide, and the eye loses its place at the start of each new line; too narrow, and the reading becomes a staccato of returns. The ideal measure is said to be between forty-five and seventy-five characters, give or take. We have chosen forty-two. It is narrow enough to feel intimate, wide enough to hold a complete thought.</p>
+
+    <p>Consider the leading — the space between one line of text and the next. Named after the strips of lead once inserted between lines of metal type, leading is the breath of the page. Tight leading chokes; loose leading drifts. We have set ours at one point eight, which is generous but not extravagant. A ten-minute read should feel like ten minutes, not like ten seconds stretched across a screen.</p>
+
+    <p>Consider pacing. A long article is not a single block of text but a sequence of moments: the short sentence that lands like a tap on the shoulder, the long sentence that unfolds like a corridor, the paragraph that stops on a single word. We have placed a pull quote at the centre not because the words need emphasis, but because the eye needs a place to rest. The white space around it is not empty; it is part of the reading.</p>
+
+    <p>Footnotes live at the bottom, where they belong — small, unobtrusive, available when wanted and ignorable when not. They are the quiet voice at the margin, the aside that does not interrupt the main argument.</p>
+
+    <p>There are no images in this issue. Not because we dislike images, but because the words should be enough. A photograph demands to be looked at; a sentence demands to be read. These are different acts, and they do not always keep good company. Here, the reader imagines the scene, or does not, and either way the text remains intact.</p>
+
+    <p>Turning a page on a screen is a metaphor that has never quite worked. You cannot feel the thickness of the paper beneath your thumb, cannot hear the faint crack of fibre giving way. But you can approximate the rhythm: one article at a time, one paragraph after another, with nothing between you and the sentence but the white of the page and the black of the ink.</p>
+
+    <div class="footnote">
+      <p>1. The measure of forty-two characters is narrower than the traditional recommendation, chosen here to evoke the narrow columns of early twentieth-century journals.</p>
+      <p>2. Leading at 1.8 is approximately twenty-four points for a sixteen-point body, matching the proportions of many fine-press books.</p>
+    </div>
+
+    <footer style="border-top:1px solid var(--line);padding-top:1.5rem;margin-top:2rem;font-family:var(--mono);font-size:0.75rem;color:var(--muted);">
+      <p>The Quiet Page &bull; Issue 01 &bull; Winter &bull; Silence by default</p>
+    </footer>
+  </article>
+
+  <div class="pagination">
+    <a href="#issue">Back to issue</a>
+    <span class="sep">·</span>
+    <a href="#article" style="color:var(--fg)">Read again</a>
+  </div>
+</main>
+
+<footer>
+  <p>The Quiet Page &middot; Long-form editorial &middot; No advertisements</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lume — A gentle language for creative code</title>
+<style>
+  :root{
+    --ink:#0f172a;--paper:#ffffff;--bg:#f8fafc;--accent:#7c3aed;--accent2:#06b6d4;
+    --muted:#64748b;--line:#e2e8f0;--radius:12px;--sidebar-w:260px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
+  body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  a{color:inherit;text-decoration:none}button{cursor:pointer;font:inherit;border:none;background:none;padding:0;color:inherit}
+  img{max-width:100%;display:block}
+  .skip{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}.skip:focus{left:50%;top:1rem;transform:translateX(-50%);width:auto;height:auto;padding:.5rem 1rem;background:var(--accent);color:#fff;border-radius:6px;font-weight:700;z-index:100}
+  /* top bar */
+  header{position:sticky;top:0;z-index:50;background:rgba(248,250,252,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.2rem;gap:1rem;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:.6rem;font-weight:900;font-size:1.3rem;letter-spacing:-.03em}
+  .brand .mark{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#fff;font-weight:900;font-size:.75rem}
+  nav ul{display:flex;gap:1rem;list-style:none;flex-wrap:wrap}nav a{padding:.45rem .8rem;border-radius:8px;font-weight:600;font-size:.9rem}
+  nav a:hover{background:#fff}nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .search{position:relative}
+  .search input{padding:.5rem 1rem .5rem 2.4rem;border-radius:10px;border:2px solid var(--line);background:#fff;font-size:.9rem;width:200px}
+  .search input:focus{border-color:var(--accent);outline:none}
+  .search::before{content:"\ud83d\udd0d";position:absolute;left:.7rem;top:50%;transform:translateY(-50%);font-size:1rem}
+  .results{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px -6px rgba(0,0,0,.12);max-height:260px;overflow:auto;display:none;z-index:45}
+  .results.open{display:block}
+  .results .r{padding:.55rem .9rem;border-bottom:1px solid #f1f5f9;cursor:pointer;font-size:.88rem}
+  .results .r:last-child{border-bottom:none}.results .r:hover{background:#f1f5f9;color:var(--accent)}
+  .results .r .t{font-weight:700;color:var(--ink)}.results .r .s{color:var(--muted);font-size:.8rem;display:block;margin-top:.1rem}
+  /* layout */
+  .shell{display:flex;max-width:1400px;margin:0 auto;padding:2rem 1.2rem;gap:0}
+  aside{position:sticky;top:90px;width:var(--sidebar-w);flex-shrink:0;padding-top:.5rem}
+  aside .sidet{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:1rem;padding-left:.2rem}
+  aside nav ul{list-style:none}
+  aside nav li{border-left:3px solid transparent;padding-left:.8rem;margin-bottom:.55rem}
+  aside nav li.active{border-left-color:var(--accent)}
+  aside nav a{display:block;padding:.5rem .5rem;border-radius:8px;color:#334155;font-size:.92rem;font-weight:500}
+  aside nav a:hover,aside nav a:focus{background:#f1f5f9;color:var(--accent)}
+  aside nav a:focus{outline:3px solid var(--accent);outline-offset:2px}
+  aside .sub{margin-left:1.1rem;margin-top:.25rem;font-size:.82rem}
+  main{flex:1;min-width:0}
+  /* content */
+  article{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:2.5rem 3rem;max-width:760px}
+  article h1{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:900;letter-spacing:-.03em;margin-bottom:.6rem}
+  article .lead{color:var(--muted);font-size:1.05rem;margin-bottom:1.6rem}
+  article h2{font-size:1.4rem;font-weight:800;margin:2rem 0 .8rem;padding-left:.7rem;border-left:4px solid var(--accent2);color:var(--ink)}
+  article h3{font-size:1.1rem;font-weight:700;margin:1.6rem 0 .6rem;color:#334155}
+  article p{margin-bottom:1rem;color:#334155}
+  article ul,article ol{margin:.4rem 0 1.2rem 1.4rem;color:#334155}
+  article li{margin-bottom:.4rem}
+  article code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;background:#f1f5f9;padding:.1rem .4rem;border-radius:6px;font-size:.9em;color:var(--accent)}
+  article pre{background:#0f172a;border-radius:10px;padding:1rem 1.2rem;overflow-x:auto;margin:1rem 0;position:relative}
+  article pre code{background:transparent;padding:0;color:#e2e8f0;font-size:.9rem;line-height:1.55;display:block}
+  .copy{position:absolute;top:.6rem;right:.6rem;background:var(--ink);color:#fff;border-radius:6px;padding:.25rem .55rem;font-size:.75rem;font-weight:700}
+  .copy:focus-visible{outline:3px solid var(--accent2);outline-offset:1px}
+  .callout{border-left:4px solid var(--accent);background:#faf5ff;padding:.9rem 1.2rem;border-radius:0 10px 10px 0;margin:1.2rem 0;color:#4c1d95}
+  .callout b{color:#6d28d9}
+  .syntax{margin:1.5rem 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+  .syntax .head{display:flex;align-items:center;gap:.6rem;padding:.6rem 1rem;background:#f8fafc;border-bottom:1px solid var(--line);font-size:.82rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .syntax .body{padding:1rem 1.2rem;display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .syntax .col h4{font-size:.85rem;font-weight:700;color:var(--accent2);margin-bottom:.5rem}
+  .syntax .col pre{background:#f8fafc;border-radius:8px;padding:.9rem 1rem;font-size:.82rem;line-height:1.5;color:#334155;overflow:auto}
+  /* syntax highlight colours (own implementation) */
+  .kw{color:#c084fc;font-weight:700}.str{color:#34d399}.num{color:#f472b6}
+  .fn{color:#60a5fa}.op{color:#fbbf24}.cmt{color:#94a3b8;font-style:italic}
+  .lit{color:#a78bfa}.type{color:#f472b6}
+  footer{background:var(--ink);color:#cbd5e1;padding:2.5rem 1.2rem;border-top:1px solid #334155;text-align:center;font-size:.85rem}
+  footer a{color:var(--accent2);text-decoration:underline}
+  @media (max-width:900px){.shell{flex-direction:column}aside{position:static;width:100%;padding-top:0;margin-bottom:1.5rem}aside nav{display:flex;overflow-x:auto;padding-bottom:1rem}gap}
+  @media (max-width:900px){aside nav li{display:inline-block;margin-bottom:0;margin-right:.6rem}aside nav a{padding:.45rem .8rem}}
+  article{padding:2rem}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header>
+  <div class="bar">
+    <div class="brand"><div class="mark">L</div>Lume</div>
+    <nav><ul>
+      <li><a href="#tutorial">Tutorial</a></li>
+      <li><a href="#reference">Reference</a></li>
+      <li><a href="#stdlib">Standard Library</a></li>
+    </ul></nav>
+    <div class="search"><input type="search" id="doc-search" placeholder="Search docs" aria-label="Search documentation"><div class="results" id="doc-results"></div></div>
+  </div>
+</header>
+<div class="shell" id="content">
+  <aside id="sidebar">
+    <div class="sidet">Contents</div>
+    <nav id="toc">
+      <ul>
+        <li><a href="#tutorial">Tutorial</a>
+          <div class="sub"><a href="#tut-hello">1. Hello, Lume</a><a href="#tut-vars">2. Values &amp; names</a><a href="#tut-flow">3. Choices &amp; loops</a></div>
+        </li>
+        <li><a href="#reference">Language Reference</a>
+          <div class="sub"><a href="#ref-syntax">Syntax</a><a href="#ref-types">Types</a><a href="#ref-fn">Functions</a></div>
+        </li>
+        <li><a href="#stdlib">Standard Library</a>
+          <div class="sub"><a href="#stdlib-col">Collections</a><a href="#stdlib-draw">Drawing</a><a href="#stdlib-time">Time</a></div>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+  <main id="toc-targets">
+    <section id="tutorial">
+      <article>
+        <h1>Tutorial</h1>
+        <p class="lead">Learn Lume by example. Every snippet below is runnable in your head — and the ideas carry over to any language.</p>
+
+        <h2 id="tut-hello">1. Hello, Lume</h2>
+        <p>Lume is a small, readable language for creative code. A program is a list of expressions. The simplest program prints a greeting:</p>
+        <pre><code class="lang-lume"><span class="fn">print</span>(<span class="str">"Hello, Lume"</span>)</code></pre>
+        <p>Output:</p>
+        <pre><code>Hello, Lume</code></pre>
+        <p>Strings are wrapped in double quotes. Numbers, booleans and lists are literal too:</p>
+        <pre><code class="lang-lume"><span class="num">42</span>
+<span class="lit">true</span> <span class="lit">false</span>
+<span class="lit">[1, 2, 3]</span> <span class="cmt">// a list</span></code></pre>
+        <div class="callout"><b>Style note.</b> Lume prefers short names and few symbols. Readability comes before brevity.</div>
+
+        <h2 id="tut-vars">2. Values &amp; names</h2>
+        <p>Names are bound with <span class="kw">let</span>. Bindings cannot be reassigned — reassignment uses <span class="kw">set</span>, which makes intent explicit.</p>
+        <pre><code class="lang-lume"><span class="kw">let</span> <span class="fn">title</span> = <span class="str">"Lume"</span>
+<span class="kw">let</span> <span class="fn">count</span> = <span class="num">7</span>
+<span class="kw">set</span> <span class="fn">count</span> = <span class="fn">count</span> <span class="op">+</span> <span class="num">1</span></code></pre>
+        <p>Comments start with <span class="code">//</span> and run to the end of the line.</p>
+
+        <h2 id="tut-flow">3. Choices &amp; loops</h2>
+        <p>Branching uses <span class="kw">if</span>/<span class="kw">else</span>. Repetition uses <span class="kw">for</span> over lists or ranges.</p>
+        <pre><code class="lang-lume"><span class="kw">let</span> <span class="fn">score</span> = <span class="num">85</span>
+<span class="kw">if</span> <span class="fn">score</span> <span class="op">&gt;=</span> <span class="num">80</span> {
+  <span class="fn">print</span>(<span class="str">"Great work!"</span>)
+} <span class="kw">else</span> {
+  <span class="fn">print</span>(<span class="str">"Keep going."</span>)
+}
+
+<span class="kw">for</span> <span class="fn">n</span> <span class="kw">in</span> <span class="lit">[1, 2, 3]</span> {
+  <span class="fn">print</span>(<span class="fn">n</span>)</code></pre>
+      </article>
+    </section>
+
+    <section id="reference">
+      <article>
+        <h1>Language Reference</h1>
+        <p class="lead">The formal description of Lume's syntax and semantics, maintained by the Lume core team.</p>
+
+        <h2 id="ref-syntax">Syntax</h2>
+        <p>Lume programs are expressions. Statements end at the newline — no semicolons required.</p>
+        <div class="syntax">
+          <div class="head">Expressions</div>
+          <div class="body">
+            <div class="col"><h4>Literal</h4><pre><span class="num">42</span> <span class="str">"hi"</span> <span class="lit">true</span> <span class="lit">[1,2]</span></pre></div>
+            <div class="col"><h4>Call</h4><pre><span class="fn">print</span>(<span class="str">"x"</span>)</pre></div>
+          </div>
+        </div>
+        <div class="syntax">
+          <div class="head">Bindings</div>
+          <div class="body">
+            <div class="col"><h4>let (bind once)</h4><pre><span class="kw">let</span> <span class="fn">x</span> = <span class="num">1</span></pre></div>
+            <div class="col"><h4>set (reassign)</h4><pre><span class="kw">set</span> <span class="fn">x</span> = <span class="num">2</span></pre></div>
+          </div>
+        </div>
+
+        <h2 id="ref-types">Types</h2>
+        <table style="width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem">
+          <thead><tr style="text-align:left"><th style="border-bottom:2px solid var(--line);padding:.6rem">Type</th><th style="border-bottom:2px solid var(--line);padding:.6rem">Example</th><th style="border-bottom:2px solid var(--line);padding:.6rem">Notes</th></tr></thead>
+          <tbody>
+            <tr><td style="border-bottom:1px solid var(--line);padding:.6rem"><span class="type">number</span></td><td style="border-bottom:1px solid var(--line);padding:.6rem"><span class="num">3</span> <span class="num">3.14</span></td><td style="border-bottom:1px solid var(--line);padding:.6rem">64-bit floats</td></tr>
+            <tr><td style="border-bottom:1px solid var(--line);padding:.6rem"><span class="type">string</span></td><td style="border-bottom:1px solid var(--line);padding:.6rem"><span class="str">"Lume"</span></td><td style="border-bottom:1px solid var(--line);padding:.6rem">Double-quoted</td></tr>
+            <tr><td style="border-bottom:1px solid var(--line);padding:.6rem"><span class="type">bool</span></td><td style="border-bottom:1px solid var(--line);padding:.6rem"><span class="lit">true</span> <span class="lit">false</span></td><td style="border-bottom:1px solid var(--line);padding:.6rem">Boolean values</td></tr>
+            <tr><td style="border-bottom:1px solid var(--line);padding:.6rem"><span class="type">list</span></td><td style="border-bottom:1px solid var(--line);padding:.6rem"><span class="lit">[1, 2]</span></td><td style="border-bottom:1px solid var(--line);padding:.6rem">Ordered, mutable</td></tr>
+            <tr><td style="border-bottom:1px solid var(--line);padding:.6rem"><span class="type">fn</span></td><td style="border-bottom:1px solid var(--line);padding:.6rem"><span class="fn">(x) =&gt; x + 1</span></td><td style="border-bottom:1px solid var(--line);padding:.6rem">Anonymous functions</td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="ref-fn">Functions</h2>
+        <p>Named functions are bindings to function values. Anonymous functions use <span class="code">=&gt;</span>.</p>
+        <pre><code class="lang-lume"><span class="kw">let</span> <span class="fn">double</span> = <span class="fn">(x)</span> =&gt; <span class="fn">x</span> <span class="op">*</span> <span class="num">2</span>
+<span class="fn">print</span>(<span class="fn">double</span>(<span class="num">21</span>)) <span class="cmt">// 42</span></code></pre>
+      </article>
+    </section>
+
+    <section id="stdlib">
+      <article>
+        <h1>Standard Library</h1>
+        <p class="lead">Lume ships with a small, thoughtful standard library — enough to build real programs without external packages.</p>
+
+        <h2 id="stdlib-col">Collections</h2>
+        <div class="syntax"><div class="head">List helpers</div><div class="body">
+          <div class="col"><h4><span class="fn">len</span>(list)</h4><pre><span class="fn">len</span>(<span class="lit">[1,2,3]</span>) <span class="cmt">// 3</span></pre></div>
+          <div class="col"><h4><span class="fn">push</span>(list, value)</h4><pre>Adds <span class="fn">value</span> to the end of <span class="fn">list</span>.</pre></div>
+        </div></div>
+
+        <h2 id="stdlib-draw">Drawing</h2>
+        <p>Lume's drawing API makes creative code accessible. A program can draw shapes on a canvas:</p>
+        <pre><code class="lang-lume"><span class="fn">canvas</span>(<span class="num">400</span>, <span class="num">400</span>)
+<span class="fn">fill</span>(<span class="str">"#7c3aed"</span>)
+<span class="fn">circle</span>(<span class="num">200</span>, <span class="num">200</span>, <span class="num">80</span>)</code></pre>
+
+        <h2 id="stdlib-time">Time</h2>
+        <div class="syntax"><div class="head">Time helpers</div><div class="body">
+          <div class="col"><h4><span class="fn">now</span>()</h4><pre>Current time in milliseconds.</pre></div>
+          <div class="col"><h4><span class="fn">wait</span>(ms)</h4><pre>Pauses for <span class="fn">ms</span> milliseconds.</pre></div>
+        </div></div>
+      </article>
+    </section>
+  </main>
+</div>
+<footer>
+  Lume &#169; 2026 &bull; Designed by the Lume maintainers &bull; Built for the 100-prompt benchmark<br>
+  <a href="#top" style="text-decoration:underline">Back to top</a>
+</footer>
+
+<script>
+(function(){
+  const search=document.getElementById('doc-search');const results=document.getElementById('doc-results');
+  const index=[
+    {t:'Hello, Lume',s:'Tutorial',u:'#tut-hello'},
+    {t:'Values &amp; names',s:'Tutorial',u:'#tut-vars'},
+    {t:'Choices &amp; loops',s:'Tutorial',u:'#tut-flow'},
+    {t:'Syntax',s:'Reference',u:'#ref-syntax'},
+    {t:'Types',s:'Reference',u:'#ref-types'},
+    {t:'Functions',s:'Reference',u:'#ref-fn'},
+    {t:'Collections',s:'Standard Library',u:'#stdlib-col'},
+    {t:'Drawing',s:'Standard Library',u:'#stdlib-draw'},
+    {t:'Time',s:'Standard Library',u:'#stdlib-time'}
+  ];
+  function render(q){
+    results.innerHTML='';
+    if(!q){results.classList.remove('open');return}
+    const hits=index.filter(i=>i.t.toLowerCase().includes(q.toLowerCase())||i.s.toLowerCase().includes(q.toLowerCase()));
+    hits.forEach(h=>{
+      const d=document.createElement('div');d.className='r';
+      d.innerHTML='<div class="t">'+h.t+'</div><div class="s">'+h.s+'</div>';
+      d.addEventListener('click',()=>{location.hash=h.u;search.value='';results.classList.remove('open');});
+      results.appendChild(d);
+    });
+    results.classList.toggle('open',hits.length>0);
+  }
+  search.addEventListener('input',e=>render(e.target.value));
+  search.addEventListener('blur',()=>setTimeout(()=>results.classList.remove('open'),120));
+  document.addEventListener('click',e=>{if(!search.contains(e.target)&&!results.contains(e.target))results.classList.remove('open')});
+
+  /* syntax highlighting for code blocks (own implementation) */
+  function hl(block){
+    const text=block.textContent;
+    const escaped=text.replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));
+    let out=escaped
+      .replace(/\b(let|set|if|else|for|in|true|false|fn|print|len|push|canvas|fill|circle|now|wait)\b/g,'<span class="kw">$1</span>')
+      .replace(/"([^"\\]*(?:\\.[^"\\]*)*)"/g,'<span class="str">"$1"</span>')
+      .replace(/\b\d+\.?\d*\b/g,'<span class="num">$&</span>')
+      .replace(/([+\-*/%=&lt;&gt;!]+)/g,'<span class="op">$1</span>')
+      .replace(/\/\/.*/g,'<span class="cmt">$&</span>');
+    block.innerHTML=out;
+  }
+  document.querySelectorAll('pre code').forEach(hl);
+
+  /* copy buttons */
+  document.querySelectorAll('pre').forEach(pre=>{
+    const b=document.createElement('button');b.className='copy';b.textContent='Copy';b.setAttribute('aria-label','Copy code');
+    b.addEventListener('click',()=>{
+      navigator.clipboard.writeText(pre.textContent).then(()=>{
+        const old=b.textContent;b.textContent='Copied!';setTimeout(()=>b.textContent=old,1200);
+      });
+    });
+    pre.style.position='relative';pre.appendChild(b);
+  });
+
+  /* sidebar active tracking via IntersectionObserver */
+  const links=Array.from(document.querySelectorAll('aside nav a[href^="#"]'));
+  const targets=links.map(l=>document.querySelector(l.getAttribute('href'))).filter(Boolean);
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      const id=e.target.getAttribute('id');
+      links.forEach(l=>{l.parentElement.classList.toggle('active', l.getAttribute('href')==='#'+id && e.isIntersecting);});
+    });
+  },{root:null,rootMargin:'-10% 0% -65% 0%',threshold:0});
+  targets.forEach(t=>obs.observe(t));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abyssal Drift — Underwater Dive</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#050508;color:#eaeaea;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+  canvas{display:block;width:100vw;height:100vh}
+  #ui{position:absolute;inset:0;pointer-events:none;padding:1rem;font-family:ui-monospace,monospace;font-size:0.8rem;color:#8a8a8a;display:flex;justify-content:space-between}
+  #overlay{position:absolute;inset:0;background:#050508;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;text-align:center}
+  h1{font-size:2.5rem;font-weight:800;letter-spacing:0.2em;margin-bottom:1rem;text-transform:uppercase}
+  p{max-width:40ch;color:#8a8a8a;line-height:1.7;margin-bottom:1.5rem}
+  button{background:#eaeaea;color:#050508;border:none;padding:0.9rem 2rem;font-family:inherit;font-size:0.9rem;font-weight:600;cursor:pointer;text-transform:uppercase;letter-spacing:0.1em}
+  button:hover{opacity:0.9}
+  button:focus-visible{outline:2px solid #eaeaea;outline-offset:2px}
+  .hint{color:#555;font-size:0.7rem;margin-top:1rem}
+  .crosshair{position:absolute;top:50%;left:50%;width:16px;height:16px;border:1px solid rgba(0,200,255,0.3);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+  .crosshair::before,.crosshair::after{content:"";position:absolute;background:rgba(0,200,255,0.3)}
+  .crosshair::before{top:50%;left:5px;right:5px;height:1px;transform:translatey(-50%)}
+  .crosshair::after{left:50%;top:5px;bottom:5px;width:1px;transform:translatex(-50%)}
+  @media (prefers-reduced-motion: reduce){*, *::before, *::after{animation-duration:0.01ms !important;transition-duration:0.01ms !important}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="ui">
+  <div>DEPTH <span id="dep">0</span>m</div>
+  <div>LIGHT <span id="lgt">100</span>%</div>
+  <div>SPECIMENS <span id="spc">0</span>/5</div>
+</div>
+<div class="crosshair"></div>
+<div id="overlay">
+  <h1>Abyssal Drift</h1>
+  <p>Descend into the deep. Collect five bioluminescent specimens before your light fades. WASD to swim, mouse to look, Space to ascend, Shift to dive, P to pause.</p>
+  <button id="start">Begin Dive</button>
+  <div class="hint">Double-click to open · Works offline · All audio synthesised</div>
+</div>
+<div id="pause" style="display:none;position:absolute;inset:0;background:rgba(5,5,8,0.8);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:60;text-align:center">
+  <h1 style="font-size:2rem;margin-bottom:0.5rem">Paused</h1>
+  <button id="resume">Resume</button>
+</div>
+<script>
+const canvas=document.getElementById('gl');
+const gl=canvas.getContext('webgl');
+if(!gl){alert('WebGL not supported');}
+const depEl=document.getElementById('dep'),lgtEl=document.getElementById('lgt'),spcEl=document.getElementById('spc');
+const overlay=document.getElementById('overlay'),pause=document.getElementById('pause'),startBtn=document.getElementById('start'),resumeBtn=document.getElementById('resume');
+
+const VS=`attribute vec3 p;attribute vec3 c;uniform mat4 mvp;varying vec3 vC;void main(){gl_Position=mvp*vec4(p,1);vC=c;}`;
+const FS=`precision mediump float;varying vec3 vC;void main(){gl_FragColor=vec4(vC,1);}`;
+function createShader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s;}
+const prog=gl.createProgram();
+gl.attachShader(prog,createShader(gl.VERTEX_SHADER,VS));
+gl.attachShader(prog,createShader(gl.FRAGMENT_SHADER,FS));
+gl.linkProgram(prog);
+gl.useProgram(prog);
+const locP=gl.getAttribLocation(prog,'p');
+const locC=gl.getAttribLocation(prog,'c');
+const locMVP=gl.getUniformLocation(prog,'mvp');
+
+function setGeo(vertices,colors){
+  const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
+  const cb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,cb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(colors),gl.STATIC_DRAW);
+  return {vb,cb,n:vertices.length/3};
+}
+function box(w,h,d,c){
+  const s=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+  const v=[],col=[];
+  const f=[[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,7,4],[1,2,6,5]];
+  for(const q of f){for(let i=0;i<4;i++){const pi=q[i];v.push(s[pi][0]*w/2,s[pi][1]*h/2,s[pi][2]*d/2);col.push(...c);}}
+  return setGeo(v,col);
+}
+function sph(r,c,seg=8){
+  const v=[],col=[];
+  for(let i=0;i<seg;i++)for(let j=0;j<seg;j++){
+    const a1=i/seg*Math.PI,a2=(i+1)/seg*Math.PI,b1=j/seg*Math.PI*2,b2=(j+1)/seg*Math.PI*2;
+    v.push(Math.sin(a1)*Math.cos(b1)*r,Math.cos(a1)*r,Math.sin(a1)*Math.sin(b1)*r);
+    v.push(Math.sin(a2)*Math.cos(b1)*r,Math.cos(a2)*r,Math.sin(a2)*Math.sin(b1)*r);
+    v.push(Math.sin(a2)*Math.cos(b2)*r,Math.cos(a2)*r,Math.sin(a2)*Math.sin(b2)*r);
+    v.push(Math.sin(a1)*Math.cos(b1)*r,Math.cos(a1)*r,Math.sin(a1)*Math.sin(b1)*r);
+    v.push(Math.sin(a2)*Math.cos(b2)*r,Math.cos(a2)*r,Math.sin(a2)*Math.sin(b2)*r);
+    v.push(Math.sin(a1)*Math.cos(b2)*r,Math.cos(a1)*r,Math.sin(a1)*Math.sin(b2)*r);
+    col.push(...c,...c,...c,...c,...c,...c);
+  }
+  return setGeo(v,col);
+}
+const seabed=box(200,1,200,[0.1,0.12,0.15]);
+const diver=box(0.5,1.2,0.5,[0.8,0.9,1]);
+const specimen=box(0.4,0.4,0.4,[0,1,0.5]);
+const bubble=sph(0.15,[0.6,0.8,1],6);
+
+let W,H;
+function resize(){W=canvas.width=canvas.clientWidth*window.devicePixelRatio;H=canvas.height=canvas.clientHeight*window.devicePixelRatio;gl.viewport(0,0,W,H);}
+window.addEventListener('resize',resize);resize();
+
+let pointerLocked=false;
+canvas.addEventListener('click',()=>{if(!pointerLocked)canvas.requestPointerLock();});
+document.addEventListener('pointerlockchange',()=>{pointerLocked=!!document.pointerLockElement;});
+
+const keys={};
+window.addEventListener('keydown',e=>keys[e.code]=true);
+window.addEventListener('keyup',e=>keys[e.code]=false);
+
+let state='menu';
+let pitch=0,yaw=0;
+let px=0,py=5,pz=0;
+let depth=0,light=100,specimens=0;
+const SPECS=[{x:-15,y:-10,z:-15},{x:15,y:-15,z:-15},{x:-15,y:-20,z:15},{x:15,y:-25,z:15},{x:0,y:-30,z:0}];
+let specFound=Array(5).fill(false);
+let bubbles=[];
+
+function drawGeo(geo,mvp){
+  gl.bindBuffer(gl.ARRAY_BUFFER,geo.vb);gl.enableVertexAttribArray(locP);gl.vertexAttribPointer(locP,3,gl.FALSE,0,0);
+  gl.bindBuffer(gl.ARRAY_BUFFER,geo.cb);gl.enableVertexAttribArray(locC);gl.vertexAttribPointer(locC,3,gl.FALSE,0,0);
+  gl.uniformMatrix4fv(locMVP,false,mvp);
+  gl.drawArrays(gl.TRIANGLES,0,geo.n);
+}
+function mat4(){return new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);}
+function mul(a,b){
+  const r=new Float32Array(16);
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[i*4+k]*b[k*4+j];r[i*4+j]=s;}
+  return r;
+}
+function translate(x,y,z){const m=mat4();m[12]=x;m[13]=y;m[14]=z;return m;}
+function rotateY(a){const c=Math.cos(a),s=Math.sin(a);const m=mat4();m[0]=c;m[2]=-s;m[8]=s;m[10]=c;return m;}
+function rotateX(a){const c=Math.cos(a),s=Math.sin(a);const m=mat4();m[5]=c;m[6]=s;m[9]=-s;m[10]=c;return m;}
+function perspective(fov,aspect,near,far){
+  const f=1/Math.tan(fov/2),nf=1/(near-far);const m=mat4();
+  m[0]=f/aspect;m[5]=f;m[10]=(far+near)*nf;m[11]=-1;m[14]=2*far*near*nf;m[15]=0;return m;
+}
+function lookAt(eye,center,up){
+  const f=[center[0]-eye[0],center[1]-eye[1],center[2]-eye[2]];const fl=Math.sqrt(f[0]*f[0]+f[1]*f[1]+f[2]*f[2]);f[0]/=fl;f[1]/=fl;f[2]/=fl;
+  const s=[f[1]*up[2]-f[2]*up[1],f[2]*up[0]-f[0]*up[2],f[0]*up[1]-f[1]*up[0]];const sl=Math.sqrt(s[0]*s[0]+s[1]*s[1]+s[2]*s[2]);s[0]/=sl;s[1]/=sl;s[2]/=sl;
+  const u=[s[1]*f[2]-s[2]*f[1],s[2]*f[0]-s[0]*f[2],s[0]*f[1]-s[1]*f[0]];
+  const m=mat4();m[0]=s[0];m[1]=u[0];m[2]=-f[0];m[4]=s[1];m[5]=u[1];m[6]=-f[1];m[8]=s[2];m[9]=u[2];m[10]=-f[2];
+  m[12]=-(s[0]*eye[0]+s[1]*eye[1]+s[2]*eye[2]);m[13]=-(u[0]*eye[0]+u[1]*eye[1]+u[2]*eye[2]);m[14]=f[0]*eye[0]+f[1]*eye[1]+f[2]*eye[2];return m;
+}
+function synth(freq,type,duration,vol=0.1){
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const osc=ctx.createOscillator();const g=ctx.createGain();
+  osc.type=type;osc.frequency.value=freq;g.gain.setValueAtTime(vol,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+duration);
+  osc.connect(g);g.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+duration);
+}
+function update(){
+  if(state!=='play')return;
+  const sp=0.06;
+  if(keys['KeyW']){px-=Math.sin(yaw)*Math.cos(pitch)*sp;pz-=Math.cos(yaw)*Math.cos(pitch)*sp;py-=Math.sin(pitch)*sp;}
+  if(keys['KeyS']){px+=Math.sin(yaw)*Math.cos(pitch)*sp;pz+=Math.cos(yaw)*Math.cos(pitch)*sp;py+=Math.sin(pitch)*sp;}
+  if(keys['KeyA']){px-=Math.cos(yaw)*sp;pz+=Math.sin(yaw)*sp;}
+  if(keys['KeyD']){px+=Math.cos(yaw)*sp;pz-=Math.sin(yaw)*sp;}
+  if(keys['Space']){py+=0.06;synth(300,'sine',0.05,0.05);}
+  if(keys['ShiftLeft']||keys['ShiftRight']){py-=0.06;}
+  depth=-py;
+  light=Math.max(0,100-depth*0.5);
+  SPECS.forEach((s,i)=>{
+    if(!specFound[i]){
+      const d=Math.sqrt((px-s.x)**2+(py-s.y)**2+(pz-s.z)**2);
+      if(d<2){specFound[i]=true;specimens++;synth(700,'sine',0.15);}
+    }
+  });
+  if(Math.random()<0.05)bubbles.push({x:px+(Math.random()-0.5)*2,y:py,z:pz+(Math.random()-0.5)*2,life:40});
+  bubbles.forEach((b,i)=>{b.y+=0.04;b.life--;if(b.life<=0)bubbles.splice(i--,1);});
+  depEl.textContent=Math.round(depth);lgtEl.textContent=Math.round(light);spcEl.textContent=specimens+'/5';
+  if(light<=0){state='dead';overlay.innerHTML='<h1 style="color:#eaeaea">Light Faded</h1><p>Specimens collected: '+specimens+'/5.</p><button onclick="location.reload()">Dive Again</button>';overlay.style.display='flex';}
+  if(specimens>=5){state='win';overlay.innerHTML='<h1 style="color:#eaeaea">Abyss Revealed</h1><p>All five specimens collected.</p><button onclick="location.reload()">Dive Again</button>';overlay.style.display='flex';}
+}
+let last=0;
+function loop(t){
+  const dt=t-last;last=t;
+  gl.clearColor(0.01,0.02,0.04,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+  if(state==='play')update();
+  const eye=[px,py,pz];
+  const center=[px-Math.sin(yaw)*Math.cos(pitch),py+Math.sin(pitch),pz-Math.cos(yaw)*Math.cos(pitch)];
+  const proj=perspective(Math.PI/3,W/H,0.1,400);
+  const view=lookAt(eye,center,[0,1,0]);
+  const vp=mul(proj,view);
+  drawGeo(seabed,mul(vp,translate(0,-40,0)));
+  drawGeo(diver,mul(vp,translate(px,py,pz)));
+  SPECS.forEach((s,i)=>{if(!specFound[i]){drawGeo(specimen,mul(vp,translate(s.x,s.y,s.z)));}});
+  bubbles.forEach(b=>{drawGeo(bubble,mul(vp,translate(b.x,b.y,b.z)));});
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+startBtn.addEventListener('click',()=>{canvas.requestPointerLock();state='play';overlay.style.display='none';});
+resumeBtn.addEventListener('click',()=>{state='play';pause.style.display='none';});
+window.addEventListener('keydown',e=>{if(e.code==='KeyP'){state=state==='play'?'pause':'play';pause.style.display=state==='pause'?'flex':'none';}});
+window.addEventListener('mousemove',e=>{
+  if(state!=='play'||!pointerLocked)return;
+  yaw-=e.movementX*0.002;pitch-=e.movementY*0.002;
+  pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,pitch));
+});
+</script>
+</body>
+</html>

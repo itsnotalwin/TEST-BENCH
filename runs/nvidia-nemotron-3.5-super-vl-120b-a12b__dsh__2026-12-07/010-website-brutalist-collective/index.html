@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raw Matter — Design Collective</title>
+<meta name="description"content="Raw Matter — uncompromising brutalist design. Raw materials, strong grids, no concessions.">
+<style>
+  :root{
+    --bg:#ffffff;
+    --fg:#000000;
+    --muted:#333333;
+    --line:#000000;
+    --accent-bg:#f5f5f5;
+    --font-stack: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *, *::before, *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}
+  }
+  body{
+    background:var(--bg);
+    color:var(--fg);
+    font-family:var(--font-stack);
+    line-height:1.6;
+    min-height:100vh;
+  }
+  a{color:var(--fg);text-decoration:none}
+  a:hover,a:focus{text-decoration:underline}
+  a:focus-visible{outline:4px solid var(--fg);outline-offset:4px}
+  .skip-link{
+    position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden
+  }
+  .skip-link:focus{
+    position:static;width:auto;height:auto;padding:0.5rem 1rem;background:var(--fg);color:var(--bg)
+  }
+  header{
+    padding:2rem 1rem;
+    border-bottom:4px solid var(--fg);
+    background:var(--bg);
+    position:sticky;top:0;z-index:50
+  }
+  .brand{display:flex;align-items:center;gap:1rem;max-width:1400px;margin:0 auto}
+  .brand-mark{
+    width:48px;height:48px;border:4px solid var(--fg);
+    display:grid;place-items:center;font-family:var(--mono);font-size:0.7rem;letter-spacing:0.2em
+  }
+  h1{font-size:2.5rem;font-weight:900;text-transform:uppercase;line-height:1}
+  nav{margin-top:1rem}
+  nav a{font-family:var(--mono);font-size:0.75rem;text-transform:uppercase;letter-spacing:0.2em;margin-right:2rem}
+  nav a:hover,nav a:focus{opacity:0.5}
+  main{max-width:1400px;margin:0 auto;padding:2rem 1rem}
+  .manifesto{
+    max-width:800px;margin:0 auto 4rem;border:4px solid var(--fg);padding:2rem;
+    background:var(--accent-bg)
+  }
+  .manifesto h2{font-size:1.5rem;font-weight:900;text-transform:uppercase;margin-bottom:1rem}
+  .manifesto p{color:var(--muted);font-size:1.1rem;line-height:1.8}
+  .members{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:2rem;margin-bottom:4rem
+  }
+  .member{border:4px solid var(--fg);padding:1.5rem}
+  .member h3{font-size:1.25rem;font-weight:900;text-transform:uppercase;margin-bottom:0.5rem}
+  .member p{font-size:0.85rem;color:var(--muted);font-family:var(--mono)}
+  .projects{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2rem;margin-bottom:4rem
+  }
+  .project{
+    border:4px solid var(--fg);background:var(--accent-bg);padding:1.5rem;cursor:pointer
+  }
+  .project:focus-within{border-color:var(--muted)}
+  .project h3{font-size:1rem;font-weight:900;text-transform:uppercase;margin-bottom:0.5rem}
+  .project p{font-size:0.85rem;color:var(--muted)}
+  .contact{
+    max-width:600px;margin:0 auto 4rem;border:4px solid var(--fg);padding:2rem;
+    background:var(--fg);color:var(--bg);text-align:center
+  }
+  .contact h2{font-size:1.5rem;font-weight:900;text-transform:uppercase;margin-bottom:1rem}
+  .contact p{color:rgba(255,255,255,0.7);margin-bottom:1.5rem}
+  .btn{
+    border:2px solid var(--bg);color:var(--bg);padding:1rem 2rem;
+    font-family:var(--mono);font-size:0.75rem;text-transform:uppercase;letter-spacing:0.2em;
+    cursor:pointer;background:transparent;text-decoration:none
+  }
+  .btn:hover{background:var(--bg);color:var(--fg)}
+  .btn:focus-visible{outline:4px solid var(--bg);outline-offset:4px}
+  footer{
+    border-top:4px solid var(--fg);padding:2rem 1rem;max-width:1400px;margin:0 auto;
+    font-size:0.7rem;color:var(--muted);font-family:var(--mono);text-transform:uppercase;letter-spacing:0.2em
+  }
+  @media (max-width:600px){
+    header{padding:1rem}
+    h1{font-size:1.8rem}
+    nav{display:none}
+    .manifesto{padding:1rem}
+    .member,.project{padding:1rem}
+  }
+</style>
+</head>
+<body>
+<a href="#members" class="skip-link">Skip to members</a>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">RM</div>
+    <h1>Raw Matter</h1>
+  </div>
+  <nav>
+    <a href="#manifesto">Manifesto</a>
+    <a href="#members">Members</a>
+    <a href="#projects">Projects</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <section id="manifesto" class="manifesto">
+    <h2>Manifesto</h2>
+    <p>We build with raw materials. Concrete, steel, paper, type. No ornament that does not hold weight. No colour that does not earn its place. No grid that hides. If it is not structural, it is not here.</p>
+    <p>Raw Matter is a design collective founded on the belief that clarity comes from restraint. We work in print, space, and screen — always black and white, always direct.</p>
+  </section>
+
+  <section id="members">
+    <div class="members">
+      <div class="member">
+        <h3>Mira Toll</h3>
+        <p>Typography &amp; print. Twenty years of setting type by hand.</p>
+      </div>
+      <div class="member">
+        <h3>Darius Cole</h3>
+        <p>Spatial design. Buildings, rooms, the space between objects.</p>
+      </div>
+      <div class="member">
+        <h3>Lena Voss</h3>
+        <p>Systems &amp; grids. The structure underneath everything we make.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="projects">
+      <article class="project" tabindex="0" aria-label="Project: Type Specimen 01">
+        <h3>Type Specimen 01</h3>
+        <p>A specimen of eight typefaces, printed on uncoated paper, bound with exposed stitching.</p>
+      </article>
+      <article class="project" tabindex="0" aria-label="Project: Concrete Pavilion">
+        <h3>Concrete Pavilion</h3>
+        <p>Temporary structure cast in situ, dismantled after six weeks. Nothing left but photographs.</p>
+      </article>
+      <article class="project" tabindex="0" aria-label="Project: Grid Journal">
+        <h3>Grid Journal</h3>
+        <p>Quarterly publication built around a single column, one type size, no exceptions.</p>
+      </article>
+      <article class="project" tabindex="0" aria-label="Project: Paper Archive">
+        <h3>Paper Archive</h3>
+        <p>Collection of found paper, catalogued by weight, grain, and age. On view by appointment.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <h2>Contact</h2>
+    <p>Write to us. We reply slowly and by letter when we can.</p>
+    <a href="mailto:hello@rawmatter.studio" class="btn">hello@rawmatter.studio</a>
+  </section>
+</main>
+
+<footer>
+  <p>Raw Matter &middot; Design Collective &middot; Raw materials, strong grids</p>
+</footer>
+
+<script>
+  document.querySelectorAll('.project').forEach(project=>{
+    project.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){
+        e.preventDefault();
+        project.focus();
+      }
+    });
+  });
+</script>
+</body>
+</html>

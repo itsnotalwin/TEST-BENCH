@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mass &amp; Void — Architecture Studio</title>
+<meta name="description" content="Architecture studio working with space, light, material and restraint. Monochrome.">
+<style>
+  :root{
+    --bg:#ffffff;
+    --fg:#111111;
+    --muted:#666666;
+    --line:#cccccc;
+    --accent-bg:#f5f5f5;
+    --font-stack: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *, *::before, *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}
+  }
+  body{
+    background:var(--bg);
+    color:var(--fg);
+    font-family:var(--font-stack);
+    line-height:1.6;
+    min-height:100vh;
+  }
+  a{color:var(--fg);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+  a:focus-visible{outline:2px solid var(--fg);outline-offset:2px;border-radius:2px}
+  .skip-link{
+    position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden
+  }
+  .skip-link:focus{
+    position:static;width:auto;height:auto;padding:0.5rem 1rem;background:var(--fg);color:var(--bg)
+  }
+  header{
+    padding:2rem 1rem;
+    border-bottom:1px solid var(--line);
+    background:var(--bg);
+    position:sticky;top:0;z-index:50
+  }
+  .brand{display:flex;align-items:center;gap:0.75rem;max-width:1200px;margin:0 auto}
+  .brand-mark{
+    width:44px;height:44px;border:1px solid var(--line);
+    display:grid;place-items:center;font-family:var(--mono);font-size:0.7rem;letter-spacing:0.15em
+  }
+  h1{font-size:1.75rem;font-weight:700;letter-spacing:-0.03em}
+  nav{margin-top:0.75rem}
+  nav a{color:var(--muted);text-decoration:none;font-size:0.9rem;margin-right:1.5rem}
+  nav a:hover,nav a:focus{color:var(--fg)}
+  main{max-width:1200px;margin:0 auto;padding:2rem 1rem}
+  .intro{max-width:60ch;margin-bottom:3rem}
+  .intro p{color:var(--muted);font-size:1.1rem}
+  .philosophy{
+    max-width:60ch;margin:0 auto 3rem;padding:2rem;background:var(--accent-bg);
+    border-left:3px solid var(--fg)
+  }
+  .philosophy h2{font-size:1.25rem;margin-bottom:0.5rem}
+  .philosophy p{color:var(--muted)}
+  .projects-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+    gap:1.5rem;
+    margin-bottom:3rem
+  }
+  .project-card{
+    position:relative;aspect-ratio:1;overflow:hidden;background:#000;
+    border:1px solid var(--line);cursor:pointer;display:flex;flex-direction:column
+  }
+  .project-card:focus-within{border-color:var(--fg)}
+  .project-visual{
+    width:100%;height:100%;background:linear-gradient(135deg,#111111 0%,#333333 100%);
+    display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden
+  }
+  .project-visual::before{
+    content:"";position:absolute;inset:0;
+    background-image:linear-gradient(45deg,transparent 25%,rgba(255,255,255,0.05) 25%,rgba(255,255,255,0.05) 50%,transparent 50%,transparent 75%,rgba(255,255,255,0.05) 75%,rgba(255,255,255,0.05) 100%);
+    background-size:40px 40px
+  }
+  .project-plan{
+    width:60%;height:60%;border:1px solid var(--fg);
+    display:grid;place-items:center;font-family:var(--mono);font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;background:#000;opacity:0.9
+  }
+  .project-info{padding:1rem;background:var(--bg);border-top:1px solid var(--line)}
+  .project-info h3{font-size:1rem;margin-bottom:0.25rem}
+  .project-info p{font-size:0.85rem;color:var(--muted)}
+  .project-meta{font-family:var(--mono);font-size:0.7rem;color:var(--muted);margin-top:0.5rem}
+  .team{
+    max-width:60ch;margin:0 auto 3rem;display:flex;flex-wrap:wrap;gap:1.5rem
+  }
+  .team-member{
+    flex:1;min-width:200px;border:1px solid var(--line);padding:1rem;background:var(--accent-bg)
+  }
+  .team-member h4{font-size:0.95rem;margin-bottom:0.25rem}
+  .team-member p{font-size:0.85rem;color:var(--muted)}
+  .contact{
+    max-width:60ch;margin:3rem auto;background:var(--fg);color:var(--bg);
+    padding:2rem;text-align:center
+  }
+  .contact h2{font-size:1.25rem;margin-bottom:0.5rem}
+  .contact p{color:rgba(255,255,255,0.8);font-size:0.95rem;margin-bottom:1.5rem}
+  .btn{
+    display:inline-block;background:var(--bg);color:var(--fg);border:none;padding:0.8rem 1.6rem;
+    font-family:inherit;font-size:0.95rem;font-weight:600;cursor:pointer;text-decoration:none;
+    transition:background 0.2s,color 0.2s
+  }
+  .btn:hover{background:#e0e0e0}
+  .btn:focus-visible{outline:2px solid var(--bg);outline-offset:2px}
+  footer{
+    border-top:1px solid var(--line);padding:2rem 1rem;max-width:1200px;margin:0 auto;
+    font-size:0.8rem;color:var(--muted)
+  }
+  @media (max-width:600px){
+    header{padding:1rem}
+    h1{font-size:1.4rem}
+    .projects-grid{grid-template-columns:1fr}
+    nav{display:none}
+  }
+</style>
+</head>
+<body>
+<a href="#work" class="skip-link">Skip to work</a>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">MV</div>
+    <h1>Mass &amp; Void</h1>
+  </div>
+  <nav>
+    <a href="#philosophy">Philosophy</a>
+    <a href="#work">Work</a>
+    <a href="#team">Team</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <section id="about" class="intro">
+    <p>Mass &amp; Void is an architecture studio founded on the belief that space is shaped by restraint. We design with light, material and proportion — nothing decorative that does not earn its place. Based in Lisbon, working internationally.</p>
+  </section>
+
+  <section id="philosophy" class="philosophy">
+    <h2>Working method</h2>
+    <p>Every project begins with the site: its light at different hours, its materials, its silence. We draw plans and sections by hand before touching a model. The building should feel inevitable, not styled.</p>
+  </section>
+
+  <section id="work" aria-label="Architecture projects">
+    <div class="projects-grid">
+      <article class="project-card" tabindex="0" aria-label="House in the Alentejo — residential, 2023">
+        <div class="project-visual">
+          <div class="project-plan">House in the Alentejo</div>
+        </div>
+        <div class="project-info">
+          <h3>House in the Alentejo</h3>
+          <p>Single-storey residence, rammed earth and concrete. Completed 2023.</p>
+          <span class="project-meta">Residential &bull; 2023</span>
+        </div>
+      </article>
+      <article class="project-card" tabindex="0" aria-label="Library Extension — public, 2022">
+        <div class="project-visual">
+          <div class="project-plan">Library Extension</div>
+        </div>
+        <div class="project-info">
+          <h3>Library Extension</h3>
+          <p>Public library extension, cast-in-place situ concrete and oak. Completed 2022.</p>
+          <span class="project-meta">Public &bull; 2022</span>
+        </div>
+      </article>
+      <article class="project-card" tabindex="0" aria-label="Office Conversion — commercial, 2024">
+        <div class="project-visual">
+          <div class="project-plan">Office Conversion</div>
+        </div>
+        <div class="project-info">
+          <h3>Office Conversion</h3>
+          <p>Adaptive reuse of a 1970s office block. Steel, glass and existing structure. Completed 2024.</p>
+          <span class="project-meta">Commercial &bull; 2024</span>
+        </div>
+      </article>
+      <article class="project-card" tabindex="0" aria-label="Courtyard House — residential, 2021">
+        <div class="project-visual">
+          <div class="project-plan">Courtyard House</div>
+        </div>
+        <div class="project-info">
+          <h3>Courtyard House</h3>
+          <p>Townhouse organised around a central courtyard. White plaster and black steel. Completed 2021.</p>
+          <span class="project-meta">Residential &bull; 2021</span>
+        </div>
+      </article>
+      <article class="project-card" tabindex="0" aria-label="Gallery Retrofit — cultural, 2023">
+        <div class="project-visual">
+          <div class="project-plan">Gallery Retrofit</div>
+        </div>
+        <div class="project-info">
+          <h3>Gallery Retrofit</h3>
+          <p>Small contemporary art gallery in a converted warehouse. Daylight control is the design.</p>
+          <span class="project-meta">Cultural &bull; 2023</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="team" class="team">
+    <div class="team-member">
+      <h4>Ines Duarte</h4>
+      <p>Founding partner. Registered architect, AA London.</p>
+    </div>
+    <div class="team-member">
+      <h4>Mateo Ruiz</h4>
+      <p>Design director. Focus on material detail and construction.</p>
+    </div>
+    <div class="team-member">
+      <h4>Sofie Lind</h4>
+      <p>Project lead. Landscape and site integration.</p>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <h2>New projects</h2>
+    <p>We are accepting a small number of commissions for 2025.</p>
+    <a href="mailto:hello@massandvoid.studio" class="btn">hello@massandvoid.studio</a>
+  </section>
+</main>
+
+<footer>
+  <p>Mass &amp; Void &middot; Architecture &middot; Lisbon</p>
+</footer>
+
+<script>
+  document.querySelectorAll('.project-card').forEach(card=>{
+    card.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){
+        e.preventDefault();
+        card.focus();
+      }
+    });
+  });
+</script>
+</body>
+</html>

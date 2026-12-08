@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cellula — Cellular Automata Playground</title>
+<style>
+  :root{
+    --bg:#05070a;
+    --panel:#0e1116;
+    --ink:#e8eaed;
+    --muted:#6b707a;
+    --line:#1f2430;
+    --accent:#22d3ee;
+    --accent-2:#a855f7;
+    --cell:#151a24;
+    --font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.5;-webkit-font-smoothing:antialiased;overflow:hidden;touch-action:none}
+  header{background:var(--panel);border-bottom:1px solid var(--line);padding:1rem 1.5rem;position:sticky;top:0;z-index:10}
+  .brand{display:flex;align-items:center;gap:0.75rem}
+  .mark{width:34px;height:34px;border:2px solid var(--accent);border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:0.9rem;color:var(--accent)}
+  h1{font-size:1.1rem;font-weight:800;letter-spacing:0.05em;text-transform:uppercase}
+  .sub{font-size:0.75rem;color:var(--muted);margin-top:0.2rem}
+  main{display:flex;gap:1rem;padding:1.5rem;max-width:1400px;margin:0 auto;overflow-y:auto;height:calc(100vh-4rem)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem;flex-shrink:0}
+  .panel h2{font-size:0.8rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:0.75rem}
+  .control{display:flex;flex-direction:column;gap:0.4rem}
+  .control label{font-size:0.75rem;color:var(--muted);font-family:var(--mono)}
+  .control input[type=range]{width:100%;accent-color:var(--accent)}
+  button.sel{background:transparent;border:1px solid var(--line);color:var(--ink);padding:0.5rem 0.75rem;border-radius:6px;font-family:inherit;font-size:0.8rem;cursor:pointer;text-align:left}
+  button.sel:hover{border-color:var(--accent)}
+  button.sel.active{background:var(--accent);color:#000;border-color:var(--accent)}
+  button.icon{background:transparent;border:1px solid var(--line);color:var(--ink);width:36px;height:36px;border-radius:6px;cursor:pointer;display:grid;place-items:center;font-size:1rem}
+  button.icon:hover{border-color:var(--accent);color:var(--accent)}
+  button.icon.active{background:var(--accent);color:#000;border-color:var(--accent)}
+  button.small{padding:0.35rem 0.7rem;font-size:0.75rem}
+  .stage{background:#030407;border:1px solid var(--line);border-radius:12px;position:relative;overflow:hidden;cursor:crosshair}
+  canvas{display:block;width:100%;height:100%}
+  .hint{font-size:0.7rem;color:var(--muted);margin-top:0.75rem;font-family:var(--mono)}
+  .note{font-size:0.7rem;color:var(--muted);font-family:var(--mono)}
+  .share{display:flex;gap:0.35rem;margin-top:0.5rem}
+  .share input{flex:1;background:var(--cell);border:1px solid var(--line);color:var(--ink);padding:0.4rem 0.55rem;border-radius:6px;font-family:var(--mono);font-size:0.75rem}
+  .overlay{position:absolute;top:1rem;left:1rem;pointer-events:none;font-size:0.8rem;color:var(--muted);font-family:var(--mono)}
+  .row{display:flex;gap:0.5rem;align-items:center}
+  .gen{font-family:var(--mono);font-size:0.75rem;color:var(--accent)}
+  @media (max-width:900px){main{flex-direction:column}}
+  @media (prefers-reduced-motion: reduce){*, *::before, *::after{animation-duration:0.01ms !important;transition-duration:0.01ms !important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark">▱</div>
+    <div>
+      <h1>Cellula</h1>
+      <div class="sub">Cellular automata playground · 1D &amp; 2D · rule gallery · shareable seeds</div>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="panel" style="width:300px">
+    <h2>System</h2>
+    <div id="systems"></div>
+    <div class="control" id="rule-dim" style="margin-top:1rem">
+      <label>Rule / Wolfram number</label>
+      <div class="row"><input type="text" id="rule-val" value="30" style="flex:1;background:var(--cell);border:1px solid var(--line);color:var(--ink);padding:0.4rem;border-radius:6px;font-family:var(--mono);font-size:0.8rem"><button class="icon small" id="btn-random-rule" title="Random rule">🎲</button></div>
+    </div>
+    <div class="control" id="bs-dim" style="margin-top:1rem;display:none">
+      <label>2D Rule (B/S)</label>
+      <div class="row"><input type="text" id="bs-val" value="B3/S23" style="flex:1;background:var(--cell);border:1px solid var(--line);color:var(--ink);padding:0.4rem;border-radius:6px;font-family:var(--mono);font-size:0.8rem"></div>
+    </div>
+    <div class="control" style="margin-top:1rem">
+      <label>Speed</label><input type="range" min="1" max="30" step="1" value="8" id="speed"><span id="speed-val" class="note">8</span>
+    </div>
+    <div class="control" style="margin-top:0.75rem">
+      <label>Zoom</label><input type="range" min="1" max="20" step="1" value="6" id="zoom"><span id="zoom-val" class="note">6px</span>
+    </div>
+    <div style="margin-top:1rem;display:flex;gap:0.5rem">
+      <button class="icon" id="btn-play" title="Play/pause">▶</button>
+      <button class="icon" id="btn-step" title="Step">▸</button>
+      <button class="icon" id="btn-clear" title="Clear">□</button>
+      <button class="icon" id="btn-random" title="Randomise">⚡</button>
+    </div>
+    <div class="legend" style="margin-top:1rem;font-size:0.7rem;color:var(--muted);font-family:var(--mono)">Gen <span id="gen" class="gen">0</span> · Cells <span id="cells" class="gen">0</span></div>
+    <div class="hint">Click cells to toggle · Drag to paint · Share copies URL state</div>
+  </section>
+  <section class="panel" style="flex:1">
+    <div class="stage" id="stage"><canvas id="cv"></canvas><div class="overlay">Cellula — cellular automata</div></div>
+    <div class="share"><input id="share" readonly placeholder="share string"><button class="icon small" id="btn-copy" title="Copy">📋</button></div>
+    <div class="note" id="gallery-note">Gallery: click a pattern name to load</div>
+    <div id="gallery" style="margin-top:0.4rem;display:flex;flex-wrap:wrap;gap:0.4rem"></div>
+  </section>
+</main>
+<script>
+const canvas=document.getElementById('cv');const c=canvas.getContext('2d');const stage=document.getElementById('stage');let w,h,dpr=1;let dim='1d';let running=false;let gen=0;let ruleNum=30;let bs='B3/S23';let speed=8;let cellSize=6;
+let grid=[],next=[],widthCells=0,heightCells=0,rowIdx=0,history=[];
+
+function resize(){dpr=Math.min(window.devicePixelRatio||1,2);w=stage.clientWidth*dpr||600;h=stage.clientHeight*dpr||400;canvas.width=w;canvas.height=h;c.scale(dpr,dpr);initGrid();draw();}
+window.addEventListener('resize',resize);resize();
+
+function initGrid(){widthCells=Math.floor(w/cellSize);heightCells=Math.floor(h/cellSize);grid=new Uint8Array(widthCells*heightCells);next=new Uint8Array(widthCells*heightCells);history=[];rowIdx=0;gen=0;updateStats();}
+
+const SYSTEMS=[
+  {id:'1d',name:'1D Elementary',desc:'Wolfram elementary CA, scrolling rows'},
+  {id:'life',name:'Conway Life',desc:'B3/S23 — gliders, guns, oscillators'},
+  {id='high',name:'HighLife',desc:'B36/S23 — replicators'},
+  {id:'daynight',name:'Day &amp; Night',desc:'B3678/S34678 — symmetric'},
+];
+function buildSystems(){const box=document.getElementById('systems');box.innerHTML='';SYSTEMS.forEach(s=>{const b=document.createElement('button');b.className='sel'+(s.id===dim?' active':'');b.textContent=s.name;b.onclick=()=>{dim=s.id;document.querySelectorAll('#systems button').forEach((bb,i)=>bb.classList.toggle('active',i===SYSTEMS.indexOf(s)));document.getElementById('rule-dim').style.display=dim==='1d'?'block':'none';document.getElementById('bs-dim').style.display=dim!=='1d'?'block':'none';initGrid();draw();};box.appendChild(b);});}
+buildSystems();
+
+document.getElementById('rule-val').addEventListener('input',e=>{ruleNum=parseInt(e.target.value)||30;initGrid();draw();});
+document.getElementById('btn-random-rule').onclick=()=>{ruleNum=Math.floor(Math.random()*256);document.getElementById('rule-val').value=ruleNum;initGrid();draw();};
+document.getElementById('bs-val').addEventListener('input',e=>{bs=e.target.value.toUpperCase();initGrid();draw();});
+document.getElementById('speed').addEventListener('input',e=>{speed=parseInt(e.target.value);document.getElementById('speed-val').textContent=speed;});
+document.getElementById('zoom').addEventListener('input',e=>{cellSize=parseInt(e.target.value);document.getElementById('zoom-val').textContent=cellSize+'px';resize();});
+
+let playTimer=0,playInterval=0;
+document.getElementById('btn-play').onclick=()=>{running=!running;document.getElementById('btn-play').classList.toggle('active',running);document.getElementById('btn-play').textContent=running?'⏸':'▶';if(running)tick();};
+document.getElementById('btn-step').onclick=()=>{tick();draw();};
+document.getElementById('btn-clear').onclick=()=>{grid.fill(0);next.fill(0);gen=0;history=[];rowIdx=0;updateStats();draw();};
+document.getElementById('btn-random').onclick=()=>{for(let i=0;i<grid.length;i++)grid[i]=Math.random()>0.7?1:0;gen=0;updateStats();draw();};
+
+function idx(x,y){return ((y%heightCells+heightCells)%heightCells)*widthCells+((x%widthCells+widthCells)%widthCells);}
+function count2D(x,y){let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(dx===0&&dy===0)continue;n+=grid[idx(x+dx,y+dy)];}return n;}
+function parseBS(rule){const m=rule.match(/^B([0-8]*)\/S([0-8]*)$/i);if(!m)return {birth:[3],survive:[2,3]};const birth=m[1].split('').map(Number);const survive=m[2].split('').map(Number);return {birth,survive};}
+function step2D(){const r=parseBS(bs);for(let y=0;y<heightCells;y++)for(let x=0;x<widthCells;x++){const c=grid[idx(x,y)];const n=count2D(x,y);next[idx(x,y)]=(c?r.survive.includes(n):r.birth.includes(n))?1:0;}const t=grid;grid=next;next=t;gen++;}
+function step1D(){if(dim!=='1d')return;const w2=widthCells;const row=new Uint8Array(w2);for(let x=0;x<w2;x++){const l=grid[(x-1+w2)%w2],ce=grid[x],r=grid[(x+1)%w2];const pattern=(l<<2)|(ce<<1)|r;row[x]=(ruleNum>>pattern)&1;}history.push(grid.slice());grid=row;if(history.length>heightCells)history.shift();rowIdx=history.length;gen++;}
+function tick(){const start=performance.now();let steps=0;while(performance.now()-start<16 && steps<speed){if(dim==='1d')step1D();else step2D();steps++;}if(running){playTimer=setTimeout(tick,Math.max(1,40-speed*2));}else clearTimeout(playTimer);updateStats();draw();}
+
+function updateStats(){document.getElementById('gen').textContent=gen;document.getElementById('cells').textContent=grid.reduce((a,b)=>a+b,0);}
+function draw(){
+  c.clearRect(0,0,w,h);
+  c.fillStyle='#0a0e16';c.fillRect(0,0,w,h);
+  if(dim==='1d'){
+    // draw history rows from bottom up
+    const rows=history.slice(-Math.floor(h/cellSize));
+    let y=h-cellSize/2;
+    for(let i=rows.length-1;i>=0;i--){
+      const row=rows[i];
+      for(let x=0;x<widthCells;x++){if(row[x]){c.fillStyle='#22d3ee';c.fillRect(x*cellSize+1,y-cellSize/2+1,cellSize-2,cellSize-2);}}
+      y-=cellSize;
+    }
+    // current row being computed
+  }else{
+    c.fillStyle='#22d3ee';
+    for(let i=0;i<grid.length;i++){if(grid[i]){const x=(i%widthCells)*cellSize+1;const y=Math.floor(i/widthCells)*cellSize+1;c.fillRect(x,y,cellSize-2,cellSize-2);}}
+  }
+  requestAnimationFrame(draw);
+}
+
+const GALLERY=[
+  {name:'Glider',sys:'life',cells:[[1,0],[2,1],[0,2],[1,2],[2,2]]},
+  {name:'Blinker',sys:'life',cells:[[1,0],[1,1],[1,2]]},
+  {name:'Block',sys:'life',cells:[[0,0],[1,0],[0,1],[1,1]]},
+  {name:'Glider Gun',sys:'life',cells:[],big:true},
+  {name:'Replicator',sys:'high',cells:[[1,0],[2,1],[0,2],[1,2],[2,2],[2,3]]},
+];
+function buildGallery(){const box=document.getElementById('gallery');box.innerHTML='';GALLERY.forEach(g=>{if(g.sys!==dim)return;const b=document.createElement('button');b.className='sel small';b.textContent=g.name;b.onclick=()=>{if(g.big){loadGliderGun();return;}grid.fill(0);g.cells.forEach(p=>{grid[idx(Math.floor(widthCells/2)+p[0],Math.floor(heightCells/2)+p[1])]=1;});gen=0;updateStats();draw();};box.appendChild(b);});}
+function loadGliderGun(){// Gosper glider gun top-left anchored at center-ish
+const gun=[[5,1],[5,2],[6,1],[6,2],[5,11],[6,11],[7,11],[4,12],[8,12],[3,13],[9,13],[2,14],[10,14],[2,15],[10,15],[3,16],[9,16],[6,17],[7,17],[4,18],[8,18],[5,21],[6,21],[7,21],[4,22],[8,22],[3,23],[9,23],[3,24],[4,24],[5,24],[6,24],[7,24],[8,24],[9,24],[2,25],[10,25],[2,26],[3,27],[4,27],[10,27],[11,27],[4,28],[8,28],[5,29],[6,29],[3,35],[4,35],[3,36],[4,36]];
+grid.fill(0);const ox=Math.floor(widthCells/2)-15,oy=Math.floor(heightCells/2)-15;gun.forEach(p=>{grid[idx(ox+p[0],oy+p[1])]=1;});gen=0;updateStats();draw();}
+buildGallery();
+window.addEventListener('resize',()=>{resize();buildGallery();});
+
+document.getElementById('btn-copy').onclick=async()=>{const s=location.origin+location.pathname+'?rule='+(dim==='1d'?ruleNum:bs)+'&sys='+dim;navigator.clipboard.writeText(s);document.getElementById('btn-copy').textContent='✓';setTimeout(()=>document.getElementById('btn-copy').textContent='📋',1200);};
+function initGridFirst(){grid.fill(0);grid[Math.floor(widthCells/2)]=1;gen=0;updateStats();draw();}
+initGridFirst();
+tick();
+window.addEventListener('beforeunload',()=>{});
+</script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Apex — Arcade Racer</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#050508;color:#eaeaea;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+  canvas{display:block;width:100vw;height:100vh}
+  #ui{position:absolute;inset:0;pointer-events:none;padding:1rem;font-family:ui-monospace,monospace;font-size:0.8rem;color:#8a8a8a;display:flex;justify-content:space-between}
+  #overlay{position:absolute;inset:0;background:#050508;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;text-align:center}
+  h1{font-size:2.5rem;font-weight:800;letter-spacing:0.2em;margin-bottom:1rem;text-transform:uppercase}
+  p{max-width:40ch;color:#8a8a8a;line-height:1.7;margin-bottom:1.5rem}
+  button{background:#eaeaea;color:#050508;border:none;padding:0.9rem 2rem;font-family:inherit;font-size:0.9rem;font-weight:600;cursor:pointer;text-transform:uppercase;letter-spacing:0.1em}
+  button:hover{opacity:0.9}
+  button:focus-visible{outline:2px solid #eaeaea;outline-offset:2px}
+  .hint{color:#555;font-size:0.7rem;margin-top:1rem}
+  .crosshair{position:absolute;top:50%;left:50%;width:16px;height:16px;border:1px solid rgba(255,255,255,0.3);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+  @media (prefers-reduced-motion: reduce){*, *::before, *::after{animation-duration:0.01ms !important;transition-duration:0.01ms !important}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="ui">
+  <div>LAP <span id="lap">1</span>/3</div>
+  <div>POSITION <span id="pos">1</span></div>
+  <div>SPEED <span id="spd">0</span>km/h</div>
+</div>
+<div class="crosshair"></div>
+<div id="overlay">
+  <h1>Neon Apex</h1>
+  <p>Race the neon track. Beat your best lap. Arrows/WASD to steer and accelerate, Space to brake, P to pause.</p>
+  <button id="start">Start Race</button>
+  <div class="hint">Double-click to open · Works offline · All audio synthesised</div>
+</div>
+<div id="pause" style="display:none;position:absolute;inset:0;background:rgba(5,5,8,0.8);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:60;text-align:center">
+  <h1 style="font-size:2rem;margin-bottom:0.5rem">Paused</h1>
+  <button id="resume">Resume</button>
+</div>
+<script>
+const canvas=document.getElementById('gl');
+const gl=canvas.getContext('webgl');
+if(!gl){alert('WebGL not supported');}
+const lapEl=document.getElementById('lap'),posEl=document.getElementById('pos'),spdEl=document.getElementById('spd');
+const overlay=document.getElementById('overlay'),pause=document.getElementById('pause'),startBtn=document.getElementById('start'),resumeBtn=document.getElementById('resume');
+
+const VS=`attribute vec3 p;attribute vec3 c;uniform mat4 mvp;varying vec3 vC;void main(){gl_Position=mvp*vec4(p,1);vC=c;}`;
+const FS=`precision mediump float;varying vec3 vC;void main(){gl_FragColor=vec4(vC,1);}`;
+function createShader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s;}
+const prog=gl.createProgram();
+gl.attachShader(prog,createShader(gl.VERTEX_SHADER,VS));
+gl.attachShader(prog,createShader(gl.FRAGMENT_SHADER,FS));
+gl.linkProgram(prog);
+gl.useProgram(prog);
+const locP=gl.getAttribLocation(prog,'p');
+const locC=gl.getAttribLocation(prog,'c');
+const locMVP=gl.getUniformLocation(prog,'mvp');
+
+function setGeo(vertices,colors){
+  const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
+  const cb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,cb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(colors),gl.STATIC_DRAW);
+  return {vb,cb,n:vertices.length/3};
+}
+function box(w,h,d,c){
+  const s=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+  const v=[],col=[];
+  const f=[[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,7,4],[1,2,6,5]];
+  for(const q of f){for(let i=0;i<4;i++){const pi=q[i];v.push(s[pi][0]*w/2,s[pi][1]*h/2,s[pi][2]*d/2);col.push(...c);}}
+  return setGeo(v,col);
+}
+function cyl(r,h,c,seg=12){
+  const v=[],col=[];
+  for(let i=0;i<seg;i++){
+    const a1=i/seg*Math.PI*2,a2=(i+1)/seg*Math.PI*2;
+    v.push(Math.cos(a1)*r,0,Math.sin(a1)*r,Math.cos(a2)*r,0,Math.sin(a2)*r,Math.cos(a2)*r,h,Math.sin(a2)*r);
+    v.push(Math.cos(a1)*r,0,Math.sin(a1)*r,Math.cos(a2)*r,h,Math.sin(a2)*r,Math.cos(a1)*r,h,Math.sin(a1)*r);
+    col.push(...c,...c,...c);col.push(...c,...c,...c);
+  }
+  return setGeo(v,col);
+}
+const carBody=box(1.6,0.7,3,[0.2,0.2,0.3]);
+const carCabin=box(1.0,0.5,1.6,[0.8,0.8,1]);
+const carWheel=cyl(0.4,0.3,[0.1,0.1,0.1]);
+const trackSeg=box(10,0.2,20,[0.3,0.3,0.35]);
+const oppCar=box(1.6,0.7,3,[1,0.2,0.2]);
+
+let W,H;
+function resize(){W=canvas.width=canvas.clientWidth*window.devicePixelRatio;H=canvas.height=canvas.clientHeight*window.devicePixelRatio;gl.viewport(0,0,W,H);}
+window.addEventListener('resize',resize);resize();
+
+const keys={};
+window.addEventListener('keydown',e=>keys[e.code]=true);
+window.addEventListener('keyup',e=>keys[e.code]=false);
+
+let state='menu';
+let lap=1,position=1,speed=0,playerZ=0,playerX=0,playerY=0,playerRot=0;
+const TRACK_LEN=2000;
+const OPP_COUNT=4;
+let opponents=[];
+
+function noise(x){return Math.sin(x*0.05)*Math.cos(x*0.1)*3;}
+function genTrack(){
+  // simple oval-ish track defined by center points
+  const pts=[];
+  for(let i=0;i<100;i++){
+    const a=i/100*Math.PI*2;
+    const r=100+Math.sin(i*0.3)*20;
+    pts.push({x:Math.cos(a)*r,z:Math.sin(a)*r,y:noise(i)});
+  }
+  return pts;
+}
+const track=genTrack();
+
+function genOpponents(){
+  opponents=[];
+  for(let i=0;i<OPP_COUNT;i++){
+    opponents.push({x:(Math.random()-0.5)*10,y:0,z:-(i+1)*30,speed:3+Math.random()*2,rot:0,lap:1});
+  }
+}
+genOpponents();
+
+function drawGeo(geo,mvp){
+  gl.bindBuffer(gl.ARRAY_BUFFER,geo.vb);gl.enableVertexAttribArray(locP);gl.vertexAttribPointer(locP,3,gl.FALSE,0,0);
+  gl.bindBuffer(gl.ARRAY_BUFFER,geo.cb);gl.enableVertexAttribArray(locC);gl.vertexAttribPointer(locC,3,gl.FALSE,0,0);
+  gl.uniformMatrix4fv(locMVP,false,mvp);
+  gl.drawArrays(gl.TRIANGLES,0,geo.n);
+}
+function mat4(){return new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);}
+function mul(a,b){
+  const r=new Float32Array(16);
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[i*4+k]*b[k*4+j];r[i*4+j]=s;}
+  return r;
+}
+function translate(x,y,z){const m=mat4();m[12]=x;m[13]=y;m[14]=z;return m;}
+function rotateY(a){const c=Math.cos(a),s=Math.sin(a);const m=mat4();m[0]=c;m[2]=-s;m[8]=s;m[10]=c;return m;}
+function rotateX(a){const c=Math.cos(a),s=Math.sin(a);const m=mat4();m[5]=c;m[6]=s;m[9]=-s;m[10]=c;return m;}
+function perspective(fov,aspect,near,far){
+  const f=1/Math.tan(fov/2),nf=1/(near-far);const m=mat4();
+  m[0]=f/aspect;m[5]=f;m[10]=(far+near)*nf;m[11]=-1;m[14]=2*far*near*nf;m[15]=0;return m;
+}
+function lookAt(eye,center,up){
+  const f=[center[0]-eye[0],center[1]-eye[1],center[2]-eye[2]];const fl=Math.sqrt(f[0]*f[0]+f[1]*f[1]+f[2]*f[2]);f[0]/=fl;f[1]/=fl;f[2]/=fl;
+  const s=[f[1]*up[2]-f[2]*up[1],f[2]*up[0]-f[0]*up[2],f[0]*up[1]-f[1]*up[0]];const sl=Math.sqrt(s[0]*s[0]+s[1]*s[1]+s[2]*s[2]);s[0]/=sl;s[1]/=sl;s[2]/=sl;
+  const u=[s[1]*f[2]-s[2]*f[1],s[2]*f[0]-s[0]*f[2],s[0]*f[1]-s[1]*f[0]];
+  const m=mat4();m[0]=s[0];m[1]=u[0];m[2]=-f[0];m[4]=s[1];m[5]=u[1];m[6]=-f[1];m[8]=s[2];m[9]=u[2];m[10]=-f[2];
+  m[12]=-(s[0]*eye[0]+s[1]*eye[1]+s[2]*eye[2]);m[13]=-(u[0]*eye[0]+u[1]*eye[1]+u[2]*eye[2]);m[14]=f[0]*eye[0]+f[1]*eye[1]+f[2]*eye[2];return m;
+}
+function synth(freq,type,duration,vol=0.1){
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const osc=ctx.createOscillator();const g=ctx.createGain();
+  osc.type=type;osc.frequency.value=freq;g.gain.setValueAtTime(vol,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+duration);
+  osc.connect(g);g.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+duration);
+}
+function update(){
+  if(state!=='play')return;
+  const dt=0.016;
+  if(keys['KeyW']||keys['ArrowUp'])speed=Math.min(speed+0.1,8);
+  if(keys['KeyS']||keys['ArrowDown'])speed=Math.max(speed-0.15,0);
+  if(keys['Space'])speed=Math.max(speed-0.3,0);
+  if(keys['KeyA']||keys['ArrowLeft'])playerRot+=0.05;
+  if(keys['KeyD']||keys['ArrowRight'])playerRot-=0.05;
+  playerRot*=0.9;
+  speed*=0.98;
+  const dirX=-Math.sin(playerRot);
+  const dirZ=-Math.cos(playerRot);
+  playerX+=dirX*speed;
+  playerZ+=dirZ*speed;
+  playerY=noise(playerX*0.1+playerZ*0.1);
+  // lap logic (simplified)
+  if(playerZ>TRACK_LEN){playerZ-=TRACK_LEN;lap++;if(lap>3){state='win';overlay.innerHTML='<h1 style="color:#eaeaea">Race Complete</h1><p>3 laps finished.</p><button onclick="location.reload()">Race Again</button>';overlay.style.display='flex';}}
+  opponents.forEach(o=>{
+    o.z+=o.speed;
+    if(o.z>TRACK_LEN)o.z-=TRACK_LEN;
+    o.x+=Math.sin(o.z*0.02)*0.1;
+  });
+  // position based on z (behind = ahead on track)
+  let ahead=0;
+  opponents.forEach(o=>{if(o.z>playerZ)ahead++;});
+  position=ahead+1;
+  lapEl.textContent=lap;posEl.textContent=position;spdEl.textContent=Math.round(speed*50);
+}
+let last=0;
+function loop(t){
+  const dt=t-last;last=t;
+  gl.clearColor(0.02,0.02,0.03,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+  if(state==='play')update();
+  const camX=playerX-Math.sin(playerRot)*8;
+  const camY=playerY+4;
+  const camZ=playerZ-Math.cos(playerRot)*10;
+  const proj=perspective(Math.PI/4,W/H,0.1,1000);
+  const view=lookAt([camX,camY,camZ],[playerX,playerY,playerZ],[0,1,0]);
+  const vp=mul(proj,view);
+  // draw track
+  for(let i=0;i<track.length;i++){
+    const p=track[i],n=track[(i+1)%track.length];
+    const mx=(p.x+n.x)/2,my=(p.y+n.y)/2,mz=(p.z+n.z)/2;
+    const dx=n.x-p.x,dz=n.z-p.z;
+    const ang=Math.atan2(dx,dz);
+    const dist=Math.sqrt(dx*dx+dz*dz);
+    const m=mul(vp,mul(translate(mx,my,mz),mul(rotateY(ang),box(dist,0.2,2,[0.25,0.25,0.3]))));
+    drawGeo(trackSeg,m);
+  }
+  // draw car
+  const cm=mul(vp,mul(translate(playerX,playerY,playerZ),mul(rotateY(playerRot),mul(rotateX(-speed*0.1),carBody))));
+  drawGeo(carBody,cm);
+  drawGeo(carCabin,mul(cm,translate(0,0.5,0)));
+  drawGeo(carWheel,mul(cm,translate(-0.9,0,1)));
+  drawGeo(carWheel,mul(cm,translate(0.9,0,1)));
+  drawGeo(carWheel,mul(cm,translate(-0.9,0,-1.5)));
+  drawGeo(carWheel,mul(cm,translate(0.9,0,-1.5)));
+  // draw opponents
+  opponents.forEach(o=>{
+    const om=mul(vp,mul(translate(o.x,o.y,o.z),mul(rotateY(o.rot),oppCar)));
+    drawGeo(oppCar,om);
+  });
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+startBtn.addEventListener('click',()=>{state='play';overlay.style.display='none';});
+resumeBtn.addEventListener('click',()=>{state='play';pause.style.display='none';});
+window.addEventListener('keydown',e=>{if(e.code==='KeyP'){state=state==='play'?'pause':'play';pause.style.display=state==='pause'?'flex':'none';}});
+</script>
+</body>
+</html>

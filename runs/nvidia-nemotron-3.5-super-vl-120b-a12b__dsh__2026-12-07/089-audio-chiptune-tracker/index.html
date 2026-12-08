@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Byte Track — Chiptune Tracker</title>
+<style>
+  :root{
+    --bg:#0b0d11;
+    --panel:#13161d;
+    --ink:#e8eaed;
+    --muted:#6b707a;
+    --line:#232730;
+    --accent:#06b6d4;
+    --accent-2:#a855f7;
+    --ch1:#ef4444;
+    --ch2:#ec4899;
+    --ch3:#22d3ee;
+    --ch4:#84cc16;
+    --font: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.5;-webkit-font-smoothing:antialiased;overflow:hidden}
+  header{background:var(--panel);border-bottom:1px solid var(--line);padding:1rem 1.5rem;position:sticky;top:0;z-index:10}
+  .brand{display:flex;align-items:center;gap:0.75rem}
+  .mark{width:34px;height:34px;border:2px solid var(--accent);border-radius:6px;display:grid;place-items:center;font-weight:900;font-size:0.9rem;color:var(--accent)}
+  h1{font-size:1.1rem;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;font-family:var(--sans)}
+  .sub{font-size:0.75rem;color:var(--muted);margin-top:0.2rem;font-family:var(--sans)}
+  main{display:flex;gap:1rem;padding:1.5rem;max-width:1700px;margin:0 auto;overflow-y:auto;height:calc(100vh-4rem)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0.85rem;flex-shrink:0}
+  .panel h2{font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:0.5rem;font-family:var(--sans)}
+  .track{display:flex;gap:0.2rem}
+  .chn{width:86px;display:flex;flex-direction:column}
+  .chn-lbl{width:100%;font-size:0.65rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);text-align:center;padding:0.2rem 0;border-bottom:1px solid var(--line);font-family:var(--sans)}
+  .rows{display:flex;flex-direction:column;gap:0.12rem;overflow:auto;max-height:420px}
+  .row{display:flex;gap:0.2rem}
+  .cell{width:26px;height:14px;border:1px solid var(--line);background:#0a0b0f;color:var(--muted);font-size:0.72rem;display:flex;align-items:center;justify-content:center;cursor:pointer;text-transform:uppercase}
+  .cell.active{color:#fff;box-shadow:inset 0 0 0 1px var(--accent)}
+  .cell.c1{color:var(--ch1)}.cell.c2{color:var(--ch2)}.cell.c3{color:var(--ch3)}.cell.c4{color:var(--ch4)}
+  .cell.c1.active{background:rgba(239,68,68,0.12);color:var(--ch1)}
+  .cell.c2.active{background:rgba(236,72,153,0.12);color:var(--ch2)}
+  .cell.c3.active{background:rgba(34,211,238,0.12);color:var(--ch3)}
+  .cell.c4.active{background:rgba(132,204,22,0.12);color:var(--ch4)}
+  .playhead{position:absolute;top:0;left:0;width:100%;height:14px;background:rgba(6,182,212,0.15);border:1px solid var(--accent);pointer-events:none;z-index:0}
+  .num{width:24px;font-size:0.7rem;color:var(--muted);text-align:right;flex-shrink:0}
+  .ctrl{display:flex;gap:0.5rem;flex-wrap:wrap}
+  button.sel{background:transparent;border:1px solid var(--line);color:var(--ink);padding:0.35rem 0.6rem;border-radius:4px;font-family:inherit;font-size:0.75rem;cursor:pointer}
+  button.sel:hover{border-color:var(--accent)}
+  button.sel.active{background:var(--accent);color:#000;border-color:var(--accent)}
+  button.play{background:var(--accent);color:#000;border:none;width:44px;height:44px;border-radius:6px;font-weight:800;font-size:1rem;cursor:pointer;box-shadow:0 0 0 0 rgba(6,182,212,0.4)}
+  button.play:hover{box-shadow:0 0 0 6px rgba(6,182,212,0.35)}
+  button.play.stop{background:#ef4444;color:#fff;box-shadow:0 0 0 0 rgba(239,68,68,0.4)}
+  button.play.stop:hover{box-shadow:0 0 0 6px rgba(239,68,68,0.35)}
+  .transport{display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem}
+  .tempo{display:flex;flex-direction:column;gap:0.25rem}
+  .tempo label{font-size:0.7rem;color:var(--muted);font-family:var(--sans)}
+  .hint{font-size:0.68rem;color:var(--muted);margin-top:0.5rem;font-family:var(--sans)}
+  .note{font-size:0.68rem;color:var(--muted);font-family:var(--sans)}
+  .sample{font-size:0.7rem;color:var(--accent-2);font-style:italic;margin-top:0.4rem;font-family:var(--sans)}
+  @media (max-width:1100px){main{flex-direction:column}}
+  @media (prefers-reduced-motion: reduce){*, *::before, *::after{animation-duration:0.01ms !important;transition-duration:0.01ms !important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark">BT</div>
+    <div>
+      <h1>Byte Track</h1>
+      <div class="sub">Tracker-style chiptune composer · Patterns · Instruments · Effects · All sound synthesised in-browser</div>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="panel" style="flex:1;min-width:560px">
+    <h2>Pattern editor</h2>
+    <div class="transport">
+      <button class="play" id="btn-play">▶</button>
+      <div class="tempo">
+        <label>Speed (TPL)</label><input type="range" min="1" max="12" value="6" id="tpl">
+        <label>Tempo (BPM)</label><input type="range" min="60" max="240" value="120" id="bpm">
+        <span id="bpm-val" class="note">120 BPM</span>
+      </div>
+      <div class="hint">Click a cell to enter note/instrument/effect · Keys ZXCVBNM play notes · Space play/pause</div>
+    </div>
+    <div class="track" style="gap:0">
+      <div class="num">00</div>
+      <div class="chn"><div class="chn-lbl" style="color:var(--ch1)">Ch1 Square</div><div class="rows" id="r1"></div></div>
+      <div class="chn"><div class="chn-lbl" style="color:var(--ch2)">Ch2 Square</div><div class="rows" id="r2"></div></div>
+      <div class="chn"><div class="chn-lbl" style="color:var(--ch3)">Ch3 Triangle</div><div class="rows" id="r3"></div></div>
+      <div class="chn"><div class="chn-lbl" style="color:var(--ch4)">Ch4 Noise</div><div class="rows" id="r4"></div></div>
+    </div>
+  </section>
+  <section class="panel" style="width:340px">
+    <h2>Instrument</h2>
+    <div class="ctrl">
+      <button class="sel active" id="inst-square">Square</button>
+      <button class="sel" id="inst-tri">Triangle</button>
+      <button class="sel" id="inst-noise">Noise</button>
+    </div>
+    <div class="ctrl" style="margin-top:0.5rem">
+      <label style="font-size:0.7rem;color:var(--muted)">Effect</label>
+      <button class="sel active" id="fx-none">None</button>
+      <button class="sel" id="fx-slide">Slide</button>
+      <button class="sel" id="fx-vib">Vibrato</button>
+    </div>
+    <div class="note" style="margin-top:0.5rem">Note: C-4 .. B-5 · Instrument: 1-3 · Effect: 0-2</div>
+    <div class="sample">Sample song loaded · press play</div>
+  </section>
+</main>
+<script>
+const AudioCtx=window.AudioContext||window.webkitAudioContext;
+let ctx;
+function ensure(){if(!ctx){ctx=new AudioCtx();ctx.resume();}}
+const ROWS=64,CH=4;
+const NOTES=['C-','C#','D-','D#','E-','F-','F#','G-','G#','A-','A#','B-'];
+let state={playing:false,tpl:6,bpm:120,row:0,pat:0,inst:1,fx:0};
+const pattern=Array(CH).fill().map(()=>Array(ROWS).fill().map(()=>({note:'',inst:1,fx:0,fxv:0})));
+// sample song
+const sample=[
+  [['C-4',1,0,0],['',0,0,0],['E-4',1,0,0],['',0,0,0],['G-4',1,0,0],['',0,0,0],['B-4',1,0,0],['',0,0,0]],
+  [['',0,0,0],['',0,0,0],['',0,0,0],['',0,0,0],['',0,0,0],['',0,0,0],['',0,0,0],['',0,0,0]],
+  [['A-3',1,0,0],['',0,0,0],['C-4',1,0,0],['',0,0,0],['E-4',1,0,0],['',0,0,0],['G-4',1,0,0],['',0,0,0]],
+  [['',0,0,0],['',0,0,0],['',0,0,0],['',0,0,0],['',0,0,0],['',0,0,0],['',0,0,0],['',0,0,0]]
+];
+for(let ch=0;ch<CH;ch++)for(let r=0;r<8;r++){const s=sample[ch][r];if(s[0]){pattern[ch][r]={note:s[0],inst:s[1],fx:s[2],fxv:s[3]}}}
+let oscByCh=[];let line=0;
+function noteFreq(n){
+  const m={'C-':0,'C#':1,'D-':2,'D#':3,'E-':4,'F-':5,'F#':6,'G-':7,'G#':8,'A-':9,'A#':10,'B-':11};
+  const p=n.match(/^([A-G]#?)(\d)$/);if(!p)return 0;
+  return 440*Math.pow(2,(m[p[1]]+(p[2]-4)*12-9)/12);
+}
+function trig(ch,inst,fx,fxv){
+  ensure();
+  const o=ctx.createOscillator();const g=ctx.createGain();const n=pattern[ch][line].note;const f=noteFreq(n);
+  if(f===0)return;
+  o.type=inst===1?'square':inst===2?'triangle':'square';
+  const noise=inst===3;
+  if(noise){const b=ctx.createBuffer(1,ctx.sampleRate*0.2,ctx.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const nb=ctx.createBufferSource();nb.buffer=b;nb.connect(g);g.connect(ctx.destination);nb.start();nb.stop(ctx.currentTime+0.2);oscByCh[ch]={o:nb,g,t:ctx.currentTime+0.25};return;}
+  o.connect(g);g.connect(ctx.destination);o.frequency.setValueAtTime(f,ctx.currentTime);
+  g.gain.setValueAtTime(0.12,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.25);
+  o.start();o.stop(ctx.currentTime+0.25);oscByCh[ch]={o,g,t:ctx.currentTime+0.25};
+}
+function stopCh(ch){const v=oscByCh[ch];if(v){try{v.o.stop();v.g.gain.cancelScheduledValues(ctx.currentTime);v.g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.05);}catch(e){}}oscByCh[ch]=null;}
+function advance(){
+  if(!state.playing)return;
+  const spb=60/state.bpm/4/state.tpl;
+  const now=ctx.currentTime;
+  const t=now+0.03;
+  stopCh(line%CH);
+  const cell=pattern[line%CH][line];
+  if(cell.note)trig(line%CH,cell.inst,cell.fx,cell.fxv);
+  line=(line+1)%(ROWS*4);
+  drawPlayhead();
+  requestAnimationFrame(()=>setTimeout(advance,spb*1000));
+}
+function drawPlayhead(){
+  document.querySelectorAll('.row').forEach(el=>{el.style.removeProperty('--ph');});
+  const rows=document.querySelectorAll('.rows');
+  rows.forEach(r=>{
+    const cells=r.querySelectorAll('.cell');
+    cells[line%ROWS]&&(cells[line%ROWS].style.setProperty('--ph','1'));
+  });
+}
+function buildGrid(){
+  for(let ch=0;ch<CH;ch++){
+    const box=document.getElementById('r'+(ch+1));
+    box.innerHTML='';
+    for(let r=0;r<ROWS;r++){
+      const row=document.createElement('div');row.className='row';
+      const num=document.createElement('div');num.className='num';num.textContent=(r<10?'0':'')+r;row.appendChild(num);
+      for(let c=0;c<CH;c++){
+        const cell=document.createElement('div');cell.className='cell c'+(c+1);
+        const d=pattern[c][r];
+        cell.textContent=d.note?(d.note+'-'+d.inst):'--';
+        cell.onclick=()=>{
+          pattern[c][r]={note:curNote,inst:state.inst,fx:state.fx,fxv:0};
+          cell.textContent=curNote+'-'+state.inst;
+          cell.className='cell c'+(c+1);
+        };
+        row.appendChild(cell);
+      }
+      box.appendChild(row);
+    }
+  }
+}
+buildGrid();
+let curNote='C-4';
+document.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  const map={'z':'C-4','x':'D-4','c':'E-4','v':'F-4','b':'G-4','n':'A-4','m':'B-4'};
+  if(map[k]){curNote=map[k];}
+  if(e.code==='Space'){e.preventDefault();state.playing=!state.playing;document.getElementById('btn-play').textContent=state.playing?'⏸':'▶';document.getElementById('btn-play').classList.toggle('stop',state.playing);if(state.playing){line=0;advance();}}
+  if(k>='1'&&k<='3'){state.inst=parseInt(k);}
+  if(k>='0'&&k<='2'){state.fx=parseInt(k);}
+});
+document.getElementById('btn-play').addEventListener('click',()=>{
+  state.playing=!state.playing;
+  document.getElementById('btn-play').textContent=state.playing?'⏸':'▶';
+  document.getElementById('btn-play').classList.toggle('stop',state.playing);
+  if(state.playing){line=0;advance();}
+});
+document.getElementById('bpm').addEventListener('input',e=>{state.bpm=parseInt(e.target.value);document.getElementById('bpm-val').textContent=state.bpm+' BPM';});
+document.getElementById('tpl').addEventListener('input',e=>{state.tpl=parseInt(e.target.value);});
+['inst-square','inst-tri','inst-noise'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',()=>{
+    document.querySelectorAll('#inst-square,#inst-tri,#inst-noise').forEach(b=>b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    state.inst=id==='inst-square'?1:id==='inst-tri'?2:3;
+  });
+});
+['fx-none','fx-slide','fx-vib'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',()=>{
+    document.querySelectorAll('#fx-none,#fx-slide,#fx-vib').forEach(b=>b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    state.fx=id==='fx-none'?0:id==='fx-slide'?1:2;
+  });
+});
+window.addEventListener('beforeunload',()=>{if(ctx)ctx.close();});
+</script>
+</body>
+</html>

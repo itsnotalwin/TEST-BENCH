@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Course — Tasting Menu Restaurant</title>
+<meta name="description" content="Course — a single tasting menu, served in a quiet room. Monochrome by design.">
+<style>
+  :root{
+    --bg:#fafafa;
+    --fg:#1a1a1a;
+    --muted:#555555;
+    --line:#dddddd;
+    --accent-bg:#f0f0f0;
+    --font-stack: ui-serif, "Iowan Old Style", "Apple Garamond", "Times New Roman", Times, serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *, *::before, *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}
+  }
+  body{
+    background:var(--bg);
+    color:var(--fg);
+    font-family:var(--font-stack);
+    line-height:1.7;
+    min-height:100vh;
+  }
+  a{color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line)}
+  a:hover,a:focus{border-bottom-color:var(--fg)}
+  a:focus-visible{outline:2px solid var(--fg);outline-offset:2px;border-radius:2px}
+  .skip-link{
+    position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden
+  }
+  .skip-link:focus{
+    position:static;width:auto;height:auto;padding:0.5rem 1rem;background:var(--fg);color:var(--bg)
+  }
+  header{
+    padding:2rem 1rem;
+    border-bottom:1px solid var(--line);
+    background:var(--bg);
+    position:sticky;top:0;z-index:50
+  }
+  .brand{display:flex;align-items:center;gap:0.75rem;max-width:1200px;margin:0 auto}
+  .brand-mark{
+    width:44px;height:44px;border:1px solid var(--line);
+    display:grid;place-items:center;font-family:var(--mono);font-size:0.7rem;letter-spacing:0.2em
+  }
+  h1{font-size:2rem;font-weight:400;letter-spacing:0.05em}
+  nav{margin-top:0.75rem}
+  nav a{color:var(--muted);font-size:0.85rem;margin-right:1.5rem;font-family:var(--mono)}
+  nav a:hover,nav a:focus{color:var(--fg)}
+  main{max-width:1200px;margin:0 auto;padding:2rem 1rem}
+  .intro{max-width:60ch;margin-bottom:3rem}
+  .intro p{color:var(--muted);font-size:1.05rem}
+  .manifesto{
+    max-width:60ch;margin:0 auto 3rem;padding:1.5rem;border:1px solid var(--line);
+    background:var(--accent-bg);font-style:italic
+  }
+  .manifesto p{color:var(--muted);margin:0}
+  .menu{
+    max-width:700px;margin:0 auto 3rem;border:1px solid var(--line);background:#fff
+  }
+  .menu h2{font-size:1.4rem;padding:1.5rem 2rem;border-bottom:1px solid var(--line)}
+  .menu ol{list-style:none;padding:2rem}
+  .menu li{
+    border-bottom:1px solid var(--line);padding:1rem 0;display:flex;flex-direction:column
+  }
+  .menu li:last-child{border-bottom:none}
+  .menu-item-head{display:flex;justify-content:space-between;align-items:baseline}
+  .menu-item-name{font-size:1rem;font-weight:600}
+  .menu-item-price{font-family:var(--mono);font-size:0.85rem;color:var(--muted)}
+  .menu-item-desc{font-size:0.9rem;color:var(--muted);margin-top:0.25rem;padding-left:1rem;border-left:2px solid var(--line)}
+  .reservation{
+    max-width:500px;margin:3rem auto;background:var(--fg);color:var(--bg);
+    padding:2rem;text-align:center
+  }
+  .reservation h2{font-size:1.2rem;margin-bottom:1rem}
+  .reservation p{color:rgba(255,255,255,0.7);font-size:0.9rem;margin-bottom:1.5rem}
+  form{display:flex;flex-direction:column;gap:1rem}
+  input,select{
+    width:100%;padding:0.7rem;border:1px solid rgba(255,255,255,0.3);background:transparent;
+    color:var(--bg);font-family:inherit;font-size:0.9rem
+  }
+  input::placeholder{color:rgba(255,255,255,0.5)}
+  input:focus,select:focus{outline:2px solid var(--bg);outline-offset:2px}
+  button[type="submit"]{
+    background:var(--bg);color:var(--fg);border:none;padding:0.8rem 1.6rem;
+    font-family:inherit;font-size:0.9rem;font-weight:600;cursor:pointer
+  }
+  button[type="submit"]:hover{opacity:0.9}
+  button[type="submit"]:focus-visible{outline:2px solid var(--bg);outline-offset:2px}
+  footer{
+    border-top:1px solid var(--line);padding:2rem 1rem;max-width:1200px;margin:0 auto;
+    font-size:0.75rem;color:var(--muted);font-family:var(--mono)
+  }
+  @media (max-width:600px){
+    header{padding:1rem}
+    h1{font-size:1.5rem}
+    nav{display:none}
+    .menu{margin:0 1rem}
+    .menu ol{padding:1rem}
+  }
+</style>
+</head>
+<body>
+<a href="#menu" class="skip-link">Skip to the menu</a>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">C</div>
+    <h1>Course</h1>
+  </div>
+  <nav>
+    <a href="#about">About</a>
+    <a href="#menu">Menu</a>
+    <a href="#reserve">Reserve</a>
+  </nav>
+</header>
+
+<main>
+  <section id="about" class="intro">
+    <p>Course is a small restaurant serving a single tasting menu, one evening at a time. Six courses, no substitutions, no rush. The room seats sixteen. We cook with what the market offers that morning, and the menu changes with it.</p>
+  </section>
+
+  <section class="manifesto">
+    <p>Confidence and calm. Nothing loud, nothing unnecessary.</p>
+  </section>
+
+  <section id="menu" aria-label="Tasting menu">
+    <div class="menu">
+      <h2>The Tasting Menu</h2>
+      <ol>
+        <li>
+          <div class="menu-item-head">
+            <span class="menu-item-name">Cured trout, dill, apple</span>
+            <span class="menu-item-price">—</span>
+          </div>
+          <div class="menu-item-desc">Cold-smoked overnight, thinly sliced, with compressed apple and dill oil.</div>
+        </li>
+        <li>
+          <div class="menu-item-head">
+            <span class="menu-item-name">Jerusalem artichoke, hazelnut, brown butter</span>
+            <span class="menu-item-price">—</span>
+          </div>
+          <div class="menu-item-desc">Roasted until sweet, puréed with toasted hazelnut and brown butter emulsion.</div>
+        </li>
+        <li>
+          <div class="menu-item-head">
+            <span class="menu-item-name">Scallop, celeriac, apple cider reduction</span>
+            <span class="menu-item-price">—</span>
+          </div>
+          <div class="menu-item-desc">Seared scallop on celeriac purée, finished with a sharp cider reduction.</div>
+        </li>
+        <li>
+          <div class="menu-item-head">
+            <span class="menu-item-name">Venison, blackberry, chicory</span>
+            <span class="menu-item-price">—</span>
+          </div>
+          <div class="menu-item-desc">Haunch of venison, rare, with roasted blackberry and bitter chicory salad.</div>
+        </li>
+        <li>
+          <div class="menu-item-head">
+            <span class="menu-item-name">Cheese, sourdough, honeycomb</span>
+            <span class="menu-item-price">—</span>
+          </div>
+          <div class="menu-item-desc">A selection of British cheeses, house sourdough, honeycomb from the hive.</div>
+        </li>
+        <li>
+          <div class="menu-item-head">
+            <span class="menu-item-name">Pear tart, almond ice cream</span>
+            <span class="menu-item-price">—</span>
+          </div>
+          <div class="menu-item-desc">Poached pear, almond frangipane tart, almond ice cream.</div>
+        </li>
+      </ol>
+      <p style="padding:0 2rem 2rem;font-family:var(--mono);font-size:0.8rem;color:var(--muted);">Six courses &bull; &pound;85 per person &bull; Wine pairing &pound;45</p>
+    </div>
+  </section>
+
+  <section id="reserve" class="reservation">
+    <h2>Reserve a table</h2>
+    <p>We seat one sitting per evening, at 7.30pm. Please tell us how many and when you would like to come.</p>
+    <form onsubmit="event.preventDefault();alert('Thank you — we have received your request and will confirm by email.');">
+      <input type="date" placeholder="Date" required>
+      <input type="time" placeholder="Time" value="19:30" required>
+      <select required>
+        <option value="">Party size</option>
+        <option value="2">2 guests</option>
+        <option value="4">4 guests</option>
+        <option value="6">6 guests</option>
+      </select>
+      <input type="email" placeholder="Email address" required>
+      <button type="submit">Request reservation</button>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <p>Course &middot; Six courses, one menu &middot; Reservations essential</p>
+</footer>
+</body>
+</html>

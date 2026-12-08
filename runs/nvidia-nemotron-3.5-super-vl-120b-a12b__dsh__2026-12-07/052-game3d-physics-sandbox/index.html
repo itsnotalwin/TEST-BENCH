@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wreck &amp; Rise — Physics Sandbox</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#050508;color:#eaeaea;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+  canvas{display:block;width:100vw;height:100vh}
+  #ui{position:absolute;inset:0;pointer-events:none;padding:1rem;font-family:ui-monospace,monospace;font-size:0.8rem;color:#8a8a8a;display:flex;justify-content:space-between}
+  #overlay{position:absolute;inset:0;background:#050508;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;text-align:center}
+  h1{font-size:2.5rem;font-weight:800;letter-spacing:0.2em;margin-bottom:1rem;text-transform:uppercase}
+  p{max-width:40ch;color:#8a8a8a;line-height:1.7;margin-bottom:1.5rem}
+  button{background:#eaeaea;color:#050508;border:none;padding:0.9rem 2rem;font-family:inherit;font-size:0.9rem;font-weight:600;cursor:pointer;text-transform:uppercase;letter-spacing:0.1em}
+  button:hover{opacity:0.9}
+  button:focus-visible{outline:2px solid #eaeaea;outline-offset:2px}
+  .hint{color:#555;font-size:0.7rem;margin-top:1rem}
+  .toolbar{position:absolute;top:1rem;left:1rem;display:flex;flex-direction:column;gap:0.5rem;pointer-events:auto}
+  .tool{width:44px;height:44px;border:1px solid rgba(255,255,255,0.3);color:#8a8a8a;font-size:0.7rem;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:3px;background:rgba(255,255,255,0.03)}
+  .tool.active{border-color:#ffd166;color:#ffd166;background:rgba(255,209,102,0.15)}
+  .crosshair{position:absolute;top:50%;left:50%;width:16px;height:16px;border:1px solid rgba(255,255,255,0.3);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+  @media (prefers-reduced-motion: reduce){*, *::before, *::after{animation-duration:0.01ms !important;transition-duration:0.01ms !important}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="ui">
+  <div>BODIES <span id="bdy">0</span></div>
+  <div>MODE <span id="md">Build</span></div>
+</div>
+<div class="toolbar">
+  <div class="tool active" title="Spawn box">box</div>
+  <div class="tool" title="Spawn sphere">sph</div>
+  <div class="tool" title="Destroy">del</div>
+  <div class="tool" title="Reset">rst</div>
+</div>
+<div class="crosshair"></div>
+<div id="overlay">
+  <h1>Wreck &amp; Rise</h1>
+  <p>Build stacks and knock them down. Spawn boxes and spheres, then destroy them. Gravity and collisions are real. Click to place, right-click to remove.</p>
+  <button id="start">Open Sandbox</button>
+  <div class="hint">Double-click to open · Works offline · All audio synthesised</div>
+</div>
+<div id="pause" style="display:none;position:absolute;inset:0;background:rgba(5,5,8,0.8);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:60;text-align:center">
+  <h1 style="font-size:2rem;margin-bottom:0.5rem">Paused</h1>
+  <button id="resume">Resume</button>
+</div>
+<script>
+const canvas=document.getElementById('gl');
+const gl=canvas.getContext('webgl');
+if(!gl){alert('WebGL not supported');}
+const bdyEl=document.getElementById('bdy'),mdEl=document.getElementById('md');
+const overlay=document.getElementById('overlay'),pause=document.getElementById('pause'),startBtn=document.getElementById('start'),resumeBtn=document.getElementById('resume');
+
+const VS=`attribute vec3 p;attribute vec3 c;uniform mat4 mvp;varying vec3 vC;void main(){gl_Position=mvp*vec4(p,1);vC=c;}`;
+const FS=`precision mediump float;varying vec3 vC;void main(){gl_FragColor=vec4(vC,1);}`;
+function createShader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s;}
+const prog=gl.createProgram();
+gl.attachShader(prog,createShader(gl.VERTEX_SHADER,VS));
+gl.attachShader(prog,createShader(gl.FRAGMENT_SHADER,FS));
+gl.linkProgram(prog);
+gl.useProgram(prog);
+const locP=gl.getAttribLocation(prog,'p');
+const locC=gl.getAttribLocation(prog,'c');
+const locMVP=gl.getUniformLocation(prog,'mvp');
+
+function setGeo(vertices,colors){
+  const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
+  const cb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,cb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(colors),gl.STATIC_DRAW);
+  return {vb,cb,n:vertices.length/3};
+}
+function box(w,h,d,c){
+  const s=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+  const v=[],col=[];
+  const f=[[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,7,4],[1,2,6,5]];
+  for(const q of f){for(let i=0;i<4;i++){const pi=q[i];v.push(s[pi][0]*w/2,s[pi][1]*h/2,s[pi][2]*d/2);col.push(...c);}}
+  return setGeo(v,col);
+}
+function sph(r,c,seg=8){
+  const v=[],col=[];
+  for(let i=0;i<seg;i++)for(let j=0;j<seg;j++){
+    const a1=i/seg*Math.PI,a2=(i+1)/seg*Math.PI,b1=j/seg*Math.PI*2,b2=(j+1)/seg*Math.PI*2;
+    v.push(Math.sin(a1)*Math.cos(b1)*r,Math.cos(a1)*r,Math.sin(a1)*Math.sin(b1)*r);
+    v.push(Math.sin(a2)*Math.cos(b1)*r,Math.cos(a2)*r,Math.sin(a2)*Math.sin(b1)*r);
+    v.push(Math.sin(a2)*Math.cos(b2)*r,Math.cos(a2)*r,Math.sin(a2)*Math.sin(b2)*r);
+    v.push(Math.sin(a1)*Math.cos(b1)*r,Math.cos(a1)*r,Math.sin(a1)*Math.sin(b1)*r);
+    v.push(Math.sin(a2)*Math.cos(b2)*r,Math.cos(a2)*r,Math.sin(a2)*Math.sin(b2)*r);
+    v.push(Math.sin(a1)*Math.cos(b2)*r,Math.cos(a1)*r,Math.sin(a1)*Math.sin(b2)*r);
+    col.push(...c,...c,...c,...c,...c,...c);
+  }
+  return setGeo(v,col);
+}
+const groundGeo=box(60,1,60,[0.2,0.2,0.25]);
+const boxGeo=box(1,1,1,[0.4,0.6,1]);
+const sphGeo=sph(0.5,[1,0.6,0.2],8);
+
+let W,H;
+function resize(){W=canvas.width=canvas.clientWidth*window.devicePixelRatio;H=canvas.height=canvas.clientHeight*window.devicePixelRatio;gl.viewport(0,0,W,H);}
+window.addEventListener('resize',resize);resize();
+
+let pointerLocked=false;
+canvas.addEventListener('click',()=>{if(!pointerLocked)canvas.requestPointerLock();});
+document.addEventListener('pointerlockchange',()=>{pointerLocked=!!document.pointerLockElement;});
+
+const keys={};
+window.addEventListener('keydown',e=>keys[e.code]=true);
+window.addEventListener('keyup',e=>keys[e.code]=false);
+
+let state='menu';
+let pitch=-0.5,yaw=0;
+let cx=0,cy=8,cz=-20;
+let mode='build';
+let bodies=[];
+let floorY=0;
+
+function drawGeo(geo,mvp){
+  gl.bindBuffer(gl.ARRAY_BUFFER,geo.vb);gl.enableVertexAttribArray(locP);gl.vertexAttribPointer(locP,3,gl.FALSE,0,0);
+  gl.bindBuffer(gl.ARRAY_BUFFER,geo.cb);gl.enableVertexAttribArray(locC);gl.vertexAttribPointer(locC,3,gl.FALSE,0,0);
+  gl.uniformMatrix4fv(locMVP,false,mvp);
+  gl.drawArrays(gl.TRIANGLES,0,geo.n);
+}
+function mat4(){return new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);}
+function mul(a,b){
+  const r=new Float32Array(16);
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[i*4+k]*b[k*4+j];r[i*4+j]=s;}
+  return r;
+}
+function translate(x,y,z){const m=mat4();m[12]=x;m[13]=y;m[14]=z;return m;}
+function rotateY(a){const c=Math.cos(a),s=Math.sin(a);const m=mat4();m[0]=c;m[2]=-s;m[8]=s;m[10]=c;return m;}
+function rotateX(a){const c=Math.cos(a),s=Math.sin(a);const m=mat4();m[5]=c;m[6]=s;m[9]=-s;m[10]=c;return m;}
+function perspective(fov,aspect,near,far){
+  const f=1/Math.tan(fov/2),nf=1/(near-far);const m=mat4();
+  m[0]=f/aspect;m[5]=f;m[10]=(far+near)*nf;m[11]=-1;m[14]=2*far*near*nf;m[15]=0;return m;
+}
+function lookAt(eye,center,up){
+  const f=[center[0]-eye[0],center[1]-eye[1],center[2]-eye[2]];const fl=Math.sqrt(f[0]*f[0]+f[1]*f[1]+f[2]*f[2]);f[0]/=fl;f[1]/=fl;f[2]/=fl;
+  const s=[f[1]*up[2]-f[2]*up[1],f[2]*up[0]-f[0]*up[2],f[0]*up[1]-f[1]*up[0]];const sl=Math.sqrt(s[0]*s[0]+s[1]*s[1]+s[2]*s[2]);s[0]/=sl;s[1]/=sl;s[2]/=sl;
+  const u=[s[1]*f[2]-s[2]*f[1],s[2]*f[0]-s[0]*f[2],s[0]*f[1]-s[1]*f[0]];
+  const m=mat4();m[0]=s[0];m[1]=u[0];m[2]=-f[0];m[4]=s[1];m[5]=u[1];m[6]=-f[1];m[8]=s[2];m[9]=u[2];m[10]=-f[2];
+  m[12]=-(s[0]*eye[0]+s[1]*eye[1]+s[2]*eye[2]);m[13]=-(u[0]*eye[0]+u[1]*eye[1]+u[2]*eye[2]);m[14]=f[0]*eye[0]+f[1]*eye[1]+f[2]*eye[2];return m;
+}
+function synth(freq,type,duration,vol=0.1){
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const osc=ctx.createOscillator();const g=ctx.createGain();
+  osc.type=type;osc.frequency.value=freq;g.gain.setValueAtTime(vol,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+duration);
+  osc.connect(g);g.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+duration);
+}
+function spawn(type,x,y,z){
+  bodies.push({type,x,y,z,vx:0,vy:0,vz:0,ax:0,ay:0,az:0,rx:0,ry:0,rz:0,size:type==='box'?1:1});
+  synth(200,'sine',0.05,0.05);
+}
+function destroyNear(x,y,z){
+  let hit=-1,d=2;
+  bodies.forEach((b,i)=>{
+    const dd=Math.sqrt((b.x-x)**2+(b.y-y)**2+(b.z-z)**2);
+    if(dd<d){d=dd;hit=i;}
+  });
+  if(hit>=0){bodies.splice(hit,1);synth(100,'sawtooth',0.1);}
+}
+function update(){
+  if(state!=='play')return;
+  const dt=1/60;
+  bodies.forEach(b=>{
+    b.vy-=9.8*dt*0.3;
+    b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;
+    // floor
+    if(b.y<b.size/2){b.y=b.size/2;b.vy*=-0.4;b.vx*=0.7;b.vz*=0.7;}
+    // simple sphere-sphere collision (all treated as radius 0.7)
+    bodies.forEach((o,oi)=>{
+      if(oi<=bodies.indexOf(b))return;
+      const dx=b.x-o.x,dy=b.y-o.y,dz=b.z-o.z;
+      const dist=Math.sqrt(dx*dx+dy*dy+dz*dz);
+      if(dist<1.4){
+        const nx=dx/dist,ny=dy/dist,nz=dz/dist;
+        b.x+=nx*(1.4-dist)*0.5;b.y+=ny*(1.4-dist)*0.5;b.z+=nz*(1.4-dist)*0.5;
+        o.x-=nx*(1.4-dist)*0.5;o.y-=ny*(1.4-dist)*0.5;o.z-=nz*(1.4-dist)*0.5;
+        const rvx=b.vx-o.vx,rvy=b.vy-o.vy,rvz=b.vz-o.vz;
+        const velAlongNorm=rvx*nx+rvy*ny+rvz*nz;
+        if(velAlongNorm<0){
+          const j=-(1+0.4)*velAlongNorm/2;
+          b.vx+=j*nx;b.vy+=j*ny;b.vz+=j*nz;
+          o.vx-=j*nx;o.vy-=j*ny;o.vz-=j*nz;
+          synth(150+Math.random()*100,'square',0.03,0.05);
+        }
+      }
+    });
+  });
+  bdyEl.textContent=bodies.length;mdEl.textContent=mode;
+}
+let last=0;
+function loop(t){
+  const dt=t-last;last=t;
+  gl.clearColor(0.02,0.02,0.03,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+  if(state==='play')update();
+  const eye=[cx,cy,cz];
+  const center=[cx-Math.sin(yaw)*Math.cos(pitch),cy+Math.sin(pitch),cz-Math.cos(yaw)*Math.cos(pitch)];
+  const proj=perspective(Math.PI/4,W/H,0.1,300);
+  const view=lookAt(eye,center,[0,1,0]);
+  const vp=mul(proj,view);
+  drawGeo(groundGeo,mul(vp,translate(0,floorY,0)));
+  bodies.forEach(b=>{
+    const geo=b.type==='box'?boxGeo:sphGeo;
+    drawGeo(geo,mul(vp,translate(b.x,b.y,b.z)));
+  });
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+startBtn.addEventListener('click',()=>{canvas.requestPointerLock();state='play';overlay.style.display='none';});
+resumeBtn.addEventListener('click',()=>{state='play';pause.style.display='none';});
+window.addEventListener('keydown',e=>{
+  if(e.code==='KeyP'){state=state==='play'?'pause':'play';pause.style.display=state==='pause'?'flex':'none';}
+  if(e.code==='KeyR'){bodies=[];}
+});
+window.addEventListener('mousedown',e=>{
+  if(state!=='play')return;
+  const vx=-Math.sin(yaw)*Math.cos(pitch),vy=Math.sin(pitch),vz=-Math.cos(yaw)*Math.cos(pitch);
+  const t=60/Math.max(vz,0.01);
+  const wx=cx+vx*t,wy=cy+vy*t,wz=cz+vz*t;
+  if(e.button===0){
+    if(mode==='build')spawn(e.shiftKey?'sph':'box',wx,wy,wz);
+    else destroyNear(wx,wy,wz);
+  }else if(e.button===2){
+    destroyNear(wx,wy,wz);
+  }
+});
+document.querySelectorAll('.tool').forEach(el=>{
+  el.addEventListener('click',()=>{
+    document.querySelectorAll('.tool').forEach(x=>x.classList.remove('active'));
+    el.classList.add('active');
+    if(el.textContent.includes('box'))mode='build';
+    else if(el.textContent.includes('sph'))mode='build';
+    else if(el.textContent.includes('del'))mode='destroy';
+    else if(el.textContent.includes('rst')){bodies=[];}
+  });
+});
+</script>
+</body>
+</html>

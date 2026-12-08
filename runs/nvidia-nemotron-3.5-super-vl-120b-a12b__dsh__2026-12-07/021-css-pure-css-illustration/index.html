@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Midnight Typesetter — A Pure CSS Illustration</title>
+<style>
+  :root {
+    --bg-deep: #0a0a0a;
+    --bg-mid: #1a1a1a;
+    --paper: #f4f1ea;
+    --ink: #0a0a0a;
+    --lead: #d4d4d4;
+    --shadow: rgba(0,0,0,0.45);
+    --accent: #8a8a8a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: var(--bg-deep); }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    color: var(--paper);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .stage {
+    position: relative;
+    width: min(900px, 95vw);
+    height: min(600px, 85vh);
+    background: radial-gradient(circle at 50% 40%, #1a1a1a 0%, #0a0a0a 100%);
+    border: 2px solid #2a2a2a;
+    box-shadow: 0 0 60px rgba(0,0,0,0.6);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .title-bar {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    padding: 12px 20px;
+    font-size: 14px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--paper);
+    z-index: 10;
+    background: linear-gradient(to bottom, rgba(10,10,10,0.85), transparent);
+    border-bottom: 1px solid #2a2a2a;
+  }
+  .title-bar strong { color: var(--lead); }
+
+  /* ---------- SCENE LAYERS ---------- */
+  .scene { position: relative; width: 100%; height: 100%; }
+
+  /* Back wall */
+  .wall {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(to bottom, #141414 0%, #0e0e0e 60%, #080808 100%);
+    z-index: 1;
+  }
+  .wall::before {
+    content:""; position:absolute; top:0;left:0;right:0;bottom:0;
+    background: repeating-linear-gradient(#121212 0, #121212 3px, transparent 3px, transparent 6px),
+                repeating-linear-gradient(90deg, #121212 0, #121212 3px, transparent 3px, transparent 6px);
+    opacity: 0.35; pointer-events: none;
+  }
+
+  /* Floor */
+  .floor {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 38%;
+    background: linear-gradient(to bottom, #161616 0%, #0c0c0c 100%);
+    z-index: 2;
+    box-shadow: inset 0 60px 80px -20px rgba(0,0,0,0.6);
+  }
+  .floor::after {
+    content:""; position:absolute; bottom:0;left:0;right:0;height:6px;
+    background:#1a1a1a; z-index:3;
+  }
+
+  /* Window (night) */
+  .window {
+    position:absolute; top:6%; left:8%; width:34%; height:52%;
+    border:14px solid #0a0a0a;
+    background:#060606;
+    box-shadow: inset 0 0 40px rgba(0,0,0,0.9);
+    z-index:4;
+  }
+  .moon {
+    position:absolute; top:22%; right:18%; width:60px; height:60px;
+    background:#e8e8e8; border-radius:50%;
+    box-shadow: 0 0 30px rgba(232,232,232,0.35);
+    animation: moon-drift 8s ease-in-out infinite alternate;
+  }
+  @keyframes moon-drift { to { transform: translateY(-8px); } }
+  .star {
+    position:absolute; background:#fff; border-radius:50%; opacity:0.8;
+    animation: twinkle 3s infinite alternate;
+  }
+  @keyframes twinkle { to { opacity:0.3; transform: scale(0.6); } }
+  .s1{top:12%;left:22%;width:2px;height:2px;animation-delay:0s}
+  .s2{top:38%;left:12%;width:3px;height:3px;animation-delay:1.1s}
+  .s3{top:55%;left:30%;width:2px;height:2px;animation-delay:2.2s}
+  .s4{top:18%;left:42%;width:2.5px;height:2.5px;animation-delay:0.7s}
+  .s5{top:62%;left:8%;width:3px;height:3px;animation-delay:1.6s}
+
+  /* Desk */
+  .desk {
+    position:absolute; bottom:0; left:0; right:0; height:34%;
+    background: linear-gradient(to bottom, #242424 0%, #161616 70%, #0e0e0e 100%);
+    z-index:5;
+    border-top: 2px solid #2a2a2a;
+  }
+  .desk-surface {
+    position:absolute; bottom:22%; left:0; right:0; height:22%;
+    background: linear-gradient(to bottom, #2a2a2a 0%, #222222 100%);
+    z-index:6;
+    box-shadow: inset 0 4px 12px rgba(0,0,0,0.5);
+  }
+
+  /* Typecase (wooden drawer) */
+  .typecase {
+    position:absolute; bottom:26%; left:10%; width:30%; height:24%;
+    background: linear-gradient(to bottom, #5c4033 0%, #4a3225 100%);
+    border: 4px solid #3e2b1c;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+    z-index:7;
+  }
+  .typecase::before {
+    content:""; position:absolute; top:0;left:0;right:0;bottom:0;
+    background: repeating-linear-gradient(0deg, transparent 0, transparent 4px, #3e2b1c 4px, #3e2b1c 5px),
+                repeating-linear-gradient(90deg, transparent 0, transparent 4px, #3e2b1c 4px, #3e2b1c 5px);
+    opacity:0.5; pointer-events:none;
+  }
+  .typecase::after {
+    content:""; position:absolute; bottom:0;left:0;right:0;height:14px;
+    background:#3e2b1c; z-index:8;
+  }
+  .handle {
+    position:absolute; top:22%; left:50%; transform:translateX(-50%);
+    width:22px; height:22px; background:#2a2a2a; border-radius:50%;
+    box-shadow: inset 0 0 6px rgba(0,0,0,0.8); z-index:9;
+  }
+
+  /* Type blocks inside case */
+  .type-block {
+    position:absolute; width:14px; height:14px; background:#8b6b4f;
+    border:1px solid #5c4033; opacity:0.9;
+  }
+  .tb1{top:10%;left:8%}
+  .tb2{top:12%;left:26%}
+  .tb3{top:14%;left:44%}
+  .tb4{top:16%;left:16%}
+  .tb5{top:18%;left:34%}
+  .tb6{top:20%;left:52%}
+  .tb7{top:22%;left:8%}
+  .tb8{top:24%;left:24%}
+  .tb9{top:26%;left:42%}
+  .tb10{top:28%;left:10%}
+
+  /* Desk lamp */
+  .lamp-base {
+    position:absolute; bottom:26%; right:14%; width:34px; height:20px;
+    background:#2a2a2a; border-radius:4px 4px 0 0; z-index:7;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.6);
+  }
+  .lamp-pole {
+    position:absolute; bottom:46%; right:29%; width:8px; height:110px;
+    background:#2a2a2a; z-index:7;
+    transform-origin: bottom center;
+    animation: lamp-sway 5s ease-in-out infinite alternate;
+  }
+  @keyframes lamp-sway { to { transform: rotate(-4deg); } }
+  .lamp-shade {
+    position:absolute; top:42%; right:18%; width:60px; height:34px;
+    background:#2a2a2a; border-radius:4px;
+    z-index:7;
+    clip-path: polygon(10% 0, 90% 0, 100% 55%, 0 55%);
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+  }
+  .lamp-glow {
+    position:absolute; top:76%; right:21%; width:54px; height:44px;
+    background: radial-gradient(circle, #fff9c4 0%, #ffe082 40%, transparent 70%);
+    opacity:0.9; z-index:6;
+    animation: lamp-pulse 3s ease-in-out infinite alternate;
+    filter: blur(4px);
+  }
+  @keyframes lamp-pulse { to { opacity:0.55; transform: scale(0.95); } }
+
+  /* Paper sheet */
+  .paper {
+    position:absolute; bottom:26%; left:44%; width:22%; height:30%;
+    background: var(--paper); border:1px solid #ccc;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    z-index:8;
+    transform: rotate(-2deg);
+    transform-origin: bottom center;
+  }
+  .paper::before {
+    content:""; position:absolute; top:6px;left:6px;right:6px;bottom:6px;
+    background: repeating-linear-gradient(#ddd 0, #ddd 1px, transparent 1px, transparent 14px);
+    opacity:0.5;
+  }
+  .paper-text {
+    position:absolute; top:10%; left:8%; width:84%; height:80%;
+    color:#444; font-family: 'Courier New', monospace; font-size:11px; line-height:1.6;
+    opacity:0.9;
+  }
+
+  /* Ink bottle */
+  .ink {
+    position:absolute; bottom:26%; left:66%; width:14px; height:24px;
+    background:#0a0a0a; border-radius:50% 50% 4px 4px; z-index:7;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+  }
+  .ink-cap {
+    position:absolute; top:-4px; left:-2px; right:-2px; height:8px;
+    background:#1a1a1a; border-radius:4px 4px 2px 2px;
+  }
+  .ink-drop {
+    position:absolute; bottom:-6px; left:50%; transform:translateX(-50%);
+    width:6px; height:6px; background:#0a0a0a; border-radius:50%;
+    opacity:0; animation: drip 4s ease-in infinite;
+  }
+  @keyframes drip {
+    0%,70% { opacity:0; transform: translateX(-50%) translateY(0) scale(1); }
+    80% { opacity:1; transform: translateX(-50%) translateY(4px) scale(1.2); }
+    100% { opacity:0; transform: translateX(-50%) translateY(0) scale(1); }
+  }
+
+  /* Quill pen */
+  .quill {
+    position:absolute; bottom:42%; left:50%; width:4px; height:40px;
+    background:#5c4033; z-index:9;
+    transform-origin: bottom center;
+    animation: quill-tap 3s ease-in-out infinite alternate;
+  }
+  @keyframes quill-tap { to { transform: rotate(-6deg); } }
+  .quill-nib {
+    position:absolute; top:0; left:-3px; width:10px; height:6px;
+    background:#0a0a0a; clip-path: polygon(0 0, 100% 0, 50% 60%, 0 0);
+  }
+
+  /* Stool */
+  .stool {
+    position:absolute; bottom:0; left:12%; width:40px; height:28px;
+    background:#3e2b1c; z-index:4;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+  }
+  .stool::after {
+    content:""; position:absolute; top:-10px; left:-6px; right:-6px; height:10px;
+    background:#5c4033; border-radius:4px;
+  }
+  .stool-leg {
+    position:absolute; bottom:0; left:50%; width:4px; height:28px; background:#2a2a2a;
+    transform:translateX(-50%);
+  }
+
+  /* Interaction hint */
+  .hint {
+    position:absolute; bottom:8%; left:50%; transform:translateX(-50%);
+    font-size:11px; letter-spacing:0.2em; text-transform:uppercase;
+    color:#666; opacity:0.7; z-index:10;
+    animation: hint-fade 4s ease-in-out infinite alternate;
+  }
+  @keyframes hint-fade { to { opacity:0.35; } }
+
+  .hint kbd {
+    display:inline-block; padding:2px 6px; border:1px solid #555;
+    border-radius:3px; background:#222; color:#aaa; font-size:10px;
+    margin-left:6px;
+  }
+
+  @media (max-width: 600px) {
+    .stage { width: 98vw; height: 70vh; }
+    .title-bar { font-size: 11px; padding: 8px 12px; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="title-bar">
+      <strong>Midnight Typesetter</strong> &middot; No images, no SVG, no canvas, no JavaScript &mdash; CSS only
+    </div>
+    <div class="scene">
+      <div class="wall"></div>
+      <div class="window">
+        <div class="moon"></div>
+        <div class="star s1"></div><div class="star s2"></div><div class="star s3"></div>
+        <div class="star s4"></div><div class="star s5"></div>
+      </div>
+      <div class="floor"></div>
+      <div class="desk">
+        <div class="desk-surface"></div>
+        <div class="typecase">
+          <div class="handle"></div>
+          <div class="type-block tb1"></div><div class="type-block tb2"></div><div class="type-block tb3"></div>
+          <div class="type-block tb4"></div><div class="type-block tb5"></div><div class="type-block tb6"></div>
+          <div class="type-block tb7"></div><div class="type-block tb8"></div><div class="type-block tb9"></div>
+          <div class="type-block tb10"></div>
+        </div>
+        <div class="lamp-base"></div>
+        <div class="lamp-pole"></div>
+        <div class="lamp-shade"></div>
+        <div class="lamp-glow"></div>
+        <div class="paper">
+          <div class="paper-text">The quick brown fox jumps over the lazy dog.<br>
+Pack my box with five dozen liquor jugs.<br>
+Sphinx of black quartz, judge my vow.<br>
+How vexingly quick daft zebras jump.<br>
+The five boxing wizards jump quickly.</div>
+        </div>
+        <div class="ink">
+          <div class="ink-cap"></div>
+          <div class="ink-drop"></div>
+        </div>
+        <div class="quill">
+          <div class="quill-nib"></div>
+        </div>
+        <div class="stool">
+          <div class="stool-leg"></div>
+        </div>
+      </div>
+      <div class="hint">Resize the window &middot; <kbd>Ctrl+P</kbd> to print</div>
+    </div>
+  </div>
+</body>
+</html>

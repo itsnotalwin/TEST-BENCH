@@ -1,0 +1,202 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skyboard &mdash; airline operations control</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
+  body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f0f7ff;color:#1e293b;line-height:1.5}
+  a{color:inherit;text-decoration:none}button{cursor:pointer;font:inherit;border:none;background:none;padding:0;color:inherit}
+  img{max-width:100%;display:block}
+  .skip{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}.skip:focus{left:50%;top:1rem;transform:translateX(-50%);width:auto;height:auto;padding:.5rem 1rem;background:#0ea5e9;color:#fff;border-radius:6px;font-weight:700;z-index:100}
+  header{position:sticky;top:0;z-index:50;background:rgba(240,247,255,.95);backdrop-filter:blur(8px);border-bottom:3px solid #1e3a8a}
+  .bar{display:flex;align-items:center;justify-content:space-between;padding:.8rem 1.2rem;gap:1rem;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:.55rem;font-weight:900;font-size:1.25rem;letter-spacing:-.02em;color:#1e3a8a}
+  .brand .mark{width:28px;height:28px;border-radius:8px;background:#0ea5e9;display:grid;place-items:center;color:#fff;font-weight:900;font-size:.8rem}
+  nav ul{display:flex;gap:1rem;list-style:none;flex-wrap:wrap}nav a{padding:.45rem .8rem;border-radius:8px;font-weight:700;font-size:.9rem;color:#475569}
+  nav a:hover{background:#dbeafe}nav a:focus-visible{outline:3px solid #0ea5e9;outline-offset:2px}
+  .menu{display:none;border:2px solid #1e3a8a;border-radius:8px;padding:.4rem .7rem;font-weight:700}
+  section{display:none;padding:3rem 1.2rem}section.active{display:block}
+  .hero{background:linear-gradient(135deg,#1e3a8a,#0ea5e9);color:#fff;padding:2.5rem 1.2rem;text-align:center;border-radius:0 0 30px 30px;margin-bottom:2rem}
+  .hero h1{font-size:clamp(1.8rem,5vw,2.6rem);font-weight:900;line-height:1.1}
+  .hero p{font-size:clamp(1rem,2vw,1.2rem);margin:.7rem 0 1.2rem;opacity:.95;max-width:620px;margin-left:auto;margin-right:auto}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}
+  .stat{background:#fff;border:1px solid #bae6fd;border-radius:12px;padding:1.25rem;text-align:center}
+  .stat .big{font-size:1.7rem;font-weight:900;color:#0ea5e9;display:block}
+  .stat .lbl{color:#64748b;font-size:.85rem;margin-top:.25rem}
+  .stat.alert .big{color:#ef4444}
+  .card{border:1px solid #bae6fd;border-radius:12px;padding:1.25rem;background:#fff}
+  .card h3{font-size:1.05rem;font-weight:800;margin-bottom:.5rem;color:#1e3a8a}
+  .card p{color:#475569;font-size:.9rem;margin-bottom:.75rem}
+  .row{display:flex;gap:.5rem;flex-wrap:wrap}
+  input,select,textarea{width:100%;padding:.65rem .8rem;border-radius:8px;border:1px solid #bae6fd;background:#fff;font:inherit;font-size:.95rem}
+  input:focus,select:focus,textarea:focus{border-color:#0ea5e9;outline:none}
+  label{display:block;margin:.6rem 0 .25rem;font-weight:800;font-size:.9rem;color:#1e3a8a}
+  .btn{padding:.7rem 1.3rem;border-radius:10px;font-weight:800;font-size:.95rem;border:1px solid #1e3a8a;background:#1e3a8a;color:#fff}
+  .btn:hover{background:#1e40af}
+  .btn.primary{background:#0ea5e9;border-color:#0ea5e9;color:#0f172a}
+  .btn.primary:hover{background:#06b6d4}
+  .btn.soft{background:transparent;color:#1e3a8a}
+  .btn.small{padding:.4rem .7rem;font-size:.85rem}
+  .btn.danger{background:#ef4444;border-color:#ef4444;color:#fff}
+  .btn:focus-visible{outline:3px solid #0ea5e9;outline-offset:2px}
+  table{width:100%;border-collapse:collapse;margin-top:1rem;background:#fff;border:1px solid #bae6fd;border-radius:12px;overflow:hidden}
+  th,td{padding:.7rem 1rem;text-align:left;border-bottom:1px solid #f1f5f9;font-size:.9rem}
+  th{background:#eff6ff;color:#475569;font-weight:800;text-transform:uppercase;font-size:.75rem;letter-spacing:.08em}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#f0f9ff}
+  .badge{display:inline-block;padding:.15rem .6rem;border-radius:99px;font-size:.72rem;font-weight:800}
+  .badge.scheduled{background:#dcfce7;color:#166534}
+  .badge.boarding{background:#dbeafe;color:#1e40af}
+  .badge.delayed{background:#fef3c7;color:#92400e}
+  .badge.cancelled{background:#fee2e2;color:#991b1b}
+  .badge.disruption{background:#fee2e2;color:#991b1b}
+  .badge.active{background:#dcfce7;color:#166534}
+  .badge.grounded{background:#fee2e2;color:#991b1b}
+  .empty{text-align:center;padding:3rem;color:#64748b}
+  .empty b{color:#1e3a8a;display:block;margin-bottom:.5rem}
+  .form{background:#fff;border:1px solid #bae6fd;border-radius:12px;padding:1.5rem;max-width:560px;margin:0 auto}
+  .msg{padding:.6rem .9rem;border-radius:8px;font-size:.9rem;font-weight:700;margin-top:.75rem}
+  .msg.ok{background:#dcfce7;color:#166534;border:1px solid #86efac}
+  .msg.err{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
+  .foot{border-top:1px solid #bae6fd;color:#64748b;font-size:.85rem;text-align:center;padding:1.5rem}
+</style>
+</head>
+<body>
+<a class="skip" href="#app">Skip to app</a>
+<header>
+  <div class="bar">
+    <div class="brand"><div class="mark">S</div>Skyboard</div>
+    <nav><ul>
+      <li><a href="#home" onclick="show('home')">Dashboard</a></li>
+      <li><a href="#flights" onclick="show('flights')">Flights</a></li>
+      <li><a href="#crew" onclick="show('crew')">Crew</a></li>
+      <li><a href="#aircraft" onclick="show('aircraft')">Aircraft</a></li>
+      <li><a href="#disruptions" onclick="show('disruptions')">Disruptions</a></li>
+    </ul></nav>
+    <button class="menu" aria-label="Menu">&#9776;</button>
+  </div>
+</header>
+<main id="app">
+  <section id="home" class="active">
+    <div class="hero">
+      <h1>Skyboard</h1>
+      <p>Airline operations control &mdash; flights, crew, aircraft and disruptions in one dense, fast view for the operations controller.</p>
+    </div>
+    <div id="stats" class="grid"></div>
+    <div class="card" style="margin-top:1.5rem">
+      <h3>Active disruptions</h3>
+      <div id="disrupt" style="margin-top:.75rem"></div>
+    </div>
+  </section>
+
+  <section id="flights">
+    <h2>Flights</h2>
+    <div id="fl-empty" class="empty" style="display:none"><b>No flights.</b></div>
+    <table id="fl-table"><thead><tr><th>Flight</th><th>Route</th><th>Departs</th><th>Aircraft</th><th>Status</th><th></th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section id="crew">
+    <h2>Crew</h2>
+    <div id="cr-empty" class="empty" style="display:none"><b>No crew on file.</b></div>
+    <table id="cr-table"><thead><tr><th>Name</th><th>Role</th><th>Base</th><th>Status</th><th>Next flight</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section id="aircraft">
+    <h2>Aircraft</h2>
+    <div id="ac-empty" class="empty" style="display:none"><b>No aircraft on file.</b></div>
+    <table id="ac-table"><thead><tr><th>Reg</th><th>Model</th><th>Capacity</th><th>Status</th><th>Location</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section id="disruptions">
+    <h2>Disruptions</h2>
+    <div id="di-empty" class="empty" style="display:none"><b>No active disruptions.</b>Operations running smoothly.</div>
+    <table id="di-table"><thead><tr><th>Flight</th><th>Type</th><th>Detail</th><th>Action</th></tr></thead><tbody></tbody></table>
+  </section>
+</main>
+<div class="foot">Skyboard &mdash; built for the 100-prompt benchmark. Data stored locally in your browser.</div>
+
+<script>
+const STORE='skyboard_data';
+let state={flights:[],crew:[],aircraft:[],disruptions:[]};
+function seed(){
+  if(localStorage.getItem(STORE))return;
+  state.flights=[
+    {id:1,num:'SK402',route:'LHR &rarr; JFK',departs:'2026-12-08 10:30',aircraft:'G-SKBA',status:'boarding'},
+    {id:2,num:'SK411',route:'LHR &rarr; DXB',departs:'2026-12-08 12:00',aircraft:'G-SKBB',status:'scheduled'},
+    {id:3,num:'SK418',route:'LHR &rarr; SIN',departs:'2026-12-08 14:15',aircraft:'G-SKBC',status:'delayed'},
+    {id:4,num:'SK425',route:'LHR &rarr; NYC',departs:'2026-12-08 16:45',aircraft:'G-SKBD',status:'scheduled'},
+    {id:5,num:'SK433',route:'LHR &rarr; LAX',departs:'2026-12-08 19:00',aircraft:'G-SKBE',status:'scheduled'}
+  ];
+  state.crew=[
+    {id:1,name:'C. Alvarez',role:'Captain',base:'LHR',status:'active',next:'SK402'},
+    {id:2,name:'P. Okafor',role:'First Officer',base:'LHR',status:'active',next:'SK411'},
+    {id:3,name:'S. Bennett',role:'Cabin Crew Lead',base:'LHR',status:'active',next:'SK402'},
+    {id:4,name:'D. Greene',role:'Cabin Crew',base:'LHR',status:'standby',next:'-'},
+    {id:5,name:'M. Tara',role:'Captain',base:'LHR',status:'grounded',next:'-'}
+  ];
+  state.aircraft=[
+    {id:1,reg:'G-SKBA',model:'Boeing 777-300ER',capacity:396,status:'active',location:'LHR'},
+    {id:2,reg:'G-SKBB',model:'Airbus A350-1000',capacity:350,status:'active',location:'LHR'},
+    {id:3,reg:'G-SKBC',model:'Boeing 787-9',capacity:290,status:'active',location:'LHR'},
+    {id:4,reg:'G-SKBD',model:'Boeing 777-300ER',capacity:396,status:'maintenance',location:'MXP'},
+    {id:5,reg:'G-SKBE',model:'Airbus A350-1000',capacity:350,status:'active',location:'LHR'}
+  ];
+  state.disruptions=[
+    {id:1,flight:'SK418',type:'Delay',detail:'Incoming aircraft delayed from SIN. New ETD 15:30.',action:'Update gate displays'},
+    {id:2,flight:'SK425',type:'Crew',detail:'Standby captain required.',action:'Contact crew scheduling'}
+  ];
+  save();
+}
+function save(){localStorage.setItem(STORE,JSON.stringify(state));renderAll();}
+function load(){const raw=localStorage.getItem(STORE);if(raw){try{state=JSON.parse(raw);}catch(e){}}renderAll();}
+function renderAll(){
+  renderStats();renderFlights();renderCrew();renderAircraft();renderDisruptions();
+}
+function renderStats(){
+  const scheduled=state.flights.filter(f=>f.status==='scheduled').length;
+  const delayed=state.flights.filter(f=>f.status==='delayed').length;
+  const boarding=state.flights.filter(f=>f.status==='boarding').length;
+  const active=state.aircraft.filter(a=>a.status==='active').length;
+  document.getElementById('stats').innerHTML=`
+   <div class="stat"><span class="big">${state.flights.length}</span><span class="lbl">Flights today</span></div>
+   <div class="stat"><span class="big">${scheduled}</span><span class="lbl">Scheduled</span></div>
+   <div class="stat alert"><span class="big">${delayed}</span><span class="lbl">Delayed</span></div>
+   <div class="stat"><span class="big">${boarding}</span><span class="lbl">Boarding</span></div>
+   <div class="stat"><span class="big">${active}</span><span class="lbl">Aircraft active</span></div>`;
+}
+function renderDisruptions(){
+  const el=document.getElementById('disrupt');const empty=document.getElementById('di-empty');
+  const tb=document.querySelector('#di-table tbody');
+  if(!state.disruptions.length){el.innerHTML='<div class="empty"><b>All clear.</b>No active disruptions.</div>';empty.style.display='block';tb.innerHTML='';tb.parentElement.style.display='none';return}
+  empty.style.display='none';tb.parentElement.style.display='table';
+  el.innerHTML=state.disruptions.map(d=>`<div style="padding:.5rem 0;border-bottom:1px solid #f1f5f9"><b style="color:#991b1b">${esc(d.type)} &mdash; ${esc(d.flight)}</b><div style="font-size:.85rem;color:#475569">${esc(d.detail)}</div><div style="font-size:.85rem;color:#0ea5e9;font-weight:800;margin-top:.25rem">${esc(d.action)}</div></div>`).join('');
+  tb.innerHTML=state.disruptions.map(d=>`<tr><td>${esc(d.flight)}</td><td><span class="badge disruption">${esc(d.type)}</span></td><td>${esc(d.detail)}</td><td>${esc(d.action)}</td></tr>`).join('');
+}
+function renderFlights(){
+  const tb=document.querySelector('#fl-table tbody');const empty=document.getElementById('fl-empty');
+  if(!state.flights.length){tb.innerHTML='';empty.style.display='block';tb.parentElement.style.display='none';return}
+  empty.style.display='none';tb.parentElement.style.display='table';
+  tb.innerHTML=state.flights.map(f=>`<tr><td><b>${esc(f.num)}</b></td><td>${esc(f.route)}</td><td>${esc(f.departs)}</td><td>${esc(f.aircraft)}</td><td><span class="badge ${f.status}">${f.status}</span></td><td><button class="btn small" onclick="viewFlight(${f.id})">View</button></td></tr>`).join('');
+}
+function renderCrew(){
+  const tb=document.querySelector('#cr-table tbody');const empty=document.getElementById('cr-empty');
+  if(!state.crew.length){tb.innerHTML='';empty.style.display='block';tb.parentElement.style.display='none';return}
+  empty.style.display='none';tb.parentElement.style.display='table';
+  tb.innerHTML=state.crew.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.role)}</td><td>${esc(c.base)}</td><td><span class="badge ${c.status}">${c.status}</span></td><td>${esc(c.next)}</td></tr>`).join('');
+}
+function renderAircraft(){
+  const tb=document.querySelector('#ac-table tbody');const empty=document.getElementById('ac-empty');
+  if(!state.aircraft.length){tb.innerHTML='';empty.style.display='block';tb.parentElement.style.display='none';return}
+  empty.style.display='none';tb.parentElement.style.display='table';
+  tb.innerHTML=state.aircraft.map(a=>`<tr><td><b>${esc(a.reg)}</b></td><td>${esc(a.model)}</td><td>${a.capacity}</td><td><span class="badge ${a.status}">${a.status}</span></td><td>${esc(a.location)}</td></tr>`).join('');
+}
+function show(id){document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function esc(s){return String(s===''?s:s).replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));}
+function viewFlight(){}
+document.addEventListener('DOMContentLoaded',()=>{seed();load();show('home');});
+</script>
+</body>
+</html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laminar — Fluid Simulation</title>
+<style>
+  :root{
+    --bg:#04060a;
+    --panel:#0b0e14;
+    --ink:#e8eaed;
+    --muted:#6b707a;
+    --line:#1f2430;
+    --accent:#22d3ee;
+    --accent-2:#a855f7;
+    --font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.5;-webkit-font-smoothing:antialiased;overflow:hidden;touch-action:none}
+  header{background:var(--panel);border-bottom:1px solid var(--line);padding:1rem 1.5rem;position:sticky;top:0;z-index:10}
+  .brand{display:flex;align-items:center;gap:0.75rem}
+  .mark{width:34px;height:34px;border:2px solid var(--accent);border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:0.9rem;color:var(--accent)}
+  h1{font-size:1.1rem;font-weight:800;letter-spacing:0.05em;text-transform:uppercase}
+  .sub{font-size:0.75rem;color:var(--muted);margin-top:0.2rem}
+  main{display:flex;gap:1rem;padding:1.5rem;max-width:1400px;margin:0 auto;overflow-y:auto;height:calc(100vh-4rem)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem;flex-shrink:0}
+  .panel h2{font-size:0.8rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:0.75rem}
+  .control{display:flex;flex-direction:column;gap:0.4rem}
+  .control label{font-size:0.75rem;color:var(--muted);font-family:var(--mono)}
+  .control input[type=range]{width:100%;accent-color:var(--accent)}
+  button.sel{background:transparent;border:1px solid var(--line);color:var(--ink);padding:0.5rem 0.75rem;border-radius:6px;font-family:inherit;font-size:0.8rem;cursor:pointer;text-align:left}
+  button.sel:hover{border-color:var(--accent)}
+  button.sel.active{background:var(--accent);color:#000;border-color:var(--accent)}
+  button.icon{background:transparent;border:1px solid var(--line);color:var(--ink);width:36px;height:36px;border-radius:6px;cursor:pointer;display:grid;place-items:center;font-size:1rem}
+  button.icon:hover{border-color:var(--accent);color:var(--accent)}
+  button.icon.active{background:var(--accent);color:#000;border-color:var(--accent)}
+  .stage{flex:1;background:#030407;border:1px solid var(--line);border-radius:12px;position:relative;overflow:hidden;cursor:crosshair}
+  canvas{display:block;width:100%;height:100%}
+  .hint{font-size:0.7rem;color:var(--muted);margin-top:0.75rem;font-family:var(--mono)}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:0.4rem}
+  .legend{display:flex;gap:1rem;margin-top:0.5rem;font-size:0.7rem;color:var(--muted);font-family:var(--mono)}
+  .overlay{position:absolute;top:1rem;left:1rem;pointer-events:none;font-size:0.8rem;color:var(--muted);font-family:var(--mono)}
+  .note{font-size:0.7rem;color:var(--muted);font-family:var(--mono)}
+  @media (max-width:900px){main{flex-direction:column}}
+  @media (prefers-reduced-motion: reduce){*, *::before, *::after{animation-duration:0.01ms !important;transition-duration:0.01ms !important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark">L</div>
+    <div>
+      <h1>Laminar</h1>
+      <div class="sub">Real-time fluid simulation · pointer interaction · dye, vorticity &amp; pressure · WebGL</div>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="panel" style="width:300px">
+    <h2>Modes</h2>
+    <div id="modes"></div>
+    <div class="control" style="margin-top:1rem">
+      <label>Colour treatment</label>
+      <div id="tints"></div>
+    </div>
+    <div class="control" style="margin-top:1rem">
+      <label>Dye amount</label><input type="range" min="1" max="10" step="1" value="4" id="dye"><span id="dye-val" class="note">4</span>
+    </div>
+    <div class="control" style="margin-top:0.75rem">
+      <label>Vorticity</label><input type="range" min="0" max="2" step="0.05" value="0.5" id="vort"><span id="vort-val" class="note">0.5</span>
+    </div>
+    <div class="control" style="margin-top:0.75rem">
+      <label>Dissipation</label><input type="range" min="0" max="0.99" step="0.01" value="0.99" id="diss"><span id="diss-val" class="note">0.99</span>
+    </div>
+    <div class="control" style="margin-top:0.75rem">
+      <label>Velocity decay</label><input type="range" min="0.9" max="0.999" step="0.001" value="0.998" id="veldecay"><span id="veldecay-val" class="note">0.998</span>
+    </div>
+    <div style="margin-top:1rem;display:flex;gap:0.5rem">
+      <button class="icon" id="btn-reset" title="Clear fluid">□</button>
+      <button class="icon" id="btn-pause" title="Pause">⏸</button>
+    </div>
+    <div class="hint">Drag to inject dye · Force from movement · Stable over long runs</div>
+  </section>
+  <section class="panel" style="flex:1">
+    <div class="stage" id="stage"><canvas id="cv"></canvas><div class="overlay">Laminar — fluid simulation</div></div>
+  </section>
+</main>
+<script>
+const canvas=document.getElementById('cv');const gl=canvas.getContext('webgl')||canvas.getContext('experimental-webgl');const stage=document.getElementById('stage');let w,h,paused=false;
+if(!gl){stage.innerHTML='<div style="padding:2rem;color:#ef4444;font-family:monospace">WebGL not available — fluid sim requires WebGL.</div>';throw new Error('no webgl');}
+function resize(){const dpr=Math.min(window.devicePixelRatio||1,2);w=stage.clientWidth*dpr||400;h=stage.clientHeight*dpr||300;canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);initTextures();}
+window.addEventListener('resize',resize);resize();
+
+function createShader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){console.error(gl.getShaderInfoLog(s));gl.deleteShader(s);return null;}return s;}
+function createProgram(vs,fs){const p=gl.createProgram();gl.attachShader(p,createShader(gl.VERTEX_SHADER,vs));gl.attachShader(p,createShader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)){console.error(gl.getProgramInfoLog(p));return null;}return p;}
+
+const quad=new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]);
+const quadBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);gl.bufferData(gl.ARRAY_BUFFER,quad,gl.STATIC_DRAW);
+
+const copyVS=`attribute vec2 aPos;varying vec2 vUv;void main(){vUv=aPos*0.5+0.5;gl_Position=vec4(aPos,0.0,1.0);}`;
+const copyFS=`precision mediump float;uniform sampler2D uTex;varying vec2 vUv;void main(){gl_FragColor=texture2D(uTex,vUv);}`;
+
+const splatVS=copyVS;
+const splatFS=`precision mediump float;
+uniform sampler2D uTex;uniform vec2 uTarget;uniform vec4 uColor;varying vec2 vUv;
+void main(){vec4 tex=texture2D(uTex,vUv);vec2 d=vUv-uTarget;float r=length(d)*0.0015;tex.rgb+=uColor.rgb*exp(-r*r*40.0)*uColor.a;gl_FragColor=tex;}`;
+
+const advectVS=copyVS;
+const advectFS=`precision mediump float;
+uniform sampler2D uVel;uniform sampler2D uSrc;uniform vec2 uTexel;uniform float uDissipation;varying vec2 vUv;
+void main(){vec2 coord=vUv-uTexel*texture2D(uVel,vUv).rg*0.5;vec4 c=texture2D(uSrc,coord);gl_FragColor=c*uDissipation;}`;
+
+const velVS=copyVS;
+const velFS=`precision mediump float;
+uniform sampler2D uVel;uniform sampler2D uForce;uniform vec2 uTexel;uniform float uDecay;varying vec2 vUv;
+void main(){vec4 vel=texture2D(uVel,vUv);vec4 force=texture2D(uForce,vUv);vel.rgb+=(force.rgb-uTexel.x*0.5);vel.rgb*=uDecay;gl_FragColor=vel;}`;
+
+const projVS=copyVS;
+const projFS=`precision mediump float;
+uniform sampler2D uVel;uniform vec2 uTexel;varying vec2 vUv;
+void main(){float h=uTexel.x;float div= (texture2D(uVel,vec2(vUv.x+h,vUv.y)).r-texture2D(uVel,vec2(vUv.x-h,vUv.y)).r + texture2D(uVel,vec2(vUv.x,vUv.y+h)).g-texture2D(uVel,vec2(vUv.x,vUv.y-h)).g)*0.5/h;vec2 grad=vec2(div,div);gl_FragColor=vec4(texture2D(uVel,vUv).rg-grad,0.0,1.0);}`;
+
+const vortVS=copyVS;
+const vortFS=`precision mediump float;
+uniform sampler2D uVel;uniform vec2 uTexel;uniform float uVorticity;varying vec2 vUv;
+void main(){float h=uTexel.x;float dx=texture2D(uVel,vec2(vUv.x+h,vUv.y)).g-texture2D(uVel,vec2(vUv.x-h,vUv.y)).g;float dy=texture2D(uVel,vec2(vUv.x,vUv.y+h)).r-texture2D(uVel,vec2(vUv.x,vUv.y-h)).r;float len=sqrt(dx*dx+dy*dy)+1e-5;vec2 force=vec2(-dy,dx)/len*uVorticity*h;gl_FragColor=vec4(force,0.0,1.0);}`;
+
+const renderFS=`precision mediump float;
+uniform sampler2D uTex;uniform vec3 uTint;uniform float uAlpha;varying vec2 vUv;
+void main(){vec4 c=texture2D(uTex,vUv);c.rgb*=uTint;c.rgb=pow(c.rgb,vec3(0.9));gl_FragColor=vec4(c.rgb,c.a*uAlpha);}`;
+
+const copyProg=createProgram(copyVS,copyFS);
+const splatProg=createProgram(splatVS,splatFS);
+const advectProg=createProgram(advectVS,advectFS);
+const velProg=createProgram(velVS,velFS);
+const projProg=createProgram(projVS,projFS);
+const vortProg=createProgram(vortVS,vortFS);
+const renderProg=createProgram(copyVS,renderFS);
+
+function loc(p,name){return gl.getUniformLocation(p,name);}
+
+let texVelA,texVelB,texDyeA,texDyeB,texForce;
+function initTextures(){
+  [texVelA,texVelB,texDyeA,texDyeB,texForce].forEach(t=>t&&gl.deleteTexture(t));
+  texVelA=gl.createTexture();texVelB=gl.createTexture();texDyeA=gl.createTexture();texDyeB=gl.createTexture();texForce=gl.createTexture();
+  [texVelA,texVelB,texDyeA,texDyeB,texForce].forEach(t=>{
+    gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  });
+}
+initTextures();
+
+function drawQuad(){gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.disableVertexAttribArray(0);}
+
+function pingpong(prog,uniforms,read,write,clear){
+  gl.useProgram(prog);gl.bindFramebuffer(gl.FRAMEBUFFER,write.fb);gl.viewport(0,0,w,h);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,read.tex);
+  for(const k in uniforms){const l=loc(prog,k);const v=uniforms[k];if(l===null)continue;if(typeof v==='number')gl.uniform1f(l,v);else if(v.length===2)gl.uniform2fv(l,v);else if(v.length===4)gl.uniform4fv(l,v);else gl.uniform1fv(l,v);}
+  gl.uniform1f(loc(prog,'uTexel'),1/w);drawQuad();gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+}
+
+function makeFB(tex){const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);return fb;}
+texVelA.fb=makeFB(texVelA);texVelB.fb=makeFB(texVelB);texDyeA.fb=makeFB(texDyeA);texDyeB.fb=makeFB(texDyeB);texForce.fb=makeFB(texForce);
+
+function splat(tex,fb,x,y,dx,dy,color,amount){
+  gl.useProgram(splatProg);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,w,h);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex.tex);
+  gl.uniform1f(loc(splatProg,'uTexel'),1/w);
+  gl.uniform2f(loc(splatProg,'uTarget'),x/w,1-y/h);
+  gl.uniform4f(loc(splatProg,'uColor'),color[0]*amount,color[1]*amount,color[2]*amount,color[3]*amount);
+  drawQuad();gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+}
+
+const MODES=[
+  {name:'Dye',tint:[1,1,1],alpha:1,desc:'Pure dye advection — clean color transport'},
+  {name:'Smoke',tint:[0.6,0.7,1],alpha:0.9,desc:'Cool smoke — blue-tinted, slow fading'},
+  {name:'Fire',tint:[1,0.4,0.1],alpha:1.1,desc:'Warm fire — orange, high alpha, intense'},
+  {name:'Neon',tint:[0.4,1,0.6],alpha:1.0,desc:'Neon green — vivid, energetic dye'},
+];
+const TINTS=[
+  {name:'None',tint:[1,1,1]},
+  {name:'Aurora',tint:[0.4,0.9,1]},
+  {name:'Sunset',tint:[1,0.4,0.2]},
+  {name:'Moss',tint:[0.3,0.9,0.4]},
+  {name:'Amethyst',tint:[0.8,0.4,1]},
+];
+let modeIdx=0,tintIdx=0;
+function buildModes(){const box=document.getElementById('modes');box.innerHTML='';MODES.forEach((m,i)=>{const b=document.createElement('button');b.className='sel'+(i===0?' active':'');b.textContent=m.name;b.onclick=()=>{modeIdx=i;document.querySelectorAll('#modes button').forEach((bb,j)=>bb.classList.toggle('active',j===i));};box.appendChild(b);});}
+function buildTints(){const box=document.getElementById('tints');box.innerHTML='';TINTS.forEach((t,i)=>{const b=document.createElement('button');b.className='sel'+(i===0?' active':'');b.textContent=t.name;b.onclick=()=>{tintIdx=i;document.querySelectorAll('#tints button').forEach((bb,j)=>bb.classList.toggle('active',j===i));};box.appendChild(b);});}
+buildModes();buildTints();
+
+['dye','vort','diss','veldecay'].forEach(id=>{document.getElementById(id).addEventListener('input',e=>{document.getElementById(id+'-val').textContent=e.target.value;});});
+document.getElementById('btn-reset').onclick=()=>{clearTex(texVelA);clearTex(texVelB);clearTex(texDyeA);clearTex(texDyeB);clearTex(texForce);};
+document.getElementById('btn-pause').onclick=()=>{paused=!paused;document.getElementById('btn-pause').classList.toggle('active',paused);document.getElementById('btn-pause').textContent=paused?'▶':'⏸';};
+
+function clearTex(t){gl.bindFramebuffer(gl.FRAMEBUFFER,t.fb);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
+
+let mouse={x:-1e6,y:-1e6,dx:0,dy:0,down:false};
+function setMouse(e){const r=stage.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top;mouse.down=e.buttons&1;}
+stage.addEventListener('mousemove',setMouse);stage.addEventListener('mousedown',setMouse);stage.addEventListener('mouseup',()=>mouse.down=false);stage.addEventListener('mouseleave',()=>{mouse.x=-1e6;mouse.down=false;});
+stage.addEventListener('touchmove',e=>{e.preventDefault();const t=e.touches[0];const r=stage.getBoundingClientRect();mouse.x=t.clientX-r.left;mouse.y=t.clientY-r.top;mouse.down=true;},{passive:false});
+
+function clearTexAll(){clearTex(texVelA);clearTex(texVelB);clearTex(texDyeA);clearTex(texDyeB);clearTex(texForce);}
+
+let last=performance.now();
+function frame(now){
+  const dt=Math.min((now-last)/16,2);last=now;
+  if(!paused){
+    const dyeAmt=parseFloat(document.getElementById('dye').value);
+    const vortAmt=parseFloat(document.getElementById('vort').value);
+    const diss=parseFloat(document.getElementById('diss').value);
+    const veldecay=parseFloat(document.getElementById('veldecay').value);
+    if(mouse.down&&mouse.x>-1e5){
+      const amount=dyeAmt;
+      splat(texForce,texForce.fb,mouse.x,mouse.y,0,0,[0,0,0,1],1);
+      splat(texDyeA,texDyeB.fb,mouse.x,mouse.y,0,0,[1,1,1,1],amount*0.1);
+      const tx=[texDyeA,texDyeB];texDyeA=tx[1];texDyeB=tx[0];
+      splat(texVelA,texVelB.fb,mouse.x,mouse.y,0,0,[mouse.dx*4,mouse.dy*4,0,1],1);
+      const tv=[texVelA,texVelB];texVelA=tv[1];texVelB=tv[0];
+    }
+    mouse.dx=(mouse.x-(mouse.px||mouse.x))*0.5;mouse.dy=(mouse.y-(mouse.py||mouse.y))*0.5;mouse.px=mouse.x;mouse.py=mouse.y;
+    pingpong(advectProg,{uVel:texVelA,uSrc:texVelA,uDissipation:veldecay},texVelA,texVelB);const tv=[texVelA,texVelB];texVelA=tv[1];texVelB=tv[0];
+    pingpong(advectProg,{uVel:texVelA,uSrc:texDyeA,uDissipation:diss},texDyeA,texDyeB);const td=[texDyeA,texDyeB];texDyeA=td[1];texDyeB=td[0];
+    if(vortAmt>0){pingpong(vortProg,{uVel:texVelA,uVorticity:vortAmt},texVelA,texForce);pingpong(velProg,{uVel:texVelA,uForce:texForce,uDecay:1},texVelA,texVelB);const tv=[texVelA,texVelB];texVelA=tv[1];texVelB=tv[0];}
+    pingpong(projProg,{uVel:texVelA},texVelA,texVelB);
+  }
+  const m=MODES[modeIdx],t=TINTS[tintIdx];
+  gl.useProgram(renderProg);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);
+  gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texDyeA.tex);
+  gl.uniform3fv(loc(renderProg,'uTint'),t.tint);gl.uniform1f(loc(renderProg,'uAlpha'),m.alpha);drawQuad();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.addEventListener('beforeunload',()=>{});
+</script>
+</body>
+</html>

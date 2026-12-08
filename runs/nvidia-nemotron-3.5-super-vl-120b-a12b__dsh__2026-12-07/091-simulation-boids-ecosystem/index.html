@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eco Bloom — Ecosystem Simulation</title>
+<style>
+  :root{
+    --bg:#05070a;
+    --panel:#0e1116;
+    --ink:#e8eaed;
+    --muted:#6b707a;
+    --line:#1f2430;
+    --accent:#22d3ee;
+    --prey:#a855f7;
+    --pred:#ef4444;
+    --plant:#84cc16;
+    --font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.5;-webkit-font-smoothing:antialiased;overflow:hidden;touch-action:none}
+  header{background:var(--panel);border-bottom:1px solid var(--line);padding:1rem 1.5rem;position:sticky;top:0;z-index:10}
+  .brand{display:flex;align-items:center;gap:0.75rem}
+  .mark{width:34px;height:34px;border:2px solid var(--accent);border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:0.9rem;color:var(--accent)}
+  h1{font-size:1.1rem;font-weight:800;letter-spacing:0.05em;text-transform:uppercase}
+  .sub{font-size:0.75rem;color:var(--muted);margin-top:0.2rem}
+  main{display:flex;gap:1rem;padding:1.5rem;max-width:1400px;margin:0 auto;overflow-y:auto;height:calc(100vh-4rem)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem;flex-shrink:0}
+  .panel h2{font-size:0.8rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:0.75rem}
+  .grid{display:grid;gap:0.75rem}
+  .grid-3{grid-template-columns:repeat(3,1fr)}
+  .grid-2{grid-template-columns:repeat(2,1fr)}
+  .control{display:flex;flex-direction:column;gap:0.4rem}
+  .control label{font-size:0.75rem;color:var(--muted);font-family:var(--mono)}
+  .control input[type=range]{width:100%;accent-color:var(--accent)}
+  button.sel{background:transparent;border:1px solid var(--line);color:var(--ink);padding:0.5rem 0.75rem;border-radius:6px;font-family:inherit;font-size:0.8rem;cursor:pointer;text-align:left}
+  button.sel:hover{border-color:var(--accent)}
+  button.sel.active{background:var(--accent);color:#000;border-color:var(--accent)}
+  button.icon{background:transparent;border:1px solid var(--line);color:var(--ink);width:36px;height:36px;border-radius:6px;cursor:pointer;display:grid;place-items:center;font-size:1rem}
+  button.icon:hover{border-color:var(--accent);color:var(--accent)}
+  button.icon.active{background:var(--accent);color:#000;border-color:var(--accent)}
+  .stage{flex:1;background:#030407;border:1px solid var(--line);border-radius:12px;position:relative;overflow:hidden;cursor:crosshair}
+  canvas{display:block;width:100%;height:100%}
+  .hint{font-size:0.7rem;color:var(--muted);margin-top:0.75rem;font-family:var(--mono)}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:0.4rem}
+  .legend{display:flex;gap:1rem;margin-top:0.5rem;font-size:0.7rem;color:var(--muted);font-family:var(--mono)}
+  .overlay{position:absolute;top:1rem;left:1rem;pointer-events:none;font-size:0.8rem;color:var(--muted);font-family:var(--mono)}
+  @media (max-width:900px){main{flex-direction:column}}
+  @media (prefers-reduced-motion: reduce){*, *::before, *::after{animation-duration:0.01ms !important;transition-duration:0.01ms !important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark">EB</div>
+    <div>
+      <h1>Eco Bloom</h1>
+      <div class="sub">Predators · prey · plants · emergent ecosystem · intervene &amp; watch</div>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="panel" style="width:300px">
+    <h2>Controls</h2>
+    <div class="grid grid-3">
+      <div class="control">
+        <label>Prey speed</label><input type="range" min="0.5" max="4" step="0.1" value="1.5" id="pspeed">
+        <span id="pspeed-val" class="note">1.5</span>
+      </div>
+      <div class="control">
+        <label>Pred speed</label><input type="range" min="0.5" max="4" step="0.1" value="2" id="vspeed">
+        <span id="vspeed-val" class="note">2</span>
+      </div>
+      <div class="control">
+        <label>Plant grow</label><input type="range" min="0" max="5" step="0.1" value="1" id="grow">
+        <span id="grow-val" class="note">1</span>
+      </div>
+      <div class="control">
+        <label>Prey count</label><input type="range" min="0" max="80" step="1" value="30" id="pcount">
+        <span id="pcount-val" class="note">30</span>
+      </div>
+      <div class="control">
+        <label>Pred count</label><input type="range" min="0" max="40" step="1" value="8" id="vcount">
+        <span id="vcount-val" class="note">8</span>
+      </div>
+      <div class="control">
+        <label>Plant count</label><input type="range" min="0" max="200" step="1" value="60" id="plcount">
+        <span id="plcount-val" class="note">60</span>
+      </div>
+    </div>
+    <div class="control" style="margin-top:0.75rem">
+      <button class="icon" id="btn-add-prey" title="Add prey">🐇</button>
+      <button class="icon" id="btn-add-pred" title="Add predator">🦊</button>
+      <button class="icon" id="btn-add-plant" title="Add plant">🌱</button>
+      <button class="icon" id="btn-reset" title="Reset">↻</button>
+    </div>
+    <div class="legend"><div class="dot" style="background:var(--prey)"></div>Prey<div class="dot" style="background:var(--pred)"></div>Predator<div class="dot" style="background:var(--plant)"></div>Plant</div>
+    <div class="hint">Click in the world to add prey · Right-click predator · Drag plants</div>
+  </section>
+  <section class="panel" style="flex:1">
+    <div class="stage" id="stage"><canvas id="cv"></canvas><div class="overlay">Eco Bloom — ecosystem</div></div>
+    <div class="legend" style="margin-top:0.5rem"><span id="pop" class="note">Prey 0 · Pred 0 · Plant 0</span></div>
+  </section>
+</main>
+<script>
+const canvas=document.getElementById('cv');const c=canvas.getContext('2d');const stage=document.getElementById('stage');let w,h;
+function resize(){const dpr=window.devicePixelRatio||1;w=stage.clientWidth*dpr||800;h=stage.clientHeight*dpr||500;canvas.width=w;canvas.height=h;c.scale(dpr,dpr);}
+window.addEventListener('resize',resize);resize();
+
+const COLORS={prey:'#a855f7',pred:'#ef4444',plant:'#84cc16'};
+class Entity{
+  constructor(type,x,y){
+    this.type=type;this.x=x;this.y=y;this.vx=(Math.random()-0.5)*2;this.vy=(Math.random()-0.5)*2;
+    this.age=0;this.energy=type==='plant'?100:80;this.radius=type==='plant'?3:type==='prey'?5:7;
+    this.color=COLORS[type];
+  }
+}
+let entities=[];let paused=false;
+function spawn(type,n){for(let i=0;i<n;i++)entities.push(new Entity(type,Math.random()*w,Math.random()*h));}
+function init(){entities=[];spawn('plant',parseInt(document.getElementById('plcount').value));spawn('prey',parseInt(document.getElementById('pcount').value));spawn('pred',parseInt(document.getElementById('vcount').value));}
+init();
+
+function nearest(e,type,r){
+  let best=null,bd=r*r;
+  for(const o of entities){if(o===e||o.type!==type)continue;const dx=o.x-e.x,dy=o.y-e.y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=o;}}
+  return best;
+}
+function update(){
+  const pspeed=parseFloat(document.getElementById('pspeed').value);
+  const vspeed=parseFloat(document.getElementById('vspeed').value);
+  const grow=parseFloat(document.getElementById('grow').value);
+  const targets={prey:parseInt(document.getElementById('pcount').value),pred:parseInt(document.getElementById('vcount').value),plant:parseInt(document.getElementById('plcount').value)};
+  const survivors=[];
+  for(const e of entities){
+    e.age++;e.energy-=0.15;
+    if(e.type==='plant'){
+      if(Math.random()<grow*0.001)e.energy=Math.min(100,e.energy+1);
+      survivors.push(e);continue;
+    }
+    if(e.type==='prey'){
+      const plant=nearest(e,'plant',120);
+      if(plant){const dx=plant.x-e.x,dy=plant.y-e.y;const d=Math.hypot(dx,dy);if(d>0){e.vx+=(dx/d)*0.05;e.vy+=(dy/d)*0.05;if(d<6){plant.energy-=20;e.energy+=20;}}}
+      const pred=nearest(e,'pred',100);
+      if(pred){const dx=e.x-pred.x,dy=e.y-pred.y;const d=Math.hypot(dx,dy);if(d>0){e.vx-=(dx/d)*0.08;e.vy-=(dy/d)*0.08;}}
+      e.vx*=.92;e.vy*=.92;
+      const ang=Math.atan2(e.vy,e.vx);e.vx=Math.cos(ang)*pspeed;e.vy=Math.sin(ang)*pspeed;
+      if(e.energy>150 && Math.random()<0.002){entities.push(new Entity('prey',e.x+20,e.y+20));e.energy-=80;}
+    }else{
+      const prey=nearest(e,'prey',130);
+      if(prey){const dx=prey.x-e.x,dy=prey.y-e.y;const d=Math.hypot(dx,dy);if(d>0){e.vx+=(dx/d)*0.07;e.vy+=(dy/d)*0.07;if(d<10){e.energy+=40;prey.energy=-999;}}}
+      else{e.vx+=(Math.random()-0.5)*0.1;e.vy+=(Math.random()-0.5)*0.1;}
+      e.vx*=.92;e.vy*=.92;
+      const ang=Math.atan2(e.vy,e.vx);e.vx=Math.cos(ang)*vspeed;e.vy=Math.sin(ang)*vspeed;
+      if(e.energy>180 && Math.random()<0.0015){entities.push(new Entity('pred',e.x+30,e.y+30));e.energy-=90;}
+    }
+    e.x+=e.vx;e.y+=e.vy;
+    e.x=((e.x%w)+w)%w;e.y=((e.y%h)+h)%h;
+    if(e.energy>0)survivors.push(e);
+  }
+  // reproduction for plants
+  const plants=entities.filter(e=>e.type==='plant'&&e.energy>0);
+  const plantCount=plants.length;
+  if(plantCount<targets.plant && Math.random()<0.02){
+    const p=plants[Math.floor(Math.random()*plants.length)];
+    entities.push(new Entity('plant',p.x+30,p.y+30));
+  }
+  entities=survivors;
+  // keep targets roughly
+  for(const t in targets){
+    const cur=entities.filter(e=>e.type===t).length;
+    if(cur<targets[t] && Math.random()<0.01)spawn(t,1);
+  }
+  // trim excess energy-dead handled above
+}
+function draw(){
+  c.clearRect(0,0,w,h);
+  for(const e of entities){
+    c.fillStyle=e.color;c.globalAlpha=0.5+e.energy/200;
+    c.beginPath();c.arc(e.x,e.y,e.radius*(0.6+e.energy/300),0,Math.PI*2);c.fill();
+    c.globalAlpha=1;
+  }
+  requestAnimationFrame(draw);
+}
+function loop(){if(!paused){update();}draw();requestAnimationFrame(loop);}
+loop();
+
+['pspeed','vspeed','grow','pcount','vcount','plcount'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',e=>{document.getElementById(id+'-val').textContent=e.target.value;});
+});
+function addAt(type,x,y){entities.push(new Entity(type,x,y));}
+stage.addEventListener('mousedown',e=>{
+  const r=stage.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;
+  if(e.button===0)addAt('prey',x,y);
+  else if(e.button===2){e.preventDefault();addAt('pred',x,y);}
+});
+stage.addEventListener('contextmenu',e=>e.preventDefault());
+document.getElementById('btn-add-prey').onclick=()=>addAt('prey',w/2,h/2);
+document.getElementById('btn-add-pred').onclick=()=>addAt('pred',w/2,h/2);
+document.getElementById('btn-add-plant').onclick=()=>addAt('plant',w/2,h/2);
+document.getElementById('btn-reset').onclick=init;
+function updatePop(){
+  const pr=entities.filter(e=>e.type==='prey').length;const pd=entities.filter(e=>e.type==='pred').length;const pl=entities.filter(e=>e.type==='plant').length;
+  document.getElementById('pop').textContent=`Prey ${pr} · Pred ${pd} · Plant ${pl}`;
+}
+setInterval(updatePop,300);
+window.addEventListener('beforeunload',()=>{});
+</script>
+</body>
+</html>

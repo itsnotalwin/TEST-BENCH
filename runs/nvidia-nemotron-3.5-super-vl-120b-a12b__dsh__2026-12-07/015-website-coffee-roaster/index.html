@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Black Sheaf — Small-Batch Coffee Roastery</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }
+  body { background: #0a0a0a; color: #e8e8e8; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; line-height: 1.6; }
+  .container { max-width: 1000px; margin: 0 auto; padding: 0 2rem; }
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 100; border-bottom: 1px solid #222; background: rgba(10,10,10,0.8); backdrop-filter: blur(8px); padding: 1rem 0; }
+  nav { max-width: 1000px; margin: 0 auto; padding: 0 2rem; display: flex; justify-content: space-between; align-items: center; }
+  .logo { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.03em; text-decoration: none; color: #fff; text-transform: uppercase; letter-spacing: 0.15em; }
+  .nav-links { display: flex; gap: 2rem; list-style: none; align-items: center; }
+  .nav-links a { text-decoration: none; color: #aaa; font-size: 0.875rem; font-family: ui-monospace, monospace; text-transform: uppercase; letter-spacing: 0.1em; }
+  .nav-links a:hover { color: #fff; }
+  .skip-link { position: absolute; top: -100px; left: 0; background: #fff; color: #000; padding: 0.5rem 1rem; z-index: 999; text-decoration: none; transition: top 0.3s ease; }
+  .skip-link:focus { top: 0; }
+  .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding-top: 80px; position: relative; overflow: hidden; }
+  .hero-content { max-width: 650px; }
+  .hero h1 { font-size: clamp(2.5rem, 6vw, 5rem); line-height: 1; margin-bottom: 1.5rem; color: #fff; letter-spacing: -0.03em; }
+  .hero p { color: #999; max-width: 500px; margin-bottom: 2rem; font-size: 1.125rem; }
+  .cta { display: inline-block; background: #fff; color: #000; padding: 1rem 2rem; text-decoration: none; font-family: ui-monospace, monospace; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.1em; transition: transform 0.2s ease; }
+  .cta:hover { transform: translateY(-2px); }
+  .section { padding: 6rem 0; }
+  .section-title { font-size: clamp(1.75rem, 4vw, 3rem); margin-bottom: 3rem; color: #fff; letter-spacing: -0.02em; }
+  .origins { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; }
+  .origin { background: #111; border: 1px solid #222; padding: 2rem; }
+  .origin h3 { font-size: 1.25rem; color: #fff; margin-bottom: 0.5rem; }
+  .origin-country { font-family: ui-monospace, monospace; font-size: 0.75rem; color: #666; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1rem; display: block; }
+  .origin p { color: #aaa; font-size: 0.95rem; line-height: 1.7; }
+  .subscriptions { background: #111; border: 1px solid #222; padding: 4rem 0; margin-top: 4rem; }
+  .subscriptions .section-title { text-align: center; }
+  .sub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; max-width: 900px; margin: 0 auto; }
+  .sub-card { border: 1px solid #333; padding: 2.5rem; text-align: center; }
+  .sub-card h3 { font-size: 1.25rem; color: #fff; margin-bottom: 0.5rem; }
+  .sub-price { font-family: ui-monospace, monospace; font-size: 1.5rem; color: #fff; margin-bottom: 1rem; display: block; }
+  .sub-card p { color: #aaa; font-size: 0.9rem; line-height: 1.6; margin-bottom: 2rem; }
+  .sub-btn { background: #fff; color: #000; border: none; padding: 0.75rem 1.5rem; font-family: ui-monospace, monospace; font-size: 0.875rem; text-transform: uppercase; cursor: pointer; width: 100%; }
+  .sub-btn:hover { opacity: 0.9; }
+  .sub-flow { margin-top: 4rem; max-width: 600px; margin-left: auto; margin-right: auto; }
+  .flow-steps { display: flex; gap: 1rem; margin-bottom: 2rem; font-family: ui-monospace, monospace; font-size: 0.75rem; color: #666; text-transform: uppercase; letter-spacing: 0.1em; }
+  .flow-step.active { color: #fff; }
+  .form-group { margin-bottom: 1.5rem; }
+  .form-group label { display: block; font-family: ui-monospace, monospace; font-size: 0.875rem; color: #888; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.1em; }
+  .form-group select, .form-group input { width: 100%; background: #0a0a0a; border: 1px solid #333; color: #fff; padding: 0.75rem; font-family: inherit; font-size: 0.95rem; }
+  .form-group select:focus, .form-group input:focus { outline: 2px solid #fff; }
+  .flow-total { font-family: ui-monospace, monospace; font-size: 1.25rem; color: #fff; margin-bottom: 1.5rem; }
+  footer { padding: 4rem 0; border-top: 1px solid #222; text-align: center; }
+  footer p { color: #666; font-size: 0.875rem; font-family: ui-monospace, monospace; }
+  @media (max-width: 768px) { .container { padding: 0 1rem; } .hero { padding-top: 100px; } }
+</style>
+</head>
+<body>
+  <a href="#content" class="skip-link">Skip to content</a>
+  <header>
+    <nav>
+      <a href="#" class="logo">Black Sheaf</a>
+      <ul class="nav-links">
+        <li><a href="#origins">Origins</a></li>
+        <li><a href="#subscribe">Subscribe</a></li>
+        <li><a href="#about">About</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="content">
+    <section class="hero">
+      <div class="container">
+        <div class="hero-content">
+          <h1>Coffee Roasted Like It Matters</h1>
+          <p>Black Sheaf is a small-batch roastery in Bristol. We source green coffee from farms we know personally, roast in small drums, and ship within 48 hours. Subscribe and never run out.</p>
+          <a href="#subscribe" class="cta">Start a Subscription</a>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="origins">
+      <div class="container">
+        <h2 class="section-title">Where It Comes From</h2>
+        <div class="origins">
+          <div class="origin">
+            <span class="origin-country">Yirgacheffe, Ethiopia</span>
+            <h3>Heirloom Washed</h3>
+            <p>Floral and citrus-toned, with jasmine and bergamot. Grown at 2,000 metres on smallholder farms around Kochere.</p>
+          </div>
+          <div class="origin">
+            <span class="origin-country">Huila, Colombia</span>
+            <h3>Caturra Natural</h3>
+            <p>Dried in the cherry for extra body. Notes of red apple, milk chocolate, and a clean, lingering finish.</p>
+          </div>
+          <div class="origin">
+            <span class="origin-country">Nariño, Colombia</span>
+            <h3>Bourbon Honey</h3>
+            <p>Partially dried with mucilage intact. Brown sugar, dried apricot, and a syrupy mouthfeel.</p>
+          </div>
+          <div class="origin">
+            <span class="origin-country">Gedeo, Ethiopia</span>
+            <h3>Wilde Gesha</h3>
+            <p>A rare wild variety. Delicate, tea-like, with stone fruit and a long floral finish.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="subscriptions" id="subscribe">
+      <div class="container">
+        <h2 class="section-title">The Subscription</h2>
+        <div class="sub-grid">
+          <div class="sub-card">
+            <h3>The Weekender</h3>
+            <span class="sub-price">£12 / month</span>
+            <p>250g of our current single-origin, whole bean or ground. Delivered every four weeks.</p>
+            <button class="sub-btn">Choose</button>
+          </div>
+          <div class="sub-card">
+            <h3>The Daily</h3>
+            <span class="sub-price">£22 / month</span>
+            <p>500g of our house blend, roasted for espresso or filter. Delivered every two weeks.</p>
+            <button class="sub-btn">Choose</button>
+          </div>
+          <div class="sub-card">
+            <h3>The Café</h3>
+            <span class="sub-price">£40 / month</span>
+            <p>1kg of two rotating origins, plus tasting notes and brew guides. Delivered weekly.</p>
+            <button class="sub-btn">Choose</button>
+          </div>
+        </div>
+        <div class="sub-flow">
+          <div class="flow-steps">
+            <span class="flow-step active">1. Choose beans</span>
+            <span class="flow-step">2. Pick grind</span>
+            <span class="flow-step">3. Set frequency</span>
+            <span class="flow-step">4. Delivery</span>
+          </div>
+          <div class="form-group">
+            <label>Beans</label>
+            <select id="subBeans">
+              <option>House Blend</option>
+              <option>Heirloom Washed — Ethiopia</option>
+              <option>Caturra Natural — Colombia</option>
+              <option>Bourbon Honey — Colombia</option>
+              <option>Wilde Gesha — Ethiopia</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Grind</label>
+            <select id="subGrind">
+              <option>Whole Bean</option>
+              <option>Filter</option>
+              <option>Espresso</option>
+              <option>Plunger</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Frequency</label>
+            <select id="subFreq">
+              <option>Every week</option>
+              <option>Every two weeks</option>
+              <option>Every four weeks</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Delivery Address</label>
+            <input type="text" placeholder="e.g. 12 High Street, Bristol BS1 5AB">
+          </div>
+          <div id="subTotal" class="flow-total">£12 / month</div>
+          <button class="sub-btn" id="subConfirm">Start Subscription</button>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="about">
+      <div class="container">
+        <h2 class="section-title">About Black Sheaf</h2>
+        <p style="max-width: 600px; color: #aaa; font-size: 1.1rem; line-height: 1.8;">
+          We roast in a converted sheep shed on the edge of the Mendips. The name comes from the black sheep that used to wander through the yard every morning at dawn. We buy green coffee directly from small farms, pay above commodity prices, and roast in a 15kg Probat drum that we fire with wood from the estate.<br><br>
+          Every bag is labelled with the roast date, the farm, the variety, and the altitude. If you want to know more, just ask.
+        </p>
+      </div>
+    </section>
+    <footer>
+      <div class="container">
+        <p>&copy; 2026 Black Sheaf Roastery. All rights reserved.</p>
+      </div>
+    </footer>
+  </main>
+  <script>
+    const beansPrices = {'House Blend': 12, 'Heirloom Washed — Ethiopia': 14, 'Caturra Natural — Colombia': 13, 'Bourbon Honey — Colombia': 15, 'Wilde Gesha — Ethiopia': 18};
+    const freqMult = {'Every week': 4, 'Every two weeks': 2, 'Every four weeks': 1};
+    const subBeans = document.getElementById('subBeans');
+    const subGrind = document.getElementById('subGrind');
+    const subFreq = document.getElementById('subFreq');
+    const subTotal = document.getElementById('subTotal');
+    const subConfirm = document.getElementById('subConfirm');
+    function updateTotal() { const base = beansPrices[subBeans.value] || 12; const mult = freqMult[subFreq.value] || 1; subTotal.textContent = '£' + (base * mult) + ' / month'; }
+    subBeans.addEventListener('change', updateTotal);
+    subFreq.addEventListener('change', updateTotal);
+    subConfirm.addEventListener('click', function() { alert('Subscription started. Your first bag ships on Monday.'); });
+  </script>
+</body>
+</html>
