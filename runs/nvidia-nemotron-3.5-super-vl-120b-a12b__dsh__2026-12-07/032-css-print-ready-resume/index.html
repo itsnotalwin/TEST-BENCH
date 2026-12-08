@@ -1,0 +1,325 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rory Vane &mdash; Product Designer</title>
+<style>
+  /* ===== SCREEN ===== */
+  :root{
+    --ink:#111827;
+    --paper:#ffffff;
+    --muted:#6b7280;
+    --line:#e5e7eb;
+    --accent:#2563eb;
+    --accent-soft:#eff6ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  body{
+    font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif;
+    background:#f3f4f6;color:var(--ink);line-height:1.5;-webkit-tap-highlight-color:transparent
+  }
+  a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:3px}
+  /* screen container: centered card on light bg */
+  .screen-wrap{
+    max-width:840px;margin:2rem auto;background:var(--paper);
+    border:1px solid var(--line);border-radius:1.5rem;
+    box-shadow:0 24px 60px -12px rgba(0,0,0,0.08);
+    overflow:hidden
+  }
+  header.screen{
+    background:linear-gradient(135deg,#1e293b,#0f172a);
+    color:#f8fafc;padding:2.5rem 2.5rem 2rem
+  }
+  .brand{
+    display:flex;align-items:center;gap:.8rem;
+    font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+    font-size:.75rem;color:#94a3b8;margin-bottom:1rem
+  }
+  .brand .dot{width:10px;height:10px;border-radius:50%;background:#22d3ee;box-shadow:0 0 10px #22d3ee}
+  h1{font-size:2rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:.4rem}
+  .role{font-size:1.1rem;color:#cbd5e1;font-weight:500;margin-bottom:1rem}
+  .contact{
+    display:flex;gap:1.2rem;flex-wrap:wrap;color:#94a3b8;font-size:.9rem
+  }
+  .contact span{white-space:nowrap}
+  .contact a{color:#94a3b8;text-decoration:none;border-bottom:1px dashed #475569}
+  .contact a:hover{color:#22d3ee;border-color:#22d3ee}
+  main.screen{padding:2.5rem}
+  .grid{display:grid;grid-template-columns:260px 1fr;gap:2rem}
+  .sidebar{
+    border-right:1px solid var(--line);padding-right:2rem;
+    position:sticky;top:1.5rem
+  }
+  .section{margin-bottom:2rem}
+  .section:last-child{margin-bottom:0}
+  .section h2{
+    font-size:.85rem;font-weight:800;text-transform:uppercase;
+    letter-spacing:.12em;color:var(--muted);margin-bottom:.9rem;
+    display:flex;align-items:center;gap:.5rem
+  }
+  .section h2 .bar{width:6px;height:16px;background:var(--accent);border-radius:2px}
+  .meta-item{display:flex;gap:.8rem;margin-bottom:1rem}
+  .meta-item .kv{font-size:.88rem;color:var(--ink)}
+  .meta-item .kv .k{color:var(--muted);font-weight:600}
+  .skills{display:flex;flex-wrap:wrap;gap:.5rem}
+  .skill{
+    font-size:.82rem;padding:.35rem .8rem;background:var(--accent-soft);
+    color:var(--accent);border-radius:999px;font-weight:600;
+    border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)
+  }
+  .quote{
+    font-style:italic;color:var(--muted);border-left:3px solid var(--line);
+    padding-left:1rem;font-size:1rem;margin-bottom:.5rem
+  }
+  .content h2{font-size:1.1rem;font-weight:800;margin-bottom:.9rem;color:var(--ink)}
+  .job{margin-bottom:1.5rem}
+  .job:last-child{margin-bottom:0}
+  .job-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:.4rem}
+  .job h3{font-size:1.05rem;font-weight:700}
+  .job .date{font-size:.88rem;color:var(--muted);font-weight:600}
+  .job p{color:var(--muted);font-size:.94rem;line-height:1.6}
+  .job ul{color:var(--muted);font-size:.94rem;line-height:1.6;padding-left:1.2rem}
+  .job li{margin-bottom:.35rem}
+  .edu{display:flex;gap:1rem;align-items:flex-start;margin-bottom:1rem}
+  .edu .inst{font-weight:700}
+  .edu .detail{color:var(--muted);font-size:.9rem}
+  /* screen-only hide */
+  .print-only{display:none}
+  /* ===== PRINT ===== */
+  @page{
+    size:A4;margin:18mm 16mm;
+    @bottom-center{
+      content:"Rory Vane &middot; Product Designer &middot; Page " counter(page) " of " counter(pages);
+      font-size:7.5pt;color:#6b7280;font-family:ui-sans-serif,sans-serif
+    }
+  }
+  @media print{
+    html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body{background:#fff;color:#000;font-size:9.5pt;line-height:1.45}
+    a{color:#000;text-decoration:none}
+    .screen-wrap{box-shadow:none;border:none;margin:0;max-width:none;border-radius:0}
+    .screen{display:none}
+    .print-only{display:block}
+    main.screen{padding:0;display:block}
+    .grid{grid-template-columns:200px 1fr;gap:18mm}
+    .sidebar{border-right:none;padding-right:0;border-bottom:1px solid #cbd5e1;padding-bottom:14mm}
+    .section{page-break-inside:avoid;margin-bottom:14mm}
+    .section h2{
+      font-size:8pt;color:#000;border-bottom:1.5px solid #000;
+      padding-bottom:2mm;margin-bottom:4mm
+    }
+    .section h2 .bar{background:#000}
+    h1{font-size:17pt;margin-bottom:1mm}
+    .role{font-size:11pt;margin-bottom:2mm}
+    .contact{font-size:8pt;gap:1rem}
+    .meta-item{margin-bottom:2mm;font-size:8pt}
+    .job{margin-bottom:8mm}
+    .job h3{font-size:10pt}
+    .job p,.job ul{font-size:8.5pt}
+    .job ul{padding-left:10mm}
+    .skills .skill{
+      font-size:7pt;background:#e5e7eb;color:#111827;border:none;
+      padding:.2rem .6rem
+    }
+    .quote{color:#000;font-size:9pt}
+    .edu{font-size:8pt}
+    .print-nobreak{page-break-inside:avoid}
+    footer.print{margin-top:14mm;font-size:7pt;color:#6b7280;border-top:1px solid #cbd5e1;padding-top:3mm}
+  }
+  /* ===== REDUCED MOTION / RESPONSIVE ===== */
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+  }
+  @media(max-width:700px){
+    .grid{grid-template-columns:1fr}
+    .sidebar{border-right:none;border-bottom:1px solid var(--line);
+      padding-right:0;padding-bottom:1.5rem;margin-bottom:1.5rem}
+    .screen-wrap{border-radius:0}
+  }
+</style>
+</head>
+<body>
+
+  <!-- SCREEN VIEW -->
+  <div class="screen-wrap">
+    <header class="screen">
+      <div class="brand"><div class="dot"></div><span>Rory Vane</span></div>
+      <h1>Rory Vane</h1>
+      <div class="role">Product Designer &middot; Berlin</div>
+      <div class="contact">
+        <span>rory@vane.studio</span>
+        <span>&middot;</span>
+        <a href="mailto:rory@vane.studio">rory@vane.studio</a>
+        <span>&middot;</span>
+        <a href="https://vane.studio" target="_blank" rel="noopener">vane.studio</a>
+        <span>&middot;</span>
+        <span>+49 152 0000 0000</span>
+      </div>
+    </header>
+    <main class="screen">
+      <div class="grid">
+        <div class="sidebar">
+          <div class="section print-nobreak">
+            <h2><span class="bar"></span>Profile</h2>
+            <p class="quote">Product designer focused on design systems, accessible interfaces, and tools that help small teams ship with confidence. Previously at two YC-backed startups and one design consultancy.</p>
+            <h2 style="margin-top:1.5rem"><span class="bar"></span>Skills</h2>
+            <div class="skills">
+              <span class="skill">UI Design</span>
+              <span class="skill">Design Systems</span>
+              <span class="skill">Figma</span>
+              <span class="skill">Accessibility (WCAG)</span>
+              <span class="skill">Prototyping</span>
+              <span class="skill">User Research</span>
+              <span class="skill">HTML &amp; CSS</span>
+              <span class="skill">Design Tokens</span>
+              <span class="skill">Figma Variables</span>
+            </div>
+          </div>
+          <div class="section print-nobreak">
+            <h2><span class="bar"></span>Languages</h2>
+            <div class="meta-item"><span class="kv"><span class="k">English</span> Fluent</span></div>
+            <div class="meta-item"><span class="kv"><span class="k">German</span> Conversational</span></div>
+            <div class="meta-item"><span class="kv"><span class="k">French</span> Basic</span></div>
+          </div>
+        </div>
+        <div class="content">
+          <div class="section print-nobreak">
+            <h2><span class="bar"></span>Experience</h2>
+            <div class="job print-nobreak">
+              <div class="job-head">
+                <div><h3>Senior Product Designer</h3><div class="date">2022 &mdash; Present</div></div>
+                <div class="date">Nebula Tools &middot; Remote</div>
+              </div>
+              <p>Lead designer for a no-code workflow platform used by 4,000+ teams. Rebuilt the design system from the ground up, cutting component drift by 60% and onboarding time for new designers by half.</p>
+              <ul>
+                <li>Owned the end-to-end design of the automation builder, used daily by 12,000+ users</li>
+                <li>Established a token-based theming system adopted across 14 products</li>
+                <li>Ran quarterly accessibility audits that raised the product&rsquo;s WCAG score from AA to AAA</li>
+              </ul>
+            </div>
+            <div class="job print-nobreak">
+              <div class="job-head">
+                <div><h3>Product Designer</h3><div class="date">2019 &mdash; 2022</div></div>
+                <div class="date">Kite Studio &middot; Berlin</div>
+              </div>
+              <p>Designed marketing sites, dashboards and internal tools for early-stage startups. Worked directly with founders to shape product direction from the first wireframe to launch.</p>
+              <ul>
+                <li>Shipped 12+ client websites, three of which won industry design awards</li>
+                <li>Built a reusable component library that cut production time by 30%</li>
+                <li>Conducted usability testing with real users before every major release</li>
+              </ul>
+            </div>
+            <div class="job print-nobreak">
+              <div class="job-head">
+                <div><h3>Junior Designer</h3><div class="date">2017 &mdash; 2019</div></div>
+                <div class="date">Form &amp; Function &middot; Leipzig</div>
+              </div>
+              <p>Started in print and brand identity, then transitioned to digital product design. Learned to translate brand strategy into interface decisions.</p>
+            </div>
+          </div>
+          <div class="section print-nobreak">
+            <h2><span class="bar"></span>Education</h2>
+            <div class="edu print-nobreak">
+              <div><span class="inst">B.A. Communication Design</span><br><span class="detail">Hochschule für Grafik und Buchkunst, Leipzig &mdash; 2017</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- PRINT VIEW (hidden on screen, shown on paper) -->
+  <div class="print-only">
+    <header class="print">
+      <div class="brand" style="color:#000"><div class="dot" style="background:#000;box-shadow:none"></div><span style="color:#000">Rory Vane</span></div>
+      <h1>Rory Vane</h1>
+      <div class="role" style="color:#333">Product Designer &middot; Berlin</div>
+      <div class="contact" style="color:#000">
+        <span>rory@vane.studio</span>
+        <span>&middot;</span>
+        <span>rory@vane.studio</span>
+        <span>&middot;</span>
+        <span>vane.studio</span>
+        <span>&middot;</span>
+        <span>+49 152 0000 0000</span>
+      </div>
+    </header>
+    <main class="screen" style="padding:0">
+      <div class="grid">
+        <div class="sidebar">
+          <div class="section print-nobreak">
+            <h2><span class="bar"></span>Profile</h2>
+            <p class="quote">Product designer focused on design systems, accessible interfaces, and tools that help small teams ship with confidence. Previously at two YC-backed startups and one design consultancy.</p>
+            <h2 style="margin-top:1.5rem"><span class="bar"></span>Skills</h2>
+            <div class="skills">
+              <span class="skill">UI Design</span>
+              <span class="skill">Design Systems</span>
+              <span class="skill">Figma</span>
+              <span class="skill">Accessibility (WCAG)</span>
+              <span class="skill">Prototyping</span>
+              <span class="skill">User Research</span>
+              <span class="skill">HTML &amp; CSS</span>
+              <span class="skill">Design Tokens</span>
+              <span class="skill">Figma Variables</span>
+            </div>
+          </div>
+          <div class="section print-nobreak">
+            <h2><span class="bar"></span>Languages</h2>
+            <div class="meta-item"><span class="kv"><span class="k">English</span> Fluent</span></div>
+            <div class="meta-item"><span class="kv"><span class="k">German</span> Conversational</span></div>
+            <div class="meta-item"><span class="kv"><span class="k">French</span> Basic</span></div>
+          </div>
+        </div>
+        <div class="content">
+          <div class="section print-nobreak">
+            <h2><span class="bar"></span>Experience</h2>
+            <div class="job print-nobreak">
+              <div class="job-head">
+                <div><h3>Senior Product Designer</h3><div class="date">2022 &mdash; Present</div></div>
+                <div class="date">Nebula Tools &middot; Remote</div>
+              </div>
+              <p>Lead designer for a no-code workflow platform used by 4,000+ teams. Rebuilt the design system from the ground up, cutting component drift by 60% and onboarding time for new designers by half.</p>
+              <ul>
+                <li>Owned the end-to-end design of the automation builder, used daily by 12,000+ users</li>
+                <li>Established a token-based theming system adopted across 14 products</li>
+                <li>Ran quarterly accessibility audits that raised the product&rsquo;s WCAG score from AA to AAA</li>
+              </ul>
+            </div>
+            <div class="job print-nobreak">
+              <div class="job-head">
+                <div><h3>Product Designer</h3><div class="date">2019 &mdash; 2022</div></div>
+                <div class="date">Kite Studio &middot; Berlin</div>
+              </div>
+              <p>Designed marketing sites, dashboards and internal tools for early-stage startups. Worked directly with founders to shape product direction from the first wireframe to launch.</p>
+              <ul>
+                <li>Shipped 12+ client websites, three of which won industry design awards</li>
+                <li>Built a reusable component library that cut production time by 30%</li>
+                <li>Conducted usability testing with real users before every major release</li>
+              </ul>
+            </div>
+            <div class="job print-nobreak">
+              <div class="job-head">
+                <div><h3>Junior Designer</h3><div class="date">2017 &mdash; 2019</div></div>
+                <div class="date">Form &amp; Function &middot; Leipzig</div>
+              </div>
+              <p>Started in print and brand identity, then transitioned to digital product design. Learned to translate brand strategy into interface decisions.</p>
+            </div>
+          </div>
+          <div class="section print-nobreak">
+            <h2><span class="bar"></span>Education</h2>
+            <div class="edu print-nobreak">
+              <div><span class="inst">B.A. Communication Design</span><br><span class="detail">Hochschule für Grafik und Buchkunst, Leipzig &mdash; 2017</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer class="print">
+      Rory Vane &middot; Product Designer &middot; rory@vane.studio &middot; vane.studio
+    </footer>
+  </div>
+
+</body>
+</html>

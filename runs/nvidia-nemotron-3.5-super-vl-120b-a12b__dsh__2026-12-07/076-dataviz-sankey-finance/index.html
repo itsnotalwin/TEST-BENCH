@@ -1,0 +1,170 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flux &mdash; Finance sankey diagram</title>
+<style>
+:root{--bg:#f4f1ec;--ink:#2b2620;--muted:#7a7268;--border:#ddd5c9;--panel:#ffffff;--accent:#8c6d3f;--accent-hover:#7a5f35;--green:#4a7c59;--red:#b24545;--blue:#3d5a80;--amber:#b26a45;--hover:#f6f3ee;--focus:#8c6d3f;}
+*{box-sizing:border-box}html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+#app{display:flex;flex-direction:column;height:100vh}
+header{background:var(--panel);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;justify-content:space-between;z-index:10}
+.brand{font-size:1.1rem;font-weight:800;letter-spacing:.05em;color:var(--accent);text-decoration:none}
+nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:0.875rem;padding:6px 10px;border-radius:4px}
+nav a:hover{background:var(--hover);color:var(--ink)}
+.wrap{display:flex;flex:1;overflow:hidden}
+.sidebar{width:250px;border-right:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
+.toolbar{display:flex;padding:12px 16px;gap:8px;border-bottom:1px solid var(--border)}
+.btn{background:#fff;border:1px solid var(--border);color:var(--ink);padding:7px 14px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:0.875rem}
+.btn:hover{background:var(--hover)}.btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-hover)}
+.input-wrap{position:relative;flex:1}
+.input-wrap input{width:100%;padding:8px 10px 8px 32px;border:1px solid var(--border);border-radius:6px;background:#fff;font-family:inherit;font-size:0.875rem}
+.input-wrap input:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-color:var(--focus)}
+.input-wrap::before{content:"\f002";position:absolute;left:9px;top:50%;transform:translateY(-50%);font-family:"Font Awesome 5 Free";font-weight:900;font-size:0.85rem;color:var(--muted)}
+.list{flex:1;overflow:auto;padding:8px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty h2{color:var(--ink);margin:0 0 8px}
+.item{display:flex;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);gap:10px;cursor:pointer}
+.item:hover{background:var(--hover)}
+.item .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.item .info{flex:1}
+.item .name{font-weight:600;font-size:0.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .meta{font-size:0.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.main{flex:1;overflow:hidden;position:relative}
+#canvas{width:100%;height:100%;background:var(--panel);display:block;cursor:grab}
+#canvas:active{cursor:grabbing}
+.overlay{position:absolute;inset:0;pointer-events:none;display:none;align-items:flex-end;justify-content:center;padding:24px;z-index:20}
+.overlay.visible{display:flex}
+.card{background:rgba(255,255,255,.97);border:1px solid var(--border);border-radius:10px;padding:16px;max-width:280px;width:100%;box-shadow:0 8px 24px rgba(0,0,0,.12);pointer-events:auto}
+.card h3{margin:0 0 6px;font-size:1rem;color:var(--ink)}
+.card p{margin:0 0 10px;font-size:0.85rem;color:var(--muted);line-height:1.5}
+.total{font-size:0.8rem;font-weight:700;color:var(--accent);margin-top:8px}
+.ctrls{position:absolute;top:16px;left:16px;display:flex;gap:8px;z-index:30;background:var(--panel);padding:8px;border:1px solid var(--border);border-radius:8px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:6px;font-size:0.875rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal .card{background:#fff;border-radius:10px;padding:24px;max-width:460px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.modal h3{margin:0 0 16px;font-size:1.1rem}
+.modal .row{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.modal input,.modal select{padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:0.875rem}
+.modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.kv{display:flex;gap:8px}
+.kv input{flex:1;padding:8px;border:1px solid var(--border);border-radius:6px;font-family:ui-monospace,monospace;font-size:0.85rem}
+@media (max-width:768px){.sidebar{position:fixed;left:0;top:0;bottom:0;z-index:20;transform:translateX(-100%);transition:transform .2s}.sidebar.open{transform:translateX(0)}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<a href="#" class="brand" onclick="return false">Flux</a>
+<nav>
+<a href="#" onclick="app.view('graph');return false">Flow</a>
+<a href="#" onclick="app.view('nodes');return false">Accounts</a>
+</nav>
+</header>
+<div class="wrap">
+<div class="sidebar">
+<div class="toolbar">
+<button class="btn primary" onclick="app.addNode()">+ Account</button>
+</div>
+<div class="input-wrap"><input type="text" id="nodeSearch" placeholder="Search accounts&hellip;" oninput="app.renderList()"></div>
+<div class="list" id="list"></div>
+<div class="empty" id="empty" style="display:none"><h2>No accounts</h2><p>Add your first account to begin.</p></div>
+</div>
+<div class="main">
+<div class="ctrls">
+<button class="btn" style="padding:6px 12px;font-size:0.8rem" onclick="app.fit()">Fit view</button>
+</div>
+<canvas id="canvas"></canvas>
+<div class="overlay" id="overlay"><div class="card"><h3 id="ovName">Account</h3><p id="ovDesc"></p><div class="total" id="ovTotal"></div></div></div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" style="display:none">
+<div class="card">
+<h3 id="modalTitle">Add account</h3>
+<div class="row">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:.9rem">Name<input type="text" id="nName" style="margin-top:6px"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:.9rem">Type<select id="nType" style="margin-top:6px"><option value="income">Income</option><option value="expense">Expense</option><option value="savings">Savings</option><option value="investment">Investment</option></select></label>
+</div>
+<div class="actions">
+<button class="btn" onclick="app.closeModal()">Cancel</button>
+<button class="btn primary" onclick="app.doAdd()">Add</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+const canvas=document.getElementById('canvas');const ctx=canvas.getContext('2d');
+let nodes=[{id:'a1',name:'Salary',type:'income',x:100,y:150}, {id:'a2',name:'Rent',type:'expense',x:620,y:100}, {id:'a3',name:'Groceries',type:'expense',x:620,y:260}, {id:'a4',name:'Savings',type:'savings',x:620,y:420}, {id:'a5',name:'Investments',type:'investment',x:620,y:580}];
+let edges=[{a:'a1',b:'a2',val:1400},{a:'a1',b:'a3',val:520},{a:'a1',b:'a4',val:900},{a:'a1',b:'a5',val:380},{a:'a4',b:'a5',val:400}];
+let px=0,py=0,s=1,dragging=null,hover=null,sel=null;
+const TYPECOL={income:'#4a7c59',expense:'#b24545',savings:'#8c6d3f',investment:'#3d5a80'};
+function fit(){const r=canvas.getBoundingClientRect();const xs=nodes.map(n=>n.x),ys=nodes.map(n=>n.y);const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+const pw=r.width-60,ph=r.height-120;const sc=Math.min(pw/(maxx-minx+140),ph/(maxy-miny+120),1);s=sc;
+px=(r.width-((maxx+minx)/2)*s)/2;py=(r.height-((maxy+miny)/2)*s)/2-30;draw();}
+function resize(){canvas.width=canvas.clientWidth*window.devicePixelRatio;canvas.height=canvas.clientHeight*window.devicePixelRatio;ctx.scale(window.devicePixelRatio,window.devicePixelRatio);draw();}
+window.addEventListener('resize',resize);
+function worldToScreen(x,y){return {x:x*s+px,y:y*s+py};}
+function draw(){
+ctx.clearRect(0,0,canvas.width/devicePixelRatio,canvas.height/devicePixelRatio);
+const W=canvas.width/devicePixelRatio,H=canvas.height/devicePixelRatio;
+const out={},inn={};nodes.forEach(n=>{out[n.id]=0;inn[n.id]=0;});
+edges.forEach(e=>{out[e.a]+=e.val;inn[e.b]+=e.val;});
+edges.forEach(e=>{const na=nodes.find(n=>n.id===e.a),nb=nodes.find(n=>n.id===e.b);if(!na||!nb)return;
+const p1=worldToScreen(na.x,na.y),p2=worldToScreen(nb.x,nb.y);
+const thickness=Math.max(2,Math.min(24,e.val/60));const yoff=((out[e.a]||0)+(inn[e.b]||0))/0;
+ctx.beginPath();ctx.moveTo(p1.x+26,p1.y);ctx.bezierCurveTo(p1.x+120,p1.y,p2.x-120,p2.y,p2.x,p2.y);
+ctx.strokeStyle='rgba(140,109,63,0.35)';ctx.lineWidth=thickness;ctx.stroke();
+ctx.beginPath();ctx.moveTo(p1.x+26,p1.y);ctx.bezierCurveTo(p1.x+120,p1.y,p2.x-120,p2.y,p2.x,p2.y);
+ctx.strokeStyle='rgba(140,109,63,0.18)';ctx.lineWidth=thickness*0.35;ctx.stroke();
+});
+nodes.forEach(n=>{const p=worldToScreen(n.x,n.y);const active=n.id===sel||n.id===hover;
+ctx.beginPath();ctx.roundRect?ctx.roundRect(p.x-22,p.y-14,44,28,8):ctx.rect(p.x-22,p.y-14,44,28);
+ctx.fillStyle=TYPECOL[n.type];ctx.fill();ctx.strokeStyle=active?v('--focus'):'#fff';ctx.lineWidth=active?2.5:1.5;ctx.stroke();
+ctx.fillStyle='#fff';ctx.font='bold 9.5px ui-sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n.name,p.x,p.y-2);
+ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='9px ui-sans-serif';ctx.fillText('$'+((out[n.id]||0).toFixed(0)),p.x,p.y+10);
+});
+hover=null;
+}
+function v(p){return getComputedStyle(document.documentElement).getPropertyValue(p).trim();}
+function renderList(){
+const el=document.getElementById('list');const empty=document.getElementById('empty');const q=document.getElementById('nodeSearch').value.toLowerCase();
+el.innerHTML='';let shown=0;
+nodes.forEach(n=>{
+if(q&&!n.name.toLowerCase().includes(q)&&!n.type.toLowerCase().includes(q))return;
+const item=document.createElement('div');item.className='item';
+item.innerHTML=`<div class="dot" style="background:${TYPECOL[n.type]}"></div><div class="info"><div class="name">${escapeHtml(n.name)}</div><div class="meta">${escapeHtml(n.type)}</div></div>`;
+item.onclick=()=>{sel=n.id;panTo(n);draw();toast(n.name);};
+el.appendChild(item);shown++;
+});
+empty.style.display=shown?'none':'block';
+}
+function panTo(n){const r=canvas.getBoundingClientRect();const p=worldToScreen(n.x,n.y);px=r.width/2-p.x;py=r.height/2-p.y;draw();}
+function addNode(){document.getElementById('nName').value='';document.getElementById('nType').value='income';document.getElementById('modal').style.display='flex';}
+function closeModal(){document.getElementById('modal').style.display='none';}
+function doAdd(){const name=document.getElementById('nName').value.trim();if(!name){toast('Enter a name');return;}
+const type=document.getElementById('nType').value;const id='a'+Date.now();
+nodes.push({id,name,type,x:620+Math.random()*60,y:60+Math.random()*560});
+edges.push({a:nodes.find(n=>n.type==='income')?.id||nodes[0].id,b:id,val:Math.floor(Math.random()*600)+200});
+closeModal();renderList();draw();toast(name+' added');}
+function canvasDown(e){const r=canvas.getBoundingClientRect();let hit=null;nodes.forEach(n=>{const p=worldToScreen(n.x,n.y);if(e.clientX-r.left>p.x-26&&e.clientX-r.left<p.x+26&&e.clientY-r.top>p.y-18&&e.clientY-r.top<p.y+18)hit=n;});
+if(hit){dragging=hit;sel=hit.id;draw();renderList();}else{dragging=null;sel=null;draw();renderList();}
+}
+function canvasMove(e){const r=canvas.getBoundingClientRect();if(dragging){dragging.x+=(e.movementX||0)/s;dragging.y+=(e.movementY||0)/s;draw();return;}
+let hit=null;nodes.forEach(n=>{const p=worldToScreen(n.x,n.y);if(e.clientX-r.left>p.x-26&&e.clientX-r.left<p.x+26&&e.clientY-r.top>p.y-18&&e.clientY-r.top<p.y+18)hit=n;});
+hover=hit?hit.id:null;draw();canvas.style.cursor=hit?'grabbing':'grab';
+}
+function canvasUp(){dragging=null;}
+canvas.addEventListener('mousedown',canvasDown);canvas.addEventListener('mousemove',canvasMove);canvas.addEventListener('mouseup',canvasUp);canvas.addEventListener('mouseleave',()=>{dragging=null;});
+canvas.addEventListener('wheel',e=>{e.preventDefault();const r=canvas.getBoundingClientRect();const dz=e.deltaY>0?0.9:1.1;s=Math.min(Math.max(s*dz,0.4),3);draw();},{passive:false});
+function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2000);}
+function escapeHtml(t){return t.replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));}
+window.app={view:()=>{},fit,resize,addNode,closeModal,doAdd,renderList};
+resize();fit();renderList();
+</script>
+</body>
+</html>

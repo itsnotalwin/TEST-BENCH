@@ -1,0 +1,239 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chrono Drift — A Time-Jumping Endless Runner</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0d14; color: #e2e8f0; font-family: 'Courier New', Courier, monospace; -webkit-tap-highlight-color: transparent; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #ui { position: absolute; inset: 0; display: flex; flex-direction: column; pointer-events: none; }
+  #ui > * { pointer-events: auto; }
+  .panel { position: absolute; background: rgba(8,10,18,0.9); border: 1px solid #334155; border-radius: 10px; padding: 20px; pointer-events: auto; text-align: center; box-shadow: 0 0 30px rgba(0,0,0,0.6); }
+  .hidden { display: none !important; }
+  .title-panel { top: 50%; left: 50%; transform: translate(-50%,-50%); width: 90%; max-width: 480px; }
+  .title-panel h1 { font-size: 2rem; letter-spacing: 6px; margin-bottom: 8px; background: linear-gradient(90deg,#22d3ee,#818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-family: Impact, 'Arial Black', sans-serif; }
+  .title-panel p { color: #94a3b8; margin-bottom: 20px; line-height: 1.5; font-size: 0.9rem; }
+  .era-badge { display: inline-block; background: rgba(34,211,238,0.15); border: 1px solid #22d3ee; color: #22d3ee; padding: 4px 12px; border-radius: 20px; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; font-weight: 700; }
+  .btn { display: inline-block; background: #22d3ee; color: #050508; border: none; padding: 12px 30px; border-radius: 6px; font-size: 1rem; font-family: inherit; font-weight: 700; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: transform .1s, background .1s; margin: 4px; }
+  .btn:active { transform: scale(0.96); background: #67e8f9; }
+  .btn.secondary { background: transparent; color: #818cf8; border: 1px solid #818cf8; }
+  .hud { position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; gap: 12px; pointer-events: none; }
+  .stat { background: rgba(8,10,18,0.7); border: 1px solid #334155; padding: 8px 14px; border-radius: 8px; pointer-events: auto; font-weight: 700; font-size: 0.8rem; min-width: 110px; }
+  .stat .label { color: #94a3b8; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 2px; }
+  .stat .value { font-size: 1.25rem; color: #e2e8f0; }
+  .stat.distance .value { color: #22d3ee; }
+  .stat.shards .value { color: #f472b6; }
+  .stat.timer .value { color: #f87171; }
+  #game-container { position: absolute; inset: 70px 16px 100px 16px; pointer-events: none; overflow: hidden; }
+  #game { position: relative; width: 100%; height: 100%; background: linear-gradient(to bottom, #0f172a 0%, #020617 100%); }
+  .ground { position: absolute; bottom: 0; left: 0; right: 0; height: 70px; background: #111827; border-top: 3px solid #334155; }
+  .ground::after { content:''; position: absolute; inset:0; background-image: repeating-linear-gradient(90deg,#1f2937 0,#1f2937 10px,#334155 10px,#334155 20px); background-size: 40px 100%; animation: scroll 2s linear infinite; }
+  @keyframes scroll { from { background-position-x: 0; } to { background-position-x: 40px; } }
+  .player { position: absolute; bottom: 70px; left: 80px; width: 34px; height: 46px; background: linear-gradient(135deg,#22d3ee,#818cf8); border-radius: 6px; box-shadow: 0 0 14px rgba(34,211,238,0.5); pointer-events: auto; }
+  .player.sliding { height: 24px; bottom: 70px; border-radius: 12px; }
+  .player.dashing { box-shadow: 0 0 24px rgba(129,140,248,0.8); outline: 2px solid #f472b6; outline-offset: 2px; }
+  .obstacle { position: absolute; bottom: 70px; pointer-events: none; }
+  .obstacle.rock { width: 34px; height: 38px; background: #64748b; border-radius: 6px; box-shadow: inset -2px -2px 0 rgba(0,0,0,0.3); }
+  .obstacle.wall { width: 46px; height: 110px; bottom: 0; background: #ef4444; border-radius: 4px; box-shadow: 0 0 16px rgba(239,68,68,0.4); }
+  .obstacle.barrier { width: 100%; height: 54px; bottom: 70px; background: linear-gradient(90deg,#f59e0b,#ef4444); border-radius: 8px; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+  .shard { position: absolute; width: 14px; height: 14px; background: #f472b6; border-radius: 4px; box-shadow: 0 0 10px rgba(244,114,182,0.7); pointer-events: none; }
+  .float-text { position: absolute; color: #fff; font-weight: 800; font-size: 1rem; pointer-events: none; animation: floatUp 1s ease-out forwards; }
+  @keyframes floatUp { to { transform: translateY(-40px); opacity: 0; } }
+  .controls-hint { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); color: #64748b; font-size: 0.7rem; text-align: center; pointer-events: none; }
+  #intro { position: absolute; bottom: 50%; left: 50%; transform: translate(-50%,50%); background: rgba(8,10,18,0.85); border: 1px solid #334155; padding: 14px 22px; border-radius: 8px; pointer-events: none; opacity: 0; transition: opacity .3s; text-align: center; font-size: 0.8rem; color: #94a3b8; line-height: 1.5; }
+  #intro.show { opacity: 1; }
+  .run-over { top: 50%; left: 50%; transform: translate(-50%,-50%); width: 90%; max-width: 440px; text-align: center; }
+  .run-over h2 { font-size: 1.7rem; margin-bottom: 10px; color: #f8fafc; }
+  .run-over .stat-row { display: flex; justify-content: space-between; margin: 8px 0; padding: 8px 0; border-bottom: 1px solid #334155; color: #cbd5e1; }
+  .unlock-panel { top: 50%; left: 50%; transform: translate(-50%,-50%); width: 90%; max-width: 460px; text-align: center; }
+  .unlock-panel h2 { color: #f472b6; margin-bottom: 14px; font-size: 1.3rem; }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="ui">
+  <div class="hud">
+    <div class="stat distance"><span class="label">Distance</span><span class="value" id="dDist">0</span>m</div>
+    <div class="stat shards"><span class="label">Chrono Shards</span><span class="value" id="dShards">0</span></div>
+    <div class="stat era"><span class="label">Era</span><span class="value" id="dEra">Prehistoric</span></div>
+  </div>
+  <div id="intro">Jump with <b>UP / W</b> &bull; Slide with <b>DOWN / S</b> &bull; Dash with <b>RIGHT / D</b> &bull; Avoid obstacles &bull; Collect shards</div>
+  <div id="game-container"><div id="game"><div class="ground"></div><div class="player" id="player"></div></div></div>
+  <div class="controls-hint">UP/W jump &bull; DOWN/S slide &bull; RIGHT/D dash &bull; P pause</div>
+
+  <div id="titlePanel" class="panel title-panel">
+    <div class="era-badge">Chrono Drift</div>
+    <h1>CHRONO DRIFT</h1>
+    <p>Your watch is broken. You&#8217;re jumping through time, and each era wants you dead. Run as far as you can, collect shards, and unlock new eras and runners.</p>
+    <button class="btn" onclick="startRun()">Start Run</button>
+    <button class="btn secondary" onclick="showUnlocks()">Unlocks</button>
+  </div>
+
+  <div id="pausePanel" class="panel title-panel hidden">
+    <h1>PAUSED</h1>
+    <p style="color:#94a3b8;margin-bottom:16px;">Temporal field unstable.</p>
+    <button class="btn" onclick="togglePause()">Resume</button>
+    <button class="btn secondary" onclick="returnToTitle()">Return to Dock</button>
+  </div>
+
+  <div id="runOverPanel" class="panel run-over hidden">
+    <h2 id="runOverTitle">Run Complete</h2>
+    <div class="stat-row"><span>Distance</span><span id="runDist">0</span>m</div>
+    <div class="stat-row"><span>Shards Collected</span><span id="runShards">0</span></div>
+    <div class="stat-row"><span>Eras Survived</span><span id="runEras">0</span></div>
+    <div style="margin-top:18px"><button class="btn" onclick="startRun()">Run Again</button> <button class="btn secondary" onclick="returnToTitle()">Return to Dock</button></div>
+  </div>
+
+  <div id="unlockPanel" class="panel unlock-panel hidden">
+    <h2>Chrono Vault</h2>
+    <div id="unlockList" style="color:#cbd5e1;font-size:0.85rem;line-height:1.7;text-align:left;"></div>
+    <div style="margin-top:18px"><button class="btn secondary" onclick="$('#unlockPanel').classList.add('hidden')">Back to Dock</button></div>
+  </div>
+</div>
+<script>
+const ctx=new (window.AudioContext||window.webkitAudioContext)();
+function initAudio(){if(ctx.state==='suspended')ctx.resume();}
+function tone(f,type='square',d=0.06,v=0.05){const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+d);}
+function sfxJump(){tone(400,'sine',0.06,0.04);tone(550,'sine',0.06,0.04);}
+function sfxSlide(){tone(200,'sawtooth',0.06,0.04);}
+function sfxDash(){tone(900,'square',0.08,0.05);tone(1100,'square',0.08,0.05);}
+function sfxShard(){tone(1400,'sine',0.05,0.04);}
+function sfxDie(){[180,140,110,90].forEach((f,i)=>setTimeout(()=>tone(f,'sawtooth',0.2,0.05),i*100));}
+function sfxLevel(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,'square',0.12,0.05),i*90));}
+
+const cvs=document.getElementById('bg'),cx=cvs.getContext('2d');
+let stars=[];function resize(){cvs.width=innerWidth;cvs.height=innerHeight;stars=[];for(let i=0;i<100;i++)stars.push({x:Math.random()*cvs.width,y:Math.random()*cvs.height,r:Math.random()*1.5+0.5});}
+window.addEventListener('resize',resize);resize();
+function drawStars(){cx.fillStyle='#0b0d14';cx.fillRect(0,0,cvs.width,cvs.height);cx.fillStyle='#e2e8f0';stars.forEach(s=>{cx.beginPath();cx.arc(s.x,s.y,s.r,0,Math.PI*2);cx.fill();s.y+=0.3;if(s.y>cvs.height){s.y=0;s.x=Math.random()*cvs.width;}});}
+
+const ERAS=[
+  {name:'Prehistoric',color:'#84cc16',speed:4,obstacles:['rock'],gap:{min:90,max:160}},
+  {name:'Medieval',color:'#f59e0b',speed:5,obstacles:['rock','wall'],gap:{min:80,max:140}},
+  {name:'Industrial',color:'#ef4444',speed:6,obstacles:['rock','wall','barrier'],gap:{min:70,max:130}},
+  {name:'Cyberpunk',color:'#22d3ee',speed:7,obstacles:['wall','barrier'],gap:{min:60,max:120}}
+];
+const RUNNERS=[
+  {id:'vy',name:'Vey',unlocked:true},
+  {id:'koda',name:'Koda',unlocked:false,cost:25},
+  {id:'jax',name:'Jax',unlocked:false,cost:60}
+];
+let state=null,raf;
+let playerX=80,playerY=0,playerW=34,playerH=46,groundY=0;
+let velY=0,onGround=true,sliding=false,dash=0,dashDir=0;
+let dist=0,shards=0,eraIdx=0,frame=0,gameSpeed=4;
+let obstacles=[],shardList=[],floats=[],particles=[];
+const $=s=>document.querySelector(s);
+const playerEl=$('#player');
+
+function startRun(){
+  initAudio();
+  state={running:true,died:false,paused:false,era:0,totalDist:0,totalShards:0,runner:RUNNERS[0]};
+  dist=0;shards=0;eraIdx=0;frame=0;gameSpeed=ERAS[0].speed;
+  obstacles=[];shardList=[];floats=[];particles=[];
+  playerY=0;velY=0;onGround=true;sliding=false;dash=0;dashDir=0;
+  updateHud();updateEra();
+  $('#titlePanel').classList.add('hidden');$('#runOverPanel').classList.add('hidden');$('#pausePanel').classList.add('hidden');
+  $('#intro').classList.add('show');setTimeout(()=>$('#intro').classList.remove('show'),3500);
+  gameLoop();
+}
+function updateHud(){$('#dDist').textContent=Math.floor(dist);$('#dShards').textContent=shards;$('#dEra').textContent=ERAS[eraIdx].name;}
+function updateEra(){const c=ERAS[eraIdx].color;document.documentElement.style.setProperty('--era',c);gameSpeed=ERAS[eraIdx].speed;}
+function togglePause(){if(!state||!state.running||state.died)return;state.paused=!state.paused;$('#pausePanel').classList.toggle('hidden');if(!state.paused)gameLoop();}
+function returnToTitle(){state=null;cancelAnimationFrame(raf);$('#runOverPanel').classList.add('hidden');$('#pausePanel').classList.add('hidden');$('#titlePanel').classList.remove('hidden');}
+
+function spawn(){
+  const e=ERAS[eraIdx];const gap=e.gap.min+Math.random()*(e.gap.max-e.gap.min);
+  if(frame%Math.max(20,Math.floor(gap))!==0)return;
+  const type=e.obstacles[Math.floor(Math.random()*e.obstacles.length)];
+  let w=34,h=38,bottom=70,cls='rock';
+  if(type==='wall'){w=46;h=110;bottom=0;cls='wall';}
+  if(type==='barrier'){w=innerWidth;h=54;bottom=70;cls='barrier';}
+  obstacles.push({x:innerWidth+100,w,h,bottom,cls,type,passed:false});
+  if(Math.random()<0.4&&type!=='barrier')shardList.push({x:innerWidth+150+Math.random()*200,y:180-Math.random()*100,w:14,h:14,collected:false});
+}
+function jump(){if(!state||!state.running||state.died||state.paused)return;if(onGround||dash>0){velY=-11;onGround=false;sliding=false;sfxJump();createFloats(playerX+17,playerY,'+');}}
+function slide(){if(!state||!state.running||state.died||state.paused)return;if(onGround&&!sliding){sliding=true;setTimeout(()=>sliding=false,500);sfxSlide();}}
+function dashit(){if(!state||!state.running||state.died||state.paused)return;if(dash===0){dash=22;dashDir=1;sfxDash();createFloats(playerX,playerY,'>');}}
+
+window.addEventListener('keydown',e=>{
+  if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')jump();
+  else if(e.code==='ArrowDown'||e.code==='KeyS')slide();
+  else if(e.code==='ArrowRight'||e.code==='KeyD')dashit();
+  else if(e.code==='KeyP')togglePause();
+});
+['touchstart'].forEach(ev=>window.addEventListener(ev,e=>{const t=e.touches[0];if(t.clientX<innerWidth/3)jump();else if(t.clientX>innerWidth*2/3)dashit();else slide();},{passive:true}));
+
+function createFloats(x,y,t){floats.push({x,y,text:t,life:1});}
+function createParticles(x,y,color){for(let i=0;i<8;i++)particles.push({x,y,vx:(Math.random()-0.5)*8,vy:(Math.random()-0.5)*8-2,life:1,color:color||'#22d3ee'});}
+
+function update(){
+  if(!state||!state.running||state.died||state.paused)return;
+  dist+=gameSpeed*0.06;state.totalDist=dist;
+  frame++;
+  if(frame%450===0&&eraIdx<ERAS.length-1){eraIdx++;updateEra();sfxLevel();showMsg('Era shift: '+ERAS[eraIdx].name);}
+  spawn();
+  // player physics
+  if(sliding){playerH=24;playerY=46;}else{playerH=46;playerY=0;}
+  if(!onGround){velY+=0.6;playerY+=velY;if(playerY>=0){playerY=0;velY=0;onGround=true;}}
+  if(dash>0){playerX+=dashDir*18;dash--;if(dash===0)dashDir=0;}
+  playerX=Math.max(50,Math.min(innerWidth-100,playerX));
+  // obstacles
+  const pr={x:playerX,y:70+playerY,w:playerW,h:playerH};
+  obstacles.forEach((o,i)=>{
+    o.x-=gameSpeed;
+    if(o.type!=='barrier'&&rectHit(pr,{x:o.x,w:o.w,h:o.h,bottom:o.bottom})){
+      die();return;
+    }
+    if(o.type!=='barrier'&&o.x+o.w<pr.x&&!o.passed){o.passed=true;createFloats(o.x+o.w/2,70+o.h/2,'+10m');dist+=10;}
+    if(o.x+o.w<0)obstacles.splice(i--,1);
+  });
+  // barriers are continuous
+  obstacles.filter(o=>o.type==='barrier').forEach(o=>{
+    if(rectHit(pr,{x:0,w:innerWidth,h:o.h,bottom:o.bottom}))die();
+  });
+  // shards
+  shardList.forEach((s,i)=>{
+    s.x-=gameSpeed;
+    if(rectHit(pr,{x:s.x,w:s.w,h:s.h,bottom:1000})&&!s.collected){s.collected=true;shards++;state.totalShards=shards;sfxShard();createParticles(s.x,s.y,'#f472b6');createFloats(s.x,s.y,'+1 shard');shardList.splice(i--,1);}
+    else if(s.x+s.w<0)shardList.splice(i--,1);
+  });
+  // particles & floats
+  particles.forEach((p,i)=>{p.x+=p.vx;p.y+=p.vy;p.life-=0.05;if(p.life<=0)particles.splice(i--,1);});
+  floats.forEach((f,i)=>{f.y-=2;f.life-=0.02;if(f.life<=0)floats.splice(i--,1);});
+  updateHud();
+  draw();
+  raf=requestAnimationFrame(update);
+}
+function rectHit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.bottom&&a.y+a.h>b.bottom;}
+function die(){state.died=true;sfxDie();cancelAnimationFrame(raf);setTimeout(()=>{$('#runOverPanel').classList.remove('hidden');$('#runDist').textContent=Math.floor(dist);$('#runShards').textContent=shards;$('#runEras').textContent=eraIdx+1;},600);saveUnlocks();}
+function showMsg(m){const el=document.createElement('div');el.className='float-text';el.textContent=m;el.style.left='50%';el.style.top='30%';el.style.transform='translate(-50%,-50%)';document.getElementById('game').appendChild(el);setTimeout(()=>el.remove(),1000);}
+function draw(){
+  const game=document.getElementById('game');
+  playerEl.style.left=playerX+'px';playerEl.style.bottom=(70-playerY-playerH)+'px';
+  playerEl.className='player'+(sliding?' sliding':'')+(dash>0?' dashing':'');
+  obstacles.forEach(o=>{
+    let el=document.getElementById('obs'+o.type+i);
+    if(!el){el=document.createElement('div');el.className='obstacle '+o.cls;el.id='obs'+o.type+i;game.appendChild(el);}
+    el.style.left=o.x+'px';el.style.width=o.w+'px';el.style.height=o.h+'px';el.style.bottom=o.bottom+'px';
+  });
+  // cleanup removed obstacle DOM
+  shardList.forEach((s,i)=>{
+    let el=document.getElementById('shard'+i);
+    if(!el){el=document.createElement('div');el.className='shard';el.id='shard'+i;game.appendChild(el);}
+    el.style.left=s.x+'px';el.style.top=s.y+'px';
+  });
+  // ctx particles
+  cx.save();cx.fillStyle='#22d3ee';particles.forEach(p=>{cx.globalAlpha=p.life;cx.beginPath();cx.arc(p.x,p.y,3,0,Math.PI*2);cx.fill();});cx.restore();
+  floats.forEach(f=>{const el=document.getElementById('float'+floats.indexOf(f))||null;});
+}
+
+function saveUnlocks(){let l=JSON.parse(localStorage.getItem('cd_unl')||'[]');RUNNERS.forEach(r=>{if(!r.unlocked&&shards>=r.cost){r.unlocked=true;l.push(r.id);}});localStorage.setItem('cd_unl',JSON.stringify(l));}
+function showUnlocks(){const list=$('#unlockList');list.innerHTML=RUNNERS.map(r=>`<div style="margin:8px 0;"><b>${r.name}</b> ${r.unlocked?'<span style="color:#22d3ee">&#10004; Unlocked</span>':'<span style="color:#94a3b8">'+r.cost+' shards</span>'}</div>`).join('');$('#unlockPanel').classList.remove('hidden');}
+function gameLoop(){drawStars();update();}
+gameLoop();
+</script>
+</body>
+</html>

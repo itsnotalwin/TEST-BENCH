@@ -1,0 +1,175 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kaleido &mdash; Generative data art</title>
+<style>
+:root{--bg:#f4f1ec;--ink:#2b2620;--muted:#7a7268;--border:#ddd5c9;--panel:#ffffff;--accent:#8c6d3f;--accent-hover:#7a5f35;--hover:#f6f3ee;--focus:#8c6d3f;}
+*{box-sizing:border-box}html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{font-family:ui-serif,Georgia,serif;background:var(--bg);color:var(--ink)}
+#app{display:flex;flex-direction:column;height:100vh}
+header{background:var(--panel);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;justify-content:space-between;z-index:10}
+.brand{font-size:1.1rem;font-weight:800;letter-spacing:.05em;color:var(--accent);text-decoration:none}
+nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:0.875rem;padding:6px 10px;border-radius:4px}
+nav a:hover{background:var(--hover);color:var(--ink)}
+.wrap{display:flex;flex:1;overflow:hidden}
+.sidebar{width:260px;border-right:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
+.toolbar{display:flex;padding:12px 16px;gap:8px;border-bottom:1px solid var(--border)}
+.btn{background:#fff;border:1px solid var(--border);color:var(--ink);padding:7px 14px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:0.875rem}
+.btn:hover{background:var(--hover)}.btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-hover)}
+.input-wrap{position:relative;flex:1}
+.input-wrap input{width:100%;padding:8px 10px 8px 32px;border:1px solid var(--border);border-radius:6px;background:#fff;font-family:inherit;font-size:0.875rem}
+.input-wrap input:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-color:var(--focus)}
+.input-wrap::before{content:"\f002";position:absolute;left:9px;top:50%;transform:translateY(-50%);font-family:"Font Awesome 5 Free";font-weight:900;font-size:0.85rem;color:var(--muted)}
+.list{flex:1;overflow:auto;padding:8px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty h2{color:var(--ink);margin:0 0 8px}
+.item{display:flex;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);gap:10px;cursor:pointer}
+.item:hover{background:var(--hover)}
+.item .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.item .info{flex:1}
+.item .name{font-weight:600;font-size:0.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .meta{font-size:0.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.main{flex:1;overflow:hidden;position:relative}
+#canvas{width:100%;height:100%;background:#0e0e10;display:block}
+.ctrls{position:absolute;top:16px;left:16px;display:flex;gap:8px;z-index:30;background:rgba(255,255,255,.92);padding:8px;border:1px solid var(--border);border-radius:8px;backdrop-filter:blur(4px)}
+.ctrls label{font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.sel{display:flex;align-items:center;gap:8px;font-size:0.8rem}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:6px;font-size:0.875rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal .card{background:#fff;border-radius:10px;padding:24px;max-width:460px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.modal h3{margin:0 0 16px;font-size:1.1rem}
+.modal .row{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.modal input,.modal select{padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:0.875rem}
+.modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+@media (max-width:768px){.sidebar{position:fixed;left:0;top:0;bottom:0;z-index:20;transform:translateX(-100%);transition:transform .2s}.sidebar.open{transform:translateX(0)}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<a href="#" class="brand" onclick="return false">Kaleido</a>
+<nav>
+<a href="#" onclick="app.view('canvas');return false">Canvas</a>
+<a href="#" onclick="app.view('gallery');return false">Gallery</a>
+</nav>
+</header>
+<div class="wrap">
+<div class="sidebar">
+<div class="toolbar">
+<button class="btn primary" onclick="app.saveArt()">Save artwork</button>
+</div>
+<div class="input-wrap"><input type="text" id="artSearch" placeholder="Search gallery&hellip;" oninput="app.renderList()"></div>
+<div class="list" id="list"></div>
+<div class="empty" id="empty" style="display:none"><h2>No saved works</h2><p>Save your first artwork.</p></div>
+</div>
+<div class="main">
+<div class="ctrls">
+<label>Mode</label>
+<select id="mode" style="padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:0.8rem;background:#fff">
+<option value="flow">Flow field</option>
+<option value="particles">Particles</option>
+<option value="spiral">Spiral</option>
+<option value="grid">Grid</option>
+<option value="noise">Noise</option>
+</select>
+<div class="sel"><label style="font-size:.7rem;color:var(--muted)">Paused</label><input type="checkbox" id="pause" style="accent-color:var(--accent)" onchange="app.togglePause()"></div>
+<button class="btn" style="padding:6px 14px" onclick="app.randomize()">Randomize</button>
+<button class="btn primary" style="padding:6px 14px" onclick="app.clear()">Clear</button>
+<button class="btn" style="padding:6px 14px" onclick="app.download()">Download PNG</button>
+</div>
+<canvas id="canvas"></canvas>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" style="display:none">
+<div class="card">
+<h3 id="modalTitle">Save artwork</h3>
+<div class="row">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:.9rem">Title<input type="text" id="artName" style="margin-top:6px"></label>
+</div>
+<div class="actions">
+<button class="btn" onclick="app.closeModal()">Cancel</button>
+<button class="btn primary" onclick="app.doSave()">Save</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+const canvas=document.getElementById('canvas');const ctx=canvas.getContext('2d');
+let width,height,animId,paused=false,mode='flow';
+let particles=[],grid=[],time=0;
+const palettes=[['#8c6d3f','#3d5a80','#4a7c59','#b26a45','#22201a'],['#d4a373','#e8e4dc','#f7f5f0','#22201a','#8c6d3f'],['#6c5b7b','#f67280','#c06c84','#355c7d','#99b898']];
+let pal=palettes[0];
+function resize(){const dpr=window.devicePixelRatio||1;const r=canvas.getBoundingClientRect();width=r.width;height=r.height;canvas.width=r.width*dpr;canvas.height=r.height*dpr;ctx.scale(dpr,dpr);init();}
+window.addEventListener('resize',resize);
+function rand(min,max){return Math.random()*(max-min)+min;}
+function init(){
+particles=[];for(let i=0;i<1200;i++){particles.push({x:rand(0,width),y:rand(0,height),vx:0,vy:0,life:rand(0.4,1),size:rand(1,3),color:pal[Math.floor(Math.random()*pal.length)]})}
+grid=[];const cols=Math.ceil(width/20),rows=Math.ceil(height/20);for(let y=0;y<rows;y++){for(let x=0;x<cols;x++){grid.push({x:x*20+10,y:y*20+10,angle:rand(0,Math.PI*2)})}}
+}
+function drawFlow(){
+const t=time*0.002;ctx.fillStyle='rgba(14,14,16,0.15)';ctx.fillRect(0,0,width,height);
+ctx.lineWidth=1.2;
+grid.forEach(g=>{g.angle+=Math.sin(g.x*0.005+t+g.y*0.003)*0.02;const c=Math.abs(Math.sin(t+g.x*0.002))*0.6+0.2;ctx.strokeStyle=`rgba(140,109,63,${c})`;ctx.beginPath();ctx.moveTo(g.x,g.y);ctx.lineTo(g.x+Math.cos(g.angle)*12,g.y+Math.sin(g.angle)*12);ctx.stroke();});
+}
+function drawParticles(){
+ctx.fillStyle='rgba(14,14,16,0.12)';ctx.fillRect(0,0,width,height);
+const t=time*0.0015;particles.forEach(p=>{
+const fx=Math.sin(p.x*0.005+t+p.y*0.003)*1.5;const fy=Math.cos(p.y*0.005+t+p.x*0.003)*1.5;
+p.x+=fx;p.y+=fy;if(p.x<0)p.x=width;if(p.x>width)p.x=0;if(p.y<0)p.y=height;if(p.y>height)p.y=0;
+ctx.fillStyle=p.color;ctx.globalAlpha=0.8;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+});
+}
+function drawSpiral(){
+ctx.fillStyle='rgba(14,14,16,0.1)';ctx.fillRect(0,0,width,height);
+const t=time*0.002;const cx=width/2,cy=height/2;
+for(let i=0;i<400;i++){const a=i*0.12+t;const r=i*0.6;const x=cx+Math.cos(a)*r;const y=cy+Math.sin(a)*r;
+ctx.fillStyle=pal[i%pal.length];ctx.globalAlpha=0.85;ctx.beginPath();ctx.arc(x,y,2+i*0.01,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
+}
+function drawGrid(){
+ctx.fillStyle='rgba(14,14,16,0.1)';ctx.fillRect(0,0,width,height);
+const t=time*0.002;const step=24;
+for(let y=0;y<height;y+=step){for(let x=0;x<width;x+=step){const n=Math.sin(x*0.01+t)*Math.cos(y*0.01+t);const c=Math.abs(n);
+ctx.fillStyle=`rgba(140,109,63,${c*0.8})`;ctx.fillRect(x+5,y+5,step-10*(1-c),step-10*(1-c));}}
+}
+function drawNoise(){
+ctx.fillStyle='rgba(14,14,16,0.08)';ctx.fillRect(0,0,width,height);
+const t=time*0.003;
+for(let i=0;i<3000;i++){const x=rand(0,width),y=rand(0,height);const n=Math.sin(x*0.02+t+y*0.02);ctx.fillStyle=`rgba(${140+Math.sin(t)*40},${109+Math.cos(t)*40},${63+Math.sin(t)*30},${Math.abs(n)*0.5})`;
+ctx.fillRect(x,y,1.5,1.5);}
+}
+function draw(){
+const m=document.getElementById('mode').value;if(m!==mode){mode=m;init();}
+ctx.clearRect(0,0,width,height);
+if(mode==='flow')drawFlow();else if(mode==='particles')drawParticles();else if(mode==='spiral')drawSpiral();else if(mode==='grid')drawGrid();else if(mode==='noise')drawNoise();
+time++;if(!paused)animId=requestAnimationFrame(draw);
+}
+function togglePause(){paused=!paused;if(!paused)animId=requestAnimationFrame(draw);else cancelAnimationFrame(animId);}
+function randomize(){pal=palettes[Math.floor(Math.random()*palettes.length)];init();toast('Palette randomized');}
+function clear(){ctx.fillStyle='#0e0e10';ctx.fillRect(0,0,width,height);toast('Cleared');}
+function download(){const link=document.createElement('a');link.download='kaleido-art.png';link.href=canvas.toDataURL();link.click();toast('Downloaded');}
+function saveArt(){document.getElementById('artName').value='Artwork '+new Date().toLocaleDateString();document.getElementById('modal').style.display='flex';}
+function closeModal(){document.getElementById('modal').style.display='none';}
+function doSave(){const name=document.getElementById('artName').value.trim();if(!name){toast('Enter a title');return;}
+const data=canvas.toDataURL();let gal=JSON.parse(localStorage.getItem('kaleido_art')||'[]');gal.push({id:Date.now().toString(36),name,data,mode,created:Date.now()});localStorage.setItem('kaleido_art',JSON.stringify(gal));closeModal();renderList();toast(name+' saved');}
+function renderList(){
+const el=document.getElementById('list');const empty=document.getElementById('empty');const q=document.getElementById('artSearch').value.toLowerCase();let gal=JSON.parse(localStorage.getItem('kaleido_art')||'[]');
+el.innerHTML='';let shown=0;
+gal.forEach(a=>{if(q&&!a.name.toLowerCase().includes(q))return;const item=document.createElement('div');item.className='item';
+item.innerHTML=`<div class="dot" style="background:${pal[0]}"></div><div class="info"><div class="name">${escapeHtml(a.name)}</div><div class="meta">${a.mode}</div></div>`;
+item.onclick=()=>{const img=new Image();img.onload=()=>{ctx.drawImage(img,0,0,width,height);};img.src=a.data;toast('Loaded '+a.name);};
+el.appendChild(item);shown++;});
+empty.style.display=shown?'none':'block';
+}
+function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2000);}
+function escapeHtml(t){return t.replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));}
+window.app={view:()=>{draw();},saveArt,closeModal,doSave,renderList,togglePause,randomize,clear,download};
+resize();draw();
+</script>
+</body>
+</html>

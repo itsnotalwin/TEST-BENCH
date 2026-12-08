@@ -1,0 +1,202 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PONG OVERDRIVE — Neon Reinvented</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #050508; color: #e2e8f0; font-family: 'Courier New', Courier, monospace; -webkit-tap-highlight-color: transparent; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #ui { position: absolute; inset: 0; display: flex; flex-direction: column; pointer-events: none; }
+  #ui > * { pointer-events: auto; }
+  .panel { position: absolute; background: rgba(8,10,18,0.9); border: 1px solid #334155; border-radius: 10px; padding: 22px; pointer-events: auto; text-align: center; box-shadow: 0 0 30px rgba(0,0,0,0.6); }
+  .hidden { display: none !important; }
+  .title-panel { top: 50%; left: 50%; transform: translate(-50%,-50%); width: 90%; max-width: 480px; }
+  .title-panel h1 { font-size: 2.2rem; letter-spacing: 8px; margin-bottom: 6px; background: linear-gradient(90deg,#22d3ee,#a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-family: Impact, 'Arial Black', sans-serif; }
+  .title-panel p { color: #94a3b8; margin-bottom: 18px; line-height: 1.5; font-size: 0.9rem; }
+  .btn { display: inline-block; background: #22d3ee; color: #050508; border: none; padding: 12px 30px; border-radius: 6px; font-size: 1rem; font-family: inherit; font-weight: 700; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: transform .1s, background .1s; margin: 4px; }
+  .btn:active { transform: scale(0.96); background: #67e8f9; }
+  .btn.secondary { background: transparent; color: #818cf8; border: 1px solid #818cf8; }
+  .hud { position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; gap: 12px; pointer-events: none; }
+  .stat { background: rgba(8,10,18,0.7); border: 1px solid #334155; padding: 8px 14px; border-radius: 8px; pointer-events: auto; font-weight: 700; font-size: 0.8rem; min-width: 100px; }
+  .stat .label { color: #94a3b8; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 2px; }
+  .stat .value { font-size: 1.4rem; }
+  .stat.left .value { color: #22d3ee; } .stat.right .value { color: #f472b6; }
+  #court { position: absolute; top: 60px; left: 16px; right: 16px; bottom: 80px; border: 2px solid #1e293b; border-radius: 16px; overflow: hidden; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(34,211,238,0.04) 0%, transparent 70%); }
+  #court::after { content:''; position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); border-left: 3px dashed #334155; width: 0; height: 100%; }
+  #ball { position: absolute; width: 16px; height: 16px; background: #fff; border-radius: 50%; box-shadow: 0 0 14px rgba(255,255,255,0.7); pointer-events: none; }
+  .paddle { position: absolute; width: 14px; height: 90px; border-radius: 6px; pointer-events: none; }
+  .paddle.left { background: #22d3ee; box-shadow: 0 0 16px rgba(34,211,238,0.5); }
+  .paddle.right { background: #f472b6; box-shadow: 0 0 16px rgba(244,114,182,0.5); }
+  .powerup { position: absolute; width: 20px; height: 20px; border-radius: 4px; pointer-events: none; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .msg { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); background: rgba(8,10,18,0.85); border: 1px solid #334155; padding: 14px 24px; border-radius: 8px; pointer-events: none; opacity: 0; transition: opacity .3s; text-align: center; }
+  .msg.show { opacity: 1; }
+  .controls-hint { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); color: #64748b; font-size: 0.7rem; text-align: center; pointer-events: none; }
+  .run-over { top: 50%; left: 50%; transform: translate(-50%,-50%); width: 90%; max-width: 440px; text-align: center; }
+  .run-over h2 { font-size: 1.7rem; margin-bottom: 10px; color: #f8fafc; }
+  .run-over .stat-row { display: flex; justify-content: space-between; margin: 8px 0; padding: 8px 0; border-bottom: 1px solid #334155; color: #cbd5e1; }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="ui">
+  <div class="hud">
+    <div class="stat left"><span class="label">Left</span><span class="value" id="sLeft">0</span></div>
+    <div class="stat"><span class="label">Ball Speed</span><span class="value" id="sSpeed">5</span></div>
+    <div class="stat right"><span class="label">Right</span><span class="value" id="sRight">0</span></div>
+  </div>
+  <div id="court"><div id="ball"></div><div class="paddle left" id="pLeft"></div><div class="paddle right" id="pRight"></div></div>
+  <div class="controls-hint">Left: W/S &bull; Right: Up/Down &bull; P pause &bull; R restart</div>
+
+  <div id="titlePanel" class="panel title-panel">
+    <h1>PONG OVERDRIVE</h1>
+    <p>Neon reinvention of the classic. The ball builds momentum on every hit — strike it hard, it comes back harder. First to 7 wins. Power-ups spawn mid-rally.</p>
+    <button class="btn" onclick="startMatch()">Start Match</button>
+    <button class="btn secondary" onclick="toggleHelp()">How to Play</button>
+    <div id="helpText" style="margin-top:12px;color:#94a3b8;font-size:0.75rem;line-height:1.5;max-width:340px;margin-left:auto;margin-right:auto;"></div>
+  </div>
+
+  <div id="pausePanel" class="panel title-panel hidden">
+    <h1>PAUSED</h1>
+    <p style="color:#94a3b8;margin-bottom:16px;">Rally suspended.</p>
+    <button class="btn" onclick="togglePause()">Resume</button>
+    <button class="btn secondary" onclick="returnToTitle()">Return to Dock</button>
+  </div>
+
+  <div id="runOverPanel" class="panel run-over hidden">
+    <h2 id="runOverTitle">Match Over</h2>
+    <div class="stat-row"><span>Left</span><span id="finalLeft">0</span></div>
+    <div class="stat-row"><span>Right</span><span id="finalRight">0</span></div>
+    <div style="margin-top:18px"><button class="btn" onclick="startMatch()">Rematch</button> <button class="btn secondary" onclick="returnToTitle()">Return to Dock</button></div>
+  </div>
+</div>
+<script>
+const ctx=new (window.AudioContext||window.webkitAudioContext)();
+function initAudio(){if(ctx.state==='suspended')ctx.resume();}
+function tone(f,type='square',d=0.05,v=0.04){const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+d);}
+function sfxPaddle(){tone(300,'square',0.05,0.04);tone(450,'square',0.05,0.04);}
+function sfxWall(){tone(180,'sawtooth',0.06,0.03);}
+function sfxScore(){[600,800,1000].forEach((f,i)=>setTimeout(()=>tone(f,'sine',0.1,0.05),i*80));}
+function sfxPower(){tone(1200,'square',0.08,0.05);tone(1500,'square',0.08,0.05);}
+function sfxWin(){[523,659,784,1047,1318].forEach((f,i)=>setTimeout(()=>tone(f,'square',0.12,0.05),i*90));}
+
+const cvs=document.getElementById('bg'),cx=cvs.getContext('2d');
+let stars=[];function resize(){cvs.width=innerWidth;cvs.height=innerHeight;stars=[];for(let i=0;i<90;i++)stars.push({x:Math.random()*cvs.width,y:Math.random()*cvs.height,r:Math.random()*1.5+0.5});}
+window.addEventListener('resize',resize);resize();
+function drawStars(){cx.fillStyle='#050508';cx.fillRect(0,0,cvs.width,cvs.height);cx.fillStyle='#e2e8f0';stars.forEach(s=>{cx.beginPath();cx.arc(s.x,s.y,s.r,0,Math.PI*2);cx.fill();s.y+=0.25;if(s.y>cvs.height){s.y=0;s.x=Math.random()*cvs.width;}});}
+
+let state=null,raf;
+const courtEl=document.getElementById('court'),ballEl=document.getElementById('ball'),pLeftEl=document.getElementById('pLeft'),pRightEl=document.getElementById('pRight');
+let courtW,courtH;
+let bx,by,bvx,bvy,ballR=8;
+let plx,ply,prx,pry,paddleW=14,paddleH=90;
+let leftScore=0,rightScore=0,leftKeys={},rightKeys={},ai=false;
+let shake=0,powerUps=[],particles=[];
+const WIN=7;
+
+function resizeCourt(){const r=courtEl.getBoundingClientRect();courtW=r.width;courtH=r.height;}
+window.addEventListener('resize',resizeCourt);resizeCourt();
+
+function startMatch(){
+  initAudio();
+  state={running:true,paused:false,over:false,winner:none};
+  leftScore=0;rightScore=0;bx=courtW/2;by=courtH/2;bvx=5*(Math.random()>0.5?1:-1);bvy=(Math.random()-0.5)*4;
+  plx=40;ply=courtH/2-paddleH/2;prx=courtW-40-paddleW;pry=courtH/2-paddleH/2;
+  powerUps=[];particles=[];shake=0;
+  updateScore();
+  $('#titlePanel').classList.add('hidden');$('#runOverPanel').classList.add('hidden');$('#pausePanel').classList.add('hidden');
+  $('#msg').classList.remove('show');
+  gameLoop();
+}
+function updateScore(){$('#sLeft').textContent=leftScore;$('#sRight').textContent=rightScore;$('#sSpeed').textContent=Math.round(Math.hypot(bvx,bvy)*10)/10;}
+function togglePause(){if(!state||!state.running||state.over)return;state.paused=!state.paused;$('#pausePanel').classList.toggle('hidden');if(!state.paused)gameLoop();}
+function returnToTitle(){state=null;cancelAnimationFrame(raf);$('#runOverPanel').classList.add('hidden');$('#pausePanel').classList.add('hidden');$('#titlePanel').classList.remove('hidden');}
+
+window.addEventListener('keydown',e=>{
+  if(e.code==='KeyW')leftKeys.w=true;if(e.code==='KeyS')leftKeys.s=true;
+  if(e.code==='ArrowUp')rightKeys.up=true;if(e.code==='ArrowDown')rightKeys.down=true;
+  if(e.code==='KeyP')togglePause();
+  if(e.code==='KeyR'){if(state&&state.over)startMatch();}
+});
+window.addEventListener('keyup',e=>{
+  if(e.code==='KeyW')leftKeys.w=false;if(e.code==='KeyS')leftKeys.s=false;
+  if(e.code==='ArrowUp')rightKeys.up=false;if(e.code==='ArrowDown')rightKeys.down=false;
+});
+
+function spawnPower(){
+  if(Math.random()>0.008)return;
+  powerUps.push({x:courtW/2+Math.random()*200-100,y:courtH/2+Math.random()*200-100,type:['big','slow','multi'][Math.floor(Math.random()*3)],life:600});
+}
+
+function createParticles(x,y,color){for(let i=0;i<6;i++)particles.push({x,y,vx:(Math.random()-0.5)*10,vy:(Math.random()-0.5)*10,life:1,color:color||'#fff'});}
+
+function resetBall(side){
+  bx=courtW/2;by=courtH/2;
+  const dir=side==='left'?1:-1;
+  bvx=5*dir;bvy=(Math.random()-0.5)*4;
+}
+
+function update(){
+  if(!state||!state.running||state.over||state.paused)return;
+  // move paddles
+  const spd=5;
+  if(leftKeys.w)ply-=spd;if(leftKeys.s)ply+=spd;
+  if(rightKeys.up)pry-=spd;if(rightKeys.down)pry+=spd;
+  ply=Math.max(0,Math.min(courtH-paddleH,ply));pry=Math.max(0,Math.min(courtH-paddleH,pry));
+  // ball
+  bx+=bvx;by+=bvy;
+  if(by<=ballR||by>=courtH-ballR){bvy*=-1;by=Math.max(ballR,Math.min(courtH-ballR,by));createParticles(bx,by,'#22d3ee');sfxWall();}
+  // paddles
+  if(bx-ballR<=plx+paddleW&&bx+ballR>=plx&&by+ballR>=ply&&by-ballR<=ply+paddleH){
+    bvx=Math.abs(bvx)+0.4;const hit=(by-(ply+paddleH/2))/(paddleH/2);bvy=hit*7;createParticles(bx,by,'#22d3ee');sfxPaddle();shake=4;
+  }
+  if(bx+ballR>=prx&&bx-ballR<=prx+paddleW&&by+ballR>=pry&&by-ballR<=pry+paddleH){
+    bvx=-(Math.abs(bvx)+0.4);const hit=(by-(pry+paddleH/2))/(paddleH/2);bvy=hit*7;createParticles(bx,by,'#f472b6');sfxPaddle();shake=4;
+  }
+  // score
+  if(bx<0){rightScore++;sfxScore();resetBall('right');shake=10;checkWin();}
+  else if(bx>courtW){leftScore++;sfxScore();resetBall('left');shake=10;checkWin();}
+  updateScore();
+  // powerups
+  spawnPower();
+  powerUps.forEach((p,i)=>{p.life--;if(p.life<=0)powerUps.splice(i--,1);});
+  if(Math.hypot(bx-pu.x,by-pu.y)<28){applyPower(pu.type);powerUps.splice(i,1);sfxPower();createParticles(bx,by,'#f472b6');}
+  // particles
+  particles.forEach((p,i)=>{p.x+=p.vx;p.y+=p.vy;p.life-=0.04;if(p.life<=0)particles.splice(i--,1);});
+  if(shake>0){shake*=0.9;if(shake<0.5)shake=0;}
+  draw();
+  raf=requestAnimationFrame(update);
+}
+function applyPower(t){
+  if(t==='big'){paddleH=140;setTimeout(()=>paddleH=90,5000);}
+  if(t==='slow'){bvx*=0.7;bvy*=0.7;setTimeout(()=>{bvx/=0.7;bvy/=0.7;},4000);}
+}
+function checkWin(){
+  if(leftScore>=WIN||rightScore>=WIN){state.over=true;state.winner=leftScore>=WIN?'left':'right';sfxWin();cancelAnimationFrame(raf);setTimeout(()=>{
+    $('#runOverPanel').classList.remove('hidden');
+    $('#runOverTitle').textContent=state.winner==='left'?'Left Wins!':'Right Wins!';
+    $('#finalLeft').textContent=leftScore;$('#finalRight').textContent=rightScore;
+  },500);}
+}
+function draw(){
+  const shakeX=(Math.random()-0.5)*shake,shakeY=(Math.random()-0.5)*shake;
+  ballEl.style.left=(bx+shakeX)+'px';ballEl.style.top=(by+shakeY)+'px';
+  pLeftEl.style.top=ply+'px';pLeftEl.style.height=paddleH+'px';
+  pRightEl.style.top=pry+'px';pRightEl.style.height=paddleH+'px';
+  courtEl.style.transform=`translate(${shakeX}px,${shakeY}px)`;
+  cx.save();cx.fillStyle='#22d3ee';particles.forEach(p=>{cx.globalAlpha=p.life;cx.beginPath();cx.arc(p.x+shakeX,p.y+shakeY,2,0,Math.PI*2);cx.fill();});cx.restore();
+  powerUps.forEach(p=>{
+    let el=document.getElementById('pu'+powerUps.indexOf(p));
+    if(!el){el=document.createElement('div');el.className='powerup';el.id='pu'+powerUps.indexOf(p);courtEl.appendChild(el);}
+    el.style.left=p.x+'px';el.style.top=p.y+'px';
+    el.style.background=p.type==='big'?'#818cf8':p.type==='slow'?'#22d3ee':'#f472b6';
+  });
+}
+function toggleHelp(){const h=$('#helpText');h.style.display=h.style.display==='none'||!h.style.display?'block':'none';h.innerHTML='<b>Left:</b> W up, S down. <b>Right:</b> Arrow up/down. Hit the ball to build momentum — faster hits return faster. Power-ups: big paddle (purple), slow time (cyan). First to 7 wins.';}
+function gameLoop(){drawStars();update();}
+gameLoop();
+</script>
+</body>
+</html>

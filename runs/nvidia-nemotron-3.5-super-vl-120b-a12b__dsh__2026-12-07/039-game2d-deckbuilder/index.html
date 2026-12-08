@@ -1,0 +1,291 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nebula Gambit — A Deckbuilder Card Battler</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #050508; color: #e8eaf2; font-family: 'Courier New', Courier, monospace; -webkit-tap-highlight-color: transparent; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #ui { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; }
+  #ui > * { pointer-events: auto; }
+  .panel { position: absolute; background: rgba(10,12,20,0.85); border: 1px solid #334155; border-radius: 10px; padding: 16px; pointer-events: auto; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+  .hidden { display: none !important; }
+  .title-panel { top: 50%; left: 50%; transform: translate(-50%,-50%); width: 90%; max-width: 460px; text-align: center; }
+  .title-panel h1 { font-size: 2.4rem; letter-spacing: 4px; margin-bottom: 8px; background: linear-gradient(90deg,#6366f1,#a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-family: Impact, 'Arial Black', sans-serif; }
+  .title-panel p { color: #94a3b8; margin-bottom: 24px; line-height: 1.5; }
+  .btn { display: inline-block; background: #6366f1; color: #fff; border: none; padding: 12px 28px; border-radius: 6px; font-size: 1rem; font-family: inherit; font-weight: 700; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: transform .1s, background .1s; }
+  .btn:active { transform: scale(0.96); background: #4f46e5; }
+  .btn.secondary { background: transparent; border: 1px solid #6366f1; color: #818cf8; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .hud { position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; gap: 12px; pointer-events: none; }
+  .stat { background: rgba(10,12,20,0.7); border: 1px solid #334155; padding: 8px 14px; border-radius: 8px; pointer-events: auto; font-weight: 700; font-size: 0.85rem; }
+  .stat .label { color: #94a3b8; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 2px; }
+  .stat .value { font-size: 1.3rem; }
+  .stat.player { border-color: #6366f1; } .stat.player .value { color: #818cf8; }
+  .stat.enemy { border-color: #ef4444; } .stat.enemy .value { color: #f87171; }
+  .stat.energy { border-color: #22c55e; } .stat.energy .value { color: #4ade80; }
+  #battle-field { position: absolute; inset: 80px 16px 120px 16px; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; align-items: center; }
+  .combatant { position: relative; width: 200px; height: 200px; pointer-events: auto; }
+  .combatant.enemy { align-self: flex-start; transform: scale(0.95); }
+  .combatant.player { align-self: flex-end; transform: scale(1); }
+  .combatant .name { position: absolute; top: -30px; left: 0; right: 0; text-align: center; font-weight: 700; font-size: 1rem; color: #e2e8f0; letter-spacing: 1px; }
+  .combatant.enemy .name { color: #f87171; text-transform: uppercase; }
+  .combatant.player .name { color: #818cf8; text-transform: uppercase; }
+  .combatant .avatar { width: 100%; height: 100%; border: 2px solid rgba(255,255,255,0.1); border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%); position: relative; overflow: hidden; }
+  .combatant .avatar::after { content: ''; position: absolute; inset: -20%; border: 2px dashed rgba(255,255,255,0.08); border-radius: 50%; animation: spin 12s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hand { position: absolute; bottom: 16px; left: 16px; right: 16px; display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; pointer-events: auto; }
+  .card { min-width: 110px; height: 150px; background: linear-gradient(135deg,#1e293b,#0f172a); border: 1px solid #334155; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; flex-shrink: 0; user-select: none; position: relative; transition: transform .15s, box-shadow .15s, border-color .15s; font-size: 0.8rem; line-height: 1.3; color: #e2e8f0; }
+  .card:active { transform: scale(0.97); }
+  .card.selected { border-color: #6366f1; box-shadow: 0 0 16px rgba(99,102,241,0.4); transform: translateY(-8px); }
+  .card:not(.selected):hover { border-color: #475569; }
+  .card.disabled { opacity: 0.5; cursor: not-allowed; border-color: #334155; }
+  .card .type { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; font-weight: 700; }
+  .card .name { font-weight: 700; font-size: 0.95rem; color: #f8fafc; }
+  .card .desc { font-size: 0.7rem; color: #cbd5e1; flex: 1; }
+  .card .cost { position: absolute; top: 6px; right: 8px; background: rgba(99,102,241,0.15); color: #818cf8; padding: 2px 8px; border-radius: 10px; font-size: 0.7rem; font-weight: 700; border: 1px solid rgba(99,102,241,0.3); }
+  .card.attack .type { color: #f87171; } .card.attack .cost { border-color: rgba(248,113,113,0.4); color: #f87171; background: rgba(248,113,113,0.15); }
+  .card.block .type { color: #4ade80; } .card.block .cost { border-color: rgba(74,222,128,0.4); color: #4ade80; background: rgba(74,222,128,0.15); }
+  .card.special .type { color: #a855f7; } .card.special .cost { border-color: rgba(168,85,247,0.4); color: #a855f7; background: rgba(168,85,247,0.15); }
+  #intent { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); text-align: center; pointer-events: none; }
+  .intent-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; margin-bottom: 4px; }
+  .intent-desc { font-size: 1.1rem; font-weight: 700; color: #f87171; }
+  .turn-badge { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); background: rgba(10,12,20,0.8); border: 1px solid #334155; padding: 6px 16px; border-radius: 20px; font-size: 0.8rem; color: #94a3b8; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; pointer-events: none; }
+  .turn-badge.player { border-color: #6366f1; color: #818cf8; }
+  .turn-badge.enemy { border-color: #ef4444; color: #f87171; }
+  #msg { position: absolute; bottom: 200px; left: 50%; transform: translateX(-50%); background: rgba(10,12,20,0.85); border: 1px solid #334155; padding: 10px 20px; border-radius: 8px; color: #e2e8f0; font-weight: 700; pointer-events: none; opacity: 0; transition: opacity .2s; }
+  #msg.show { opacity: 1; }
+  .reward-panel { top: 50%; left: 50%; transform: translate(-50%,-50%); width: 90%; max-width: 480px; text-align: center; }
+  .reward-panel h2 { margin-bottom: 16px; color: #f8fafc; font-size: 1.4rem; }
+  .reward-options { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .reward-card { width: 140px; height: 200px; background: linear-gradient(135deg,#1e293b,#0f172a); border: 1px solid #334155; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; text-align: left; font-size: 0.75rem; line-height: 1.4; color: #e2e8f0; }
+  .reward-card:active { transform: scale(0.97); }
+  .reward-card .name { font-weight: 700; font-size: 0.9rem; color: #f8fafc; }
+  .reward-card .desc { color: #94a3b8; flex: 1; }
+  .reward-card .type { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6366f1; font-weight: 700; margin-bottom: 4px; }
+  .run-over { top: 50%; left: 50%; transform: translate(-50%,-50%); width: 90%; max-width: 440px; text-align: center; }
+  .run-over h2 { font-size: 1.8rem; margin-bottom: 12px; color: #f8fafc; }
+  .run-over .stat-row { display: flex; justify-content: space-between; margin: 8px 0; padding: 8px 0; border-bottom: 1px solid #334155; color: #cbd5e1; }
+  .controls-hint { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); color: #64748b; font-size: 0.7rem; text-align: center; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="ui">
+  <div class="hud">
+    <div class="stat player"><span class="label">Hull</span><span class="value" id="pHp">30</span>/<span id="pHpMax">30</span></div>
+    <div class="stat energy"><span class="label">Flux</span><span class="value" id="pEnergy">3</span>/<span id="pEnergyMax">3</span></div>
+    <div class="stat enemy"><span class="label">Target</span><span class="value" id="eHp">40</span>/<span id="eHpMax">40</span></div>
+  </div>
+  <div class="turn-badge player" id="turnBadge">Your Turn</div>
+  <div id="battle-field">
+    <div class="combatant enemy">
+      <div class="name" id="eName">Void Raider</div>
+      <div class="avatar"></div>
+    </div>
+    <div id="intent"><div class="intent-label">Enemy Intent</div><div class="intent-desc" id="intentDesc">Preparing…</div></div>
+    <div class="combatant player">
+      <div class="name" id="pName">Captain Vey</div>
+      <div class="avatar"></div>
+    </div>
+  </div>
+  <div id="msg">Flux restored!</div>
+  <div class="hand" id="hand"></div>
+  <div class="controls-hint">Click cards to play &bull; End turn when ready</div>
+
+  <div id="titlePanel" class="panel title-panel">
+    <h1>NEBULA GAMBIT</h1>
+    <p>Command your smuggler ship through the Fringe. Build your deck, read enemy intent, and survive three jumps to the core.</p>
+    <button class="btn" onclick="startRun()">Engage Jump</button>
+    <button class="btn secondary" onclick="toggleHelp()">How to Play</button>
+    <div id="helpText" style="margin-top:12px;color:#94a3b8;font-size:0.75rem;line-height:1.5;max-width:340px;margin-left:auto;margin-right:auto;"></div>
+  </div>
+
+  <div id="rewardPanel" class="panel reward-panel hidden">
+    <h2>Jump Complete — Salvage</h2>
+    <div class="reward-options" id="rewardOptions"></div>
+    <div style="margin-top:14px"><button class="btn secondary" onclick="continueRun()">Proceed to Next Jump</button></div>
+  </div>
+
+  <div id="runOverPanel" class="panel run-over hidden">
+    <h2 id="runOverTitle">Mission Accomplished</h2>
+    <div class="stat-row"><span>Enemies Defeated</span><span id="runKills">0</span></div>
+    <div class="stat-row"><span>Cards in Deck</span><span id="runDeckSize">0</span></div>
+    <div style="margin-top:18px"><button class="btn" onclick="returnToTitle()">Return to Dock</button></button>
+  </div>
+
+  <div id="pausePanel" class="panel title-panel hidden">
+    <h1>PAUSED</h1>
+    <p style="margin-bottom:20px;color:#94a3b8;">Flux conduit unstable.</p>
+    <button class="btn" onclick="togglePause()">Resume</button>
+    <button class="btn secondary" onclick="returnToTitle()">Return to Dock</button>
+  </div>
+</div>
+<script>
+/* ---------- Audio (synthesized, no external assets) ---------- */
+const ctx = new (window.AudioContext || window.webkitAudioContext)();
+function initAudio(){ if(ctx.state==='suspended') ctx.resume(); }
+function playTone(freq,type='square',dur=0.08,vol=0.06){
+  const t=ctx.currentTime;const o=ctx.createOscillator();const g=ctx.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*0.5,t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+dur);
+}
+function sfxHit(){ playTone(180,'square',0.1,0.05); playTone(120,'sawtooth',0.1,0.04); }
+function sfxBlock(){ playTone(400,'square',0.08,0.05); playTone(600,'square',0.08,0.05); }
+function sfxDraw(){ playTone(900,'sine',0.05,0.03); playTone(1100,'sine',0.05,0.03); }
+function sfxCard(){ playTone(1400,'sine',0.04,0.03); }
+function sfxWin(){ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>playTone(f,'square',0.15,0.05),i*100)); }
+function sfxLose(){ [220,180,140,110].forEach((f,i)=>setTimeout(()=>playTone(f,'sawtooth',0.2,0.05),i*120)); }
+function sfxShake(){ playTone(60,'sawtooth',0.2,0.04); }
+
+/* ---------- Canvas background (stars) ---------- */
+const cvs=document.getElementById('bg'),cx=cvs.getContext('2d');
+let stars=[];function resize(){cvs.width=innerWidth;cvs.height=innerHeight;stars=[];for(let i=0;i<120;i++)stars.push({x:Math.random()*cvs.width,y:Math.random()*cvs.height,r:Math.random()*1.5+0.5,s:Math.random()*0.5+0.1});}
+window.addEventListener('resize',resize);resize();
+function drawStars(){cx.fillStyle='#050508';cx.fillRect(0,0,cvs.width,cvs.height);cx.fillStyle='#e2e8f0';stars.forEach(s=>{cx.beginPath();cx.arc(s.x,s.y,s.r,0,Math.PI*2);cx.fill();s.y+=s.s;if(s.y>cvs.height){s.y=0;s.x=Math.random()*cvs.width;}});}
+
+/* ---------- Game state ---------- */
+const CARDS=[
+  {id:'strike',name:'Laser Salvo',type:'attack',cost:1,desc:'Deal 6 damage.',dmg:6},
+  {id:'block',name:'Reinforce Shields',type:'block',cost:1,desc:'Gain 7 block.',block:7},
+  {id:'overload',name:'Overload',type:'attack',cost:2,desc:'Deal 9 damage and draw 1 card.',dmg:9,draw:1},
+  {id:'bash',name:'Shield Bash',type:'special',cost:2,desc:'Gain 4 block. Deal 3 damage next turn.',block:4,nextDmg:3},
+  {id:'focus',name:'Focus',type:'special',cost:0,desc:'Draw 2 cards. Gain 1 flux next turn.',draw:2,nextEnergy:1},
+  {id:'panic',name:'Panic Burn',type:'attack',cost:1,desc:'Deal 4 damage. Lose 2 max block this turn.',dmg:4},
+  {id:'nova',name:'Nova Burst',type:'special',cost:3,desc:'Deal 12 damage to all.',dmg:12,all:true}
+];
+const ENEMIES=[
+  {name:'Void Raider',hp:35,maxHp:35,intents:[{type:'attack',dmg:7,text:'Fires missiles (7 dmg)'},{type:'block',val:8,text:'Recharges shields (8 block)'},{type:'attack',dmg:9,text:'Heavy cannon (9 dmg)'}]},
+  {name:'Pirate Queen',hp:50,maxHp:50,intents:[{type:'attack',dmg:9,text:'Barrage (9 dmg)'},{type:'attack',dmg:5,text:'Rapid fire (5 dmg x2)'},{type:'block',val:12,text:'Overcharge (12 block)'}]},
+  {name:'Fringe Admiral',hp:70,maxHp:70,intents:[{type:'block',val:15,text:'Tactical shield (15 block)'},{type:'attack',dmg:12,text:'Command strike (12 dmg)'},{type:'attack',dmg:14,text:'Final salvo (14 dmg)'}]}
+];
+let state=null;
+let shake=0,shakeX=0,shakeY=0;
+const $=s=>document.querySelector(s);
+
+/* ---------- Core ---------- */
+function startRun(){
+  initAudio();
+  state={player:{hp:30,maxHp:30,block:0,energy:3,maxEnergy:3,deck:[],drawPile:[],hand:[],discard:[],nextDmg:0,nextEnergy:0},
+         enemy:{hp:ENEMIES[0].hp,maxHp:ENEMIES[0].hp,block:0,intent:null,intentIdx:0},
+         turn:'player',kills:0,jump:1,gameOver:false,victory:false,reward:false};
+  state.player.deck=[...CARDS.slice(0,4)];
+  shuffle(state.player.drawPile,state.player.deck);
+  drawHand(5);
+  update();
+  $('#titlePanel').classList.add('hidden');
+  $('#pausePanel').classList.add('hidden');
+  setIntent();
+  showMsg('Jump initiated. Read the raider&#39;s intent.');
+}
+function shuffle(arr,src){while(src.length)arr.push(src.splice(Math.floor(Math.random()*src.length),1)[0]);}
+function drawHand(n){
+  while(state.player.hand.length<state.player.maxEnergy+2){
+    if(state.player.drawPile.length===0){if(state.player.discard.length===0)break;shuffle(state.player.drawPile,state.player.discard);}
+    state.player.hand.push(state.player.drawPile.pop());
+  }
+  state.player.hand=state.player.hand.slice(0,state.player.maxEnergy+2);
+}
+function update(){
+  $('#pHp').textContent=state.player.hp;$('#pHpMax').textContent=state.player.maxHp;
+  $('#pEnergy').textContent=state.player.energy;$('#pEnergyMax').textContent=state.player.maxEnergy;
+  $('#eHp').textContent=state.enemy.hp;$('#eHpMax').textContent=state.enemy.maxHp;
+  $('#turnBadge').textContent=state.turn==='player'?'Your Turn':'Enemy Turn';
+  $('#turnBadge').className='turn-badge '+state.turn;
+  renderHand();
+  if(state.player.hp<=0){endRun(false);}else if(state.enemy.hp<=0){if(state.jump>=3){endRun(true);}else{triggerReward();}}
+}
+function renderHand(){
+  const h=$('#hand');h.innerHTML='';
+  state.player.hand.forEach((c,i)=>{
+    const el=document.createElement('div');
+    el.className='card '+(c.type)+' '+(state.player.energy>=c.cost && state.turn==='player' && !state.reward && !state.gameOver ? '' : 'disabled');
+    el.innerHTML=`<div class="type">${c.type}</div><div class="name">${c.name}</div><div class="desc">${c.desc}</div><div class="cost">${c.cost}</div>`;
+    if(!el.classList.contains('disabled'))el.onclick=()=>playCard(i);
+    h.appendChild(el);
+  });
+}
+function setIntent(){
+  const e=ENEMIES[Math.min(state.jump-1,ENEMIES.length-1)];
+  const intent=e.intents[state.enemy.intentIdx % e.intents.length];
+  state.enemy.intent=intent;
+  $('#eName').textContent=e.name;
+  $('#intentDesc').textContent=intent.text;
+}
+function playCard(i){
+  if(state.turn!=='player'||state.reward||state.gameOver)return;
+  const c=state.player.hand[i];
+  if(state.player.energy<c.cost)return;
+  initAudio();sfxCard();state.player.energy-=c.cost;
+  applyCard(c);
+  state.player.hand.splice(i,1);
+  state.player.discard.push(c);
+  if(c.draw){drawHand(c.draw);}
+  if(c.nextDmg)state.player.nextDmg=(state.player.nextDmg||0)+c.nextDmg;
+  if(c.nextEnergy)state.player.nextEnergy=(state.player.nextEnergy||0)+c.nextEnergy;
+  shake=6;sfxHit();
+  if(state.player.energy<=0||state.player.hand.length===0){endPlayerTurn();}
+  else update();
+}
+function applyCard(c){
+  if(c.all){state.enemy.hp=Math.max(0,state.enemy.hp-(c.dmg+(state.player.nextDmg||0)));state.player.nextDmg=0;}
+  else if(c.dmg){const d=c.dmg+(state.player.nextDmg||0);state.player.nextDmg=0;state.enemy.block-=d;if(state.enemy.block<0){state.enemy.hp+=state.enemy.block;state.enemy.block=0;}createParticles('enemy');}
+  if(c.block){state.player.block+=(c.block||0);}
+  if(c.draw&&!c.all){/* handled */}
+}
+function endPlayerTurn(){
+  state.turn='enemy';state.player.energy=state.player.maxEnergy+(state.player.nextEnergy||0);state.player.nextEnergy=0;
+  state.player.block=0;
+  state.player.hand.forEach(c=>state.player.discard.push(c));
+  state.player.hand=[];
+  update();
+  setTimeout(enemyTurn,900);
+}
+function enemyTurn(){
+  if(state.gameOver||state.reward)return;
+  initAudio();const intent=state.enemy.intent;
+  if(intent.type==='attack'){sfxHit();shake=10;const d=intent.dmg-(state.player.block||0);state.player.block=Math.max(0,(state.player.block||0)-intent.dmg);const realD=Math.max(0,intent.dmg-(state.player.block||0+intent.dmg));const actual=Math.max(0,intent.dmg-(state.player.block||0));state.player.hp=Math.max(0,state.player.hp-actual);createParticles('player');showMsg('Enemy: '+intent.text);}
+  else if(intent.type==='block'){sfxBlock();state.enemy.block+=(intent.val||0);showMsg('Enemy: '+intent.text);}
+  state.enemy.intentIdx++;
+  setIntent();
+  state.turn='player';state.player.energy=state.player.maxEnergy;state.player.block=0;
+  drawHand(5);
+  update();
+  sfxDraw();
+}
+function createParticles(target){
+  const rect = target==='enemy'?$('#battle-field').getBoundingClientRect():null;
+  for(let i=0;i<10;i++){
+    const p={x:target==='enemy'?100:cvs.width-100,y:cvs.height/2,vx:(Math.random()-0.5)*12,vy:(Math.random()-0.5)*12,life:1,color:target==='enemy'?'#f87171':'#818cf8'};
+    state.particles=state.particles||[];state.particles.push(p);
+  }
+}
+function showMsg(m){const el=$('#msg');el.textContent=m;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1600);}
+function triggerReward(){state.reward=true;update();$('#rewardPanel').classList.remove('hidden');const opts=[];while(opts.length<3){const c=CARDS[Math.floor(Math.random()*CARDS.length)];if(!opts.find(o=>o.id===c.id))opts.push(c);}$('#rewardOptions').innerHTML=opts.map(c=>`<div class="reward-card" onclick="takeReward('${c.id}')"><div class="type">${c.type}</div><div class="name">${c.name}</div><div class="desc">${c.desc}</div></div>`).join('');}
+function takeReward(id){
+  const c=CARCS.find(x=>x.id===id)||CARDS.find(x=>x.id===id);
+  state.player.deck.push(c);
+  $('#rewardPanel').classList.add('hidden');
+  state.jump++;
+  const e=ENEMIES[Math.min(state.jump-1,ENEMIES.length-1)];
+  state.enemy.hp=e.maxHp;state.enemy.maxHp=e.maxHp;state.enemy.block=0;state.enemy.intentIdx=0;
+  setIntent();state.player.energy=state.player.maxEnergy;state.player.block=0;state.player.hand=[];drawHand(5);
+  update();showMsg('Next jump engaged.');sfxDraw();
+}
+function endRun(win){
+  state.gameOver=true;$('#runOverPanel').classList.remove('hidden');
+  $('#runOverTitle').textContent=win?'Core Reached — Mission Accomplished':'Hull Breached — Mission Failed';
+  $('#runKills').textContent=state.kills;$('#runDeckSize').textContent=state.player.deck.length;
+  win?sfxWin():sfxLose();
+}
+function returnToTitle(){$('#runOverPanel').classList.add('hidden');$('#rewardPanel').classList.add('hidden');$('#titlePanel').classList.remove('hidden');state=null;}
+function togglePause(){const p=$('#pausePanel');if(state&&!state.gameOver&&!state.reward){p.classList.toggle('hidden');}else{p.classList.add('hidden');}}
+function toggleHelp(){const h=$('#helpText');h.style.display=h.style.display==='none'||!h.style.display?'block':'none';h.innerHTML='<b>Play cards</b> by clicking them (costs flux). Block reduces incoming damage. Read enemy intent at top centre each turn. End your turn when flux is depleted. Between jumps, salvage a new card for your deck.';}
+function loop(){cx.save();if(shake>0){shakeX=(Math.random()-0.5)*shake;shakeY=(Math.random()-0.5)*shake;shake*=0.9;if(shake<0.5)shake=0;}cx.translate(shakeX,shakeY);drawStars();cx.restore();requestAnimationFrame(loop);}
+loop();
+</script>
+</body>
+</html>

@@ -1,0 +1,250 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inkwell &mdash; A drawing app that feels physical</title>
+<style>
+:root{--bg:#e8e4dc;--ink:#2b2a26;--muted:#6e685e;--border:#c9c1b4;--panel:#ffffff;--accent:#8c6d3f;--accent-hover:#7a5f35;--hover:#f2f0ea;--focus:#8c6d3f;}
+*{box-sizing:border-box}html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{font-family:ui-serif,Georgia,serif;background:var(--bg);color:var(--ink)}
+#app{display:flex;flex-direction:column;height:100vh}
+header{background:var(--panel);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;justify-content:space-between;z-index:10}
+.brand{font-size:1.1rem;font-weight:800;letter-spacing:.05em;color:var(--accent);text-decoration:none}
+nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:0.875rem;padding:6px 10px;border-radius:4px}
+nav a:hover{background:var(--hover);color:var(--ink)}
+.wrap{display:flex;flex:1;overflow:hidden}
+.sidebar{width:260px;border-right:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
+.toolbar{display:flex;padding:12px 16px;gap:8px;border-bottom:1px solid var(--border)}
+.btn{background:#fff;border:1px solid var(--border);color:var(--ink);padding:7px 14px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:0.875rem}
+.btn:hover{background:var(--hover)}.btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-hover)}
+.btn.outline{background:transparent;color:var(--muted)}
+.btn.outline:hover{background:var(--hover);color:var(--ink)}
+.input-wrap{position:relative;flex:1}
+.input-wrap input{width:100%;padding:8px 10px 8px 32px;border:1px solid var(--border);border-radius:6px;background:#fff;font-family:inherit;font-size:0.875rem}
+.input-wrap input:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-color:var(--focus)}
+.input-wrap::before{content:"\f002";position:absolute;left:9px;top:50%;transform:translateY(-50%);font-family:"Font Awesome 5 Free";font-weight:900;font-size:0.85rem;color:var(--muted)}
+.list{flex:1;overflow:auto;padding:8px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty h2{color:var(--ink);margin:0 0 8px}
+.layer{display:flex;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border);gap:8px;cursor:pointer}
+.layer:hover{background:var(--hover)}
+.layer .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.layer .info{flex:1}
+.layer .name{font-weight:600;font-size:0.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.layer .meta{font-size:0.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.main{flex:1;display:flex;overflow:hidden;background:#fff}
+.tools{width:200px;border-right:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
+.tool-group{padding:12px 16px;border-bottom:1px solid var(--border)}
+.tool-group h3{margin:0 0 8px;font-size:0.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.tool-btn{display:flex;align-items:center;gap:8px;width:100%;padding:8px 12px;border:none;background:transparent;color:var(--ink);cursor:pointer;font-family:inherit;font-size:0.9rem;border-radius:6px;text-align:left}
+.tool-btn:hover{background:var(--hover)}.tool-btn.active{background:var(--accent);color:#fff}.tool-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.canvas-wrap{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;background:#e8e4dc}
+.canvas-box{position:relative;background:#fff;border:1px solid var(--border);box-shadow:0 8px 32px rgba(0,0,0,.12)}
+.canvas{display:block;max-width:100vw;max-height:100vh;cursor:crosshair}
+.ctrls{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.ctrl{pointer-events:auto;padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--ink);font-size:0.8rem;cursor:pointer}
+.ctrl:hover{background:var(--hover)}
+.ctrl.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.bottom{padding:12px 24px;background:var(--panel);border-top:1px solid var(--border);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.slider{flex:1;min-width:150px}
+.slider input{width:100%;accent-color:var(--accent)}
+.color{width:28px;height:28px;border:1px solid var(--border);border-radius:6px;cursor:pointer}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:6px;font-size:0.875rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal .card{background:#fff;border-radius:10px;padding:24px;max-width:460px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.modal h3{margin:0 0 16px;font-size:1.1rem}
+.modal .row{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.modal input,.modal select{padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:0.875rem}
+.modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+@media (max-width:768px){.sidebar{position:fixed;left:0;top:0;bottom:0;z-index:20;transform:translateX(-100%);transition:transform .2s}.sidebar.open{transform:translateX(0)}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<a href="#" class="brand" onclick="return false">Inkwell</a>
+<nav>
+<a href="#" onclick="app.view('canvas');return false">Canvas</a>
+<a href="#" onclick="app.view('gallery');return false">Gallery</a>
+</nav>
+</header>
+<div class="wrap">
+<div class="sidebar">
+<div class="toolbar">
+<button class="btn primary" onclick="app.newDrawing()">New drawing</button>
+</div>
+<div class="input-wrap"><input type="text" id="search" placeholder="Search drawings&hellip;" oninput="app.renderList()"></div>
+<div class="list" id="list"></div>
+<div class="empty" id="empty" style="display:none"><h2>No drawings yet</h2><p>Create a new drawing to begin.</p></div>
+</div>
+<div class="main">
+<div class="tools">
+<div class="tool-group">
+<h3>Brush</h3>
+<button class="tool-btn active" onclick="app.setTool('ink')" id="tb-ink">&#9679; Ink nib</button>
+<button class="tool-btn" onclick="app.setTool('charcoal')" id="tb-charcoal">&#9670; Charcoal</button>
+<button class="tool-btn" onclick="app.setTool('watercolor')" id="tb-watercolor">&#9632; Watercolor wash</button>
+<button class="tool-btn" onclick="app.setTool('marker')" id="tb-marker">&#9644; Marker</button>
+</div>
+<div class="tool-group">
+<h3>Layer</h3>
+<button class="tool-btn" onclick="app.addLayer()">+ New layer</button>
+<button class="tool-btn" onclick="app.delLayer()">- Remove layer</button>
+</div>
+<div class="tool-group" style="flex:1"></div>
+<div class="tool-group">
+<h3>Canvas</h3>
+<button class="tool-btn" onclick="app.clearCanvas()">Clear</button>
+<button class="tool-btn" onclick="app.undo()">Undo (Z)</button>
+<button class="tool-btn" onclick="app.redo()">Redo (Y)</button>
+</div>
+</div>
+<div class="canvas-wrap">
+<div class="canvas-box">
+<img class="canvas" id="canvas" src="" alt="Your drawing">
+<div class="ctrls">
+<button class="ctrl" onclick="app.toggleFullscreen()">Fullscreen</button>
+<button class="ctrl" onclick="app.downloadPNG()">Download PNG</button>
+</div>
+</div>
+</div>
+<div class="bottom">
+<div style="display:flex;align-items:center;gap:8px">
+<span style="color:var(--muted);font-size:.8rem">Brush size</span>
+<div class="slider"><input type="range" id="sSize" min="2" max="60" value="12" oninput="app.setSize(this.value)"></div>
+<span id="vSize" style="font-family:ui-monospace,monospace;font-size:.8rem;color:var(--accent);min-width:24px">12</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end">
+<label style="color:var(--muted);font-size:.8rem;margin-right:6px">Color</label>
+<input type="color" id="cPick" value="#2b2a26" class="color" oninput="app.setColor(this.value)">
+<button class="btn primary" onclick="app.downloadPNG()">Export PNG</button>
+</div>
+</div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" style="display:none">
+<div class="card">
+<h3 id="modalTitle">Delete drawing</h3>
+<p style="margin:0 0 16px;color:var(--muted);font-size:.9rem">This cannot be undone.</p>
+<div class="actions">
+<button class="btn" onclick="app.closeModal()">Cancel</button>
+<button class="btn danger" onclick="app.confirmDelete()">Delete</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+const KEY='inkwell_drawings';
+let drawings=JSON.parse(localStorage.getItem(KEY)||'[]');
+let activeIdx=-1,tool='ink',size=12,color='#2b2a26',layers=[],activeLayer=0,undoStack=[],redoStack=[],isDrawing=false;
+const ctxMap={};
+function save(){localStorage.setItem(KEY,JSON.stringify(drawings));}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function view(v){
+if(v==='canvas'){renderCanvas();}
+else if(v==='gallery'){renderList();renderCanvas();}
+}
+function newDrawing(){
+const d={id:id(),name:'Untitled drawing',layers:[{id:id(),name:'Layer 1',visible:true,data:''}],activeLayer:0,created:Date.now(),updated:Date.now()};
+drawings.unshift(d);save();activeIdx=0;renderList();loadDrawing(d);toast('New drawing');
+}
+function loadDrawing(d){
+layers=d.layers||[{id:id(),name:'Layer 1',visible:true,data:''}];activeLayer=d.activeLayer||0;tool='ink';size=12;color='#2b2a26';
+document.getElementById('sSize').value=size;document.getElementById('vSize').textContent=size;document.getElementById('cPick').value=color;
+const canvas=document.getElementById('canvas');const ctx=canvas.getContext('2d');ctxMap[canvas.id]=ctx;
+resizeCanvas();renderLayers();redraw();
+}
+function resizeCanvas(){
+const canvas=document.getElementById('canvas');const box=canvas.parentElement;
+const maxW=Math.min(1600,window.innerWidth-420);const maxH=Math.min(1200,window.innerHeight-160);
+canvas.width=maxW;canvas.height=maxH;canvas.style.width='auto';canvas.style.height='auto';
+redraw();
+}
+function redraw(){
+const canvas=document.getElementById('canvas');const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);
+layers.forEach((l,i)=>{
+if(!l.visible)return;
+const img=new Image();img.src=l.data;ctx.drawImage(img,0,0);
+});
+}
+function renderLayers(){
+const el=document.getElementById('list');el.innerHTML='';
+layers.forEach((l,i)=>{
+const item=document.createElement('div');item.className='layer'+(i===activeLayer?' selected':'');
+item.innerHTML=`<div class="dot" style="background:${l.color||'#8c6d3f'}"></div><div class="info"><div class="name">${escapeHtml(l.name)}</div><div class="meta">${i+1} of ${layers.length}</div></div>`;
+item.onclick=()=>{activeLayer=i;renderLayers();};
+el.appendChild(item);
+});
+}
+function addLayer(){const l={id:id(),name:'Layer '+(layers.length+1),visible:true,data:'',color:hsl()};layers.push(l);activeLayer=layers.length-1;save();renderLayers();redraw();toast('Layer added');}
+function delLayer(){if(layers.length<=1){toast('Cannot remove last layer');return;}layers.splice(activeLayer,1);if(activeLayer>=layers.length)activeLayer=layers.length-1;save();renderLayers();redraw();}
+function hsl(){const h=Math.floor(Math.random()*360);return `hsla(${h},70%,55%,0.6)`;}
+function setTool(t){tool=t;document.querySelectorAll('.tool-btn').forEach(b=>b.classList.remove('active'));document.getElementById('tb-'+t).classList.add('active');}
+function setSize(v){size=parseInt(v);document.getElementById('vSize').textContent=v;}
+function setColor(c){color=c;}
+function toggleFullscreen(){const el=document.getElementById('canvas-box')||document.getElementById('canvas');if(el.requestFullscreen)el.requestFullscreen();}
+function downloadPNG(){const canvas=document.getElementById('canvas');const a=document.createElement('a');a.href=canvas.toDataURL();a.download='inkwell-'+(drawings[activeIdx]?drawings[activeIdx].name:'drawing')+'.png';a.click();toast('Exported PNG');}
+function clearCanvas(){layers[activeLayer].data='';save();redraw();toast('Canvas cleared');}
+function undo(){if(undoStack.length===0){toast('Nothing to undo');return;}redoStack.push(layers[activeLayer].data);const prev=undoStack.pop();layers[activeLayer].data=prev;save();redraw();toast('Undone');}
+function redo(){if(redoStack.length===0){toast('Nothing to redo');return;}undoStack.push(layers[activeLayer].data);const nxt=redoStack.pop();layers[activeLayer].data=nxt;save();redraw();toast('Redone');}
+function getBrush(t){
+return {
+ink:{opacity:0.95,size:size*0.9,jitter:0.3},
+charcoal:{opacity:0.6,size:size*1.4,jitter:1.2},
+watercolor:{opacity:0.25,size:size*2,jitter:0.8},
+marker:{opacity:0.8,size:size*1.1,jitter:0.4}
+}[t];
+}
+function draw(x,y){
+const b=getBrush(tool);const canvas=document.getElementById('canvas');const ctx=canvas.getContext('2d');
+ctx.globalCompositeOperation='source-over';ctx.globalAlpha=b.opacity;
+ctx.fillStyle=color;ctx.beginPath();
+const j=Math.random()*b.jitter*2-b.jitter;
+ctx.arc(x+j,y+j,b.size/2,0,Math.PI*2);ctx.fill();
+layers[activeLayer].data=canvas.toDataURL();
+}
+function startPush(){undoStack.push(layers[activeLayer].data);redoStack=[];}
+canvasEvents();
+function canvasEvents(){
+const canvas=document.getElementById('canvas');
+const start=e=>{isDrawing=true;startPush();const r=canvas.getBoundingClientRect();draw(e.clientX-r.left,e.clientY-r.top);};
+const move=e=>{if(!isDrawing)return;const r=canvas.getBoundingClientRect();draw(e.clientX-r.left,e.clientY-r.top);};
+const end=()=>{isDrawing=false;save();};
+canvas.addEventListener('mousedown',start);canvas.addEventListener('mousemove',move);window.addEventListener('mouseup',end);
+canvas.addEventListener('touchstart',e=>{e.preventDefault();isDrawing=true;startPush();const r=canvas.getBoundingClientRect();const t=e.touches[0];draw(t.clientX-r.left,t.clientY-r.top);},{passive:false});
+canvas.addEventListener('touchmove',e=>{e.preventDefault();if(!isDrawing)return;const r=canvas.getBoundingClientRect();const t=e.touches[0];draw(t.clientX-r.left,t.clientY-r.top);},{passive:false});
+canvas.addEventListener('touchend',e=>{e.preventDefault();isDrawing=false;save();});
+window.addEventListener('keydown',e=>{
+if(e.key==='z'&&e.ctrlKey){e.preventDefault();undo();}
+else if(e.key==='y'&&e.ctrlKey){e.preventDefault();redo();}
+else if(e.key==='Escape'){tool='ink';setTool('ink');}
+});
+}
+function renderList(){
+const el=document.getElementById('list');const empty=document.getElementById('empty');const q=document.getElementById('search').value.toLowerCase();
+el.innerHTML='';let shown=0;
+drawings.forEach((d,i)=>{
+if(q&&!d.name.toLowerCase().includes(q))return;
+const item=document.createElement('div');item.className='layer'+(i===activeIdx?' selected':'');
+item.innerHTML=`<div class="dot" style="background:#8c6d3f"></div><div class="info"><div class="name">${escapeHtml(d.name)}</div><div class="meta">${d.layers.length} layers</div></div>`;
+item.onclick=()=>{activeIdx=i;loadDrawing(d);};
+el.appendChild(item);shown++;
+});
+empty.style.display=shown?'none':'block';
+}
+function delDrawing(did){delId=did;document.getElementById('modal').style.display='flex';}
+function closeModal(){document.getElementById('modal').style.display='none';delId=null;}
+function confirmDelete(){drawings=drawings.filter(x=>x.id!==delId);save();closeModal();if(activeIdx>=drawings.length)activeIdx=Math.max(0,drawings.length-1);renderList();renderCanvas();toast('Drawing deleted');}
+function escapeHtml(t){return t.replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));}
+function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2000);}
+window.app={view,newDrawing,loadDrawing,resizeCanvas,setTool,setSize,setColor,addLayer,delLayer,toggleFullscreen,downloadPNG,clearCanvas,undo,redo,renderList,renderCanvas,delDrawing,closeModal,confirmDelete};
+window.addEventListener('resize',resizeCanvas);
+if(drawings.length){activeIdx=0;loadDrawing(drawings[0]);}renderList();
+</script>
+</body>
+</html>

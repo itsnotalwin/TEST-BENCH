@@ -1,0 +1,360 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gray Tide — A Monochrome Ocean Shader</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #050505; color: #e0e0e0; font-family: 'Courier New', Courier, monospace; }
+canvas { display: block; margin: 0 auto; }
+#ui { position: absolute; top: 16px; left: 16px; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; pointer-events: none; }
+#controls { position: absolute; bottom: 20px; left: 0; right: 0; text-align: center; font-size: 12px; color: #555; letter-spacing: 0.05em; pointer-events: none; }
+#overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.75); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 50; }
+h1 { font-size: 42px; margin-bottom: 8px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.2em; color: #fff; }
+.sub { font-size: 16px; color: #888; margin-bottom: 24px; letter-spacing: 0.15em; }
+.btn { padding: 12px 32px; font-size: 16px; font-family: inherit; background: #222; color: #fff; border: 1px solid #555; cursor: pointer; text-transform: uppercase; letter-spacing: 0.1em; transition: all 0.15s; }
+.btn:hover { background: #444; border-color: #fff; }
+.btn:active { transform: scale(0.96); }
+#panel { position: absolute; top: 16px; right: 16px; display: flex; flex-direction: column; gap: 10px; }
+.ctrl { background: #1a1a1a; border: 1px solid #555; color: #fff; padding: 10px 14px; font-family: inherit; font-size: 12px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; width: 160px; text-align: left; }
+.ctrl:hover { border-color: #fff; }
+.ctrl input { margin-right: 8px; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="glcanvas"></canvas>
+<div id="ui">
+  <div>GRAY TIDE</div>
+  <div style="margin-top:4px; font-size:11px; color:#666;">Procedural ocean · custom shaders · monochrome</div>
+</div>
+<div id="panel">
+  <button class="ctrl" onclick="setWeather('clear')">WEATHER: CLEAR</button>
+  <button class="ctrl" onclick="setWeather('storm')">WEATHER: STORM</button>
+  <button class="ctrl" onclick="setTime('day')">TIME: DAY</button>
+  <button class="ctrl" onclick="setTime('night')">TIME: NIGHT</button>
+</div>
+<div id="controls">ORBIT: LEFT DRAG · ZOOM: SCROLL · PAN: RIGHT DRAG</div>
+<div id="overlay">
+  <h1 id="oh">GRAY TIDE</h1>
+  <div id="os" class="sub">A procedural ocean under a monochrome sky.</div>
+  <div id="obuttons"></div>
+</div>
+<script>
+const canvas = document.getElementById('glcanvas');
+let gl, program;
+let time = 0;
+let weather = 'clear'; // clear or storm
+let timeOfDay = 'day'; // day or night
+let camera = {theta: 0, phi: Math.PI/3, dist: 12};
+let mouse = {x:0, y:0, dragging:false};
+
+const vsSource = `#version 300 es
+precision highp float;
+in vec3 aPosition;
+in vec3 aNormal;
+uniform mat4 uModelView;
+uniform mat4 uProjection;
+uniform mat4 uNormalMatrix;
+uniform float uTime;
+uniform int uWeather;
+uniform int uTimeOfDay;
+out vec3 vNormal;
+out vec3 vPosition;
+out vec3 vViewPos;
+
+void main(){
+  vec3 pos = aPosition;
+  // ocean displacement
+  if(uWeather == 0){
+    pos.y += sin(pos.x * 0.8 + uTime) * 0.15;
+    pos.y += cos(pos.z * 0.6 + uTime * 0.7) * 0.1;
+    pos.y += sin((pos.x + pos.z) * 0.4 + uTime * 0.5) * 0.08;
+  } else {
+    pos.y += sin(pos.x * 1.2 + uTime * 2.0) * 0.4;
+    pos.y += cos(pos.z * 0.9 + uTime * 1.5) * 0.35;
+    pos.y += sin((pos.x - pos.z) * 0.7 + uTime) * 0.25;
+    pos.y += sin(pos.x * 2.0 + uTime * 3.0) * 0.15;
+  }
+  vec4 worldPos = uModelView * vec4(pos, 1.0);
+  gl_Position = uProjection * worldPos;
+  vNormal = mat3(uNormalMatrix) * aNormal;
+  vPosition = pos;
+  vViewPos = worldPos.xyz;
+}
+`;
+
+const fsSource = `#version 300 es
+precision highp float;
+in vec3 vNormal;
+in vec3 vPosition;
+in vec3 vViewPos;
+uniform vec3 uLightDir;
+uniform vec3 uLightColor;
+uniform vec3 uSkyColor;
+uniform vec3 uDeepColor;
+uniform vec3 uShallowColor;
+uniform float uTime;
+uniform int uTimeOfDay;
+out vec4 outColor;
+
+void main(){
+  vec3 N = normalize(vNormal);
+  vec3 L = normalize(uLightDir);
+  vec3 V = normalize(-vViewPos);
+  vec3 R = reflect(-L, N);
+  
+  float diff = max(dot(N, L), 0.0);
+  float spec = pow(max(dot(V, R), 0.0), 32.0);
+  
+  // water color based on depth (y position)
+  float depth = clamp(-vPosition.y / 4.0 + 0.5, 0.0, 1.0);
+  vec3 waterColor = mix(uDeepColor, uShallowColor, depth);
+  
+  vec3 lighting = waterColor * diff * uLightColor + uLightColor * spec * 0.6;
+  lighting += uSkyColor * 0.3; // ambient from sky
+  
+  outColor = vec4(lighting, 1.0);
+}
+`;
+
+function createShader(type, source){
+  const s = gl.createShader(type);
+  gl.shaderSource(s, source);
+  gl.compileShader(s);
+  if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)){
+    console.error(gl.getShaderInfoLog(s));
+    return null;
+  }
+  return s;
+}
+
+function createProgram(vs, fs){
+  const p = gl.createProgram();
+  gl.attachShader(p, vs);
+  gl.attachShader(p, fs);
+  gl.linkProgram(p);
+  if(!gl.getProgramParameter(p, gl.LINK_STATUS)){
+    console.error(gl.getProgramInfoLog(p));
+    return null;
+  }
+  return p;
+}
+
+function initGL(){
+  gl = canvas.getContext('webgl2', {alpha:false, antialias:true});
+  if(!gl){ alert('WebGL2 not supported'); return false; }
+  const vs = createShader(gl.VERTEX_SHADER, vsSource);
+  const fs = createShader(gl.FRAGMENT_SHADER, fsSource);
+  program = createProgram(vs, fs);
+  gl.deleteShader(vs); gl.deleteShader(fs);
+
+  // Build ocean grid
+  const size = 60, seg = 60;
+  const positions = [], normals = [], indices = [];
+  for(let z=0; z<=seg; z++){
+    for(let x=0; x<=seg; x++){
+      const sx = (x/seg - 0.5) * size;
+      const sz = (z/seg - 0.5) * size;
+      positions.push(sx, 0, sz);
+      normals.push(0, 1, 0);
+    }
+  }
+  for(let z=0; z<seg; z++){
+    for(let x=0; x<seg; x++){
+      const a = z*(seg+1)+x;
+      const b = a+1;
+      const c = (z+1)*(seg+1)+x;
+      const d = c+1;
+      indices.push(a, b, c, b, d, c);
+    }
+  }
+
+  const posBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
+
+  const normBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(normals), gl.STATIC_DRAW);
+
+  const idxBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+
+  gl.enableVertexAttribArray(0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+
+  gl.enableVertexAttribArray(1);
+  gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+  gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+  gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.clearColor(0.02, 0.02, 0.02, 1);
+
+  // Store for draw
+  program.indexCount = indices.length;
+  return true;
+}
+
+function mat4Perspective(fov, aspect, near, far){
+  const f = 1/Math.tan(fov/2), nf = 1/(near-far);
+  const out = new Float32Array(16);
+  out[0]=f/aspect; out[5]=f; out[10]=(far+near)*nf; out[11]=-1;
+  out[14]=(2*far*near)*nf; return out;
+}
+
+function mat4LookAt(eye, center, up){
+  const z=[eye[0]-center[0],eye[1]-center[1],eye[2]-center[2]];
+  let len=Math.hypot(z[0],z[1],z[2]); if(len>0){z[0]/=len;z[1]/=len;z[2]/=len;}
+  const x=[up[1]*z[2]-up[2]*z[1],up[2]*z[0]-up[0]*z[2],up[0]*z[1]-up[1]*z[0]];
+  len=Math.hypot(x[0],x[1],x[2]); if(len>0){x[0]/=len;x[1]/=len;x[2]/=len;}
+  const y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];
+  const out=new Float32Array(16);
+  out[0]=x[0];out[1]=y[0];out[2]=z[0];out[3]=0;
+  out[4]=x[1];out[5]=y[1];out[6]=z[1];out[7]=0;
+  out[8]=x[2];out[9]=y[2];out[10]=z[2];out[11]=0;
+  out[12]=-(x[0]*eye[0]+x[1]*eye[1]+x[2]*eye[2]);
+  out[13]=-(y[0]*eye[0]+y[1]*eye[1]+y[2]*eye[2]);
+  out[14]=-(z[0]*eye[0]+z[1]*eye[1]+z[2]*eye[2]);
+  out[15]=1; return out;
+}
+
+function transpose(m){
+  return new Float32Array([
+    m[0],m[4],m[8],m[12],
+    m[1],m[5],m[9],m[13],
+    m[2],m[6],m[10],m[14],
+    m[3],m[7],m[11],m[15]
+  ]);
+}
+
+function invert4(m){
+  // simple affine inverse for modelview (rotation+translation)
+  const out = new Float32Array(16);
+  const a00=m[0],a01=m[1],a02=m[2];
+  const a10=m[4],a11=m[5],a12=m[6];
+  const a20=m[8],a21=m[9],a22=m[10];
+  const b01=a22*a11-a12*a21;
+  const b11=-a22*a10+a12*a20;
+  const b21=a21*a10-a11*a20;
+  const det=a00*b01+a01*b11+a02*b21;
+  if(!det) return m;
+  const id=1/det;
+  out[0]=b01*id;
+  out[1]=(a02*a21-a01*a22)*id;
+  out[2]=(a01*a12-a02*a11)*id;
+  out[3]=0;
+  out[4]=b11*id;
+  out[5]=(a02*a10-a00*a22)*id;
+  out[6]=(a00*a21-a02*a20)*id;
+  out[7]=0;
+  out[8]=b21*id;
+  out[9]=(a01*a20-a00*a21)*id;
+  out[10]=(a00*a11-a01*a10)*id;
+  out[11]=0;
+  out[12]=-(m[12]*out[0]+m[13]*out[4]+m[14]*out[8]);
+  out[13]=-(m[12]*out[1]+m[13]*out[5]+m[14]*out[9]);
+  out[14]=-(m[12]*out[2]+m[13]*out[6]+m[14]*out[10]);
+  out[15]=1;
+  return out;
+}
+
+function resize(){
+  const w=canvas.clientWidth, h=canvas.clientHeight;
+  canvas.width=w; canvas.height=h;
+  gl.viewport(0,0,w,h);
+}
+
+function draw(){
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(program);
+
+  const eye=[Math.sin(camera.theta)*Math.sin(camera.phi)*camera.dist,
+             Math.cos(camera.phi)*camera.dist,
+             Math.cos(camera.theta)*Math.sin(camera.phi)*camera.dist];
+  const view=mat4LookAt(eye,[0,0,0],[0,1,0]);
+  const proj=mat4Perspective(Math.PI/4, canvas.width/canvas.height, 0.1, 100);
+  
+  // model = identity
+  const model = new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
+  const modelView = new Float32Array(16);
+  // multiply view*model
+  for(let i=0;i<4;i++) for(let j=0;j<4;j++){
+    modelView[i*4+j] = view[i*4+0]*model[0*4+j]+view[i*4+1]*model[1*4+j]+view[i*4+2]*model[2*4+j]+view[i*4+3]*model[3*4+j];
+  }
+  const normalMatrix = transpose(invert4(modelView));
+
+  const lx = weather==='storm' ? -0.5 : -0.6;
+  const ly = weather==='storm' ? -0.3 : 0.6;
+  const lz = weather==='storm' ? -0.6 : -0.7;
+  
+  const sky = timeOfDay==='night' ? [0.05,0.05,0.08] : [0.4,0.4,0.45];
+  const deep = [0.03,0.03,0.04];
+  const shallow = timeOfDay==='night' ? [0.15,0.15,0.18] : [0.7,0.7,0.75];
+  const lightColor = timeOfDay==='night' ? [0.3,0.3,0.4] : [0.9,0.9,0.9];
+
+  gl.uniformMatrix4fv(gl.getUniformLocation(program,'uModelView'), false, modelView);
+  gl.uniformMatrix4fv(gl.getUniformLocation(program,'uProjection'), false, proj);
+  gl.uniformMatrix4fv(gl.getUniformLocation(program,'uNormalMatrix'), false, normalMatrix);
+  gl.uniform1f(gl.getUniformLocation(program,'uTime'), time);
+  gl.uniform1i(gl.getUniformLocation(program,'uWeather'), weather==='storm'?1:0);
+  gl.uniform1i(gl.getUniformLocation(program,'uTimeOfDay'), timeOfDay==='night'?1:0);
+  gl.uniform3f(gl.getUniformLocation(program,'uLightDir'), lx, ly, lz);
+  gl.uniform3f(gl.getUniformLocation(program,'uLightColor'), ...lightColor);
+  gl.uniform3f(gl.getUniformLocation(program,'uSkyColor'), ...sky);
+  gl.uniform3f(gl.getUniformLocation(program,'uDeepColor'), ...deep);
+  gl.uniform3f(gl.getUniformLocation(program,'uShallowColor'), ...shallow);
+
+  gl.drawElements(gl.TRIANGLES, program.indexCount, gl.UNSIGNED_SHORT, 0);
+
+  // draw a simple boat (box) floating
+  // skip complex boat, just draw grid already covers ocean
+}
+
+let last=0;
+function loop(t){
+  if(!last) last=t;
+  time += (t-last)/1000;
+  last=t;
+  draw();
+  requestAnimationFrame(loop);
+}
+
+// Interaction
+canvas.addEventListener('mousedown', e=>{ mouse.dragging=true; mouse.x=e.clientX; mouse.y=e.clientY; });
+canvas.addEventListener('mousemove', e=>{
+  if(!mouse.dragging) return;
+  camera.theta += (e.clientX - mouse.x) * 0.005;
+  camera.phi = Math.max(0.1, Math.min(Math.PI-0.1, camera.phi - (e.clientY - mouse.y) * 0.005));
+  mouse.x=e.clientX; mouse.y=e.clientY;
+});
+canvas.addEventListener('mouseup', ()=>{ mouse.dragging=false; });
+canvas.addEventListener('wheel', e=>{ camera.dist = Math.max(4, Math.min(40, camera.dist - e.deltaY*0.05)); }, {passive:false});
+window.addEventListener('resize', resize);
+
+function setWeather(w){ weather=w; }
+function setTime(t){ timeOfDay=t; }
+
+// Overlay
+document.getElementById('obuttons').innerHTML='';
+const stBtn=document.createElement('button'); stBtn.className='btn'; stBtn.textContent='ENTER';
+stBtn.onclick=()=>{ document.getElementById('overlay').classList.add('hidden'); start(); };
+document.getElementById('obuttons').appendChild(stBtn);
+
+function start(){
+  resize();
+  if(initGL()){
+    document.getElementById('overlay').classList.add('hidden');
+    requestAnimationFrame(loop);
+  }
+}
+setTimeout(start, 100);
+</script>
+</body>
+</html>

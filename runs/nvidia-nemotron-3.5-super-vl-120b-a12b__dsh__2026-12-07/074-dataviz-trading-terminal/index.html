@@ -1,0 +1,147 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terminal &mdash; Live trading terminal</title>
+<style>
+:root{--bg:#0b0c10;--panel:#111318;--ink:#c5c6c7;--muted:#6c6f75;--border:#1f2227;--accent:#66fcf1;--accent2:#ff007c;--green:#05d56d;--red:#ff4d4d;--amber:#ffb703;--font:'IBM Plex Mono',ui-monospace,Menlo,monospace;}
+*{box-sizing:border-box}html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)}
+#app{display:flex;flex-direction:column;height:100vh}
+header{background:var(--panel);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;justify-content:space-between;z-index:10}
+.brand{font-size:1rem;font-weight:700;letter-spacing:.12em;color:var(--accent);text-decoration:none}
+.status{display:flex;align-items:center;gap:12px;font-size:0.8rem;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.wrap{display:flex;flex:1;overflow:hidden;background:#0a0b0f}
+.sidebar{width:250px;border-right:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
+.toolbar{display:flex;padding:10px 14px;gap:8px;border-bottom:1px solid var(--border)}
+.btn{background:transparent;border:1px solid var(--border);color:var(--ink);padding:6px 12px;border-radius:4px;cursor:pointer;font-family:inherit;font-size:0.8rem}
+.btn:hover{background:#1a1d24} .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.primary{background:var(--accent);color:#001516;border-color:var(--accent)}
+.btn.primary:hover{background:#99ffed}
+.input-wrap{position:relative;flex:1}
+.input-wrap input{width:100%;padding:7px 10px 7px 28px;border:1px solid var(--border);border-radius:4px;background:#0a0b0f;color:var(--ink);font-family:inherit;font-size:0.8rem}
+.input-wrap input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.input-wrap::before{content:"\f002";position:absolute;left:8px;top:50%;transform:translateY(-50%);font-family:"Font Awesome 5 Free";font-weight:900;font-size:0.8rem;color:var(--muted)}
+.list{flex:1;overflow:auto;padding:8px}
+.item{display:flex;align-items:center;padding:9px 12px;border-bottom:1px solid var(--border);gap:10px;cursor:pointer}
+.item:hover{background:#1a1d24}
+.item .sym{font-weight:700;color:var(--accent);min-width:56px}
+.item .px{flex:1;text-align:right;font-variant-numeric:tabular-nums}
+.item .chg{min-width:44px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.main{flex:1;display:flex;overflow:hidden;background:#0a0b0f}
+.pane{flex:1;display:flex;flex-direction:column;min-width:0;border-left:1px solid var(--border)}
+.pane-header{padding:10px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.pane-header h3{margin:0;font-size:0.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.editor{flex:1;overflow:auto;padding:14px;background:#08090c;position:relative}
+.editor textarea{width:100%;height:100%;border:none;background:transparent;color:var(--ink);font-family:inherit;font-size:0.82rem;resize:none;outline:none;line-height:1.55}
+.bottom{padding:10px 16px;border-top:1px solid var(--border);background:var(--panel);display:flex;gap:12px;align-items:center;font-size:0.78rem;color:var(--muted);flex-wrap:wrap}
+.bottom .val{color:var(--ink);font-variant-numeric:tabular-nums}
+.grid{display:flex;gap:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel);color:var(--ink);padding:10px 18px;border:1px solid var(--border);border-radius:6px;font-size:0.875rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal .card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:22px;max-width:460px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.8)}
+.modal h3{margin:0 0 14px;font-size:1rem;color:var(--ink)}
+.modal .row{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.modal input,.modal select{padding:7px 12px;border:1px solid var(--border);border-radius:4px;background:#0a0b0f;color:var(--ink);font-family:inherit;font-size:0.875rem}
+.modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+@media (max-width:768px){.sidebar{position:fixed;left:0;top:0;bottom:0;z-index:20;transform:translateX(-100%);transition:transform .2s}.sidebar.open{transform:translateX(0)}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<a href="#" class="brand" onclick="return false">Terminal</a>
+<div class="status"><div class="dot" id="liveDot"></div><span id="liveText">LIVE \u2022 14:32:05</span></div>
+</header>
+<div class="wrap">
+<div class="sidebar">
+<div class="toolbar">
+<button class="btn primary" onclick="app.addWatch()">+ Add</button>
+</div>
+<div class="input-wrap"><input type="text" id="watchSearch" placeholder="Search watchlist&hellip;" oninput="app.renderWatch()"></div>
+<div class="list" id="watch"></div>
+</div>
+<div class="main">
+<div class="pane">
+<div class="pane-header">
+<h3>Watchlist</h3>
+<button class="btn" onclick="app.removeSel()">Remove</button>
+</div>
+<div class="editor"><textarea id="watchEdit" spellcheck="false" placeholder="One symbol per line, e.g. AAPL, TSLA, BTC-USD..."></textarea></div>
+<div class="bottom">
+<span class="val">Selected: <b id="selCount">0</b></span>
+<div style="flex:1"></div>
+<button class="btn" onclick="app.importWatch()">Import</button>
+</div>
+</div>
+<div class="pane">
+<div class="pane-header">
+<h3>Order entry</h3>
+<button class="btn primary" onclick="app.placeOrder()">Place order</button>
+</div>
+<div class="editor"><textarea id="orderEdit" spellcheck="false" placeholder="AAPL 100 @ 185.50 limit buy &hellip;"></textarea></div>
+<div class="bottom">
+<span class="val">Balance: <b>$124,580.00</b></span>
+<div style="flex:1"></div>
+<span id="orderMsg" style="color:var(--amber)"></span>
+</div>
+</div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" style="display:none">
+<div class="card">
+<h3 id="modalTitle">Add symbol</h3>
+<div class="row">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:.85rem">Symbol<input type="text" id="symInput" style="margin-top:6px"></label>
+</div>
+<div class="actions">
+<button class="btn" onclick="app.closeModal()">Cancel</button>
+<button class="btn primary" onclick="app.doAdd()">Add</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+const tickers=['AAPL','MSFT','GOOGL','AMZN','TSLA','META','NVDA','AMD','NFLX','BTC-USD','ETH-USD','SOL-USD'];
+let watch=[];let sel=new Set();let lastPx={};
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function seed(){
+tickers.forEach((t,i)=>{
+const base=[172.4,384.2,142.1,135.8,242.6,498.3,118.4,141.2,436.1,97400,3520,174][i];
+lastPx[t]={bid:base*0.9995,ask:base*1.0005,last:base,chg:(Math.random()*4-2),chgPct:(Math.random()*3-1.5)};
+watch.push({id:id(),sym:t});
+});
+}
+function view(){renderWatch();renderPrices();ticker();}
+function renderWatch(){
+const el=document.getElementById('watch');const q=document.getElementById('watchSearch').value.toLowerCase();
+el.innerHTML='';
+watch.filter(w=>w.sym.toLowerCase().includes(q)).forEach(w=>{
+const p=lastPx[w.sym]||{bid:0,ask:0,last:0,chg:0,chgPct:0};
+const up=p.chg>=0;const cls=up?'color:var(--green)':'color:var(--red)';
+const item=document.createElement('div');item.className='item'+(sel.has(w.id)?' selected':'');item.style.background=sel.has(w.id)?'#1a1d24':'';
+item.innerHTML=`<div class="sym">${w.sym}</div><div class="px">$${p.last.toFixed(2)}</div><div class="chg" style="${cls}">${p.chg>=0?' + ':' '}${p.chg.toFixed(2)} (${p.chgPct.toFixed(2)}%)</div>`;
+item.onclick=()=>{if(sel.has(w.id))sel.delete(w.id);else sel.add(w.id);renderWatch();updateSel();};
+el.appendChild(item);
+});
+updateSel();
+}
+function updateSel(){document.getElementById('selCount').textContent=sel.size;}
+function renderPrices(){document.getElementById('liveText').textContent='LIVE \u2022 '+new Date().toLocaleTimeString([],{hour12:false});}
+function ticker(){tickers.forEach(t=>{const p=lastPx[t];const d=(Math.random()*0.4-0.2);p.last+=d;p.bid=p.last*0.9995;p.ask=p.last*1.0005;p.chg=d;p.chgPct=(d/p.last)*100;});renderWatch();renderPrices();setTimeout(ticker,900);}
+function addWatch(){document.getElementById('symInput').value='';document.getElementById('modal').style.display='flex';}
+function closeModal(){document.getElementById('modal').style.display='none';}
+function doAdd(){const s=document.getElementById('symInput').value.trim().toUpperCase();if(!s){toast('Enter a symbol');return;}if(watch.some(w=>w.sym===s)){toast('Already in watchlist');closeModal();return;}
+lastPx[s]={bid:100,ask:100.1,last:100,chg:0,chgPct:0};watch.push({id:id(),sym:s});renderWatch();closeModal();toast(s+' added');}
+function removeSel(){watch=watch.filter(w=>!sel.has(w.id));sel.clear();renderWatch();toast('Removed '+sel.size+' symbol'+(sel.size!==1?'s':''));}
+function importWatch(){const v=prompt('Paste symbols separated by commas or spaces:','');if(!v)return;const syms=v.split(/[,\s]+/).filter(Boolean).map(s=>s.trim().toUpperCase());let n=0;syms.forEach(s=>{if(!watch.some(w=>w.sym===s)){lastPx[s]={bid:100,ask:100.1,last:100,chg:0,chgPct:0};watch.push({id:id(),sym:s});n++;}});renderWatch();toast(n+' symbol'+(n!==1?'s': '')+' imported');}
+function placeOrder(){const v=document.getElementById('orderEdit').value.trim();if(!v){toast('Enter an order');return;}const m=/([A-Z0-9\-]+)\s+([\d.]+)(?:\s*@\s*([\d.]+))?\s*(buy|sell)?/i.exec(v);if(!m){toast('Use format: SYMBOL QTY @ PRICE side');return;}document.getElementById('orderMsg').textContent='Submitted: '+m[1]+' \u00d7 '+m[2]+' '+(m[4]||'buy').toUpperCase()+(m[3]?' @ $'+parseFloat(m[3]).toFixed(2):'')+' \u2022 order #'+Math.floor(Math.random()*900000+100000);document.getElementById('orderEdit').value='';toast('Order placed');}
+function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2000);}
+window.app={view,addWatch,closeModal,doAdd,removeSel,importWatch,placeOrder};
+seed();view();
+</script>
+</body>
+</html>

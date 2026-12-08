@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T00:02:34+00:00",
+  "generated_at": "2026-12-08T17:12:23+00:00",
   "runs": [
     {
       "run": "beam-free__opencode__2026-11-30",
@@ -528,11 +528,27 @@
         "016-website-photo-essay": "016-website-photo-essay/index.html",
         "017-website-tour-page": "017-website-tour-page/index.html",
         "018-website-course-platform": "018-website-course-platform/index.html",
+        "019-website-no-navbar-portfolio": "019-website-no-navbar-portfolio/index.html",
         "020-website-newsroom": "020-website-newsroom/index.html",
         "021-css-pure-css-illustration": "021-css-pure-css-illustration/index.html",
+        "022-css-css-loaders": "022-css-css-loaders/index.html",
+        "023-css-design-system": "023-css-design-system/index.html",
+        "027-css-scroll-driven-css": "027-css-scroll-driven-css/index.html",
+        "028-css-layout-stress-test": "028-css-layout-stress-test/index.html",
         "029-css-theme-switching": "029-css-theme-switching/index.html",
         "030-css-css-3d-object": "030-css-css-3d-object/index.html",
         "031-css-svg-logo-reveal": "031-css-svg-logo-reveal/index.html",
+        "032-css-print-ready-resume": "032-css-print-ready-resume/index.html",
+        "033-game2d-roguelike": "033-game2d-roguelike/index.html",
+        "034-game2d-platformer": "034-game2d-platformer/index.html",
+        "035-game2d-tower-defense": "035-game2d-tower-defense/index.html",
+        "036-game2d-puzzle-game": "036-game2d-puzzle-game/index.html",
+        "037-game2d-rhythm-game": "037-game2d-rhythm-game/index.html",
+        "038-game2d-bullet-hell": "038-game2d-bullet-hell/index.html",
+        "039-game2d-deckbuilder": "039-game2d-deckbuilder/index.html",
+        "040-game2d-endless-runner": "040-game2d-endless-runner/index.html",
+        "041-game2d-reinvented-classic": "041-game2d-reinvented-classic/index.html",
+        "042-game2d-local-two-player": "042-game2d-local-two-player/index.html",
         "044-game3d-arcade-racer": "044-game3d-arcade-racer/index.html",
         "045-game3d-arena-shooter": "045-game3d-arena-shooter/index.html",
         "046-game3d-third-person-explorer": "046-game3d-third-person-explorer/index.html",
@@ -542,7 +558,32 @@
         "050-game3d-underwater": "050-game3d-underwater/index.html",
         "051-game3d-city-builder": "051-game3d-city-builder/index.html",
         "052-game3d-physics-sandbox": "052-game3d-physics-sandbox/index.html",
+        "053-scene3d-procedural-planet": "053-scene3d-procedural-planet/index.html",
+        "054-scene3d-particle-system": "054-scene3d-particle-system/index.html",
+        "055-scene3d-ocean-shader": "055-scene3d-ocean-shader/index.html",
+        "056-scene3d-raymarched-fractal": "056-scene3d-raymarched-fractal/index.html",
+        "058-scene3d-solar-system": "058-scene3d-solar-system/index.html",
         "061-app-kanban": "061-app-kanban/index.html",
+        "062-app-markdown-notes": "062-app-markdown-notes/index.html",
+        "063-app-budget-tracker": "063-app-budget-tracker/index.html",
+        "064-app-habit-tracker": "064-app-habit-tracker/index.html",
+        "065-app-focus-timer": "065-app-focus-timer/index.html",
+        "066-app-spaced-repetition": "066-app-spaced-repetition/index.html",
+        "067-app-photo-culling": "067-app-photo-culling/index.html",
+        "068-app-colour-grading": "068-app-colour-grading/index.html",
+        "069-app-drawing-app": "069-app-drawing-app/index.html",
+        "070-app-palette-tool": "070-app-palette-tool/index.html",
+        "071-app-json-diff": "071-app-json-diff/index.html",
+        "072-app-regex-lab": "072-app-regex-lab/index.html",
+        "073-dataviz-analytics-dashboard": "073-dataviz-analytics-dashboard/index.html",
+        "074-dataviz-trading-terminal": "074-dataviz-trading-terminal/index.html",
+        "075-dataviz-network-graph": "075-dataviz-network-graph/index.html",
+        "076-dataviz-sankey-finance": "076-dataviz-sankey-finance/index.html",
+        "077-dataviz-weather-station": "077-dataviz-weather-station/index.html",
+        "078-dataviz-data-art": "078-dataviz-data-art/index.html",
+        "079-saas-tradesperson-crm": "079-saas-tradesperson-crm/index.html",
+        "080-saas-salon-booking": "080-saas-salon-booking/index.html",
+        "081-saas-inventory-system": "081-saas-inventory-system/index.html",
         "082-saas-freelancer-invoicing": "082-saas-freelancer-invoicing/index.html",
         "083-saas-helpdesk": "083-saas-helpdesk/index.html",
         "084-saas-airline-admin": "084-saas-airline-admin/index.html",
@@ -578,11 +619,26 @@
         "016-website-photo-essay": "Coastline Walk — A Photo Essay",
         "017-website-tour-page": "Ghost Frequency — Tour 2026",
         "018-website-course-platform": "Sonder — Learn Without the Drudgery",
+        "019-website-no-navbar-portfolio": "Atelier Nocturne — Elsie Voss, Nocturnal Photographer",
         "020-website-newsroom": "The Daily Plain — News That Doesn't Shout",
         "021-css-pure-css-illustration": "Midnight Typesetter — A Pure CSS Illustration",
+        "022-css-css-loaders": "Cog & Coil — Twelve Pure CSS Loaders",
+        "027-css-scroll-driven-css": "The Longest Walk — A Scroll-Driven Story",
+        "028-css-layout-stress-test": "One Content, Five Ways — A Layout Stress Test",
         "029-css-theme-switching": "Aether Dashboard — Light & Dark Themes",
         "030-css-css-3d-object": "Lumen Camera — A Pure CSS 3D Object",
         "031-css-svg-logo-reveal": "Nova Mark — An Animated Logo Reveal",
+        "032-css-print-ready-resume": "Rory Vane — Product Designer",
+        "033-game2d-roguelike": "Hollow Echoes — A Monochrome Roguelike",
+        "034-game2d-platformer": "Shift & Drift — A Gravity Platformer",
+        "035-game2d-tower-defense": "Silent Sentry — Monochrome Tower Defense",
+        "036-game2d-puzzle-game": "Gray Shift — A Monochrome Puzzle",
+        "037-game2d-rhythm-game": "Pulse & Pause — A Rhythm Game",
+        "038-game2d-bullet-hell": "Still Storm — A Monochrome Bullet Hell",
+        "039-game2d-deckbuilder": "Nebula Gambit — A Deckbuilder Card Battler",
+        "040-game2d-endless-runner": "Chrono Drift — A Time-Jumping Endless Runner",
+        "041-game2d-reinvented-classic": "PONG OVERDRIVE — Neon Reinvented",
+        "042-game2d-local-two-player": "DUEL GRID — Local Two-Player Arena",
         "044-game3d-arcade-racer": "Neon Apex — Arcade Racer",
         "045-game3d-arena-shooter": "Void Breach — Arena Shooter",
         "046-game3d-third-person-explorer": "Sky Drift — Island Explorer",
@@ -592,7 +648,32 @@
         "050-game3d-underwater": "Abyssal Drift — Underwater Dive",
         "051-game3d-city-builder": "Neon Grid — City Builder",
         "052-game3d-physics-sandbox": "Wreck & Rise — Physics Sandbox",
+        "053-scene3d-procedural-planet": "Oris — Procedural Planet Explorer",
+        "054-scene3d-particle-system": "Luminous Drift — A Monochrome Particle System",
+        "055-scene3d-ocean-shader": "Gray Tide — A Monochrome Ocean Shader",
+        "056-scene3d-raymarched-fractal": "Infinite Descent — A Monochrome Raymarched Fractal",
+        "058-scene3d-solar-system": "Celestial Void — A Monochrome Solar System",
         "061-app-kanban": "Flow Board — Kanban",
+        "062-app-markdown-notes": "Scriptoria — Notes that link",
+        "063-app-budget-tracker": "Ledgerlight — Your budget, in focus",
+        "064-app-habit-tracker": "Cadence — A habit tracker that breathes",
+        "065-app-focus-timer": "Stillpoint — A focus timer for deep work",
+        "066-app-spaced-repetition": "Mnemosyne — Spaced repetition flashcards",
+        "067-app-photo-culling": "Contact — Photo culling at speed",
+        "068-app-colour-grading": "Chroma — Client-side colour grading",
+        "069-app-drawing-app": "Inkwell — A drawing app that feels physical",
+        "070-app-palette-tool": "Hue — A colour palette tool for designers",
+        "071-app-json-diff": "Delta — JSON diff made obvious",
+        "072-app-regex-lab": "Rex — Regular expression laboratory",
+        "073-dataviz-analytics-dashboard": "Meridian — Analytics dashboard",
+        "074-dataviz-trading-terminal": "Terminal — Live trading terminal",
+        "075-dataviz-network-graph": "Nexus — Network graph explorer",
+        "076-dataviz-sankey-finance": "Flux — Finance sankey diagram",
+        "077-dataviz-weather-station": "Stratus — Weather station dashboard",
+        "078-dataviz-data-art": "Kaleido — Generative data art",
+        "079-saas-tradesperson-crm": "TradePulse — Tradesperson CRM",
+        "080-saas-salon-booking": "Shear — Salon booking system",
+        "081-saas-inventory-system": "Stockwell — Inventory management system",
         "082-saas-freelancer-invoicing": "Ledger & Co. — Freelancer Invoicing SaaS",
         "083-saas-helpdesk": "Resolve — helpdesk ticketing built for speed",
         "084-saas-airline-admin": "Skyboard — airline operations control",
@@ -682,6 +763,10 @@
           "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/018-website-course-platform/thumb.webp",
           "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/018-website-course-platform/desktop.webp"
         },
+        "019-website-no-navbar-portfolio": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/019-website-no-navbar-portfolio/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/019-website-no-navbar-portfolio/desktop.webp"
+        },
         "020-website-newsroom": {
           "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/020-website-newsroom/thumb.webp",
           "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/020-website-newsroom/desktop.webp"
@@ -689,6 +774,22 @@
         "021-css-pure-css-illustration": {
           "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/021-css-pure-css-illustration/thumb.webp",
           "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/021-css-pure-css-illustration/desktop.webp"
+        },
+        "022-css-css-loaders": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/022-css-css-loaders/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/022-css-css-loaders/desktop.webp"
+        },
+        "023-css-design-system": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/023-css-design-system/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/023-css-design-system/desktop.webp"
+        },
+        "027-css-scroll-driven-css": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/027-css-scroll-driven-css/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/027-css-scroll-driven-css/desktop.webp"
+        },
+        "028-css-layout-stress-test": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/028-css-layout-stress-test/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/028-css-layout-stress-test/desktop.webp"
         },
         "029-css-theme-switching": {
           "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/029-css-theme-switching/thumb.webp",
@@ -701,6 +802,50 @@
         "031-css-svg-logo-reveal": {
           "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/031-css-svg-logo-reveal/thumb.webp",
           "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/031-css-svg-logo-reveal/desktop.webp"
+        },
+        "032-css-print-ready-resume": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/032-css-print-ready-resume/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/032-css-print-ready-resume/desktop.webp"
+        },
+        "033-game2d-roguelike": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/033-game2d-roguelike/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/033-game2d-roguelike/desktop.webp"
+        },
+        "034-game2d-platformer": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/034-game2d-platformer/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/034-game2d-platformer/desktop.webp"
+        },
+        "035-game2d-tower-defense": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/035-game2d-tower-defense/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/035-game2d-tower-defense/desktop.webp"
+        },
+        "036-game2d-puzzle-game": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/036-game2d-puzzle-game/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/036-game2d-puzzle-game/desktop.webp"
+        },
+        "037-game2d-rhythm-game": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/037-game2d-rhythm-game/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/037-game2d-rhythm-game/desktop.webp"
+        },
+        "038-game2d-bullet-hell": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/038-game2d-bullet-hell/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/038-game2d-bullet-hell/desktop.webp"
+        },
+        "039-game2d-deckbuilder": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/039-game2d-deckbuilder/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/039-game2d-deckbuilder/desktop.webp"
+        },
+        "040-game2d-endless-runner": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/040-game2d-endless-runner/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/040-game2d-endless-runner/desktop.webp"
+        },
+        "041-game2d-reinvented-classic": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/041-game2d-reinvented-classic/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/041-game2d-reinvented-classic/desktop.webp"
+        },
+        "042-game2d-local-two-player": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/042-game2d-local-two-player/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/042-game2d-local-two-player/desktop.webp"
         },
         "044-game3d-arcade-racer": {
           "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/044-game3d-arcade-racer/thumb.webp",
@@ -738,9 +883,105 @@
           "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/052-game3d-physics-sandbox/thumb.webp",
           "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/052-game3d-physics-sandbox/desktop.webp"
         },
+        "053-scene3d-procedural-planet": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/053-scene3d-procedural-planet/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/053-scene3d-procedural-planet/desktop.webp"
+        },
+        "054-scene3d-particle-system": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/054-scene3d-particle-system/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/054-scene3d-particle-system/desktop.webp"
+        },
+        "055-scene3d-ocean-shader": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/055-scene3d-ocean-shader/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/055-scene3d-ocean-shader/desktop.webp"
+        },
+        "056-scene3d-raymarched-fractal": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/056-scene3d-raymarched-fractal/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/056-scene3d-raymarched-fractal/desktop.webp"
+        },
+        "058-scene3d-solar-system": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/058-scene3d-solar-system/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/058-scene3d-solar-system/desktop.webp"
+        },
         "061-app-kanban": {
           "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/061-app-kanban/thumb.webp",
           "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/061-app-kanban/desktop.webp"
+        },
+        "062-app-markdown-notes": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/062-app-markdown-notes/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/062-app-markdown-notes/desktop.webp"
+        },
+        "063-app-budget-tracker": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/063-app-budget-tracker/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/063-app-budget-tracker/desktop.webp"
+        },
+        "064-app-habit-tracker": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/064-app-habit-tracker/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/064-app-habit-tracker/desktop.webp"
+        },
+        "065-app-focus-timer": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/065-app-focus-timer/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/065-app-focus-timer/desktop.webp"
+        },
+        "066-app-spaced-repetition": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/066-app-spaced-repetition/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/066-app-spaced-repetition/desktop.webp"
+        },
+        "067-app-photo-culling": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/067-app-photo-culling/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/067-app-photo-culling/desktop.webp"
+        },
+        "068-app-colour-grading": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/068-app-colour-grading/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/068-app-colour-grading/desktop.webp"
+        },
+        "069-app-drawing-app": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/069-app-drawing-app/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/069-app-drawing-app/desktop.webp"
+        },
+        "070-app-palette-tool": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/070-app-palette-tool/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/070-app-palette-tool/desktop.webp"
+        },
+        "071-app-json-diff": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/071-app-json-diff/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/071-app-json-diff/desktop.webp"
+        },
+        "073-dataviz-analytics-dashboard": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/073-dataviz-analytics-dashboard/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/073-dataviz-analytics-dashboard/desktop.webp"
+        },
+        "074-dataviz-trading-terminal": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/074-dataviz-trading-terminal/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/074-dataviz-trading-terminal/desktop.webp"
+        },
+        "075-dataviz-network-graph": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/075-dataviz-network-graph/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/075-dataviz-network-graph/desktop.webp"
+        },
+        "076-dataviz-sankey-finance": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/076-dataviz-sankey-finance/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/076-dataviz-sankey-finance/desktop.webp"
+        },
+        "077-dataviz-weather-station": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/077-dataviz-weather-station/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/077-dataviz-weather-station/desktop.webp"
+        },
+        "078-dataviz-data-art": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/078-dataviz-data-art/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/078-dataviz-data-art/desktop.webp"
+        },
+        "079-saas-tradesperson-crm": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/079-saas-tradesperson-crm/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/079-saas-tradesperson-crm/desktop.webp"
+        },
+        "080-saas-salon-booking": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/080-saas-salon-booking/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/080-saas-salon-booking/desktop.webp"
+        },
+        "081-saas-inventory-system": {
+          "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/081-saas-inventory-system/thumb.webp",
+          "large": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/081-saas-inventory-system/desktop.webp"
         },
         "082-saas-freelancer-invoicing": {
           "small": "previews/nvidia-nemotron-3.5-super-vl-120b-a12b__dsh__2026-12-07/082-saas-freelancer-invoicing/thumb.webp",

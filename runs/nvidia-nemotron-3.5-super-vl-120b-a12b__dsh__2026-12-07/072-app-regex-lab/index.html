@@ -1,0 +1,199 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rex &mdash; Regular expression laboratory</title>
+<style>
+:root{--bg:#f4f1ec;--ink:#2b2620;--muted:#7a7268;--border:#ddd5c9;--panel:#ffffff;--accent:#8c6d3f;--accent-hover:#7a5f35;--match:#e3d4a7;--capture:#b9c8d6;--hover:#f6f3ee;--focus:#8c6d3f;--err:#b24545;}
+*{box-sizing:border-box}html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+#app{display:flex;flex-direction:column;height:100vh}
+header{background:var(--panel);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;justify-content:space-between;z-index:10}
+.brand{font-size:1.1rem;font-weight:800;letter-spacing:.05em;color:var(--accent);text-decoration:none}
+nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:0.875rem;padding:6px 10px;border-radius:4px}
+nav a:hover{background:var(--hover);color:var(--ink)}
+.wrap{display:flex;flex:1;overflow:hidden}
+.sidebar{width:260px;border-right:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
+.toolbar{display:flex;padding:12px 16px;gap:8px;border-bottom:1px solid var(--border)}
+.btn{background:#fff;border:1px solid var(--border);color:var(--ink);padding:7px 14px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:0.875rem}
+.btn:hover{background:var(--hover)}.btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-hover)}
+.input-wrap{position:relative;flex:1}
+.input-wrap input{width:100%;padding:8px 10px 8px 32px;border:1px solid var(--border);border-radius:6px;background:#fff;font-family:inherit;font-size:0.875rem}
+.input-wrap input:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-color:var(--focus)}
+.input-wrap::before{content:"\f002";position:absolute;left:9px;top:50%;transform:translateY(-50%);font-family:"Font Awesome 5 Free";font-weight:900;font-size:0.85rem;color:var(--muted)}
+.list{flex:1;overflow:auto;padding:8px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty h2{color:var(--ink);margin:0 0 8px}
+.item{display:flex;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);gap:10px;cursor:pointer}
+.item:hover{background:var(--hover)}
+.item .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;background:var(--accent)}
+.item .info{flex:1}
+.item .name{font-weight:600;font-size:0.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .meta{font-size:0.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.main{flex:1;display:flex;overflow:hidden;background:#fff}
+.top{display:flex;flex-direction:column;flex:1;min-width:0}
+.row{padding:14px 16px;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.field{flex:1;min-width:200px;display:flex;flex-direction:column}
+.field label{font-size:0.8rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em}
+.field textarea,.field input{width:100%;min-height:130px;border:1px solid var(--border);border-radius:6px;padding:10px;resize:vertical;font-family:ui-monospace,Menlo,monospace;font-size:0.9rem;color:var(--ink);outline:none}
+.field input{min-height:auto}
+.field textarea:focus-visible,.field input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.controls{display:flex;gap:8px;align-items:center;margin-top:8px}
+.flag{display:flex;align-items:center;gap:4px}
+.flag input{accent-color:var(--accent)}
+.bottom{padding:12px 16px;border-top:1px solid var(--border);background:var(--panel);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stat{font-size:0.8rem;color:var(--muted)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:6px;font-size:0.875rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal .card{background:#fff;border-radius:10px;padding:24px;max-width:460px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.modal h3{margin:0 0 16px;font-size:1.1rem}
+.modal .row{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.modal input,.modal select{padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:0.875rem}
+.modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.kv{display:flex;gap:8px;margin-top:4px}
+.kv input{flex:1;padding:8px;border:1px solid var(--border);border-radius:6px;font-family:ui-monospace,monospace;font-size:0.85rem}
+.btn.small{padding:4px 10px;font-size:0.78rem}
+.result{padding:16px;overflow:auto;background:#fff;flex:1;min-height:0}
+table{width:100%;border-collapse:collapse;font-family:ui-monospace,Menlo,monospace;font-size:0.85rem}
+th{text-align:left;padding:8px 10px;border-bottom:2px solid var(--border);color:var(--muted);font-size:0.7rem;text-transform:uppercase}
+td{padding:6px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:hover{background:var(--hover)}
+.match{background:#fdf6e3}
+.cap{background:#eef3f7}
+.tag{display:inline-block;padding:2px 6px;border-radius:8px;font-size:0.7rem;text-transform:uppercase;letter-spacing:.05em}
+.tag.full{background:#e7e0ce;color:var(--ink)}
+.tag.partial{background:#d9e2e8;color:#2b5c7a}
+.err{color:var(--err)}
+.empty-result{padding:40px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<a href="#" class="brand" onclick="return false">Rex</a>
+<nav>
+<a href="#" onclick="app.view('lab');return false">Laboratory</a>
+<a href="#" onclick="app.view('gallery');return false">Gallery</a>
+</nav>
+</header>
+<div class="wrap">
+<div class="sidebar">
+<div class="toolbar">
+<button class="btn primary" onclick="app.savePattern()">Save pattern</button>
+</div>
+<div class="input-wrap"><input type="text" id="search" placeholder="Search gallery&hellip;" oninput="app.renderList()"></div>
+<div class="list" id="list"></div>
+<div class="empty" id="empty" style="display:none"><h2>No saved patterns</h2><p>Save your first regex to the gallery.</p></div>
+</div>
+<div class="main">
+<div class="top">
+<div class="row">
+<div class="field">
+<label>Pattern</label>
+<textarea id="pattern" spellcheck="false" placeholder="e.g. \b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b"></textarea>
+</div>
+<div class="field" style="min-width:auto;flex:0 0 300px">
+<label>Test string</label>
+<textarea id="test" spellcheck="false" placeholder="Sample text to test against&hellip;"></textarea>
+</div>
+</div>
+<div class="row">
+<div class="field" style="flex:0 0 220px">
+<label>Flags</label>
+<div class="controls">
+<label class="flag"><input type="checkbox" id="fG" checked> global</label>
+<label class="flag"><input type="checkbox" id="fI"> ignore case</label>
+<label class="flag"><input type="checkbox" id="fM"> multiline</label>
+<label class="flag"><input type="checkbox" id="fS"> dotAll</label>
+</div>
+</div>
+<div style="flex:1;display:flex;align-items:flex-end;gap:8px">
+<button class="btn primary" style="padding:7px 20px" onclick="app.run()">Test regex</button>
+<button class="btn" onclick="app.clear()">Clear</button>
+</div>
+</div>
+<div id="err" class="err" style="padding:8px 16px;font-size:0.85rem"></div>
+</div>
+<div class="bottom">
+<span class="stat" id="stat">Matches: 0</span>
+<div style="flex:1"></div>
+<button class="btn small" onclick="app.copyMatch()">Copy matches</button>
+<button class="btn small" onclick="app.replaceAll()">Replace all</button>
+<button class="btn primary" style="padding:7px 18px" onclick="app.replaceAll()">Replace all</button>
+</div>
+<div class="result" id="result"><div class="empty-result">Enter a pattern and test string to see matches.</div></div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" style="display:none">
+<div class="card">
+<h3 id="modalTitle">Save pattern</h3>
+<div class="row">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:.9rem">Pattern name<input type="text" id="patName" style="margin-top:6px"></label>
+</div>
+<div class="actions">
+<button class="btn" onclick="app.closeModal()">Cancel</button>
+<button class="btn primary" onclick="app.doSavePattern()">Save</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+const KEY='rex_gallery';
+let gallery=JSON.parse(localStorage.getItem(KEY)||'[]');
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function save(){localStorage.setItem(KEY,JSON.stringify(gallery));}
+function view(v){if(v==='gallery')renderList();else run();}
+function run(){
+const p=document.getElementById('pattern').value;const t=document.getElementById('test').value;
+const err=document.getElementById('err');const res=document.getElementById('result');const stat=document.getElementById('stat');
+try{
+const flags=(document.getElementById('fG').checked?'g':'')+(document.getElementById('fI').checked?'i':'')+(document.getElementById('fM').checked?'m':'')+(document.getElementById('fS').checked?'s':'');
+const re=new RegExp(p,flags);
+let match,m=0;const rows=[];let allMatches=[];
+while((match=re.exec(t))!==null){
+allMatches.push({index:match.index,match:match[0],groups:match.slice(1)});m++;
+if(document.getElementById('fG').checked===false)break;
+}
+stat.textContent='Matches: '+m;
+let html='<table><tr><th style="width:60px">#</th><th style="width:90px">Index</th><th>Match</th><th>Groups</th></tr>';
+allMatches.forEach((x,i)=>{const g=x.groups.filter(v=>v!==undefined).map(v=>'<span class="cap">"'+escapeHtml(v)+'"</span>').join(' ')||'\u2014';
+html+=`<tr class="${i%2?'match':'cap'}"><td>${i+1}</td><td>${x.index}</td><td>${escapeHtml(x.match)}</td><td>${g}</td></tr>`});
+html+='</table>';
+res.innerHTML=allMatches.length?html:'<div class="empty-result">No matches found.</div>';
+err.textContent='';gallery.forEach(g=>{});
+}catch(e){err.textContent='Invalid regular expression: '+e.message;res.innerHTML='<div class="empty-result">Fix the pattern to test.</div>';stat.textContent='Matches: \u2014';}
+}
+function clear(){document.getElementById('pattern').value='';document.getElementById('test').value='';run();}
+function copyMatch(){const t=document.getElementById('result').textContent;navigator.clipboard.writeText(t).then(()=>toast('Matches copied')).catch(()=>toast('Copy failed'));}
+function replaceAll(){const p=document.getElementById('pattern').value;const t=document.getElementById('test').value;const rep=prompt('Replace matches with:','');if(rep===null)return;try{const flags=(document.getElementById('fG').checked?'g':'')+(document.getElementById('fI').checked?'i':'')+(document.getElementById('fM').checked?'m':'')+(document.getElementById('fS').checked?'s':'');const re=new RegExp(p,flags);document.getElementById('test').value=t.replace(re,rep);run();toast('Replacements applied');}catch(e){alert('Invalid pattern');}}
+function savePattern(){document.getElementById('patName').value='';document.getElementById('modal').style.display='flex';}
+function closeModal(){document.getElementById('modal').style.display='none';}
+function doSavePattern(){const name=document.getElementById('patName').value.trim();if(!name){toast('Enter a name');return;}
+gallery.push({id:id(),name,pattern:document.getElementById('pattern').value,test:document.getElementById('test').value,
+flags:{g:document.getElementById('fG').checked,i:document.getElementById('fI').checked,m:document.getElementById('fM').checked,s:document.getElementById('fS').checked}});
+save();closeModal();renderList();toast('Pattern saved');}
+function renderList(){
+const el=document.getElementById('list');const empty=document.getElementById('empty');const q=document.getElementById('search').value.toLowerCase();
+el.innerHTML='';let shown=0;
+gallery.forEach((g,i)=>{
+if(q&&!g.name.toLowerCase().includes(q)&&!g.pattern.toLowerCase().includes(q))return;
+const item=document.createElement('div');item.className='item';
+item.innerHTML=`<div class="dot"></div><div class="info"><div class="name">${escapeHtml(g.name)}</div><div class="meta">${truncate(g.pattern,40)}</div></div>`;
+item.onclick=()=>{document.getElementById('pattern').value=g.pattern;document.getElementById('test').value=g.test;document.getElementById('fG').checked=!!g.flags.g;document.getElementById('fI').checked=!!g.flags.i;document.getElementById('fM').checked=!!g.flags.m;document.getElementById('fS').checked=!!g.flags.s;run();view('lab');};
+el.appendChild(item);shown++;
+});
+empty.style.display=shown?'none':'block';
+}
+function truncate(s,n){return s.length>n?s.slice(0,n-1)+'\u2026':s;}
+function escapeHtml(t){return t.replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));}
+function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2000);}
+window.app={view,run,clear,copyMatch,replaceAll,savePattern,closeModal,doSavePattern,renderList};
+view('lab');
+</script>
+</body>
+</html>

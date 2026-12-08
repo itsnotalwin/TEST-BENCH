@@ -1,0 +1,168 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus &mdash; Network graph explorer</title>
+<style>
+:root{--bg:#f4f1ec;--ink:#2b2620;--muted:#7a7268;--border:#ddd5c9;--panel:#ffffff;--accent:#8c6d3f;--accent-hover:#7a5f35;--node:#3d5a80;--edge:#b9c4ce;--hover:#f6f3ee;--focus:#8c6d3f;}
+*{box-sizing:border-box}html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+#app{display:flex;flex-direction:column;height:100vh}
+header{background:var(--panel);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;justify-content:space-between;z-index:10}
+.brand{font-size:1.1rem;font-weight:800;letter-spacing:.05em;color:var(--accent);text-decoration:none}
+nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:0.875rem;padding:6px 10px;border-radius:4px}
+nav a:hover{background:var(--hover);color:var(--ink)}
+.wrap{display:flex;flex:1;overflow:hidden}
+.sidebar{width:250px;border-right:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
+.toolbar{display:flex;padding:12px 16px;gap:8px;border-bottom:1px solid var(--border)}
+.btn{background:#fff;border:1px solid var(--border);color:var(--ink);padding:7px 14px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:0.875rem}
+.btn:hover{background:var(--hover)}.btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-hover)}
+.input-wrap{position:relative;flex:1}
+.input-wrap input{width:100%;padding:8px 10px 8px 32px;border:1px solid var(--border);border-radius:6px;background:#fff;font-family:inherit;font-size:0.875rem}
+.input-wrap input:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-color:var(--focus)}
+.input-wrap::before{content:"\f002";position:absolute;left:9px;top:50%;transform:translateY(-50%);font-family:"Font Awesome 5 Free";font-weight:900;font-size:0.85rem;color:var(--muted)}
+.list{flex:1;overflow:auto;padding:8px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty h2{color:var(--ink);margin:0 0 8px}
+.item{display:flex;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);gap:10px;cursor:pointer}
+.item:hover{background:var(--hover)}
+.item .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.item .info{flex:1}
+.item .name{font-weight:600;font-size:0.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .meta{font-size:0.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.main{flex:1;overflow:hidden;position:relative}
+#canvas{width:100%;height:100%;background:var(--panel);display:block;cursor:grab}
+#canvas:active{cursor:grabbing}
+.overlay{position:absolute;inset:0;pointer-events:none;display:none;align-items:flex-end;justify-content:center;padding:24px;z-index:20}
+.overlay.visible{display:flex}
+.card{background:rgba(255,255,255,.95);border:1px solid var(--border);border-radius:10px;padding:16px;max-width:300px;width:100%;box-shadow:0 8px 24px rgba(0,0,0,.12);pointer-events:auto}
+.card h3{margin:0 0 6px;font-size:1rem;color:var(--ink)}
+.card p{margin:0 0 10px;font-size:0.85rem;color:var(--muted);line-height:1.5}
+.card .tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:0.7rem;padding:2px 8px;border-radius:10px;background:#e7e0ce;color:var(--ink)}
+.ctrls{position:absolute;top:16px;left:16px;display:flex;gap:8px;z-index:30;background:var(--panel);padding:8px;border:1px solid var(--border);border-radius:8px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:6px;font-size:0.875rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal .card{background:#fff;border-radius:10px;padding:24px;max-width:460px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.modal h3{margin:0 0 16px;font-size:1.1rem}
+.modal .row{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.modal input,.modal select{padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:0.875rem}
+.modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+@media (max-width:768px){.sidebar{position:fixed;left:0;top:0;bottom:0;z-index:20;transform:translateX(-100%);transition:transform .2s}.sidebar.open{transform:translateX(0)}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<a href="#" class="brand" onclick="return false">Nexus</a>
+<nav>
+<a href="#" onclick="app.view('graph');return false">Graph</a>
+<a href="#" onclick="app.view('nodes');return false">Nodes</a>
+</nav>
+</header>
+<div class="wrap">
+<div class="sidebar">
+<div class="toolbar">
+<button class="btn primary" onclick="app.addNode()">+ Node</button>
+</div>
+<div class="input-wrap"><input type="text" id="nodeSearch" placeholder="Search nodes&hellip;" oninput="app.renderList()"></div>
+<div class="list" id="list"></div>
+<div class="empty" id="empty" style="display:none"><h2>No nodes</h2><p>Add your first node to begin.</p></div>
+</div>
+<div class="main">
+<div class="ctrls">
+<button class="btn" style="padding:6px 12px;font-size:0.8rem" onclick="app.fit()">Fit view</button>
+<button class="btn" style="padding:6px 12px;font-size:0.8rem" onclick="app.reset()">Reset layout</button>
+</div>
+<canvas id="canvas"></canvas>
+<div class="overlay" id="overlay"><div class="card"><h3 id="ovName">Node</h3><p id="ovDesc"></p><div class="tags" id="ovTags"></div></div></div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" style="display:none">
+<div class="card">
+<h3 id="modalTitle">Add node</h3>
+<div class="row">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:.9rem">Name<input type="text" id="nName" style="margin-top:6px"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:.9rem">Role<input type="text" id="nRole" style="margin-top:6px" placeholder="e.g. Designer"></label>
+</div>
+<div class="actions">
+<button class="btn" onclick="app.closeModal()">Cancel</button>
+<button class="btn primary" onclick="app.doAdd()">Add</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+const canvas=document.getElementById('canvas');const ctx=canvas.getContext('2d');
+let nodes=[{id:'n1',name:'Maya Chen',role:'Product Lead',x:300,y:300,color:'#8c6d3f'}, {id:'n2',name:'Sam Rivera',role:'Engineering',x:500,y:250,color:'#3d5a80'}, {id:'n3',name:'Jin Park',role:'Design',x:420,y:450,color:'#4a7c59'}, {id:'n4',name:'Leila Ndiaye',role:'Operations',x:650,y:380,color:'#b26a45'}, {id:'n5',name:'Omar Khalid',role:'Support',x:220,y:480,color:'#3d5a80'}];
+let edges=[{a:'n1',b:'n2'},{a:'n1',b:'n3'},{a:'n2',b:'n4'},{a:'n3',b:'n4'},{a:'n3',b:'n5'},{a:'n1',b:'n5'}];
+let px=0,py=0,s=1,dragging=null,hover=null,sel=null;
+function fit(){const r=canvas.getBoundingClientRect();const xs=nodes.map(n=>n.x),ys=nodes.map(n=>n.y);const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+const pw=r.width-60,ph=r.height-160;const scale=Math.min(pw/(maxx-minx+100),ph/(maxy-miny+100),1);
+s=scale;px=(r.width-((maxx+minx)/2)*scale)/2;py=(r.height-((maxy+miny)/2)*scale)/2-20;draw();}
+function reset(){nodes.forEach((n,i)=>{n.x=150+(i%3)*200;n.y=150+Math.floor(i/3)*180;});fit();}
+function resize(){canvas.width=canvas.clientWidth*window.devicePixelRatio;canvas.height=canvas.clientHeight*window.devicePixelRatio;ctx.scale(window.devicePixelRatio,window.devicePixelRatio);draw();}
+window.addEventListener('resize',resize);
+function worldToScreen(x,y){return {x:x*s+px,y:y*s+py};}
+function screenToWorld(x,y){return {x:(x-px)/s,y:(y-py)/s};}
+function distToSegment(wx,wy,x1,y1,x2,y2){
+const A=wx-x1,B=wy-y1,C=x2-x1,D=y2-y1;const dot=A*C+B*D;const lenSq=C*C+D*D;let t=lenSq===0?0:dot/lenSq;t=Math.max(0,Math.min(1,t));return Math.hypot(wx-(x1+t*C),wy-(y1+t*D));
+}
+function draw(){
+ctx.clearRect(0,0,canvas.width/devicePixelRatio,canvas.height/devicePixelRatio);
+const w=canvas.width/devicePixelRatio,h=canvas.height/devicePixelRatio;
+edges.forEach(e=>{const na=nodes.find(n=>n.id===e.a),nb=nodes.find(n=>n.id===e.b);if(!na||!nb)return;
+const p1=worldToScreen(na.x,na.y),p2=worldToScreen(nb.x,nb.y);
+ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.strokeStyle=varEdge();ctx.lineWidth=1.4;ctx.stroke();});
+nodes.forEach(n=>{const p=worldToScreen(n.x,n.y);const active=(n.id===sel||n.id===hover);
+ctx.beginPath();ctx.arc(p.x,p.y,active?14:10,0,Math.PI*2);ctx.fillStyle=n.color;ctx.fill();ctx.strokeStyle=active?v('--focus'):'#fff';ctx.lineWidth=active?2.5:1.8;ctx.stroke();
+ctx.fillStyle='#fff';ctx.font='bold 10px ui-sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n.name.split(' ')[0],p.x,p.y-2);
+});
+hover=null;
+}
+function varEdge(){return getComputedStyle(document.documentElement).getPropertyValue('--edge').trim();}
+function renderList(){
+const el=document.getElementById('list');const empty=document.getElementById('empty');const q=document.getElementById('nodeSearch').value.toLowerCase();
+el.innerHTML='';let shown=0;
+nodes.forEach(n=>{
+if(q&&!n.name.toLowerCase().includes(q)&&!n.role.toLowerCase().includes(q))return;
+const item=document.createElement('div');item.className='item';
+item.innerHTML=`<div class="dot" style="background:${n.color}"></div><div class="info"><div class="name">${escapeHtml(n.name)}</div><div class="meta">${escapeHtml(n.role)}</div></div>`;
+item.onclick=()=>{sel=n.id;panTo(n);draw();toast(n.name);};
+el.appendChild(item);shown++;
+});
+empty.style.display=shown?'none':'block';
+}
+function panTo(n){const r=canvas.getBoundingClientRect();const p=worldToScreen(n.x,n.y);px=r.width/2-p.x;py=r.height/2-p.y;draw();}
+function addNode(){document.getElementById('nName').value='';document.getElementById('nRole').value='';document.getElementById('modal').style.display='flex';}
+function closeModal(){document.getElementById('modal').style.display='none';}
+function doAdd(){const name=document.getElementById('nName').value.trim();if(!name){toast('Enter a name');return;}
+const role=document.getElementById('nRole').value.trim()||'Member';
+const id='n'+Date.now();nodes.push({id,name,role,x:200+Math.random()*300,y:150+Math.random()*300,color:'#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0')});
+edges.push({a:id,b:nodes[Math.floor(Math.random()*nodes.length-1)||0].id});
+closeModal();renderList();draw();toast(name+' added');}
+function canvasDown(e){const r=canvas.getBoundingClientRect();const w=screenToWorld(e.clientX-r.left,e.clientY-r.top);let hit=null;
+nodes.forEach(n=>{const p=worldToScreen(n.x,n.y);if(Math.hypot(e.clientX-r.left-p.x,e.clientY-r.top-p.y)<14)hit=n;});
+if(hit){dragging=hit;sel=hit.id;draw();renderList();}else{dragging=null;sel=null;draw();renderList();}
+}
+function canvasMove(e){const r=canvas.getBoundingClientRect();
+if(dragging){dragging.x=screenToWorld(e.clientX-r.left,e.clientY-r.top).x;dragging.y=screenToWorld(e.clientX-r.left,e.clientY-r.top).y;draw();return;}
+let hit=null;nodes.forEach(n=>{const p=worldToScreen(n.x,n.y);if(Math.hypot(e.clientX-r.left-p.x,e.clientY-r.top-p.y)<14)hit=n;});
+hover=hit?hit.id:null;draw();
+canvas.style.cursor=hit?'grabbing':'grab';
+}
+function canvasUp(){dragging=null;}
+canvas.addEventListener('mousedown',canvasDown);canvas.addEventListener('mousemove',canvasMove);canvas.addEventListener('mouseup',canvasUp);canvas.addEventListener('mouseleave',()=>{dragging=null;});
+canvas.addEventListener('wheel',e=>{e.preventDefault();const r=canvas.getBoundingClientRect();const before=screenToWorld(e.clientX-r.left,e.clientY-r.top);const dz=e.deltaY>0?0.9:1.1;const ns=Math.min(Math.max(s*dz,0.3),3);const after=screenToWorld(e.clientX-r.left,e.clientY-r.top);px+=(after.x-before.x)*ns;py+=(after.y-before.y)*ns;s=ns;draw();},{passive:false});
+function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2000);}
+function escapeHtml(t){return t.replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));}
+window.app={view:()=>{},fit,reset,addNode,closeModal,doAdd,renderList};
+resize();fit();renderList();
+</script>
+</body>
+</html>

@@ -1,0 +1,248 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chroma &mdash; Client-side colour grading</title>
+<style>
+:root{--bg:#f0efeb;--ink:#2a2722;--muted:#6e685e;--border:#d9d4c8;--panel:#ffffff;--accent:#b08a4e;--accent-hover:#9a773f;--hover:#f6f4ee;--focus:#b08a4e;}
+*{box-sizing:border-box}html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+#app{display:flex;flex-direction:column;height:100vh}
+header{background:var(--panel);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;justify-content:space-between;z-index:10}
+.brand{font-size:1.1rem;font-weight:800;letter-spacing:.05em;color:var(--accent);text-decoration:none}
+nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:0.875rem;padding:6px 10px;border-radius:4px}
+nav a:hover{background:var(--hover);color:var(--ink)}
+.wrap{display:flex;flex:1;overflow:hidden}
+.sidebar{width:280px;border-right:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
+.toolbar{display:flex;padding:12px 16px;gap:8px;border-bottom:1px solid var(--border)}
+.btn{background:#fff;border:1px solid var(--border);color:var(--ink);padding:7px 14px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:0.875rem}
+.btn:hover{background:var(--hover)}.btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-hover)}
+.btn.outline{background:transparent;color:var(--muted)}
+.btn.outline:hover{background:var(--hover);color:var(--ink)}
+.input-wrap{position:relative;flex:1}
+.input-wrap input{width:100%;padding:8px 10px 8px 32px;border:1px solid var(--border);border-radius:6px;background:#fff;font-family:inherit;font-size:0.875rem}
+.input-wrap input:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-color:var(--focus)}
+.input-wrap::before{content:"\f002";position:absolute;left:9px;top:50%;transform:translateY(-50%);font-family:"Font Awesome 5 Free";font-weight:900;font-size:0.85rem;color:var(--muted)}
+.list{flex:1;overflow:auto;padding:8px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty h2{color:var(--ink);margin:0 0 8px}
+.photo{display:flex;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);gap:10px;cursor:pointer}
+.photo:hover{background:var(--hover)}
+.photo .thumb{width:40px;height:40px;border-radius:4px;background:#eee;overflow:hidden;flex-shrink:0}
+.photo .thumb img{width:100%;height:100%;object-fit:cover}
+.photo .info{flex:1}
+.photo .name{font-weight:600;font-size:0.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.photo .meta{font-size:0.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.main{flex:1;display:flex;overflow:hidden;background:#fff}
+.controls{width:340px;border-right:1px solid var(--border);background:var(--panel);overflow:auto;padding:20px}
+.stage{display:flex;gap:12px;align-items:center;margin-bottom:20px}
+.filename{font-family:ui-monospace,monospace;font-size:0.8rem;color:var(--muted);flex:1}
+.ctrl-group{margin-bottom:18px}
+.ctrl-group h3{margin:0 0 10px;font-size:0.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.row label{flex:1;font-size:0.85rem;color:var(--ink)}
+.row .val{font-family:ui-monospace,monospace;font-size:0.8rem;color:var(--accent);min-width:40px;text-align:right}
+.slider{flex:1}
+.slider input{width:100%;accent-color:var(--accent)}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.preset{padding:4px 10px;border:1px solid var(--border);border-radius:20px;background:#fff;color:var(--ink);font-size:0.8rem;cursor:pointer}
+.preset:hover{background:var(--hover);border-color:var(--accent)}
+.preset.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.viewer{flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative;background:#e8e4d8}
+.split{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;transition:left .1s}
+.split.left{left:0}
+.split img{width:100%;height:100%;object-fit:contain;display:block}
+.handle{position:absolute;left:50%;top:0;bottom:0;width:4px;background:var(--accent);cursor:ew-resize;z-index:10;transform:translateX(-50%);user-select:none}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:6px;font-size:0.875rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal .card{background:#fff;border-radius:10px;padding:24px;max-width:460px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.modal h3{margin:0 0 16px;font-size:1.1rem}
+.modal .row{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.modal input{padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:0.875rem}
+.modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+@media (max-width:768px){.sidebar{position:fixed;left:0;top:0;bottom:0;z-index:20;transform:translateX(-100%);transition:transform .2s}.sidebar.open{transform:translateX(0)}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<a href="#" class="brand" onclick="return false">Chroma</a>
+<nav>
+<a href="#" onclick="app.view('library');return false">Library</a>
+<a href="#" onclick="app.view('presets');return false">Presets</a>
+</nav>
+</header>
+<div class="wrap">
+<div class="sidebar">
+<div class="toolbar">
+<button class="btn primary" onclick="app.loadImages()">Load image</button>
+<button class="btn outline" onclick="app.resetGrade()">Reset</button>
+</div>
+<div class="input-wrap"><input type="text" id="search" placeholder="Search photos&hellip;" oninput="app.renderList()"></div>
+<div class="list" id="list"></div>
+<div class="empty" id="empty" style="display:none"><h2>No photos loaded</h2><p>Load an image to begin grading.</p></div>
+</div>
+<div class="main">
+<div class="controls">
+<div class="stage"><div id="fileName" class="filename">No image</div></div>
+<div class="ctrl-group">
+<h3>Exposure</h3>
+<div class="row"><label>Exposure</label><div class="val" id="vExp">0</div></div>
+<div class="slider"><input type="range" id="sExp" min="-200" max="200" value="0" oninput="app.set('exp',this.value)"></div>
+</div>
+<div class="ctrl-group">
+<h3>Contrast</h3>
+<div class="row"><label>Contrast</label><div class="val" id="vCont">0</div></div>
+<div class="slider"><input type="range" id="sCont" min="-100" max="100" value="0" oninput="app.set('cont',this.value)"></div>
+</div>
+<div class="ctrl-group">
+<h3>Highlights</h3>
+<div class="row"><label>Highlights</label><div class="val" id="vHigh">0</div></div>
+<div class="slider"><input type="range" id="sHigh" min="-100" max="100" value="0" oninput="app.set('high',this.value)"></div>
+</div>
+<div class="ctrl-group">
+<h3>Shadows</h3>
+<div class="row"><label>Shadows</label><div class="val" id="vShad">0</div></div>
+<div class="slider"><input type="range" id="sShad" min="-100" max="100" value="0" oninput="app.set('shad',this.value)"></div>
+</div>
+<div class="ctrl-group">
+<h3>White balance</h3>
+<div class="row"><label>Temperature</label><div class="val" id="vTemp">0</div></div>
+<div class="slider"><input type="range" id="sTemp" min="-100" max="100" value="0" oninput="app.set('temp',this.value)"></div>
+</div>
+<div class="ctrl-group">
+<h3>Vibrance</h3>
+<div class="row"><label>Vibrance</label><div class="val" id="vVib">0</div></div>
+<div class="slider"><input type="range" id="sVib" min="-100" max="100" value="0" oninput="app.set('vib',this.value)"></div>
+</div>
+<div class="ctrl-group">
+<h3>Presets</h3>
+<div class="presets" id="presets"></div>
+</div>
+<div style="margin-top:24px">
+<button class="btn primary" style="width:100%" onclick="app.exportImage()">Export image</button>
+</div>
+</div>
+<div class="viewer">
+<div class="split left" id="before"><img id="imgBefore" src="" alt=""></div>
+<div class="split" id="after" style="left:50%"><img id="imgAfter" src="" alt=""></div>
+<div class="handle" id="handle"></div>
+</div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" style="display:none">
+<div class="card">
+<h3 id="modalTitle">Manage presets</h3>
+<div class="row">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:.9rem">Preset name<input type="text" id="presetName" style="margin-top:6px"></label>
+</div>
+<div class="actions">
+<button class="btn" onclick="app.closeModal()">Cancel</button>
+<button class="btn primary" onclick="app.savePreset()">Save preset</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+const KEY='chroma_photos';
+let photos=JSON.parse(localStorage.getItem(KEY)||'[]');
+let activeIdx=-1,grade={exp:0,cont:0,high:0,shad:0,temp:0,vib:0},splitX=50;
+const presets=[
+{name:'Natural',grade:{exp:0,cont:10,high:-10,shad:15,temp:0,vib:10}},
+{name:'Warm',grade:{exp:5,cont:5,high:0,shad:5,temp:25,vib:15}},
+{name:'Cool',grade:{exp:0,cont:10,high:-5,shad:10,temp:-25,vib:10}},
+{name:'Muted',grade:{exp:-10,cont:-15,high:10,shad:10,temp:-10,vib:-40}},
+{name:'Vivid',grade:{exp:10,cont:20,high:-15,shad:-10,temp:10,vib:40}}
+];
+function save(){localStorage.setItem(KEY,JSON.stringify(photos));}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function view(v){
+if(v==='library'){renderList();renderMain();}
+else if(v==='presets'){renderPresets();renderList();}
+}
+function loadImages(){
+const input=document.createElement('input');input.type='file';input.accept='image/*';
+input.onchange=e=>{
+const f=e.target.files[0];if(!f)return;
+const r=new FileReader();r.onload=ev=>{
+photos.push({id:id(),name:f.name,type:f.type,url:ev.target.result,grade:{exp:0,cont:0,high:0,shad:0,temp:0,vib:0},loaded:Date.now()});
+save();activeIdx=photos.length-1;renderList();renderMain();toast('Loaded '+f.name);
+};r.readAsDataURL(f);
+};input.click();
+}
+function renderList(){
+const el=document.getElementById('list');const empty=document.getElementById('empty');const q=document.getElementById('search').value.toLowerCase();
+el.innerHTML='';let shown=0;
+photos.forEach((p,i)=>{
+if(q&&!p.name.toLowerCase().includes(q))return;
+const item=document.createElement('div');item.className='photo'+(i===activeIdx?' selected':'');
+item.innerHTML=`<div class="thumb"><img src="${p.url}" alt=""></div><div class="info"><div class="name">${escapeHtml(p.name)}</div><div class="meta">${p.type.split('/')[1]||'image'}</div></div></div>`;
+item.onclick=()=>{activeIdx=i;renderList();renderMain();};
+el.appendChild(item);shown++;
+});
+empty.style.display=shown?'none':'block';
+}
+function renderMain(){
+const p=photos[activeIdx];if(!p){document.getElementById('fileName').textContent='No image';document.getElementById('imgBefore').src='';document.getElementById('imgAfter').src='';return;}
+document.getElementById('fileName').textContent=p.name;
+grade={...p.grade};updateSliders();
+document.getElementById('imgBefore').src=p.url;document.getElementById('imgAfter').src=applyGrade(p.url);
+}
+function updateSliders(){['exp','cont','high','shad','temp','vib'].forEach(k=>{document.getElementById('s'+k.toUpperCase()).value=grade[k];document.getElementById('v'+k.toUpperCase()).textContent=grade[k];});}
+function set(k,v){grade[k]=parseInt(v);document.getElementById('v'+k.toUpperCase()).textContent=v;const p=photos[activeIdx];if(p){p.grade={...grade};save();}document.getElementById('imgAfter').src=applyGrade(p.url);}
+function resetGrade(){grade={exp:0,cont:0,high:0,shad:0,temp:0,vib:0};updateSliders();const p=photos[activeIdx];if(p){p.grade={...grade};save();}document.getElementById('imgAfter').src=applyGrade(p.url);toast('Grade reset');}
+function applyGrade(src){
+const c=document.createElement('canvas');const img=new Image();img.src=src;
+if(!img.complete){return src;}
+const ctx=c.getContext('2d');c.width=img.naturalWidth||800;c.height=img.naturalHeight||600;
+ctx.drawImage(img,0,0);
+const d=ctx.getImageData(0,0,c.width,c.height);const data=d.data;
+const exp=Math.pow(2,grade.exp/50);
+const cont=1+grade.cont/50;
+const high=grade.high/100;
+const shad=grade.shad/100;
+const temp=grade.temp/100;
+const vib=grade.vib/100;
+for(let i=0;i<data.length;i+=4){
+let r=data[i]/255,g=data[i+1]/255,b=data[i+2]/255;
+// exposure
+r*=exp;g*=exp;b*=exp;
+// contrast around 0.5
+r=0.5+(r-0.5)*cont;g=0.5+(g-0.5)*cont;b=0.5+(b-0.5)*cont;
+// highlights/shadows simple lift
+if(r>0.5)r+=high*(1-r);else r+=shad*(0-r);
+if(g>0.5)g+=high*(1-g);else g+=shad*(0-g);
+if(b>0.5)b+=high*(1-b);else b+=shad*(0-b);
+// temperature
+r+=temp*0.1;b-=temp*0.1;
+// vibrance
+const avg=(r+g+b)/3;const mx=Math.max(r,g,b);const amt=(mx-avg)*vib*1.5;
+r+= (mx===r?amt:0);g+= (mx===g?amt:0);b+= (mx===b?amt:0);
+r=Math.min(1,Math.max(0,r));g=Math.min(1,Math.max(0,g));b=Math.min(1,Math.max(0,b));
+data[i]=r*255;data[i+1]=g*255;data[i+2]=b*255;
+}
+ctx.putImageData(d,0,0);return c.toDataURL();
+}
+function renderPresets(){
+const el=document.getElementById('presets');el.innerHTML='';
+presets.forEach((pr,idx)=>{
+const b=document.createElement('button');b.className='preset';b.textContent=pr.name;
+b.onclick=()=>{grade={...pr.grade};updateSliders();const p=photos[activeIdx];if(p){p.grade={...grade};save();}document.getElementById('imgAfter').src=applyGrade(p.url);toast('Preset: '+pr.name);};
+el.appendChild(b);
+});
+}
+function closeModal(){document.getElementById('modal').style.display='none';}
+function savePreset(){const name=document.getElementById('presetName').value.trim();if(!name){toast('Enter a name');return;}presets.push({name,grade:{...grade}});renderPresets();closeModal();toast('Preset saved');}
+function exportImage(){const p=photos[activeIdx];if(!p){toast('No image loaded');return;}const src=applyGrade(p.url);const a=document.createElement('a');a.href=src;a.download='graded-'+p.name;a.click();toast('Exported');}
+function escapeHtml(t){return t.replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));}
+function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2000);}
+window.app={view,loadImages,renderList,renderMain,set,resetGrade,renderPresets,savePreset,exportImage,closeModal};
+view('library');
+</script>
+</body>
+</html>

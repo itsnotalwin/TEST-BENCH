@@ -1,0 +1,233 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stockwell &mdash; Inventory management system</title>
+<style>
+:root{--bg:#f4f1ec;--ink:#2b2620;--muted:#7a7268;--border:#ddd5c9;--panel:#ffffff;--accent:#8c6d3f;--accent-hover:#7a5f35;--green:#4a7c59;--amber:#b26a45;--red:#b24545;--blue:#3d5a80;--hover:#f6f3ee;--focus:#8c6d3f;}
+*{box-sizing:border-box}html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+#app{display:flex;flex-direction:column;height:100vh}
+header{background:var(--panel);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;justify-content:space-between;z-index:10}
+.brand{font-size:1.1rem;font-weight:800;letter-spacing:.05em;color:var(--accent);text-decoration:none}
+.user{color:var(--muted);font-size:0.875rem}
+.wrap{display:flex;flex:1;overflow:hidden}
+.sidebar{width:230px;border-right:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
+.nav{padding:16px;overflow:auto;flex:1}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 12px;color:var(--ink);text-decoration:none;border-radius:6px;font-size:0.875rem}
+.nav a:hover{background:var(--hover)}.nav a.active{background:var(--accent);color:#fff}
+.nav .sep{padding:6px 12px;font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.main{flex:1;overflow:auto;background:var(--bg);padding:24px}
+.page{display:none}
+.page.active{display:block}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px}
+.card h3{margin:0 0 8px;font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.card .big{font-size:1.6rem;font-weight:700;color:var(--ink)}
+.card .sub{font-size:0.8rem;color:var(--muted);margin-top:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.form{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px}
+.form h3{margin:0 0 14px;font-size:0.9rem;color:var(--ink)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:0.8rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em}
+.field input,.field select,.field textarea{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:0.875rem}
+.field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.field textarea{resize:vertical;min-height:70px}
+.field .kv{display:flex;gap:8px}
+.field .kv input{flex:1}
+.actions{display:flex;gap:10px;margin-top:14px}
+.btn{background:#fff;border:1px solid var(--border);color:var(--ink);padding:7px 14px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:0.875rem}
+.btn:hover{background:var(--hover)}.btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-hover)}
+.btn.small{padding:4px 10px;font-size:0.78rem}
+.btn.outline{background:transparent;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:0.85rem;background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+th{text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);background:#faf8f4;color:var(--muted);font-size:0.7rem;text-transform:uppercase}
+td{padding:10px 14px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+tr:hover{background:var(--hover)}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:0.7rem;font-weight:600}
+.badge.ok{background:#e7f0ea;color:#2e6b4a}.badge.low{background:#f6f0e6;color:#8c6d3f}.badge.out{background:#fdecea;color:#a33}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:6px;font-size:0.875rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal .card{background:#fff;border-radius:10px;padding:24px;max-width:460px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.modal h3{margin:0 0 16px;font-size:1.1rem}
+.modal .row{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.modal input,.modal select,.modal textarea{padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:0.875rem}
+.modal textarea{resize:vertical;min-height:70px}
+.modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty h2{color:var(--ink);margin:0 0 8px}
+@media (max-width:900px){.sidebar{display:none}.kpi{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<div style="display:flex;align-items:center;gap:20px">
+<a href="#" class="brand" onclick="return false">Stockwell</a>
+<span class="user" id="user">Welcome, Maya</span>
+</div>
+</header>
+<div class="wrap">
+<div class="sidebar">
+<div class="nav">
+<a class="active" onclick="app.nav('dashboard',this)">Dashboard</a>
+<a onclick="app.nav('inventory',this)">Inventory</a>
+<a onclick="app.nav('suppliers',this)">Suppliers</a>
+<a onclick="app.nav('purchasing',this)">Purchasing</a>
+<a onclick="app.nav('settings',this)">Settings</a>
+</div>
+</div>
+<div class="main">
+<div class="page active" id="pageDashboard">
+<div class="kpi">
+<div class="card"><h3>Total products</h3><div class="big" id="kProducts">0</div><div class="sub">In catalogue</div></div>
+<div class="card"><h3>Total units</h3><div class="big" id="kUnits">0</div><div class="sub">On hand</div></div>
+<div class="card"><h3>Low stock</h3><div class="big" id="kLow">0</div><div class="sub">Below reorder point</div></div>
+<div class="card"><h3>Out of stock</h3><div class="big" id="kOut">0</div><div class="sub">Needs restocking</div></div>
+</div>
+<h2 style="margin:24px 0 10px;font-size:0.9rem;color:var(--ink);text-transform:uppercase;letter-spacing:.08em">Low stock alerts</h2>
+<div class="empty" id="lowEmpty" style="display:none"><h2>All stocked up</h2><p>No products below reorder point.</p></div>
+<table id="lowTable"><thead><tr><th>Product</th><th>SKU</th><th style="width:100px">On hand</th><th style="width:110px">Reorder</th><th style="width:100px">Status</th><th style="width:120px">Action</th></tr></thead><tbody></tbody></table>
+<h2 style="margin:24px 0 10px;font-size:0.9rem;color:var(--ink);text-transform:uppercase;letter-spacing:.08em">Recent movements</h2>
+<table id="movTable"><thead><tr><th>Product</th><th style="width:110px">Type</th><th style="width:100px">Qty</th><th style="width:130px">Date</th></tr></thead><tbody></tbody></table>
+</div>
+<div class="page" id="pageInventory">
+<div style="display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
+<input type="text" id="invSearch" placeholder="Search products&hellip;" style="width:280px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:0.875rem" oninput="app.renderInventory()">
+<button class="btn primary" onclick="app.openProductModal()">+ Add product</button>
+</div>
+<table id="invTable"><thead><tr><th>Product</th><th>SKU</th><th style="width:110px">Category</th><th style="width:100px">On hand</th><th style="width:100px">Price</th><th style="width:100px">Status</th><th style="width:130px">Actions</th></tr></thead><tbody></tbody></table>
+</div>
+<div class="page" id="pageSuppliers">
+<div style="display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
+<button class="btn primary" onclick="app.openSupplierModal()">+ Add supplier</button>
+</div>
+<table id="supTable"><thead><tr><th>Supplier</th><th>Contact</th><th style="width:130px">Phone</th><th style="width:130px">Email</th><th style="width:110px">Actions</th></tr></thead><tbody></tbody></table>
+</div>
+<div class="page" id="pagePurchasing">
+<div class="grid2">
+<div class="form"><h3>Create purchase order</h3>
+<div class="field"><label>Supplier</label><select id="poSupplier"></select></div>
+<div class="field"><label>Product</label><select id="poProduct"></select></div>
+<div class="field"><label>Quantity</label><input type="number" id="poQty" value="1" min="1"></div>
+<div class="actions"><button class="btn primary" onclick="app.createPO()">Create order</button></div>
+</div>
+<div class="form"><h3>Adjust stock</h3>
+<div class="field"><label>Product</label><select id="adjProduct"></select></div>
+<div class="field"><label>Change (+ / -)</label><input type="number" id="adjQty" value="0"></div>
+<div class="field"><label>Reason</label><select id="adjReason"><option value="restock">Restock</option><option value="sale">Sale</option><option value="damage">Damage</option><option value="return">Customer return</option></select></div>
+<div class="actions"><button class="btn primary" onclick="app.adjustStock()">Adjust</button></div>
+</div>
+</div>
+<h2 style="margin:24px 0 10px;font-size:0.9rem;color:var(--ink);text-transform:uppercase;letter-spacing:.08em">Purchase orders</h2>
+<table id="poTable"><thead><tr><th>Supplier</th><th>Product</th><th style="width:90px">Qty</th><th style="width:130px">Date</th><th style="width:100px">Status</th><th style="width:100px">Actions</th></tr></thead><tbody></tbody></table>
+</div>
+<div class="page" id="pageSettings">
+<h2 style="margin:0 0 16px;font-size:1rem;color:var(--ink)">Settings</h2>
+<div class="form"><h3>Store details</h3>
+<div class="field"><label>Store name</label><input type="text" id="sName" value="Stockwell Goods"></div>
+<div class="field"><label>Currency</label><select id="sCurr"><option>USD</option><option>GBP</option><option>EUR</option></select></div>
+<div class="actions"><button class="btn primary" onclick="app.saveSettings()">Save</button></div>
+</div>
+</div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" style="display:none">
+<div class="card">
+<h3 id="modalTitle">Product details</h3>
+<div class="row">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:.9rem">Product name<input type="text" id="pName" style="margin-top:6px"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:.9rem">SKU<input type="text" id="pSku" style="margin-top:6px" placeholder="e.g. SKU-001"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:.9rem">Category<input type="text" id="pCat" style="margin-top:6px"></label>
+<div class="kv">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:.9rem">Price<input type="number" id="pPrice" style="margin-top:6px" step="0.01" min="0"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:.9rem">Reorder point<input type="number" id="pReorder" style="margin-top:6px" min="0" value="5"></label>
+</div>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:.9rem">Description<textarea id="pDesc" style="margin-top:6px"></textarea></label>
+</div>
+<div class="actions">
+<button class="btn" onclick="app.closeModal()">Cancel</button>
+<button class="btn primary" onclick="app.doSaveProduct()">Save product</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+const KEY='stockwell_data';
+let data=JSON.parse(localStorage.getItem(KEY))||{products:[],suppliers:[],pos:[],movements:[],settings:{}};
+function save(){localStorage.setItem(KEY,JSON.stringify(data));}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function status(q,r){return q===0?'out':q<=r?'low':'ok';}
+function nav(page,el){
+document.querySelectorAll('.sidebar .nav a').forEach(a=>a.classList.remove('active'));if(el)el.classList.add('active');
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page'+page[0].toUpperCase()+page.slice(1)).classList.add('active');
+if(page==='dashboard'){renderDash();}
+else if(page==='inventory'){renderInventory();}
+else if(page==='suppliers'){renderSuppliers();}
+else if(page==='purchasing'){renderPurchasing();}
+}
+function renderDash(){
+const low=data.products.filter(p=>status(p.qty,p.reorder)!=='ok');const out=data.products.filter(p=>p.qty===0);
+document.getElementById('kProducts').textContent=data.products.length;
+document.getElementById('kUnits').textContent=data.products.reduce((a,p)=>a+p.qty,0);
+document.getElementById('kLow').textContent=low.filter(p=>p.qty>0).length;
+document.getElementById('kOut').textContent=out.length;
+const le=document.getElementById('lowEmpty');const lt=document.getElementById('lowTable').querySelector('tbody');lt.innerHTML='';
+if(low.length===0){le.style.display='block';}else{le.style.display='none';low.forEach(p=>{
+lt.innerHTML+=`<tr><td>${escapeHtml(p.name)}</td><td>${escapeHtml(p.sku)}</td><td>${p.qty}</td><td>${p.reorder}</td><td><span class="badge ${p.qty===0?'out':'low'}">${p.qty===0?'Out of stock':'Low stock'}</span></td><td><button class="btn small" onclick="app.adjustProduct('${p.id}')">Restock</button></td></tr>`;
+});}
+const mt=document.getElementById('movTable').querySelector('tbody');mt.innerHTML='';
+data.movements.slice().reverse().slice(0,6).forEach(m=>{
+const p=data.products.find(x=>x.id===m.productId);
+mt.innerHTML+=`<tr><td>${escapeHtml(p?p.name:'\u2014')}</td><td><span class="badge ${m.type==='restock'?'ok':m.type==='sale'?'out':'low'}">${m.type}</span></td><td>${m.qty}</td><td>${new Date(m.when).toLocaleDateString()}</td></tr>`;
+});
+}
+function renderInventory(){
+const q=document.getElementById('invSearch').value.toLowerCase();const tb=document.getElementById('invTable').querySelector('tbody');tb.innerHTML='';
+data.products.filter(p=>!q||p.name.toLowerCase().includes(q)||p.sku.toLowerCase().includes(q)||p.category.toLowerCase().includes(q)).forEach(p=>{
+tb.innerHTML+=`<tr><td>${escapeHtml(p.name)}</td><td>${escapeHtml(p.sku)}</td><td>${escapeHtml(p.category)}</td><td>${p.qty}</td><td>$${p.price.toFixed(2)}</td><td><span class="badge ${status(p.qty,p.reorder)}">${status(p.qty,p.reorder)}</span></td><td><button class="btn small" onclick="app.editProduct('${p.id}')">Edit</button> <button class="btn small" style="color:var(--red)" onclick="app.delProduct('${p.id}')">Delete</button></td></tr>`;
+});
+}
+function renderSuppliers(){const tb=document.getElementById('supTable').querySelector('tbody');tb.innerHTML='';
+data.suppliers.forEach(s=>{tb.innerHTML+=`<tr><td>${escapeHtml(s.name)}</td><td>${escapeHtml(s.contact)}</td><td>${escapeHtml(s.phone)}</td><td>${escapeHtml(s.email)}</td><td><button class="btn small" style="color:var(--red)" onclick="app.delSupplier('${s.id}')">Delete</button></td></tr>`;});
+}
+function renderPurchasing(){
+const ss=document.getElementById('poSupplier');ss.innerHTML=data.suppliers.map(s=>`<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+const ps=document.getElementById('poProduct');ps.innerHTML=data.products.map(p=>`<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+const as=document.getElementById('adjProduct');as.innerHTML=data.products.map(p=>`<option value="${p.id}">${escapeHtml(p.name)} (${p.qty} on hand)</option>`).join('');
+const tb=document.getElementById('poTable').querySelector('tbody');tb.innerHTML='';
+data.pos.forEach(po=>{const s=data.suppliers.find(x=>x.id===po.supplierId);const p=data.products.find(x=>x.id===po.productId);
+tb.innerHTML+=`<tr><td>${escapeHtml(s?s.name:'\u2014')}</td><td>${escapeHtml(p?p.name:'\u2014')}</td><td>${po.qty}</td><td>${new Date(po.when).toLocaleDateString()}</td><td><span class="badge ok">${po.status}</span></td><td><button class="btn small" onclick="app.receivePO('${po.id}')">Receive</button></td></tr>`;});
+}
+function openProductModal(){document.getElementById('pName').value='';document.getElementById('pSku').value='';document.getElementById('pCat').value='';document.getElementById('pPrice').value='';document.getElementById('pReorder').value='5';document.getElementById('pDesc').value='';window.editProductId=null;document.getElementById('modalTitle').textContent='Add product';document.getElementById('modal').style.display='flex';}
+function editProduct(id){const p=data.products.find(x=>x.id===id);if(!p)return;window.editProductId=id;document.getElementById('pName').value=p.name;document.getElementById('pSku').value=p.sku;document.getElementById('pCat').value=p.category;document.getElementById('pPrice').value=p.price;document.getElementById('pReorder').value=p.reorder;document.getElementById('pDesc').value=p.description||'';document.getElementById('modalTitle').textContent='Edit product';document.getElementById('modal').style.display='flex';}
+function adjustProduct(id){const p=data.products.find(x=>x.id===id);if(!p)return;const v=prompt(`Add stock for ${p.name} (current ${p.qty}):`,'');const n=parseInt(v);if(!isNaN(n)){p.qty+=n;recordMovement(p.id,n,'restock');save();renderDash();renderInventory();renderPurchasing();toast('Stock adjusted');}}
+function delProduct(id){if(!confirm('Delete product?'))return;data.products=data.products.filter(x=>x.id!==id);data.movements=data.movements.filter(m=>m.productId!==id);save();renderDash();renderInventory();renderPurchasing();toast('Deleted');}
+function doSaveProduct(){const n=document.getElementById('pName').value.trim();if(!n){toast('Enter a name');return;}
+const rec={name:n,sku:document.getElementById('pSku').value,category:document.getElementById('pCat').value,price:parseFloat(document.getElementById('pPrice').value)||0,qty:0,reorder:parseInt(document.getElementById('pReorder').value)||5,description:document.getElementById('pDesc').value};
+if(window.editProductId){Object.assign(data.products.find(x=>x.id===window.editProductId),rec);}else{data.products.push({id:id(),...rec});recordMovement(rec.id,0,'restock');}
+save();closeModal();renderDash();renderInventory();renderPurchasing();toast('Product saved');}
+function closeModal(){document.getElementById('modal').style.display='none';window.editProductId=null;}
+function delSupplier(id){if(!confirm('Delete supplier?'))return;data.suppliers=data.suppliers.filter(x=>x.id!==id);save();renderSuppliers();renderPurchasing();toast('Deleted');}
+function openSupplierModal(){document.getElementById('sName').value='';document.getElementById('sPhone').value='';document.getElementById('sEmail').value='';document.getElementById('sContact').value='';window.editSupplierId=null;document.getElementById('modal').style.display='flex';}
+function createPO(){const sid=document.getElementById('poSupplier').value;const pid=document.getElementById('poProduct').value;const qty=parseInt(document.getElementById('poQty').value);if(!sid||!pid||!qty||qty<1){toast('Fill supplier, product and quantity');return;}
+data.pos.push({id:id(),supplierId:sid,productId:pid,qty,status:'ordered',when:Date.now()});save();renderPurchasing();toast('Purchase order created');}
+function receivePO(id){const po=data.pos.find(x=>x.id===id);if(!po)return;const p=data.products.find(x=>x.id===po.productId);if(p){p.qty+=po.qty;recordMovement(p.id,po.qty,'restock');}
+po.status='received';save();renderPurchasing();renderDash();renderInventory();toast('Order received');}
+function adjustStock(){const pid=document.getElementById('adjProduct').value;const qty=parseInt(document.getElementById('adjQty').value);const reason=document.getElementById('adjReason').value;if(!pid||isNaN(qty)){toast('Select product and quantity');return;}
+const p=data.products.find(x=>x.id===pid);if(!p)return;p.qty=Math.max(0,p.qty+qty);recordMovement(p.id,qty,reason);save();renderDash();renderInventory();renderPurchasing();toast('Stock adjusted');}
+function recordMovement(pid,qty,type){data.movements.push({id:id(),productId:pid,qty,type,when:Date.now()});}
+function saveSettings(){data.settings={name:document.getElementById('sName').value,curr:document.getElementById('sCurr').value};save();toast('Settings saved');}
+function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2000);}
+function escapeHtml(t){return t.replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));}
+window.app={nav,renderDash,renderInventory,renderSuppliers,renderPurchasing,openProductModal,editProduct,adjustProduct,delProduct,doSaveProduct,closeModal,delSupplier,openSupplierModal,createPO,receivePO,adjustStock,saveSettings};
+nav('dashboard');
+</script>
+</body>
+</html>

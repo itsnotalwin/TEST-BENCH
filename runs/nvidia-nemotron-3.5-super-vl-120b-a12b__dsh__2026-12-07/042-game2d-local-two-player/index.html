@@ -1,0 +1,238 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DUEL GRID — Local Two-Player Arena</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #050508; color: #e2e8f0; font-family: 'Courier New', Courier, monospace; -webkit-tap-highlight-color: transparent; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #ui { position: absolute; inset: 0; display: flex; flex-direction: column; pointer-events: none; }
+  #ui > * { pointer-events: auto; }
+  .panel { position: absolute; background: rgba(8,10,18,0.9); border: 1px solid #334155; border-radius: 10px; padding: 22px; pointer-events: auto; text-align: center; box-shadow: 0 0 30px rgba(0,0,0,0.6); }
+  .hidden { display: none !important; }
+  .title-panel { top: 50%; left: 50%; transform: translate(-50%,-50%); width: 90%; max-width: 500px; }
+  .title-panel h1 { font-size: 2rem; letter-spacing: 6px; margin-bottom: 6px; background: linear-gradient(90deg,#22d3ee,#f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-family: Impact, 'Arial Black', sans-serif; }
+  .title-panel p { color: #94a3b8; margin-bottom: 16px; line-height: 1.5; font-size: 0.9rem; }
+  .btn { display: inline-block; background: #22d3ee; color: #050508; border: none; padding: 12px 30px; border-radius: 6px; font-size: 1rem; font-family: inherit; font-weight: 700; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: transform .1s, background .1s; margin: 4px; }
+  .btn:active { transform: scale(0.96); background: #67e8f9; }
+  .btn.secondary { background: transparent; color: #818cf8; border: 1px solid #818cf8; }
+  .hud { position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; gap: 12px; pointer-events: none; }
+  .stat { background: rgba(8,10,18,0.7); border: 1px solid #334155; padding: 8px 14px; border-radius: 8px; pointer-events: auto; font-weight: 700; font-size: 0.8rem; min-width: 100px; text-align: center; }
+  .stat .label { color: #94a3b8; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 2px; }
+  .stat .value { font-size: 1.4rem; }
+  .stat.p1 .value { color: #22d3ee; border-bottom: 3px solid #22d3ee; }
+  .stat.p2 .value { color: #f472b6; border-bottom: 3px solid #f472b6; }
+  #arena { position: absolute; top: 60px; left: 16px; right: 16px; bottom: 80px; border: 3px solid #1e293b; border-radius: 16px; overflow: hidden; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(34,211,238,0.03) 0%, rgba(244,114,182,0.03) 100%, transparent 70%); }
+  .player { position: absolute; width: 26px; height: 26px; border-radius: 6px; pointer-events: none; box-shadow: 0 0 14px rgba(255,255,255,0.2); }
+  .player.p1 { background: #22d3ee; box-shadow: 0 0 18px rgba(34,211,238,0.6); }
+  .player.p2 { background: #f472b6; box-shadow: 0 0 18px rgba(244,114,182,0.6); }
+  .player.stunned { filter: grayscale(1); opacity: 0.6; }
+  .bullet { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #fff; pointer-events: none; box-shadow: 0 0 8px rgba(255,255,255,0.7); }
+  .bullet.p1 { background: #22d3ee; box-shadow: 0 0 12px rgba(34,211,238,0.7); }
+  .bullet.p2 { background: #f472b6; box-shadow: 0 0 12px rgba(244,114,182,0.7); }
+  .powerup { position: absolute; width: 18px; height: 18px; border-radius: 4px; pointer-events: none; animation: spin 1s linear infinite; background: #f59e0b; box-shadow: 0 0 10px rgba(245,158,11,0.7); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .msg { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); background: rgba(8,10,18,0.85); border: 1px solid #334155; padding: 14px 24px; border-radius: 8px; pointer-events: none; opacity: 0; transition: opacity .3s; text-align: center; }
+  .msg.show { opacity: 1; }
+  .controls-hint { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); color: #64748b; font-size: 0.7rem; text-align: center; pointer-events: none; line-height: 1.6; }
+  .run-over { top: 50%; left: 50%; transform: translate(-50%,-50%); width: 90%; max-width: 440px; text-align: center; }
+  .run-over h2 { font-size: 1.7rem; margin-bottom: 10px; color: #f8fafc; }
+  .run-over .stat-row { display: flex; justify-content: space-between; margin: 8px 0; padding: 8px 0; border-bottom: 1px solid #334155; color: #cbd5e1; }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="ui">
+  <div class="hud">
+    <div class="stat p1"><span class="label">Player 1 (WASD)</span><span class="value" id="sP1">0</span></div>
+    <div class="stat"><span class="label">Round</span><span class="value" id="sRound">1</span></div>
+    <div class="stat p2"><span class="label">Player 2 (Arrows)</span><span class="value" id="sP2">0</span></div>
+  </div>
+  <div id="arena"><div class="player p1" id="pl1"></div><div class="player p2" id="pl2"></div></div>
+  <div class="controls-hint">P1: WASD move + SPACE shoot &bull; P2: Arrows move + ENTER shoot &bull; Best of 5 &bull; P pause &bull; R restart round</div>
+
+  <div id="titlePanel" class="panel title-panel">
+    <h1>DUEL GRID</h1>
+    <p>Two fighters, one keyboard. Dash, shoot, and knock your opponent out. When health drops low, Rage mode activates — faster movement and quicker shots. Best of 5 wins the duel.</p>
+    <button class="btn" onclick="startMatch()">Start Duel</button>
+    <button class="btn secondary" onclick="toggleHelp()">How to Play</button>
+    <div id="helpText" style="margin-top:12px;color:#94a3b8;font-size:0.75rem;line-height:1.5;max-width:360px;margin-left:auto;margin-right:auto;"></div>
+  </div>
+
+  <div id="pausePanel" class="panel title-panel hidden">
+    <h1>PAUSED</h1>
+    <p style="color:#94a3b8;margin-bottom:16px;">Duel suspended.</p>
+    <button class="btn" onclick="togglePause()">Resume</button>
+    <button class="btn secondary" onclick="returnToTitle()">Return to Dock</button>
+  </div>
+
+  <div id="runOverPanel" class="panel run-over hidden">
+    <h2 id="runOverTitle">Duel Over</h2>
+    <div class="stat-row"><span>Player 1</span><span id="finalP1">0</span></div>
+    <div class="stat-row"><span>Player 2</span><span id="finalP2">0</span></div>
+    <div style="margin-top:18px"><button class="btn" onclick="startMatch()">Rematch</button> <button class="btn secondary" onclick="returnToTitle()">Return to Dock</button></div>
+  </div>
+</div>
+<script>
+const ctx=new (window.AudioContext||window.webkitAudioContext)();
+function initAudio(){if(ctx.state==='suspended')ctx.resume();}
+function tone(f,type='square',d=0.05,v=0.04){const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+d);}
+function sfxShoot(p){const f=p===1?300:140;tone(f,'square',0.05,0.04);}
+function sfxHit(){tone(180,'sawtooth',0.08,0.05);tone(120,'sawtooth',0.08,0.05);}
+function sfxRage(){tone(700,'square',0.08,0.05);tone(1000,'square',0.08,0.05);}
+function sfxRound(){[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,'square',0.1,0.05),i*90));}
+function sfxWin(){[523,659,784,1047,1318].forEach((f,i)=>setTimeout(()=>tone(f,'square',0.12,0.05),i*90));}
+
+const cvs=document.getElementById('bg'),cx=cvs.getContext('2d');
+let stars=[];function resize(){cvs.width=innerWidth;cvs.height=innerHeight;stars=[];for(let i=0;i<90;i++)stars.push({x:Math.random()*cvs.width,y:Math.random()*cvs.height,r:Math.random()*1.5+0.5});}
+window.addEventListener('resize',resize);resize();
+function drawStars(){cx.fillStyle='#050508';cx.fillRect(0,0,cvs.width,cvs.height);cx.fillStyle='#e2e8f0';stars.forEach(s=>{cx.beginPath();cx.arc(s.x,s.y,s.r,0,Math.PI*2);cx.fill();s.y+=0.25;if(s.y>cvs.height){s.y=0;s.x=Math.random()*cvs.width;}});}
+
+let state=null,raf;
+const arenaEl=document.getElementById('arena'),p1El=document.getElementById('pl1'),p2El=document.getElementById('pl2');
+let arenaW,arenaH;
+function resizeArena(){const r=arenaEl.getBoundingClientRect();arenaW=r.width;arenaH=r.height;}
+window.addEventListener('resize',resizeArena);resizeArena();
+
+const P1={x:100,y:arenaH/2-13,vx:0,vy:0,w:26,h:26,dir:1,speed:4,reload:0,reloadMax:16,hp:3,maxHp:3,rage:false,stun:0,color:'#22d3ee',keys:{}};
+const P2={x:arenaW-126,y:arenaH/2-13,vx:0,vy:0,w:26,h:26,dir:-1,speed:4,reload:0,reloadMax:16,hp:3,maxHp:3,rage:false,stun:0,color:'#f472b6',keys:{}};
+let bullets=[],powerUps=[],particles=[],p1Score=0,p2Score=0,round=1,maxRounds=5;
+let shake=0,msgTimer=0;
+
+function startMatch(){
+  initAudio();
+  state={running:true,paused:false,over:false};
+  p1Score=0;p2Score=0;round=1;
+  resetRound();
+  updateHud();
+  $('#titlePanel').classList.add('hidden');$('#runOverPanel').classList.add('hidden');$('#pausePanel').classList.add('hidden');
+  gameLoop();
+}
+function resetRound(){
+  Object.assign(P1,{x:100,y:arenaH/2-13,vx:0,vy:0,hp:3,rage:false,stun:0,reload:0});
+  Object.assign(P2,{x:arenaW-126,y:arenaH/2-13,vx:0,vy:0,hp:3,rage:false,stun:0,reload:0});
+  bullets=[];powerUps=[];particles=[];shake=0;
+  if(Math.random()<0.3)spawnPower();
+  showMsg('Round '+round+' — FIGHT!');
+  sfxRound();
+}
+function updateHud(){$('#sP1').textContent=p1Score;$('#sP2').textContent=p2Score;$('#sRound').textContent=round+' / '+maxRounds;}
+function togglePause(){if(!state||!state.running||state.over)return;state.paused=!state.paused;$('#pausePanel').classList.toggle('hidden');if(!state.paused)gameLoop();}
+function returnToTitle(){state=null;cancelAnimationFrame(raf);$('#runOverPanel').classList.add('hidden');$('#pausePanel').classList.add('hidden');$('#titlePanel').classList.remove('hidden');}
+
+window.addEventListener('keydown',e=>{
+  const k=e.code;
+  if(k==='KeyW')P1.keys.w=true;if(k==='KeyA')P1.keys.a=true;if(k==='KeyS')P1.keys.s=true;if(k==='KeyD')P1.keys.d=true;if(k==='Space')P1.keys.space=true;
+  if(k==='ArrowUp')P2.keys.up=true;if(k==='ArrowLeft')P2.keys.left=true;if(k==='ArrowDown')P2.keys.down=true;if(k==='ArrowRight')P2.keys.right=true;if(k==='Enter')P2.keys.enter=true;
+  if(k==='KeyP')togglePause();
+  if(k==='KeyR'&&state&&state.over)startMatch();
+});
+window.addEventListener('keyup',e=>{
+  const k=e.code;
+  if(k==='KeyW')P1.keys.w=false;if(k==='KeyA')P1.keys.a=false;if(k==='KeyS')P1.keys.s=false;if(k==='KeyD')P1.keys.d=false;if(k==='Space')P1.keys.space=false;
+  if(k==='ArrowUp')P2.keys.up=false;if(k==='ArrowLeft')P2.keys.left=false;if(k==='ArrowDown')P2.keys.down=false;if(k==='ArrowRight')P2.keys.right=false;if(k==='Enter')P2.keys.enter=false;
+});
+
+function spawnPower(){
+  powerUps.push({x:arenaW/2+Math.random()*200-100,y:arenaH/2+Math.random()*200-100,type:Math.random()<0.5?'rage':'rapid',life:900});
+}
+
+function createParticles(x,y,color){for(let i=0;i<8;i++)particles.push({x,y,vx:(Math.random()-0.5)*12,vy:(Math.random()-0.5)*12,life:1,color:color||'#fff'});}
+
+function update(){
+  if(!state||!state.running||state.over||state.paused)return;
+  // move P1
+  movePlayer(P1,P1.keys.w,P1.keys.s,P1.keys.a,P1.keys.d);
+  if(P1.keys.space&&P1.reload<=0)shoot(P1);
+  // move P2
+  movePlayer(P2,P2.keys.up,P2.keys.down,P2.keys.left,P2.keys.right);
+  if(P2.keys.enter&&P2.reload<=0)shoot(P2);
+  P1.reload=Math.max(0,P1.reload-1);P2.reload=Math.max(0,P2.reload-1);
+  P1.stun=Math.max(0,P1.stun-1);P2.stun=Math.max(0,P2.stun-1);
+  // rage
+  if(P1.hp<=1&&!P1.rage){P1.rage=true;P1.speed=6;P1.reloadMax=9;sfxRage();}
+  if(P2.hp<=1&&!P2.rage){P2.rage=true;P2.speed=6;P2.reloadMax=9;sfxRage();}
+  // bullets
+  bullets.forEach((b,i)=>{
+    b.x+=b.vx;b.y+=b.vy;b.life--;
+    if(b.x<0||b.x>arenaW||b.y<0||b.y>arenaH||b.life<=0){bullets.splice(i--,1);return;}
+    const target=b.owner===1?P2:P1;
+    if(b.x+6>target.x&&b.x<target.x+target.w&&b.y+6>target.y&&b.y<target.y+target.h){
+      target.hp--;bullets.splice(i--,1);createParticles(b.x,b.y,target.color);sfxHit();shake=6;
+      if(target.hp<=0){endRound(b.owner===1?1:2);}
+    }
+  });
+  // powerups
+  spawnPower();
+  powerUps.forEach((p,i)=>{
+    p.life--;
+    if(p.life<=0){powerUps.splice(i--,1);return;}
+    [P1,P2].forEach(pd=>{
+      if(p.x+16>pd.x&&p.x<p.x+pd.w&&p.y+16>pd.y&&p.y<p.y+pd.h){
+        if(p.type==='rage'){pd.rage=true;pd.speed=6;pd.reloadMax=9;sfxRage();}
+        if(p.type==='rapid'){pd.reloadMax=6;setTimeout(()=>pd.reloadMax=12,5000);}
+        powerUps.splice(i--,1);createParticles(p.x,p.y,'#f59e0b');
+      }
+    });
+  });
+  // particles
+  particles.forEach((p,i)=>{p.x+=p.vx;p.y+=p.vy;p.life-=0.04;if(p.life<=0)particles.splice(i--,1);});
+  if(shake>0){shake*=0.9;if(shake<0.5)shake=0;}
+  if(msgTimer>0){msgTimer--;if(msgTimer===0)$('#msg').classList.remove('show');}
+  draw();
+  raf=requestAnimationFrame(update);
+}
+function movePlayer(p,up,down,left,right){
+  if(p.stun>0){p.vx=0;p.vy=0;return;}
+  const sp=p.rage?p.speed*1.5:p.speed;
+  p.vx=0;p.vy=0;
+  if(up)p.vy=-sp;if(down)p.vy=sp;if(left){p.vx=-sp;p.dir=-1;}if(right){p.vx=sp;p.dir=1;}
+  p.x+=p.vx;p.y+=p.vy;
+  p.x=Math.max(10,Math.min(arenaW-10-p.w,p.x));p.y=Math.max(10,Math.min(arenaH-10-p.h,p.y));
+}
+function shoot(p){
+  p.reload=p.reloadMax;
+  const bx=p.x+(p.dir>0?p.w:0),by=p.y+p.h/2-5;
+  bullets.push({x:bx,y:by,vx:p.dir*9,vy:0,life:120,owner:p===P1?1:2});
+  sfxShoot(p===P1?1:2);createParticles(bx,by,p.color);
+  shake=2;
+}
+function endRound(winner){
+  if(winner===1)p1Score++;else p2Score++;
+  updateHud();
+  if(round>=maxRounds||p1Score>=3||p2Score>=3){
+    state.over=true;sfxWin();cancelAnimationFrame(raf);setTimeout(()=>{
+      $('#runOverPanel').classList.remove('hidden');
+      $('#runOverTitle').textContent=p1Score>=3?'Player 1 Wins the Duel!':'Player 2 Wins the Duel!';
+      $('#finalP1').textContent=p1Score;$('#finalP2').textContent=p2Score;
+    },500);
+  }else{
+    round++;resetRound();updateHud();
+  }
+}
+function showMsg(m){const el=$('#msg');el.textContent=m;el.classList.add('show');msgTimer=120;}
+function draw(){
+  const shakeX=(Math.random()-0.5)*shake,shakeY=(Math.random()-0.5)*shake;
+  arenaEl.style.transform=`translate(${shakeX}px,${shakeY}px)`;
+  p1El.style.left=P1.x+'px';p1El.style.top=P1.y+'px';p1El.className='player p1'+(P1.stun?' stunned':'')+(P1.rage?' glow':'');
+  p2El.style.left=P2.x+'px';p2El.style.top=P2.y+'px';p2El.className='player p2'+(P2.stun?' stunned':'')+(P2.rage?' glow':'');
+  bullets.forEach(b=>{
+    let el=document.getElementById('bl'+bullets.indexOf(b));
+    if(!el){el=document.createElement('div');el.className='bullet'+(b.owner===1?' p1':' p2');el.id='bl'+bullets.indexOf(b);arenaEl.appendChild(el);}
+    el.style.left=b.x+'px';el.style.top=b.y+'px';
+  });
+  powerUps.forEach((p,i)=>{
+    let el=document.getElementById('po'+i);
+    if(!el){el=document.createElement('div');el.className='powerup';el.id='po'+i;arenaEl.appendChild(el);}
+    el.style.left=p.x+'px';el.style.top=p.y+'px';
+  });
+  cx.save();cx.fillStyle='#fff';particles.forEach(pt=>{cx.globalAlpha=pt.life;cx.beginPath();cx.arc(pt.x+shakeX,pt.y+shakeY,2.5,0,Math.PI*2);cx.fill();});cx.restore();
+}
+function toggleHelp(){const h=$('#helpText');h.style.display=h.style.display==='none'||!h.style.display?'block':'none';h.innerHTML='<b>P1 (WASD):</b> move, SPACE to shoot. <b>P2 (Arrows):</b> move, ENTER to shoot. Best of 5 rounds. Low health triggers Rage (faster, quicker shots). Power-ups spawn mid-arena.';}
+function gameLoop(){drawStars();update();}
+gameLoop();
+</script>
+</body>
+</html>

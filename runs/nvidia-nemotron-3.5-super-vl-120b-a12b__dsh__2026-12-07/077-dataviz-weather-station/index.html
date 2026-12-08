@@ -1,0 +1,159 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stratus &mdash; Weather station dashboard</title>
+<style>
+:root{--bg:#f4f1ec;--ink:#2b2620;--muted:#7a7268;--border:#ddd5c9;--panel:#ffffff;--accent:#8c6d3f;--accent-hover:#7a5f35;--blue:#3d5a80;--green:#4a7c59;--amber:#b26a45;--sky:#eef3f7;--hover:#f6f3ee;--focus:#8c6d3f;}
+*{box-sizing:border-box}html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+#app{display:flex;flex-direction:column;height:100vh}
+header{background:var(--panel);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;justify-content:space-between;z-index:10}
+.brand{font-size:1.1rem;font-weight:800;letter-spacing:.05em;color:var(--accent);text-decoration:none}
+nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:0.875rem;padding:6px 10px;border-radius:4px}
+nav a:hover{background:var(--hover);color:var(--ink)}
+.wrap{display:flex;flex:1;overflow:hidden}
+.sidebar{width:230px;border-right:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
+.toolbar{display:flex;padding:12px 16px;gap:8px;border-bottom:1px solid var(--border)}
+.btn{background:#fff;border:1px solid var(--border);color:var(--ink);padding:7px 14px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:0.875rem}
+.btn:hover{background:var(--hover)}.btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-hover)}
+.input-wrap{position:relative;flex:1}
+.input-wrap input{width:100%;padding:8px 10px 8px 32px;border:1px solid var(--border);border-radius:6px;background:#fff;font-family:inherit;font-size:0.875rem}
+.input-wrap input:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-color:var(--focus)}
+.input-wrap::before{content:"\f002";position:absolute;left:9px;top:50%;transform:translateY(-50%);font-family:"Font Awesome 5 Free";font-weight:900;font-size:0.85rem;color:var(--muted)}
+.list{flex:1;overflow:auto;padding:8px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty h2{color:var(--ink);margin:0 0 8px}
+.item{display:flex;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);gap:10px;cursor:pointer}
+.item:hover{background:var(--hover)}
+.item .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.item .info{flex:1}
+.item .name{font-weight:600;font-size:0.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .meta{font-size:0.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.main{flex:1;overflow:auto;background:var(--bg);padding:24px}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px}
+.card h3{margin:0 0 8px;font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.card .big{font-size:1.75rem;font-weight:700;color:var(--ink)}
+.card .sub{font-size:0.8rem;color:var(--muted);margin-top:6px}
+.row{display:flex;gap:16px;margin-bottom:24px}
+.panel{flex:1;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px;min-height:300px;position:relative}
+.panel h3{margin:0 0 14px;font-size:0.9rem;color:var(--ink)}
+canvas{width:100%;height:100%;display:block}
+.legend{display:flex;gap:14px;margin-top:12px;flex-wrap:wrap;font-size:0.8rem;color:var(--muted)}
+.legend li{list-style:none;display:flex;align-items:center;gap:6px}
+.legend span{width:12px;height:12px;border-radius:3px;display:inline-block}
+.table-wrap{width:100%;border-collapse:collapse;font-size:0.85rem}
+.table-wrap th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);color:var(--muted);font-size:0.7rem;text-transform:uppercase}
+.table-wrap td{padding:8px 10px;border-bottom:1px solid var(--border)}
+.trend{font-variant-numeric:tabular-nums;font-weight:600}
+.up{color:var(--green)}.down{color:var(--red)}.neutral{color:var(--muted)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:6px;font-size:0.875rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal .card{background:#fff;border-radius:10px;padding:24px;max-width:460px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.modal h3{margin:0 0 16px;font-size:1.1rem}
+.modal .row{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.modal input,.modal select{padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:0.875rem}
+.modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+@media (max-width:900px){.sidebar{display:none}.kpi{grid-template-columns:1fr}.row{flex-direction:column}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<a href="#" class="brand" onclick="return false">Stratus</a>
+<nav>
+<a href="#" onclick="app.view('dashboard');return false">Dashboard</a>
+<a href="#" onclick="app.view('stations');return false">Stations</a>
+</nav>
+</header>
+<div class="wrap">
+<div class="sidebar">
+<div class="toolbar">
+<button class="btn primary" onclick="app.addStation()">+ Station</button>
+</div>
+<div class="input-wrap"><input type="text" id="stSearch" placeholder="Search stations&hellip;" oninput="app.renderList()"></div>
+<div class="list" id="list"></div>
+<div class="empty" id="empty" style="display:none"><h2>No stations</h2><p>Add your first station.</p></div>
+</div>
+<div class="main">
+<div class="kpi">
+<div class="card"><h3>Temperature</h3><div class="big">18.4\u00b0C</div><div class="sub">Partly cloudy</div></div>
+<div class="card"><h3>Humidity</h3><div class="big">62%</div><div class="sub">Comfortable</div></div>
+<div class="card"><h3>Pressure</h3><div class="big">1018 hPa</div><div class="sub">Steady</div></div>
+</div>
+<div class="row">
+<div class="panel" style="flex:2"><h3>Temperature (24h)</h3><canvas id="tempChart" height="180"></canvas></div>
+<div class="panel" style="flex:1"><h3>Conditions</h3><div class="legend" id="condLegend"></div></div>
+</div>
+<div class="row">
+<div class="panel"><h3>Humidity</h3><canvas id="humChart" height="180"></canvas></div>
+<div class="panel"><h3>Pressure</h3><canvas id="presChart" height="180"></canvas></div>
+<div class="panel"><h3>Forecast</h3><table class="table-wrap" id="fcTable"></table></div>
+</div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" style="display:none">
+<div class="card">
+<h3 id="modalTitle">Add station</h3>
+<div class="row">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:.9rem">Station name<input type="text" id="sName" style="margin-top:6px"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:.9rem">Location<input type="text" id="sLoc" style="margin-top:6px"></label>
+</div>
+<div class="actions">
+<button class="btn" onclick="app.closeModal()">Cancel</button>
+<button class="btn primary" onclick="app.doAdd()">Add</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+const labels=['00','02','04','06','08','10','12','14','16','18','20','22'];
+const temp=[14.2,13.8,13.5,14.1,15.6,17.4,19.1,20.3,20.1,18.9,17.2,15.8];
+const hum=[78,80,82,80,72,64,58,55,56,62,68,74];
+const pres=[1016,1016.2,1016.4,1016.8,1017.4,1018.0,1018.3,1018.1,1017.9,1018.0,1017.8,1017.5];
+function ctx(id){return document.getElementById(id).getContext('2d');}
+function v(p){return getComputedStyle(document.documentElement).getPropertyValue(p).trim();}
+function fit(c){const dpr=window.devicePixelRatio||1;const r=c.getBoundingClientRect();c.width=r.width*dpr;c.height=r.height*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);return x;}
+function lineChart(id,data,color,min,max){
+const c=document.getElementById(id);const x=fit(c);const w=c.width/devicePixelRatio||c.width;const h=c.height/devicePixelRatio||c.height;
+const pad={l:30,r:12,t:10,b:26};const iw=w-pad.l-pad.r;const ih=h-pad.t-pad.b;
+const mn=min!==undefined?min:Math.min(...data)*0.95;const mx=max!==undefined?max:Math.max(...data)*1.08;
+x.beginPath();x.strokeStyle=color;x.lineWidth=2;x.lineJoin='round';x.lineCap='round';
+x.fillStyle=color+'22';x.beginPath();
+data.forEach((v,i)=>{const px=pad.l+(i/(data.length-1))*iw;const py=h-pad.b-((v-mn)/(mx-mn))*ih;
+if(i===0){x.moveTo(px,py);x.beginPath();x.moveTo(px,h-pad.b);x.lineTo(px,py);}else{x.lineTo(px,py);}});
+x.lineTo(pad.l+iw,h-pad.b);x.closePath();x.fill();x.stroke();
+data.forEach((v,i)=>{const px=pad.l+(i/(data.length-1))*iw;const py=h-pad.b-((v-mn)/(mx-mn))*ih;x.beginPath();x.arc(px,py,3,0,Math.PI*2);x.fillStyle=color;x.fill();});
+x.fillStyle=v('--muted');x.font='10px ui-sans-serif';x.textAlign='center';x.textBaseline='top';
+labels.forEach((l,i)=>{const px=pad.l+(i/(data.length-1))*iw;x.fillText(l,px,h-pad.b+5);});
+x.textAlign='right';x.textBaseline='middle';[mn,(mn+mx)/2,mx].forEach((val,i)=>{const py=h-pad.b-((val-mn)/(mx-mn))*ih;x.fillText(val.toFixed(1),pad.l-6,py);});
+}
+function gauge(id,value,min,max,color,unit){
+const c=document.getElementById(id);const x=fit(c);const w=c.width/devicePixelRatio||c.width;const h=c.height/devicePixelRatio||c.height;
+const cx=w/2,cy=h/2,r=Math.min(w,h)/2-16;const p=(value-min)/(max-min);const a=-Math.PI/2+p*Math.PI;
+x.beginPath();x.arc(cx,cy,r,-Math.PI/2,Math.PI/2);x.strokeStyle='#e7e0ce';x.lineWidth=10;x.stroke();
+x.beginPath();x.arc(cx,cy,r,-Math.PI/2,a);x.strokeStyle=color;x.lineWidth=10;x.lineCap='round';x.stroke();
+x.fillStyle=v('--ink');x.textAlign='center';x.textBaseline='middle';x.font='bold 20px ui-sans-serif';x.fillText(value+unit,cx,cy+4);
+x.font='10px ui-sans-serif';x.fillStyle=v('--muted');x.fillText(min,cx-r+8,cy);x.fillText(max,cx+r-8,cy);
+}
+function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2000);}
+function render(){
+lineChart('tempChart',temp,v('--accent'),10,24);
+lineChart('humChart',hum,v('--green'),45,90);
+lineChart('presChart',pres,v('--blue'),1014,1020);
+const cond=[{t:'Sunny',c:v('--amber')},{t:'Cloudy',c:v('--blue')},{t:'Rain',c:v('--accent')},{t:'Clear',c:v('--green')}];
+const lg=document.getElementById('condLegend');lg.innerHTML=cond.map(c=>`<li><span style="background:${c.c}"></span>${c.t}</li>`).join('');
+const tb=document.getElementById('fcTable');const days=['Today','Tomorrow','Wed','Thu','Fri'];
+tb.innerHTML='<tr><th>Day</th><th style="width:70px">High</th><th style="width:70px">Low</th><th>Condition</th></tr>'+days.map((d,i)=>`<tr><td>${d}</td><td>${20+i}<span style="font-size:.7rem">\u00b0C</span></td><td>${12+i}<span style="font-size:.7rem">\u00b0C</span></td><td><span style="font-size:.8rem">${['\u2600','\u26c5','\u2614','\u26c5','\u2600'][i]}</span></td></tr>`).join('');
+}
+render();
+window.app={view:()=>{render();},addStation:()=>toast('Stations saved locally'),closeModal:()=>{},doAdd:()=>{},renderList:()=>{}};
+</script>
+</body>
+</html>

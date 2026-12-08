@@ -1,0 +1,1 @@
+unsafe ZIP entry: 049-game3d-3d-puzzle/.work/assemble.cjs

@@ -1,0 +1,234 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shear &mdash; Salon booking system</title>
+<style>
+:root{--bg:#faf6f2;--ink:#3a2e24;--muted:#8a7868;--border:#e8ddcf;--panel:#ffffff;--accent:#b06a3e;--accent-hover:#9c5a33;--pink:#c45b7a;--green:#4a7c59;--amber:#b26a45;--hover:#f5ede2;--focus:#b06a3e;}
+*{box-sizing:border-box}html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{font-family:ui-serif,Georgia,serif;background:var(--bg);color:var(--ink)}
+#app{display:flex;flex-direction:column;height:100vh}
+header{background:var(--panel);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;justify-content:space-between;z-index:10}
+.brand{font-size:1.1rem;font-weight:800;letter-spacing:.06em;color:var(--accent);text-decoration:none}
+.user{color:var(--muted);font-size:0.875rem}
+.wrap{display:flex;flex:1;overflow:hidden}
+.sidebar{width:230px;border-right:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
+.nav{padding:16px;overflow:auto;flex:1}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 12px;color:var(--ink);text-decoration:none;border-radius:6px;font-size:0.875rem}
+.nav a:hover{background:var(--hover)}.nav a.active{background:var(--accent);color:#fff}
+.nav .sep{padding:6px 12px;font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.main{flex:1;overflow:auto;background:var(--bg);padding:24px}
+.page{display:none}
+.page.active{display:block}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px}
+.card h3{margin:0 0 8px;font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.card .big{font-size:1.6rem;font-weight:700;color:var(--ink)}
+.card .sub{font-size:0.8rem;color:var(--muted);margin-top:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.form{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px}
+.form h3{margin:0 0 14px;font-size:0.9rem;color:var(--ink)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:0.8rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em}
+.field input,.field select{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:0.875rem}
+.field input:focus-visible,.field select:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.actions{display:flex;gap:10px;margin-top:14px}
+.btn{background:#fff;border:1px solid var(--border);color:var(--ink);padding:7px 14px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:0.875rem}
+.btn:hover{background:var(--hover)}.btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-hover)}
+.btn.small{padding:4px 10px;font-size:0.78rem}
+.btn.outline{background:transparent;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:0.85rem;background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+th{text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);background:#fdfaf6;color:var(--muted);font-size:0.7rem;text-transform:uppercase}
+td{padding:10px 14px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+tr:hover{background:var(--hover)}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:0.7rem;font-weight:600}
+.badge.pending{background:#fdecea;color:#a33}.badge.confirmed{background:#e7f0ea;color:#2e6b4a}.badge.done{background:#eceae2;color:#7a7268}
+.badge.cancelled{background:#f0e9e0;color:#8a7868}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:0;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.cal .dow{background:#fdfaf6;color:var(--muted);font-size:0.7rem;text-transform:uppercase;letter-spacing:.06em;padding:8px;text-align:center;border-bottom:1px solid var(--border)}
+.cal .day{padding:10px 6px;text-align:center;font-size:0.85rem;cursor:pointer;border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+.cal .day:hover{background:var(--hover)}.cal .day.today{background:var(--accent);color:#fff}.cal .day.selected{background:#f5ede2;color:var(--ink);font-weight:700}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
+.slot{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;font-size:0.8rem;cursor:pointer}
+.slot:hover{background:var(--hover)}.slot.selected{background:var(--accent);color:#fff;border-color:var(--accent)}
+.slot.full{opacity:.5;cursor:not-allowed;color:var(--muted)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:6px;font-size:0.875rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal .card{background:#fff;border-radius:10px;padding:24px;max-width:460px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.modal h3{margin:0 0 16px;font-size:1.1rem}
+.modal .row{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.modal input,.modal select{padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:0.875rem}
+.modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty h2{color:var(--ink);margin:0 0 8px}
+@media (max-width:900px){.sidebar{display:none}.kpi{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.slots{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<div style="display:flex;align-items:center;gap:20px">
+<a href="#" class="brand" onclick="return false">Shear</a>
+<span class="user" id="user">Welcome, Maya</span>
+</div>
+</header>
+<div class="wrap">
+<div class="sidebar">
+<div class="nav">
+<a class="active" onclick="app.nav('book',this)">Book</a>
+<a onclick="app.nav('calendar',this)">Calendar</a>
+<a onclick="app.nav('clients',this)">Clients</a>
+<a onclick="app.nav('staff',this)">Staff</a>
+<a onclick="app.nav('services',this)">Services</a>
+</div>
+</div>
+<div class="main">
+<div class="page active" id="pageBook">
+<h2 style="margin:0 0 16px;font-size:1rem;color:var(--ink)">New booking</h2>
+<div class="grid2">
+<div class="form"><h3>Client</h3>
+<div class="field"><label>Name</label><input type="text" id="bName" placeholder="e.g. Jenna Whitaker"></div>
+<div class="field"><label>Phone</label><input type="tel" id="bPhone" placeholder="(555) 014 2200"></div>
+<div class="field"><label>Email</label><input type="email" id="bEmail" placeholder="jenna@example.com"></div>
+<div class="field"><label>New client?</label><input type="checkbox" id="bNew" style="width:auto;margin:0"></div>
+</div>
+<div class="form"><h3>Service</h3>
+<div class="field"><label>Service</label><select id="bService"></select></div>
+<div class="field"><label>Stylist</label><select id="bStylist"></select></div>
+<div class="field"><label>Date</label><input type="date" id="bDate"></div>
+<div class="field"><label>Time</label><div id="slots" class="slots"></div></div>
+<div class="actions"><button class="btn primary" onclick="app.book()">Book appointment</button></div>
+</div>
+</div>
+</div>
+<div class="page" id="pageCalendar">
+<div class="cal" id="cal"></div>
+<div class="slots" id="calSlots" style="margin-top:14px"></div>
+</div>
+<div class="page" id="pageClients">
+<div style="display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
+<input type="text" id="clientSearch" placeholder="Search clients&hellip;" style="width:260px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:0.875rem" oninput="app.renderClients()">
+<button class="btn primary" onclick="app.openClientModal()">+ Add client</button>
+</div>
+<table id="clientTable"><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th style="width:100px">Appointments</th><th style="width:120px">Actions</th></tr></thead><tbody></tbody></table>
+</div>
+<div class="page" id="pageStaff">
+<table id="staffTable"><thead><tr><th>Stylist</th><th>Specialty</th><th style="width:100px">Status</th><th style="width:130px">Today</th><th style="width:110px">Actions</th></tr></thead><tbody></tbody></table>
+</div>
+<div class="page" id="pageServices">
+<table id="serviceTable"><thead><tr><th>Service</th><th style="width:110px">Price</th><th style="width:100px">Duration</th><th style="width:110px">Actions</th></tr></thead><tbody></tbody></table>
+</div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" style="display:none">
+<div class="card">
+<h3 id="modalTitle">Client details</h3>
+<div class="row">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:.9rem">Name<input type="text" id="mName" style="margin-top:6px"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:.9rem">Phone<input type="tel" id="mPhone" style="margin-top:6px"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:.9rem">Email<input type="email" id="mEmail" style="margin-top:6px"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:.9rem">Notes<textarea id="mNotes" style="margin-top:6px"></textarea></label>
+</div>
+<div class="actions">
+<button class="btn" onclick="app.closeModal()">Cancel</button>
+<button class="btn primary" onclick="app.doSaveClient()">Save client</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+const KEY='shear_data';
+let data=JSON.parse(localStorage.getItem(KEY))||{clients:[],staff:[],services:[],bookings:[],settings:{}};
+function save(){localStorage.setItem(KEY,JSON.stringify(data));}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function seed(){
+if(data.services.length===0){data.services=[
+{id:id(),name:'Haircut',price:45,dur:30},{id:id(),name:'Blow dry',price:35,dur:45},
+{id:id(),name:'Colour',price:120,dur:90},{id:id(),name:'Highlights',price:150,dur:120},
+{id:id(),name:'Treatment',price:60,dur:40}];data.staff=[
+{id:id(),name:'Rosa Bell',spec:'Colour specialist'},{id:id(),name:'Dylan Choi',spec:'Modern cuts'},
+{id:id(),name:'Amara Diallo',spec:'Braids & textures'}];save();}
+}
+function nav(page,el){
+document.querySelectorAll('.sidebar .nav a').forEach(a=>a.classList.remove('active'));if(el)el.classList.add('active');
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page'+page[0].toUpperCase()+page.slice(1)).classList.add('active');
+seed();
+if(page==='book'){renderBook();renderCalendar();}
+else if(page==='calendar'){renderCalendar();}
+else if(page==='clients'){renderClients();}
+else if(page==='staff'){renderStaff();}
+else if(page==='services'){renderServices();}
+}
+function renderBook(){
+const ss=document.getElementById('bService');ss.innerHTML=data.services.map(s=>`<option value="${s.id}">${escapeHtml(s.name)} \u2014 $${s.price}</option>`).join('');
+const st=document.getElementById('bStylist');st.innerHTML=data.staff.map(s=>`<option value="${s.id}">${escapeHtml(s.name)} \u2014 ${escapeHtml(s.spec)}</option>`).join('');
+document.getElementById('bDate').valueAsDate=new Date();document.getElementById('slots').innerHTML='';
+}
+function renderCalendar(){
+const d=new Date();const yr=d.getFullYear(),mo=d.getMonth();
+const first=new Date(yr,mo,1).getDay();const daysIn=new Date(yr,mo+1,0).getDate();
+const el=document.getElementById('cal');el.innerHTML='';
+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(x=>{el.innerHTML+=`<div class="dow">${x}</div>`;});
+for(let i=0;i<first;i++){el.innerHTML+=`<div class="day"></div>`;}
+for(let day=1;day<=daysIn;day++){const td=document.createElement('div');td.className='day'+(day===d.getDate()?' today':'');td.textContent=day;td.onclick=()=>{document.querySelectorAll('.cal .day').forEach(x=>x.classList.remove('selected'));td.classList.add('selected');document.getElementById('bDate').value=`${yr}-${String(mo+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;renderSlots();renderCalSlots();};el.appendChild(td);}
+renderCalSlots();
+}
+function renderSlots(){
+const sid=document.getElementById('bStylist').value;const date=document.getElementById('bDate').value;const s=data.staff.find(x=>x.id===sid);const svc=data.services.find(x=>x.id===document.getElementById('bService').value);
+const el=document.getElementById('slots');el.innerHTML='';
+if(!sid||!date){el.innerHTML='<div style="color:var(--muted);font-size:.8rem">Select stylist and date.</div>';return;}
+const start=9,end=17;for(let h=start;h<end;h++){for(let m of [0,30]){const t=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;const full=data.bookings.some(b=>b.stylistId===sid&&b.date===date&&b.time===t&&b.status!=='cancelled');
+const btn=document.createElement('div');btn.className='slot'+(full?' full':'');btn.textContent=t;if(!full)btn.onclick=()=>{document.querySelectorAll('.slots .slot').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');document.getElementById('bTime').value=t;};el.appendChild(btn);}}
+}
+function renderCalSlots(){const date=document.getElementById('bDate').value;const el=document.getElementById('calSlots');el.innerHTML='';
+data.bookings.filter(b=>b.date===date&&b.status!=='cancelled').sort((a,b)=>a.time.localeCompare(b.time)).forEach(b=>{
+const st=data.staff.find(x=>x.id===b.stylistId);const cl=data.clients.find(x=>x.id===b.clientId);
+el.innerHTML+=`<div class="slot" style="text-align:left"><div style="font-weight:700">${escapeHtml(cl?cl.name:'Client')}</div><div style="font-size:.75rem;color:var(--muted)">${b.time} \u00b7 ${escapeHtml(st?st.name:'')}</div></div>`;
+});
+if(!el.innerHTML)el.innerHTML='<div style="color:var(--muted);font-size:.8rem">No appointments today.</div>';
+}
+document.getElementById('bDate').addEventListener('change',()=>{renderSlots();renderCalSlots();});
+document.getElementById('bStylist').addEventListener('change',renderSlots);
+document.getElementById('bService').addEventListener('change',renderSlots);
+function renderClients(){
+const q=document.getElementById('clientSearch').value.toLowerCase();const tb=document.getElementById('clientTable').querySelector('tbody');tb.innerHTML='';
+data.clients.filter(c=>!q||c.name.toLowerCase().includes(q)||c.phone.includes(q)||c.email.toLowerCase().includes(q)).forEach(c=>{
+const ap=data.bookings.filter(b=>b.clientId===c.id).length;
+tb.innerHTML+=`<tr><td>${escapeHtml(c.name)}</td><td>${escapeHtml(c.phone)}</td><td>${escapeHtml(c.email)}</td><td>${ap}</td><td><button class="btn small" onclick="app.editClient('${c.id}')">Edit</button> <button class="btn small" style="color:var(--accent)" onclick="app.delClient('${c.id}')">Delete</button></td></tr>`;
+});
+}
+function renderStaff(){const tb=document.getElementById('staffTable').querySelector('tbody');tb.innerHTML='';
+data.staff.forEach(s=>{const ap=data.bookings.filter(b=>b.stylistId===s.id&&b.date===new Date().toISOString().slice(0,10)).length;
+tb.innerHTML+=`<tr><td>${escapeHtml(s.name)}</td><td>${escapeHtml(s.spec)}</td><td><span class="badge confirmed">Available</span></td><td>${ap} booked</td><td><button class="btn small" style="color:var(--accent)" onclick="app.delStaff('${s.id}')">Delete</button></td></tr>`;});
+}
+function renderServices(){const tb=document.getElementById('serviceTable').querySelector('tbody');tb.innerHTML='';
+data.services.forEach(s=>{tb.innerHTML+=`<tr><td>${escapeHtml(s.name)}</td><td>$${s.price}</td><td>${s.dur} min</td><td><button class="btn small" style="color:var(--accent)" onclick="app.delService('${s.id}')">Delete</button></td></tr>`;});
+}
+function openClientModal(){document.getElementById('mName').value='';document.getElementById('mPhone').value='';document.getElementById('mEmail').value='';document.getElementById('mNotes').value='';window.editClientId=null;document.getElementById('modalTitle').textContent='Add client';document.getElementById('modal').style.display='flex';}
+function editClient(id){const c=data.clients.find(x=>x.id===id);if(!c)return;window.editClientId=id;document.getElementById('mName').value=c.name;document.getElementById('mPhone').value=c.phone;document.getElementById('mEmail').value=c.email;document.getElementById('mNotes').value=c.notes||'';document.getElementById('modalTitle').textContent='Edit client';document.getElementById('modal').style.display='flex';}
+function delClient(id){if(!confirm('Delete client?'))return;data.clients=data.clients.filter(x=>x.id!==id);data.bookings=data.bookings.filter(b=>b.clientId!==id);save();renderClients();toast('Deleted');}
+function doSaveClient(){const n=document.getElementById('mName').value.trim();if(!n){toast('Enter a name');return;}
+const rec={name:n,phone:document.getElementById('mPhone').value,email:document.getElementById('mEmail').value,notes:document.getElementById('mNotes').value};
+if(window.editClientId){Object.assign(data.clients.find(x=>x.id===window.editClientId),rec);}else{data.clients.push({id:id(),...rec});}
+save();closeModal();renderClients();renderBook();toast('Client saved');}
+function closeModal(){document.getElementById('modal').style.display='none';window.editClientId=null;}
+function delStaff(id){if(!confirm('Remove stylist?'))return;data.staff=data.staff.filter(x=>x.id!==id);save();renderStaff();renderBook();toast('Removed');}
+function delService(id){if(!confirm('Remove service?'))return;data.services=data.services.filter(x=>x.id!==id);save();renderServices();renderBook();toast('Removed');}
+function book(){const name=document.getElementById('bName').value.trim();const phone=document.getElementById('bPhone').value.trim();const email=document.getElementById('bEmail').value.trim();const sid=document.getElementById('bStylist').value;const date=document.getElementById('bDate').value;const time=document.getElementById('bTime').value;
+if(!name||!sid||!date||!time){toast('Fill name, stylist, date and time');return;}
+if(data.bookings.some(b=>b.stylistId===sid&&b.date===date&&b.time===time&&b.status!=='cancelled')){toast('Slot already taken');return;}
+let c=data.clients.find(x=>x.phone===phone);if(!c){c={id:id(),name:name,phone,email};data.clients.push(c);}
+data.bookings.push({id:id(),clientId:c.id,stylistId:sid,date,time,status:'confirmed',created:Date.now()});save();renderBook();renderCalendar();renderClients();document.getElementById('bName').value='';document.getElementById('bPhone').value='';document.getElementById('bEmail').value='';document.getElementById('bTime').value='';document.getElementById('slots').innerHTML='';toast('Appointment booked for '+name);}
+function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2000);}
+function escapeHtml(t){return t.replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));}
+window.app={nav,renderBook,renderCalendar,renderClients,renderStaff,renderServices,openClientModal,editClient,delClient,doSaveClient,closeModal,delStaff,delService,book};
+seed();nav('book');
+</script>
+</body>
+</html>

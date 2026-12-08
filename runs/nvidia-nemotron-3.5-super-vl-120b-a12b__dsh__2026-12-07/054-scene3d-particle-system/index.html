@@ -1,0 +1,331 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luminous Drift — A Monochrome Particle System</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #050505; color: #e0e0e0; font-family: 'Courier New', Courier, monospace; }
+canvas { display: block; margin: 0 auto; }
+#ui { position: absolute; top: 16px; left: 16px; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; pointer-events: none; }
+#controls { position: absolute; bottom: 20px; left: 0; right: 0; text-align: center; font-size: 12px; color: #555; letter-spacing: 0.05em; pointer-events: none; }
+#overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.75); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 50; }
+h1 { font-size: 42px; margin-bottom: 8px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.2em; color: #fff; }
+.sub { font-size: 16px; color: #888; margin-bottom: 32px; letter-spacing: 0.15em; }
+.btn { padding: 12px 32px; font-size: 16px; font-family: inherit; background: #222; color: #fff; border: 1px solid #555; cursor: pointer; text-transform: uppercase; letter-spacing: 0.1em; transition: all 0.15s; }
+.btn:hover { background: #444; border-color: #fff; }
+.btn:active { transform: scale(0.96); }
+.mood { position: absolute; top: 16px; right: 16px; display: flex; gap: 8px; }
+.mbtn { padding: 8px 18px; font-size: 12px; font-family: inherit; background: #1a1a1a; color: #fff; border: 1px solid #555; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; }
+.mbtn:hover { border-color: #fff; }
+.mbtn.active { border-color: #fff; background: #333; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="glcanvas"></canvas>
+<div id="ui">
+  <div>LUMINOUS DRIFT</div>
+  <div style="margin-top:4px; font-size:11px; color:#666;">100,000 particles · GPU-accelerated</div>
+</div>
+<div class="mood">
+  <button class="mbtn active" onclick="setMood(0)">DRIFT</button>
+  <button class="mbtn" onclick="setMood(1)">SWARM</button>
+  <button class="mbtn" onclick="setMood(2)">PULSE</button>
+  <button class="mbtn" onclick="setMood(3)">ORBIT</button>
+</div>
+<div id="controls">MOVE POINTER TO INTERACT · CLICK TO EXPLODE · MOOD BUTTONS TO SHIFT · RESIZE ANYWHERE</div>
+<div id="overlay">
+  <h1 id="oh">LUMINOUS DRIFT</h1>
+  <div id="os" class="sub">A hundred thousand particles in monochrome motion.</div>
+  <div id="obuttons"></div>
+</div>
+<script>
+// --- Minimal three.js-like WebGL particle system, no external dependencies ---
+const canvas = document.getElementById('glcanvas');
+let gl;
+let program;
+let particleCount = 100000;
+let positions, colors, velocities, life;
+let posBuffer, colBuffer;
+let vao;
+let mood = 0; // 0 drift, 1 swarm, 2 pulse, 3 orbit
+let mouseX = 0, mouseY = 0, mouseDown = false;
+let time = 0;
+let width, height;
+
+const vertexShaderSource = `#version 300 es
+in vec3 aPosition;
+in vec3 aColor;
+in vec3 aVelocity;
+uniform mat4 uProjection;
+uniform mat4 uView;
+uniform float uTime;
+uniform int uMood;
+uniform vec2 uMouse;
+uniform float uMouseDown;
+out vec3 vColor;
+out float vAlpha;
+
+float rand(vec2 co){
+  return fract(sin(dot(co.xy, vec2(12.9898,78.233))) * 43758.5453);
+}
+
+void main(){
+  vec3 pos = aPosition;
+  vec3 vel = aVelocity;
+  float l = mod(aPosition.w + uTime * 0.5, 20.0);
+  if(uMood == 0){ // drift
+    pos += vel * (uTime * 0.5 + l);
+    pos += vec3(sin(uTime + l)*0.5, cos(uTime*0.7 + l)*0.5, sin(uTime*0.3 + l)*0.5) * 0.3;
+  } else if(uMood == 1){ // swarm toward mouse
+    vec2 toMouse = uMouse - pos.xy;
+    float dist = length(toMouse);
+    if(dist > 0.1) vel += normalize(toMouse) * 0.02;
+    pos += vel * 0.8;
+    pos.xy += sin(uTime + l) * 0.4;
+  } else if(uMood == 2){ // pulse
+    float pulse = sin(uTime * 2.0 + l * 3.0) * 0.5 + 0.5;
+    pos = pos * (1.0 + pulse * 0.3);
+    pos += vel * uTime * 0.3;
+  } else if(uMood == 3){ // orbit
+    float angle = uTime * 0.5 + l;
+    pos.x = cos(angle) * 6.0;
+    pos.y = sin(angle) * 6.0;
+    pos.z = sin(uTime + l) * 3.0;
+  }
+  // wrap around
+  if(pos.x > 10) pos.x = -10;
+  if(pos.x < -10) pos.x = 10;
+  if(pos.y > 10) pos.y = -10;
+  if(pos.y < -10) pos.y = -10;
+  if(pos.z > 10) pos.z = -10;
+  if(pos.z < -10) pos.z = -10;
+
+  gl_Position = uProjection * uView * vec4(pos, 1.0);
+  gl_PointSize = 1.5;
+  vColor = aColor;
+  vAlpha = 0.8;
+}
+
+void main(){
+  // not used, placeholder
+}
+`;
+
+const fragmentShaderSource = `#version 300 es
+precision highp float;
+in vec3 vColor;
+in float vAlpha;
+out vec4 outColor;
+void main(){
+  float r = length(gl_PointCoord - vec2(0.5));
+  if(r > 0.5) discard;
+  float alpha = vAlpha * (1.0 - r * 2.0);
+  outColor = vec4(vColor, alpha);
+}
+`;
+
+function createShader(type, source){
+  const shader = gl.createShader(type);
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if(!gl.getShaderParameter(shader, gl.COMPILE_STATUS)){
+    console.error(gl.getShaderInfoLog(shader));
+    gl.deleteShader(shader);
+    return null;
+  }
+  return shader;
+}
+
+function createProgram(vs, fs){
+  const program = gl.createProgram();
+  gl.attachShader(program, vs);
+  gl.attachShader(program, fs);
+  gl.linkProgram(program);
+  if(!gl.getProgramParameter(program, gl.LINK_STATUS)){
+    console.error(gl.getProgramInfoLog(program));
+    return null;
+  }
+  return program;
+}
+
+function initGL(){
+  gl = canvas.getContext('webgl2', {alpha: false, antialias: true});
+  if(!gl){
+    alert('WebGL2 not supported');
+    return false;
+  }
+  const vs = createShader(gl.VERTEX_SHADER, vertexShaderSource);
+  const fs = createShader(gl.FRAGMENT_SHADER, fragmentShaderSource);
+  program = createProgram(vs, fs);
+  gl.deleteShader(vs); gl.deleteShader(fs);
+
+  // Generate particles
+  positions = new Float32Array(particleCount * 4); // xyz + life offset
+  colors = new Float32Array(particleCount * 3);
+  velocities = new Float32Array(particleCount * 3);
+
+  for(let i=0;i<particleCount;i++){
+    const base = i*4;
+    positions[base] = (Math.random()-0.5)*20;
+    positions[base+1] = (Math.random()-0.5)*20;
+    positions[base+2] = (Math.random()-0.5)*20;
+    positions[base+3] = Math.random()*20; // life offset
+
+    const cbase = i*3;
+    const gray = 0.4 + Math.random()*0.6;
+    colors[cbase] = gray;
+    colors[cbase+1] = gray;
+    colors[cbase+2] = gray;
+
+    const vbase = i*3;
+    velocities[vbase] = (Math.random()-0.5)*0.1;
+    velocities[vbase+1] = (Math.random()-0.5)*0.1;
+    velocities[vbase+2] = (Math.random()-0.5)*0.1;
+  }
+
+  posBuffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, posBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, positions, gl.DYNAMIC_DRAW);
+
+  colBuffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, colBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, colors, gl.STATIC_DRAW);
+
+  const velBuffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, velBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, velocities, gl.STATIC_DRAW);
+
+  // VAO
+  vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, posBuffer);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, colBuffer);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, velBuffer);
+  gl.enableVertexAttribArray(2);
+  gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 0, 0);
+
+  gl.bindVertexArray(null);
+  gl.bindBuffer(gl.ARRAY_BUFFER, null);
+
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+  gl.clearColor(0.02, 0.02, 0.02, 1);
+
+  return true;
+}
+
+function resize(){
+  width = canvas.clientWidth;
+  height = canvas.clientHeight;
+  canvas.width = width;
+  canvas.height = height;
+  gl.viewport(0, 0, width, height);
+}
+
+function mat4Perspective(fov, aspect, near, far){
+  const f = 1.0 / Math.tan(fov/2);
+  const nf = 1/(near-far);
+  const out = new Float32Array(16);
+  out[0] = f/aspect; out[1]=0; out[2]=0; out[3]=0;
+  out[4]=0; out[5]=f; out[6]=0; out[7]=0;
+  out[8]=0; out[9]=0; out[10]=(far+near)*nf; out[11]=-1;
+  out[12]=0; out[13]=0; out[14]=(2*far*near)*nf; out[15]=0;
+  return out;
+}
+
+function mat4LookAt(eye, center, up){
+  const z = [eye[0]-center[0], eye[1]-center[1], eye[2]-center[2]];
+  let len = Math.hypot(z[0],z[1],z[2]); if(len>0){z[0]/=len;z[1]/=len;z[2]/=len;}
+  const x = [up[1]*z[2]-up[2]*z[1], up[2]*z[0]-up[0]*z[2], up[0]*z[1]-up[1]*z[0]];
+  len = Math.hypot(x[0],x[1],x[2]); if(len>0){x[0]/=len;x[1]/=len;x[2]/=len;}
+  const y = [z[1]*x[2]-z[2]*x[1], z[2]*x[0]-z[0]*x[2], z[0]*x[1]-z[1]*x[0]];
+  const out = new Float32Array(16);
+  out[0]=x[0]; out[1]=y[0]; out[2]=z[0]; out[3]=0;
+  out[4]=x[1]; out[5]=y[1]; out[6]=z[1]; out[7]=0;
+  out[8]=x[2]; out[9]=y[2]; out[10]=z[2]; out[11]=0;
+  out[12]=-(x[0]*eye[0]+x[1]*eye[1]+x[2]*eye[2]);
+  out[13]=-(y[0]*eye[0]+y[1]*eye[1]+y[2]*eye[2]);
+  out[14]=-(z[0]*eye[0]+z[1]*eye[1]+z[2]*eye[2]);
+  out[15]=1;
+  return out;
+}
+
+function draw(){
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(program);
+  gl.bindVertexArray(vao);
+
+  const proj = mat4Perspective(Math.PI/4, width/height, 0.1, 100);
+  const view = mat4LookAt([0, 0, 25], [0,0,0], [0,1,0]);
+
+  const projLoc = gl.getUniformLocation(program, 'uProjection');
+  const viewLoc = gl.getUniformLocation(program, 'uView');
+  const timeLoc = gl.getUniformLocation(program, 'uTime');
+  const moodLoc = gl.getUniformLocation(program, 'uMood');
+  const mouseLoc = gl.getUniformLocation(program, 'uMouse');
+  const mdLoc = gl.getUniformLocation(program, 'uMouseDown');
+
+  gl.uniformMatrix4fv(projLoc, false, proj);
+  gl.uniformMatrix4fv(viewLoc, false, view);
+  gl.uniform1f(timeLoc, time);
+  gl.uniform1i(moodLoc, mood);
+  gl.uniform2f(mouseLoc, mouseX, mouseY);
+  gl.uniform1f(mdLoc, mouseDown ? 1 : 0);
+
+  gl.drawArrays(gl.POINTS, 0, particleCount);
+}
+
+let lastTime = 0;
+function loop(t){
+  if(!lastTime) lastTime = t;
+  const dt = (t - lastTime) / 1000;
+  lastTime = t;
+  time += dt;
+  draw();
+  requestAnimationFrame(loop);
+}
+
+// Interaction
+canvas.addEventListener('mousemove', e=>{
+  const rect = canvas.getBoundingClientRect();
+  const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  const ny = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  mouseX = nx * 10;
+  mouseY = ny * 10;
+});
+canvas.addEventListener('mousedown', ()=>{ mouseDown = true; });
+canvas.addEventListener('mouseup', ()=>{ mouseDown = false; });
+canvas.addEventListener('mouseleave', ()=>{ mouseDown = false; });
+
+window.addEventListener('resize', resize);
+
+function setMood(m){ mood = m; document.querySelectorAll('.mbtn').forEach((b,i)=>b.classList.toggle('active', i===m)); }
+
+// Overlay
+document.getElementById('obuttons').innerHTML = '';
+const stBtn = document.createElement('button'); stBtn.className='btn'; stBtn.textContent='ENTER';
+stBtn.onclick = ()=>{ document.getElementById('overlay').classList.add('hidden'); initAndStart(); };
+document.getElementById('obuttons').appendChild(stBtn);
+
+function initAndStart(){
+  resize();
+  if(initGL()){
+    document.getElementById('overlay').classList.add('hidden');
+    requestAnimationFrame(loop);
+  }
+}
+// auto-start after short delay
+setTimeout(initAndStart, 100);
+</script>
+</body>
+</html>

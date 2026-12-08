@@ -1,0 +1,166 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meridian &mdash; Analytics dashboard</title>
+<style>
+:root{--bg:#f4f1ec;--ink:#2b2620;--muted:#7a7268;--border:#ddd5c9;--panel:#ffffff;--accent:#8c6d3f;--accent-hover:#7a5f35;--blue:#3d5a80;--green:#4a7c59;--red:#b24545;--amber:#b26a45;--hover:#f6f3ee;--focus:#8c6d3f;}
+*{box-sizing:border-box}html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+#app{display:flex;flex-direction:column;height:100vh}
+header{background:var(--panel);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;justify-content:space-between;z-index:10}
+.brand{font-size:1.1rem;font-weight:800;letter-spacing:.05em;color:var(--accent);text-decoration:none}
+.user{color:var(--muted);font-size:0.875rem}
+.wrap{display:flex;flex:1;overflow:hidden}
+.sidebar{width:230px;border-right:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
+.nav{padding:16px;overflow:auto;flex:1}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 12px;color:var(--ink);text-decoration:none;border-radius:6px;font-size:0.875rem}
+.nav a:hover{background:var(--hover)}
+.nav a.active{background:var(--accent);color:#fff}
+.nav .sep{padding:6px 12px;font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.main{flex:1;overflow:auto;background:var(--bg);padding:24px}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px}
+.card h3{margin:0 0 8px;font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.card .big{font-size:1.75rem;font-weight:700;color:var(--ink)}
+.card .trend{font-size:0.8rem;margin-top:6px}
+.trend.up{color:var(--green)}.trend.down{color:var(--red)}.trend.neutral{color:var(--muted)}
+.section{margin-bottom:24px}
+.section h2{margin:0 0 14px;font-size:1rem;color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.chart{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px;min-height:260px;position:relative}
+canvas{width:100%;height:100%;display:block}
+.legend{display:flex;gap:14px;margin-top:12px;flex-wrap:wrap}
+.legend li{font-size:0.8rem;color:var(--muted);list-style:none;display:flex;align-items:center;gap:6px}
+.legend span{width:12px;height:12px;border-radius:3px;display:inline-block}
+.table-wrap{background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:0.85rem}
+th{text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);background:#faf8f4;color:var(--muted);font-size:0.7rem;text-transform:uppercase}
+td{padding:10px 14px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+tr:hover{background:var(--hover)}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:0.7rem;font-weight:600}
+.badge.active{background:#e7f0ea;color:#2e6b4a}.badge.pending{background:#fdecea;color:#a33}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:6px;font-size:0.875rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+@media (max-width:900px){.sidebar{display:none}.kpi{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+@media (max-width:600px){.kpi{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<div style="display:flex;align-items:center;gap:20px">
+<a href="#" class="brand" onclick="return false">Meridian</a>
+<span class="user" id="user">Welcome, Maya</span>
+</div>
+<div style="color:var(--muted);font-size:0.8rem" id="date">Dec 7, 2026</div>
+</header>
+<div class="wrap">
+<div class="sidebar">
+<div class="nav">
+<a class="active" onclick="app.nav('overview',this)">Overview</a>
+<a onclick="app.nav('revenue',this)">Revenue</a>
+<a onclick="app.nav('users',this)">Users</a>
+<a onclick="app.nav('campaigns',this)">Campaigns</a>
+<a onclick="app.nav('settings',this)">Settings</a>
+<div class="sep">Account</div>
+<a onclick="app.nav('profile',this)">Profile</a>
+<a onclick="app.nav('billing',this)">Billing</a>
+</div>
+</div>
+<div class="main">
+<div class="kpi" id="kpis"></div>
+<div class="grid2" id="row1"></div>
+<div class="grid2" id="row2"></div>
+<div class="section" id="secTable" style="display:none"><h2>Recent activity</h2><div class="table-wrap"><table id="actTable"></table></div></div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const cRoot=document.documentElement;
+function v(p){return getComputedStyle(cRoot).getPropertyValue(p).trim();}
+const COLORS={accent:v('--accent'),blue:v('--blue'),green:v('--green'),red:v('--red'),amber:v('--amber'),border:v('--border'),muted:v('--muted'),ink:v('--ink'),panel:v('--panel')};
+const labels=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const revenue=[12400,15800,13200,17400,19600,15300,14100];
+const users=[840,910,870,1040,1180,1020,960];
+const signups=[45,52,38,61,74,58,49];
+function clearCanvas(c){const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);return x;}
+function fit(c){const dpr=window.devicePixelRatio||1;const r=c.getBoundingClientRect();c.width=r.width*dpr;c.height=r.height*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);return x;}
+function lineChart(id,data,color){
+const c=document.getElementById(id);const x=fit(c);const w=c.width/devicePixelRatio||c.width;const h=c.height/devicePixelRatio||c.height;
+const pad={l:34,r:16,t:10,b:28};const innerW=w-pad.l-pad.r;const innerH=h-pad.t-pad.b;
+const max=Math.max(...data)*1.15;
+x.beginPath();x.strokeStyle=color;x.lineWidth=2;x.lineJoin='round';x.lineCap='round';
+x.fillStyle=color+'22';x.beginPath();
+data.forEach((v,i)=>{
+const px=pad.l+(i/(data.length-1))*innerW;const py=h-pad.b-(v/max)*innerH;
+if(i===0){x.moveTo(px,py);x.beginPath();x.moveTo(px,h-pad.b);x.lineTo(px,py);}else{x.lineTo(px,py);}
+});
+x.lineTo(h?pad.l+innerW:h?0:0,h-pad.b);x.closePath();x.fill();x.stroke();
+data.forEach((v,i)=>{const px=pad.l+(i/(data.length-1))*innerW;const py=h-pad.b-(v/max)*innerH;x.beginPath();x.arc(px,py,3.5,0,Math.PI*2);x.fillStyle=color;x.fill();});
+x.fillStyle=v('--muted');x.font='10px ui-sans-serif';x.textAlign='center';x.textBaseline='top';
+data.forEach((v,i)=>{const px=pad.l+(i/(data.length-1))*innerW;x.fillText(labels[i],px,h-pad.b+5);});
+x.textAlign='right';x.textBaseline='middle';
+const steps=4;for(let s=0;s<=steps;s++){const val=max*s/steps;const py=h-pad.b-(val/max)*innerH;x.fillText(Math.round(val).toLocaleString(),pad.l-6,py);}
+}
+function barChart(id,data,color){
+const c=document.getElementById(id);const x=fit(c);const w=c.width/devicePixelRatio||c.width;const h=c.height/devicePixelRatio||c.height;
+const pad={l:30,r:12,t:8,b:30};const innerW=w-pad.l-pad.r;const innerH=h-pad.t-pad.b;
+const max=Math.max(...data)*1.25;const bw=innerW/data.length*0.6;
+x.fillStyle=v('--muted');x.font='10px ui-sans-serif';x.textAlign='center';x.textBaseline='top';
+data.forEach((v,i)=>{const bx=pad.l+i*(innerW/data.length)+(innerW/data.length-bw)/2;const by=h-pad.b-(v/max)*innerH;x.fillStyle=color;x.fillRect(bx,by,bw,(v/max)*innerH);x.fillStyle=v('--muted');x.fillText(labels[i],bx+bw/2,h-pad.b+5);});
+x.textAlign='right';x.textBaseline='middle';
+const steps=3;for(let s=0;s<=steps;s++){const val=max*s/steps;const py=h-pad.b-(val/max)*innerH;x.fillText(Math.round(val).toLocaleString(),pad.l-6,py);}
+}
+function donutChart(id,data,colors){
+const c=document.getElementById(id);const x=fit(c);const w=c.width/devicePixelRatio||c.width;const h=c.height/devicePixelRatio||c.height;
+const cx=w/2,cy=h/2,r=Math.min(w,h)/2-16;const total=data.reduce((a,b)=>a+b,0);let a=-Math.PI/2;
+x.textAlign='center';x.textBaseline='middle';x.font='bold 14px ui-sans-serif';x.fillStyle=v('--ink');
+x.fillText((data[0]/total*100).toFixed(0)+'%',cx,cy);
+data.forEach((v,i)=>{const sa=a;const ea=a+(v/total)*Math.PI*2;a=ea;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,r,sa,ea);x.closePath();x.fillStyle=colors[i];x.fill();});
+}
+function kpiCard(label,value,trend,cls){return `<div class="card"><h3>${label}</h3><div class="big">${value}</div><div class="trend ${cls}">${trend}</div></div>`;}
+function nav(page,el){
+document.querySelectorAll('.sidebar .nav a').forEach(a=>a.classList.remove('active'));if(el)el.classList.add('active');
+const kpis=document.getElementById('kpis');const r1=document.getElementById('row1');const r2=document.getElementById('row2');const sec=document.getElementById('secTable');
+kpis.innerHTML='';r1.innerHTML='';r2.innerHTML='';sec.style.display='none';
+const common=`<canvas id="c1"></canvas><canvas id="c2"></canvas>`;
+if(page==='overview'){
+kpis.innerHTML=kpiCard('Revenue','$48,740','\u25b2 12% vs last week','up')+kpiCard('Users','12,450','\u25b2 8% vs last week','up')+kpiCard('Conversions','3.4%','\u25bc 0.3%','down')+kpiCard('Avg. order','$89','\u2014','neutral');
+r1.innerHTML=`<div class="chart"><canvas id="revLine"></canvas></div><div class="chart"><canvas id="userLine"></canvas></div>`;
+r2.innerHTML=`<div class="chart"><canvas id="srcDonut"></canvas></div><div class="chart"><canvas id="convBar"></canvas></div>`;
+setTimeout(()=>{lineChart('revLine',revenue,COLORS.accent);lineChart('userLine',users,COLORS.blue);donutChart('srcDonut',[42,28,18,12],[COLORS.accent,COLORS.blue,COLORS.green,COLORS.amber]);barChart('convBar',signups,COLORS.amber);},50);
+toast('Overview loaded');
+}else if(page==='revenue'){
+kpis.innerHTML=kpiCard('Total revenue','$112,400','\u25b2 14% this month','up')+kpiCard('Transactions','1,240','\u25b2 6%','up')+kpiCard('Refunds','1.2%','\u25bc 0.1%','down')+kpiCard('Active plans','890','\u2014','neutral');
+r1.innerHTML=`<div class="chart" style="grid-column:1/-1"><canvas id="revMonth"></canvas></div>`;
+r2.innerHTML=`<div class="chart"><canvas id="planDonut"></canvas></div><div class="chart"><canvas id="revBar"></canvas></div>`;
+setTimeout(()=>{lineChart('revMonth',[4100,5200,4700,6100,7300,6800,8400],COLORS.accent);donutChart('planDonut',[520,290,80],[COLORS.blue,COLORS.green,COLORS.amber]);barChart('revBar',[3200,4100,3800,5200,4700,6100],COLORS.green);},50);
+toast('Revenue view');
+}else if(page==='users'){
+kpis.innerHTML=kpiCard('Active users','12,450','\u25b2 8%','up')+kpiCard('New signups','1,840','\u25b2 11%','up')+kpiCard('Churn','2.4%','\u25bc 0.4%','down')+kpiCard('Retention','88%','\u25b2 2%','up');
+r1.innerHTML=`<div class="chart" style="grid-column:1/-1"><canvas id="userMonth"></canvas></div>`;
+r2.innerHTML=`<div class="chart"><canvas id="deviceDonut"></canvas></div><div class="chart"><canvas id="geoBar"></canvas></div>`;
+setTimeout(()=>{lineChart('userMonth',users,COLORS.blue);donutChart('deviceDonut',[6200,4800,1450],[COLORS.accent,COLORS.blue,COLORS.green]);barChart('geoBar',[4200,3100,2400,1750,1000],COLORS.amber);},50);
+toast('Users view');
+}else if(page==='campaigns'){
+kpis.innerHTML=kpiCard('Active campaigns','6','\u2014','neutral')+kpiCard('Impressions','142,000','\u25b2 9%','up')+kpiCard('CTR','2.8%','\u2014','neutral')+kpiCard('Spend','$8,400','\u25bc 5%','down');
+r1.innerHTML=`<div class="chart" style="grid-column:1/-1"><canvas id="campLine"></canvas></div>`;
+r2.innerHTML=`<div class="chart"><canvas id="campDonut"></canvas></div><div class="chart"><canvas id="campBar"></canvas></div>`;
+setTimeout(()=>{lineChart('campLine',[12000,15400,13800,17200,19600,16400,18200],COLORS.amber);donutChart('campDonut',[45,30,25],[COLORS.blue,COLORS.green,COLORS.accent]);barChart('campBar',[8400,6200,5100,4800],COLORS.amber);},50);
+toast('Campaigns view');
+}
+sec.style.display='block';
+const rows=[{who:'Maya Chen',what:'Exported Q4 report',when:'2 min ago',st:'active'},{who:'Sam Rivera',what:'Updated campaign budget',when:'14 min ago',st:'active'},{who:'Jin Park',what:'Added new user segment',when:'1 hour ago',st:'pending'},{who:'Leila Ndiaye',what:'Approved invoice #2184',when:'3 hours ago',st:'active'},{who:'Omar Khalid',what:'Requested access reset',when:'5 hours ago',st:'pending'}];
+const tb=document.getElementById('actTable');tb.innerHTML='<tr><th>User</th><th>Action</th><th>Time</th><th style="width:100px">Status</th></tr>'+rows.map(r=>`<tr><td>${r.who}</td><td>${r.what}</td><td>${r.when}</td><td><span class="badge ${r.st}">${r.st}</span></td></tr>`).join('');
+}
+function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2000);}
+window.addEventListener('resize',()=>{setTimeout(()=>{const cur=document.querySelector('.sidebar .nav a.active');if(cur)nav(cur.textContent.trim().toLowerCase(),cur);},100);});
+window.app={nav};
+document.getElementById('date').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+nav('overview');
+</script>
+</body>
+</html>

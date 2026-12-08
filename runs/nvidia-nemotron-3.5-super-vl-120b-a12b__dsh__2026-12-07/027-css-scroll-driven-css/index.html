@@ -1,0 +1,255 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Longest Walk &mdash; A Scroll-Driven Story</title>
+<style>
+  :root{
+    --ink:#1a1a1a;
+    --paper:#fafafa;
+    --accent:#7c3aed;
+    --accent-soft:#e9d5ff;
+    --muted:#666;
+    --line:#ddd;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:ui-serif,Georgia,Cambria,"Times New Roman",serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  .progress{
+    position:fixed;top:0;left:0;right:0;height:4px;
+    background:var(--line);
+    transform-origin:0%;
+    transform:scaleX(0);
+    animation:fill linear;
+    animation-timeline:scroll();
+    z-index:50;
+  }
+  .progress-fill{
+    height:100%;background:linear-gradient(90deg,var(--accent),#a855f7);
+    width:100%;
+  }
+  @keyframes fill{to{transform:scaleX(1)}}
+  header{
+    position:sticky;top:0;padding:2rem 1rem;
+    background:color-mix(in srgb,var(--paper) 92%,transparent);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    z-index:40;
+  }
+  .brand{
+    display:inline-flex;align-items:center;gap:.5rem;
+    font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+    font-size:.85rem;color:var(--muted);
+  }
+  .brand .mark{
+    width:24px;height:24px;border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),#a855f7);
+  }
+  h1{
+    font-size:clamp(2.5rem,8vw,5rem);
+    font-weight:800;
+    text-align:center;
+    margin:2rem 1rem 0;
+    line-height:1.05;
+    max-width:900px;
+    margin-left:auto;margin-right:auto;
+  }
+  .intro{
+    text-align:center;
+    max-width:600px;margin:1rem auto 3rem;
+    font-size:1.15rem;color:var(--muted);
+  }
+  .chapter{
+    min-height:100vh;
+    padding:6rem clamp(1rem,5vw,4rem);
+    display:flex;flex-direction:column;justify-content:center;
+    position:relative;
+  }
+  .chapter:nth-child(even){background:#f3f0f6}
+  .chapter-num{
+    position:absolute;top:4rem;left:clamp(1rem,5vw,4rem);
+    font-size:3rem;font-weight:900;color:color-mix(in srgb,var(--line) 80%,transparent);
+    opacity:0.3;
+    animation:fadeIn ease-out both;
+    animation-timeline:view();
+    animation-range:entry 0% cover 40%;
+  }
+  @keyframes fadeIn{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+  .chapter h2{
+    font-size:clamp(1.75rem,4vw,2.75rem);
+    font-weight:700;
+    margin-bottom:1.25rem;
+    max-width:700px;
+    opacity:0;
+    transform:translateY(30px);
+    animation:rise ease-out both;
+    animation-timeline:view();
+    animation-range:cover 20% cover 70%;
+  }
+  @keyframes rise{to{opacity:1;transform:translateY(0)}}
+  .chapter p{
+    font-size:clamp(1rem,2vw,1.25rem);
+    max-width:56ch;
+    margin-bottom:1.5rem;
+    color:#333;
+    opacity:0;
+    transform:translateY(30px);
+    animation:rise ease-out both;
+    animation-timeline:view();
+    animation-range:cover 30% cover 80%;
+  }
+  .chapter p:nth-child(3){animation-delay:0.15s}
+  .chapter p:nth-child(4){animation-delay:0.3s}
+  .scene{
+    position:relative;
+    width:100%;height:420px;
+    margin:2rem auto;
+    max-width:800px;
+    border-radius:2rem;
+    overflow:hidden;
+    box-shadow:0 20px 60px -10px rgba(0,0,0,.08);
+  }
+  .sky{
+    position:absolute;inset:0;
+    background:linear-gradient(to bottom,#e0e7ff,#f3e8ff);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .sun{
+    width:120px;height:120px;border-radius:50%;
+    background:#fbbf24;
+    box-shadow:0 0 60px rgba(251,191,36,.5);
+    animation:pulse 4s ease-in-out infinite;
+    opacity:0;transform:scale(.6);
+    animation:rise ease-out both;animation-timeline:view();animation-range:cover 30% cover 80%;
+  }
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+  .path{
+    position:absolute;bottom:40px;left:-20%;right:-20%;
+    height:6px;background:#c4b5fd;border-radius:99px;
+    transform-origin:center;
+    transform:scaleX(0);
+    animation:grow linear;
+    animation-timeline:scroll();
+    animation-range:cover 20% cover 60%;
+    z-index:5;
+  }
+  @keyframes grow{to{transform:scaleX(1)}}
+  .figure{
+    position:absolute;bottom:34px;left:0%;
+    width:46px;height:46px;
+    border-radius:50%;
+    background:linear-gradient(180deg,#4f46e5,#7c3aed);
+    box-shadow:0 6px 18px -4px rgba(79,70,229,.5);
+    transform:translateX(-50%) scale(0);
+    animation:walk linear;
+    animation-timeline:scroll();
+    animation-range:cover 20% cover 90%;
+  }
+  @keyframes walk{to{transform:translateX(110vw) scale(1)}}
+  .figure::before{
+    content:"";position:absolute;top:8px;left:8px;width:14px;height:14px;
+    background:#fff;border-radius:50%;
+  }
+  .sparkle{
+    position:absolute;width:4px;height:4px;background:#fff;
+    border-radius:50%;opacity:0;
+    animation:twinkle ease-in-out infinite;
+  }
+  @keyframes twinkle{0%,100%{opacity:0;transform:scale(.5)}50%{opacity:1;transform:scale(1.4)}}
+  .end{
+    text-align:center;padding:8rem 1rem 10rem;
+    max-width:600px;margin:0 auto;
+  }
+  .end h2{
+    font-size:clamp(2rem,5vw,3rem);
+    font-weight:800;margin-bottom:1.5rem;
+    opacity:0;transform:translateY(40px);
+    animation:rise ease-out both;
+    animation-timeline:view();animation-range:cover 40% cover 90%;
+  }
+  .end p{
+    font-size:clamp(1.1rem,2.5vw,1.4rem);
+    color:var(--muted);
+    max-width:44ch;margin:0 auto 2rem;
+    opacity:0;transform:translateY(30px);
+    animation:rise ease-out both;
+    animation-timeline:view();animation-range:cover 60% cover 100%;
+    animation-delay:.2s;
+  }
+  .restart{
+    display:inline-block;padding:.85rem 1.75rem;
+    background:var(--ink);color:#fff;text-decoration:none;
+    border-radius:999px;font-weight:600;font-size:.95rem;
+    opacity:0;transform:translateY(20px);
+    animation:rise ease-out both;
+    animation-timeline:view();animation-range:cover 70% cover 100%;
+    animation-delay:.4s;
+    transition:transform .2s,background .2s;
+  }
+  .restart:hover{background:var(--accent);transform:translateY(-2px)}
+  @media(prefers-reduced-motion:reduce){
+    *, *::before, *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  }
+  @media(max-width:640px){
+    .chapter{padding:4rem 1rem}
+    .path{height:4px}
+  }
+  .sr-only{
+    position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+    overflow:hidden;clip:rect(0,0,0,0);border:0;
+  }
+</style>
+</head>
+<body>
+  <div class="progress"><div class="progress-fill"></div></div>
+  <header>
+    <div class="brand"><div class="mark"></div><span>The Longest Walk</span></div>
+  </header>
+  <h1>The Longest Walk</h1>
+  <p class="intro">A short story told entirely through the act of scrolling. Walk forward, step by step, as the path unfolds beneath you.</p>
+  <main>
+    <section class="chapter" id="ch1">
+      <span class="chapter-num">01</span>
+      <h2>The doorstep</h2>
+      <p>It began with a single step off the porch. The morning was cool, the air still holding the weight of night. You locked the door behind you, not because you expected not to return, but because every journey needs a clean beginning.</p>
+      <p>Ahead, the sidewalk stretched toward the edge of town. Your shoes met pavement with a rhythm you had not yet learned to trust.</p>
+      <div class="scene"><div class="sky"><div class="sun"></div></div><div class="path"></div><div class="figure"></div></div>
+    </section>
+    <section class="chapter" id="ch2">
+      <span class="chapter-num">02</span>
+      <h2>The hill</h2>
+      <p>The slope arrived sooner than you remembered from maps. Each step became a small decision: lean forward, place the foot, commit. Your breathing grew louder than the street.</p>
+      <p>Halfway up, you looked back. The houses shrank into postcards. The world, for the first time that day, felt larger than your worries.</p>
+    </section>
+    <section class="chapter" id="ch3">
+      <span class="chapter-num">03</span>
+      <h2>The woods</h2>
+      <p>Tree cover closed around you like a held breath. Sunlight fractured into coins on the path. Here, time stretched: a single step could hold an entire memory.</p>
+      <p>You walked slower now. Not from fatigue, but from the urge to notice &mdash; the moss on bark, the distant call of a jay, the way your shadow stretched long before you.</p>
+    </section>
+    <section class="chapter" id="ch4">
+      <span class="chapter-num">04</span>
+      <h2>The clearing</h2>
+      <p>Then the trees fell away. A meadow opened beneath a sky that seemed painted just for this moment. Wildflowers bowed in a wind you could feel but not hear.</p>
+      <p>You stopped. Stood still. Let the silence fill the spaces your footsteps had left behind. This was not the end of the road, but the end of hurry.</p>
+      <div class="sparkle" style="top:20%;left:15%;animation-delay:0s"></div>
+      <div class="sparkle" style="top:30%;left:70%;animation-delay:.6s"></div>
+      <div class="sparkle" style="top:55%;left:40%;animation-delay:1.2s"></div>
+      <div class="sparkle" style="top:70%;left:85%;animation-delay:.3s"></div>
+      <div class="sparkle" style="top:80%;left:20%;animation-delay:1.5s"></div>
+    </section>
+    <section class="chapter end" id="ch5">
+      <h2>The horizon</h2>
+      <p>The path does not truly end here. It only ends where you choose to look back and see how far the steps have carried you.</p>
+      <a href="#ch1" class="restart">Begin again</a>
+    </section>
+  </main>
+</body>
+</html>

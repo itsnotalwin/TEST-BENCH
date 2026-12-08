@@ -1,0 +1,168 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stillpoint &mdash; A focus timer for deep work</title>
+<style>
+:root{--bg:#f4f1ec;--ink:#2b2620;--muted:#7a7268;--border:#ddd5c9;--panel:#ffffff;--accent:#8c6d3f;--accent-hover:#7a5f35;--break:#4a7c59;--hover:#f6f3ee;--focus:#8c6d3f;}
+*{box-sizing:border-box}html,body{margin:0;padding:0;height:100%}
+body{font-family:ui-serif,Georgia,serif;background:var(--bg);color:var(--ink)}
+#app{display:flex;flex-direction:column;height:100vh}
+header{background:var(--panel);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;justify-content:space-between;z-index:10}
+.brand{font-size:1.2rem;font-weight:800;letter-spacing:.04em;color:var(--accent);text-decoration:none}
+nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:0.875rem;padding:6px 10px;border-radius:4px}
+nav a:hover{background:var(--hover);color:var(--ink)}
+.wrap{display:flex;flex:1;overflow:hidden}
+.sidebar{width:340px;border-right:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
+.toolbar{display:flex;padding:14px 16px;gap:8px;border-bottom:1px solid var(--border)}
+.btn{background:#fff;border:1px solid var(--border);color:var(--ink);padding:7px 14px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:0.875rem}
+.btn:hover{background:var(--hover)}.btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-hover)}
+.input-wrap{position:relative;flex:1}
+.input-wrap input{width:100%;padding:8px 10px 8px 32px;border:1px solid var(--border);border-radius:6px;background:#fff;font-family:inherit;font-size:0.875rem}
+.input-wrap input:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-color:var(--focus)}
+.input-wrap::before{content:"\f002";position:absolute;left:9px;top:50%;transform:translateY(-50%);font-family:"Font Awesome 5 Free";font-weight:900;font-size:0.85rem;color:var(--muted)}
+.list{flex:1;overflow:auto;padding:8px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty h2{color:var(--ink);margin:0 0 8px}
+.session{display:flex;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);gap:10px;cursor:pointer}
+.session:hover{background:var(--hover)}
+.session .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.session .info{flex:1}
+.session .title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.session .meta{font-size:0.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.session .dur{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);white-space:nowrap}
+.editor{flex:1;display:flex;flex-direction:column;overflow:hidden;background:#fff}
+.editor-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.timer{text-align:center;padding:40px 20px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.clock{font-variant-numeric:tabular-nums;font-size:5rem;font-weight:700;letter-spacing:-2px;line-height:1}
+.mode{font-size:0.9rem;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.1em}
+.controls{display:flex;gap:12px;margin-top:24px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal .card{background:#fff;border-radius:10px;padding:24px;max-width:420px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.modal h3{margin:0 0 16px;font-size:1.1rem}
+.modal .row{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.modal input,.modal select{padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:0.875rem}
+.modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:6px;font-size:0.875rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+.sound{position:absolute;top:12px;right:12px;opacity:.5;transition:opacity .2s}
+.sound:hover{opacity:1}
+.notif{position:fixed;top:20px;right:20px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:6px;font-size:0.875rem;transform:translateY(-100%);transition:transform .3s;z-index:60}
+.notif.show{transform:translateY(0)}
+@media (max-width:768px){.sidebar{position:fixed;left:0;top:0;bottom:0;z-index:20;transform:translateX(-100%);transition:transform .2s}.sidebar.open{transform:translateX(0)}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<a href="#" class="brand" onclick="return false">Stillpoint</a>
+<nav>
+<a href="#" onclick="app.view('timer');return false">Timer</a>
+<a href="#" onclick="app.view('history');return false">History</a>
+</nav>
+</header>
+<div class="wrap">
+<div class="sidebar">
+<div class="toolbar">
+<button class="btn primary" onclick="app.openSettings()">Settings</button>
+</div>
+<div class="input-wrap"><input type="text" id="search" placeholder="Search sessions&hellip;" oninput="app.renderList()"></div>
+<div class="list" id="list"></div>
+<div class="empty" id="empty" style="display:none"><h2>No sessions yet</h2><p>Start your first focus session.</p></div>
+</div>
+<div class="editor">
+<div class="editor-header" id="header" style="display:none">
+<h2 style="margin:0;font-size:1.1rem">Timer Settings</h2>
+</div>
+<div class="timer">
+<div class="mode" id="mode">Focus</div>
+<div class="clock" id="clock">25:00</div>
+<div class="controls">
+<button class="btn primary" id="playBtn" onclick="app.toggle()">Start</button>
+<button class="btn" onclick="app.reset()">Reset</button>
+<button class="btn" onclick="app.skipBreak()">Skip Break</button>
+</div>
+<div class="sound" title="Sound">&#127926;</div>
+</div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="notif" id="notif">Focus session complete</div>
+<div class="modal" id="modal" style="display:none">
+<div class="card">
+<h3 id="modalTitle">Settings</h3>
+<div class="row">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:.9rem">Focus minutes<input type="number" id="sFocus" min="1" max="120" style="margin-top:4px"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:.9rem">Break minutes<input type="number" id="sBreak" min="1" max="60" style="margin-top:4px"></label>
+</div>
+<div class="actions">
+<button class="btn" onclick="app.closeModal()">Cancel</button>
+<button class="btn primary" onclick="app.saveSettings()">Save</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+const KEY='stillpoint_sessions';
+let sessions=JSON.parse(localStorage.getItem(KEY)||'[]');
+let cfg={focus:25,break:5};
+let state='idle';let timeLeft=cfg.focus*60;let timer=null;let mode='focus';
+let activeId=null;
+function save(){localStorage.setItem(KEY,JSON.stringify(sessions));}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function mmss(s){const m=Math.floor(s/60);const sec=s%60;return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');}
+function view(v){
+document.getElementById('header').style.display='none';
+if(v==='timer'){renderTimer();renderList();}
+else if(v==='history'){renderList();}
+}
+function renderTimer(){
+document.getElementById('clock').textContent=mmss(timeLeft);
+document.getElementById('mode').textContent=mode==='focus'?'Focus':'Break';
+document.getElementById('playBtn').textContent=state==='running'?'Pause':'Start';
+document.getElementById('playBtn').className='btn '+(state==='running'?'':'primary');
+}
+function toggle(){
+if(state==='running'){clearInterval(timer);state='paused';}
+else if(state==='paused'||state==='idle'){state='running';timer=setInterval(tick,1000);}
+renderTimer();
+}
+function tick(){
+timeLeft--;
+if(timeLeft<=0){
+clearInterval(timer);state='idle';
+if(mode==='focus'){saveSession(cfg.focus);mode='break';timeLeft=cfg.break*60;playTone();showNotif('Focus session complete \u2014 take a break');}
+else{mode='focus';timeLeft=cfg.focus*60;playTone();showNotif('Break over \u2014 ready to focus again');}
+}
+renderTimer();
+}
+function reset(){clearInterval(timer);state='idle';mode='focus';timeLeft=cfg.focus*60;renderTimer();}
+function skipBreak(){if(mode==='break'){mode='focus';timeLeft=cfg.focus*60;renderTimer();toast('Break skipped');}}
+function saveSession(min){
+const s={id:id(),type:'focus',minutes:min,date:new Date().toISOString(),created:Date.now()};sessions.unshift(s);if(sessions.length>500)sessions.length=500;save();renderList();toast('Session saved');}
+function playTone(){try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator();const g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(660,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(880,ctx.currentTime+0.2);g.gain.setValueAtTime(0.1,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.4);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.4);}catch(e){}}
+function showNotif(m){const el=document.getElementById('notif');el.textContent=m;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3000);}
+function renderList(){
+const el=document.getElementById('list');const empty=document.getElementById('empty');const q=document.getElementById('search').value.toLowerCase();
+el.innerHTML='';let shown=0;
+sessions.filter(x=>!q||x.type.toLowerCase().includes(q)).forEach(s=>{
+const item=document.createElement('div');item.className='session';
+item.innerHTML=`<div class="dot" style="background:#8c6d3f"></div><div class="info"><div class="title">${escapeHtml(s.type)} session</div><div class="meta">${s.minutes} min \u00b7 ${new Date(s.date).toLocaleDateString()}</div></div><div class="dur">${s.minutes}\u2032</div><button class="btn danger" style="padding:4px 8px;font-size:.75rem" onclick="app.del('${s.id}')">&times;</button></div>`;
+el.appendChild(item);shown++;
+});
+empty.style.display=shown?'none':'block';
+}
+function del(hid){sessions=sessions.filter(x=>x.id!==hid);save();renderList();toast('Session removed');}
+function openSettings(){document.getElementById('header').style.display='flex';document.getElementById('sFocus').value=cfg.focus;document.getElementById('sBreak').value=cfg.break;}
+function closeModal(){document.getElementById('header').style.display='none';}
+function saveSettings(){cfg.focus=parseInt(document.getElementById('sFocus').value)||25;cfg.break=parseInt(document.getElementById('sBreak').value)||5;if(state==='idle'){mode='focus';timeLeft=cfg.focus*60;}renderTimer();closeModal();toast('Settings saved');}
+function escapeHtml(t){return t.replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));}
+function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2000);}
+window.app={view,toggle,reset,skipBreak,saveSession,del,openSettings,closeModal,saveSettings,renderList,renderTimer};
+view('timer');
+</script>
+</body>
+</html>

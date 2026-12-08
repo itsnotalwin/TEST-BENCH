@@ -1,0 +1,205 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mnemosyne &mdash; Spaced repetition flashcards</title>
+<style>
+:root{--bg:#f2f5f7;--ink:#1d2933;--muted:#6b7a88;--border:#d7dee5;--panel:#ffffff;--accent:#3d5a80;--accent-hover:#2f4a6b;--good:#4a7c59;--hard:#b26a45;--again:#b24545;--hover:#eef2f5;--focus:#3d5a80;}
+*{box-sizing:border-box}html,body{margin:0;padding:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+#app{display:flex;flex-direction:column;height:100vh}
+header{background:var(--panel);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;justify-content:space-between;z-index:10}
+.brand{font-size:1.2rem;font-weight:800;letter-spacing:.03em;color:var(--accent);text-decoration:none}
+nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:0.875rem;padding:6px 10px;border-radius:4px}
+nav a:hover{background:var(--hover);color:var(--ink)}
+.wrap{display:flex;flex:1;overflow:hidden}
+.sidebar{width:340px;border-right:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
+.toolbar{display:flex;padding:14px 16px;gap:8px;border-bottom:1px solid var(--border)}
+.btn{background:#fff;border:1px solid var(--border);color:var(--ink);padding:7px 14px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:0.875rem}
+.btn:hover{background:var(--hover)}.btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-hover)}
+.btn.danger{background:transparent;color:#b24545;border-color:transparent}
+.btn.danger:hover{background:#fdecea}
+.input-wrap{position:relative;flex:1}
+.input-wrap input{width:100%;padding:8px 10px 8px 32px;border:1px solid var(--border);border-radius:6px;background:#fff;font-family:inherit;font-size:0.875rem}
+.input-wrap input:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-color:var(--focus)}
+.input-wrap::before{content:"\f002";position:absolute;left:9px;top:50%;transform:translateY(-50%);font-family:"Font Awesome 5 Free";font-weight:900;font-size:0.85rem;color:var(--muted)}
+.list{flex:1;overflow:auto;padding:8px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty h2{color:var(--ink);margin:0 0 8px}
+.deck{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);gap:10px;cursor:pointer}
+.deck:hover{background:var(--hover)}
+.deck .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.deck .info{flex:1}
+.deck .name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deck .meta{font-size:0.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deck .due{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);white-space:nowrap}
+.editor{flex:1;display:flex;flex-direction:column;overflow:hidden;background:#fff}
+.editor-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.form{display:flex;gap:10px;flex:1;flex-wrap:wrap}
+.form input,.form select,.form textarea{padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:#fff;font-family:inherit;font-size:0.875rem;min-width:120px}
+.form input:focus-visible,.form select:focus-visible,.form textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-color:var(--focus)}
+.cardview{flex:1;display:flex;flex-direction:column;overflow:hidden;background:#f2f5f7}
+.card-inner{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 20px;position:relative}
+.card-face{background:#fff;border:1px solid var(--border);border-radius:16px;padding:40px 56px;max-width:640px;width:100%;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.06);min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .3s,box-shadow .3s}
+.card-face.flipped{transform:rotateY(180deg)}
+.card-text{font-size:1.35rem;line-height:1.6;color:var(--ink);word-wrap:break-word}
+.card-meta{position:absolute;top:16px;left:16px;font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.review{display:flex;gap:10px;margin-top:32px;justify-content:center}
+.rev-btn{flex:1;padding:14px 24px;border-radius:10px;border:none;cursor:pointer;font-family:inherit;font-size:0.95rem;font-weight:600}
+.rev-btn.again{background:#fee2e2;color:#b24545}
+.rev-btn.hard{background:#fff3e2;color:#b26a45}
+.rev-btn.good{background:#e2efe7;color:#4a7c59}
+.rev-btn:hover{opacity:.9}.rev-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal .card{background:#fff;border-radius:10px;padding:24px;max-width:460px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.modal h3{margin:0 0 16px;font-size:1.1rem}
+.modal .row{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.modal input,.modal select,.modal textarea{padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:0.875rem}
+.modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:6px;font-size:0.875rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+@media (max-width:768px){.sidebar{position:fixed;left:0;top:0;bottom:0;z-index:20;transform:translateX(-100%);transition:transform .2s}.sidebar.open{transform:translateX(0)}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<a href="#" class="brand" onclick="return false">Mnemosyne</a>
+<nav>
+<a href="#" onclick="app.view('decks');return false">Decks</a>
+<a href="#" onclick="app.view('stats');return false">Stats</a>
+</nav>
+</header>
+<div class="wrap">
+<div class="sidebar">
+<div class="toolbar">
+<button class="btn primary" onclick="app.openAdd()">+ Deck</button>
+</div>
+<div class="input-wrap"><input type="text" id="search" placeholder="Search decks&hellip;" oninput="app.renderList()"></div>
+<div class="list" id="list"></div>
+<div class="empty" id="empty" style="display:none"><h2>No decks yet</h2><p>Create your first deck to start studying.</p></div>
+</div>
+<div class="editor">
+<div class="editor-header" id="header" style="display:none">
+<h2 style="margin:0;font-size:1.1rem">New Deck</h2>
+</div>
+<div class="form" id="form" style="display:none">
+<input type="text" id="dName" placeholder="e.g. Spanish vocab">
+<textarea id="dDesc" rows="2" placeholder="What is this deck about?"></textarea>
+<button class="btn primary" onclick="app.addDeck()">Create</button>
+<button class="btn" onclick="app.closeAdd()">Cancel</button>
+</div>
+<div class="cardview" id="cardview" style="display:none">
+<div class="card-meta" id="cardMeta">Card 1 of 1</div>
+<div class="card-inner">
+<div class="card-face" id="cardFront" onclick="app.flip()"><div class="card-text" id="cardText"></div></div>
+<div class="card-face" style="transform:rotateY(180deg)" id="cardBack"><div class="card-text" id="cardBackText"></div></div>
+</div>
+<div class="review">
+<button class="rev-btn again" onclick="app.rate('again')">Again</button>
+<button class="rev-btn hard" onclick="app.rate('hard')">Hard</button>
+<button class="rev-btn good" onclick="app.rate('good')">Good</button>
+</div>
+</div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" style="display:none">
+<div class="card">
+<h3 id="modalTitle">Delete Deck</h3>
+<p style="margin:0 0 16px;color:var(--muted);font-size:.9rem">This deletes the deck and all its cards.</p>
+<div class="actions">
+<button class="btn" onclick="app.closeModal()">Cancel</button>
+<button class="btn danger" onclick="app.confirmDelete()">Delete</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+const KEY='mnemosyne_data';
+let data=JSON.parse(localStorage.getItem(KEY)||'{decks:[],cards:[]}');
+let activeDeckId=null,activeCardIdx=0,flipped=false,delId=null;
+function save(){localStorage.setItem(KEY,JSON.stringify(data));}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function now(){return Date.now();}
+function sm2(card,grade){
+let {ef=2.5,interval=1,reps=0,due=0}=card;
+if(grade<3){reps=0;interval=1;}else{reps++;if(reps===1)interval=1;else if(reps===2)interval=6;else interval=Math.round(interval*ef);}
+ef=Math.max(1.3,ef+(0.1-(5-grade)*(0.08+(5-grade)*0.02)));
+card.ef=ef;card.interval=interval;card.reps=card.reps||0;card.reps=reps;
+card.due=now()+interval*86400000;return card;
+}
+function dueCards(deck){
+return (data.cards||[]).filter(c=>c.deckId===deck.id&&(!c.due||c.due<=now())).sort((a,b)=>(a.due||0)-(b.due||0));
+}
+function view(v){
+document.getElementById('header').style.display='none';
+document.getElementById('form').style.display='none';
+document.getElementById('cardview').style.display='none';
+if(v==='decks'){renderList();}
+else if(v==='stats'){renderList();}
+}
+function openAdd(){document.getElementById('header').style.display='flex';document.getElementById('form').style.display='flex';document.getElementById('dName').value='';document.getElementById('dDesc').value='';activeDeckId=null;document.getElementById('dName').focus();}
+function closeAdd(){document.getElementById('header').style.display='none';document.getElementById('form').style.display='none';view('decks');}
+function addDeck(){
+const name=document.getElementById('dName').value.trim();const desc=document.getElementById('dDesc').value.trim();
+if(!name){toast('Please give your deck a name');return;}
+const d={id:id(),name,desc,cards:[],created:Date.now()};
+if(activeDeckId){const i=data.decks.findIndex(x=>x.id===activeDeckId);if(i>=0){data.decks[i]=d;activeDeckId=null;}}else data.decks.push(d);
+save();closeAdd();toast('Deck saved');
+}
+function openDeck(did){
+activeDeckId=did;activeCardIdx=0;flipped=false;document.getElementById('header').style.display='none';document.getElementById('form').style.display='none';document.getElementById('cardview').style.display='flex';startReview();
+}
+function startReview(){
+const due=dueCards(data.decks.find(d=>d.id===activeDeckId));
+if(!due.length){document.getElementById('cardview').innerHTML='<div class="empty" style="padding:60px 20px"><h2 style="color:var(--ink)">All caught up</h2><p>No cards due for review right now.</p></div>';return;}
+renderCard();
+}
+function renderCard(){
+const deck=data.decks.find(d=>d.id===activeDeckId);const due=dueCards(deck);
+if(!due.length){document.getElementById('cardview').innerHTML='<div class="empty" style="padding:60px 20px"><h2 style="color:var(--ink)">All caught up</h2><p>No cards due for review right now.</p></div>';return;}
+const card=due[activeCardIdx];document.getElementById('cardMeta').textContent=`Card ${activeCardIdx+1} of ${due.length}`;
+document.getElementById('cardText').textContent=card.q||'';
+document.getElementById('cardBackText').textContent=card.a||'';
+flipped=false;document.getElementById('cardFront').classList.remove('flipped');
+}
+function flip(){flipped=!flipped;document.getElementById('cardFront').classList.toggle('flipped');}
+function rate(g){
+const deck=data.decks.find(d=>d.id===activeDeckId);const due=dueCards(deck);const card=due[activeCardIdx];
+sm2(card,g);save();
+activeCardIdx++;if(activeCardIdx>=due.length){toast('Review complete');activeCardIdx=0;}renderCard();
+}
+function delDeck(did){delId=did;document.getElementById('modal').style.display='flex';}
+function closeModal(){document.getElementById('modal').style.display='none';delId=null;}
+function confirmDelete(){data.decks=data.decks.filter(x=>x.id!==delId);data.cards=(data.cards||[]).filter(x=>x.deckId!==delId);save();closeModal();view('decks');toast('Deck removed');}
+function renderList(){
+const el=document.getElementById('list');const empty=document.getElementById('empty');const q=document.getElementById('search').value.toLowerCase();
+el.innerHTML='';let shown=0;
+data.decks.filter(x=>!q||x.name.toLowerCase().includes(q)).forEach(d=>{
+const due=dueCards(d);const item=document.createElement('div');item.className='deck';
+item.innerHTML=`<div class="dot" style="background:#3d5a80"></div><div class="info"><div class="name">${escapeHtml(d.name)}</div><div class="meta">${d.desc||'No description'} \u00b7 ${due.length} due</div></div><div class="due">${due.length}</div></div>`;
+item.onclick=()=>openDeck(d.id);
+el.appendChild(item);shown++;
+});
+empty.style.display=shown?'none':'block';
+}
+function escapeHtml(t){return t.replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));}
+function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2000);}
+window.app={view,openAdd,closeAdd,addDeck,openDeck,startReview,flip,rate,delDeck,closeModal,confirmDelete,renderList};
+// Seed a sample deck
+if(!data.decks.length){
+data.decks.push({id:'seed1',name:'Welcome to Mnemosyne',desc:'A sample deck to get you started',cards:[
+{q:'What is spaced repetition?',a:'A learning technique that reviews material at increasing intervals to combat the forgetting curve.',deckId:'seed1',ef:2.5,interval:1,reps:0,due:0},
+{q:'What is the forgetting curve?',a:'The decline of memory retention over time when there is no attempt to retain it.',deckId:'seed1',ef:2.5,interval:1,reps:0,due:0},
+{q:'Who pioneered spaced repetition research?',a:'Hermann Ebbinghaus, in the late 19th century.',deckId:'seed1',ef:2.5,interval:1,reps:0,due:0}
+]},created:Date.now()});
+save();
+}
+view('decks');
+</script>
+</body>
+</html>

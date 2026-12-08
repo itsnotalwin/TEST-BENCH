@@ -1,0 +1,377 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Content, Five Ways &mdash; A Layout Stress Test</title>
+<style>
+  :root{
+    --ink:#111827;
+    --paper:#ffffff;
+    --muted:#6b7280;
+    --line:#e5e7eb;
+    --accent:#2563eb;
+    --accent-soft:#eff6ff;
+    --warn:#b45309;
+    --warn-soft:#fffbeb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:ui-serif,Georgia,"Times New Roman",serif;
+    background:#f8fafc;
+    color:var(--ink);
+    line-height:1.55;
+  }
+  a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:3px}
+  /* ===== SHELL ===== */
+  .shell{
+    max-width:1400px;margin:0 auto;padding:2rem 1rem 6rem;
+  }
+  header{
+    text-align:center;padding:4rem 1rem 2rem;
+    max-width:700px;margin:0 auto 3rem;
+  }
+  .brand{
+    display:inline-flex;align-items:center;gap:.5rem;
+    font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+    font-size:.8rem;color:var(--muted);margin-bottom:1.5rem;
+  }
+  .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+  h1{
+    font-size:clamp(2rem,5vw,3.5rem);
+    font-weight:800;
+    line-height:1.1;
+    margin-bottom:1rem;
+  }
+  .subtitle{
+    font-size:clamp(1rem,2vw,1.25rem);
+    color:var(--muted);
+    max-width:46ch;margin:0 auto;
+  }
+  nav{
+    display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;
+    margin:2rem auto 3rem;max-width:600px;
+  }
+  nav a{
+    padding:.5rem 1rem;border:1px solid var(--line);
+    border-radius:999px;background:var(--paper);color:var(--ink);
+    font-size:.85rem;font-weight:600;text-decoration:none;
+    transition:all .2s;
+  }
+  nav a:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  nav a.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .section{scroll-margin-top:100px}
+  /* ===== SHARED CONTENT ===== */
+  .content{
+    display:none;
+  }
+  .content.active{display:block}
+  .kicker{
+    font-size:.8rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--accent);margin-bottom:.5rem;
+  }
+  .eyebrow{font-size:2.5rem;font-weight:900;line-height:1.05;letter-spacing:-0.03em}
+  .deck{font-size:1.25rem;color:var(--muted);max-width:42ch;line-height:1.5;margin-bottom:1.5rem}
+  .meta-row{
+    display:flex;gap:1rem;flex-wrap:wrap;color:var(--muted);
+    font-size:.85rem;border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);padding:.75rem 0;margin-bottom:1.5rem;
+  }
+  .meta-row span{white-space:nowrap}
+  /* figure */
+  .figure-wrap{
+    position:relative;aspect-ratio:4/3;width:100%;
+    background:var(--line);border-radius:1rem;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+    color:var(--muted);font-size:.9rem;
+  }
+  .figure-wrap img{display:none}
+  .fig-cap{
+    position:absolute;bottom:.75rem;left:.75rem;right:.75rem;
+    font-size:.8rem;color:#fff;background:rgba(0,0,0,.55);
+    padding:.35rem .7rem;border-radius:.4rem;line-height:1.4;
+  }
+  /* pullquote */
+  .pull{
+    position:relative;padding-left:1.5rem;
+    font-size:1.6rem;font-style:italic;color:var(--ink);
+    line-height:1.3;border-left:4px solid var(--accent);
+    margin:2rem 0;
+  }
+  .pull::before{content:"\201C";position:absolute;left:-.45rem;top:-.35rem;
+    font-size:3rem;color:color-mix(in srgb,var(--accent) 35%,transparent);
+    line-height:1;font-family:Georgia,serif}
+  /* ===== 1. EDITORIAL ===== */
+  #editorial{max-width:720px;margin:0 auto;padding:2rem 1rem}
+  #editorial .eyebrow{font-size:1.4rem}
+  #editorial h2{
+    font-size:clamp(2.5rem,6vw,4.5rem);
+    font-weight:900;line-height:1.05;
+    margin:1.5rem 0 1rem;letter-spacing:-0.02em
+  }
+  #editorial p{
+    font-size:clamp(1.1rem,2vw,1.35rem);
+    line-height:1.7;margin-bottom:1.5rem;
+    text-align:justify;
+  }
+  #editorial .figure-wrap{margin:2rem 0;height:420px}
+  /* ===== 2. DASHBOARD ===== */
+  #dashboard{
+    background:var(--paper);border:1px solid var(--line);
+    border-radius:1.25rem;padding:2rem;display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:1.25rem;
+  }
+  #dashboard .eyebrow{grid-column:1/-1;margin-bottom:1rem}
+  #dashboard h2{grid-column:1/-1;font-size:clamp(1.75rem,4vw,2.25rem);
+    font-weight:800;margin-bottom:.5rem}
+  #dashboard .deck{grid-column:1/-1;margin-bottom:2rem}
+  .card{
+    background:#f8fafc;border:1px solid var(--line);
+    border-radius:1rem;padding:1.25rem;position:relative;
+  }
+  .card .num{font-size:2rem;font-weight:800;color:var(--accent)}
+  .card .lbl{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;
+    color:var(--muted);margin-top:.25rem}
+  .card.mini .num{font-size:1.5rem}
+  .card.warn{background:var(--warn-soft);border-color:#fcd34d}
+  .card.warn .num{color:var(--warn)}
+  /* ===== 3. POSTER ===== */
+  #poster{
+    background:var(--ink);color:#fff;
+    border-radius:1.5rem;padding:clamp(2rem,8vw,6rem);
+    text-align:center;overflow:hidden;position:relative;
+  }
+  #poster::before{
+    content:"";position:absolute;inset:-10%;background:radial-gradient(circle at 30% 30%,#374151,transparent 60%);
+    z-index:0
+  }
+  #poster > *{position:relative;z-index:1}
+  #poster .kicker{color:#93c5fd}
+  #poster h2{
+    font-size:clamp(2.5rem,10vw,6rem);
+    font-weight:900;line-height:1;
+    margin:1rem 0 1rem;letter-spacing:-0.04em
+  }
+  #poster .deck{color:#cbd5e1;font-size:clamp(1.1rem,3vw,1.75rem);
+    max-width:none;margin:0 auto 2.5rem}
+  #poster .figure-wrap{margin:2rem auto;max-width:340px;height:260px;
+    border:2px solid #475569}
+  .poster-meta{
+    display:flex;justify-content:center;gap:2rem;flex-wrap:wrap;
+    margin-top:2rem;font-size:.85rem;color:#94a3b8;
+    border-top:1px solid #334155;padding-top:1.5rem
+  }
+  /* ===== 4. TIMELINE ===== */
+  #timeline{
+    max-width:800px;margin:0 auto;padding:2rem 1rem;
+    position:relative;
+  }
+  #timeline::before{
+    content:"";position:absolute;left:24px;top:0;bottom:0;
+    width:2px;background:var(--line);
+  }
+  .event{
+    position:relative;padding-left:64px;margin-bottom:3rem;
+  }
+  .event .dot{
+    position:absolute;left:16px;top:2px;width:16px;height:16px;
+    border-radius:50%;background:var(--accent);border:3px solid var(--paper);
+    box-shadow:0 0 0 3px var(--line);
+  }
+  .event time{
+    display:block;font-size:.75rem;text-transform:uppercase;
+    letter-spacing:.1em;color:var(--accent);font-weight:700;
+    margin-bottom:.25rem
+  }
+  .event h3{
+    font-size:1.5rem;font-weight:800;margin-bottom:.5rem;
+    line-height:1.2
+  }
+  .event p{
+    color:var(--muted);line-height:1.6;max-width:40ch
+  }
+  /* ===== 5. CARD WALL ===== */
+  #cardwall{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+    gap:1.5rem;padding:2rem 1rem;max-width:1200px;margin:0 auto;
+  }
+  .wall-card{
+    background:var(--paper);border:1px solid var(--line);
+    border-radius:1rem;overflow:hidden;display:flex;flex-direction:column;
+    transition:transform .2s,box-shadow .2s;
+  }
+  .wall-card:hover{transform:translateY(-4px);box-shadow:0 20px 40px -10px rgba(0,0,0,.08)}
+  .wall-card .figure-wrap{aspect-ratio:1/1;height:auto}
+  .wall-card .body{padding:1.25rem;flex:1;display:flex;flex-direction:column}
+  .wall-card .kicker{margin-bottom:.4rem}
+  .wall-card h3{font-size:1.25rem;font-weight:800;margin-bottom:.6rem;line-height:1.3}
+  .wall-card p{color:var(--muted);line-height:1.5;margin-bottom:1rem;flex:1}
+  .wall-card .foot{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-top:auto;padding-top:1rem;border-top:1px solid var(--line);
+    font-size:.8rem;color:var(--muted)
+  }
+  /* ===== FOOTER ===== */
+  footer{
+    text-align:center;padding:4rem 1rem;color:var(--muted);
+    font-size:.9rem;border-top:1px solid var(--line);
+  }
+  /* ===== RESPONSIVE ===== */
+  @media(max-width:640px){
+    .shell{padding:1.5rem 1rem 4rem}
+    #dashboard{grid-template-columns:1fr;padding:1.5rem}
+    #cardwall{grid-template-columns:1fr}
+    .event{padding-left:48px}
+    .event .dot{left:8px;width:12px;height:12px}
+    #timeline::before{left:16px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{animation-duration:.001ms!important;transition-duration:.001ms!important}
+  }
+</style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><div class="dot"></div><span>One Content, Five Ways</span></div>
+      <h1>Five Layouts, One Story</h1>
+      <p class="subtitle">The same article, re-imagined across editorial, dashboard, poster, timeline and card-wall layouts. Resize your browser to see each hold up from phone to ultrawide.</p>
+      <nav>
+        <a href="#editorial" class="active" data-target="editorial">Editorial</a>
+        <a href="#dashboard" data-target="dashboard">Dashboard</a>
+        <a href="#poster" data-target="poster">Poster</a>
+        <a href="#timeline" data-target="timeline">Timeline</a>
+        <a href="#cardwall" data-target="cardwall">Card Wall</a>
+      </nav>
+    </header>
+
+    <section id="editorial" class="section content active">
+      <div class="kicker">Layout 1 &middot; Editorial</div>
+      <h2>The Quiet Revolution of Typography</h2>
+      <p class="deck">How a single piece of writing changes shape&mdash;and meaning&mdash;when it moves through different containers.</p>
+      <div class="meta-row"><span>By The Studio</span><span>&middot;</span><span>Reading time: 6 min</span><span>&middot;</span><span>October 2024</span></div>
+      <div class="figure-wrap"><div class="fig-cap">The same image, five different frames</div></div>
+      <p>There is a quiet power in the way a paragraph holds space. On a wide screen, a line of text can stretch so far that the eye loses its place returning to the left margin. On a phone, that same paragraph narrows into a column, and the rhythm changes. The words do not change, but the reading does.</p>
+      <p>This editorial layout treats the text as the hero. A single column, generous measure, and room to breathe. It is the layout books have used for centuries because it works: one idea at a time, one line after another, the reader's attention guided down the page like a path through a garden.</p>
+      <div class="pull">The words do not change, but the reading does.</div>
+      <p>Measure matters. A line that runs edge to edge on a 32-inch monitor becomes exhausting to track. A line compressed to 20 characters feels choppy, broken. The sweet spot&mdash;roughly 45 to 75 characters&mdash;is where editorial design lives. This layout clamps itself to that measure, no matter how wide your screen grows.</p>
+      <p>Whitespace is not empty. It is active. The margins around this column are doing real work: they give your eyes a place to rest, they frame the content, and they signal that what sits inside deserves attention. Remove the margins and you remove the respect.</p>
+    </section>
+
+    <section id="dashboard" class="section content">
+      <div class="kicker">Layout 2 &middot; Dashboard</div>
+      <h2>At a Glance</h2>
+      <p class="deck">The same story compressed into scannable cards, metrics and callouts for rapid comprehension.</p>
+      <div class="card"><div class="num">6</div><div class="lbl">Layouts shown</div></div>
+      <div class="card mini"><div class="num">1</div><div class="lbl">Source article</div></div>
+      <div class="card warn mini"><div class="num">0</div><div class="lbl">External requests</div></div>
+      <div class="card mini"><div class="num">100%</div><div class="lbl">Self-contained</div></div>
+      <p style="grid-column:1/-1;font-size:1.1rem;color:var(--muted);max-width:44ch">Every layout here draws from one article. The dashboard condenses it into numbers and cards&mdash;fast to scan, easy to compare, built for the glance rather than the deep read.</p>
+      <div class="figure-wrap" style="grid-column:1/-1;height:200px"><div class="fig-cap">Metrics panel</div></div>
+      <p style="grid-column:1/-1;font-size:1.1rem;color:var(--muted);max-width:44ch">Dashboards excel at comparison. Side by side, the numbers reveal relationships that a single column hides. But they sacrifice nuance for speed&mdash;a trade worth making when the question is "how much" rather than "why."</p>
+    </section>
+
+    <section id="poster" class="section content">
+      <div class="kicker">Layout 3 &middot; Poster</div>
+      <h2>TYPE AS IMAGE</h2>
+      <p class="deck">A single article, rendered as a bold poster where scale carries the message.</p>
+      <div class="figure-wrap"><div class="fig-cap">Hero visual</div></div>
+      <div class="poster-meta">
+        <span>LAYOUT 03</span><span>&middot;</span><span>PRINT READY</span><span>&middot;</span><span>A2 FORMAT</span>
+      </div>
+      <p style="font-size:1rem;color:#94a3b8;max-width:30ch;margin:2rem auto 0">Poster design surrenders readability for impact. Here, the headline is the image, and the body text becomes texture. It works at a distance&mdash;on a wall, in a feed, at a glance.</p>
+    </section>
+
+    <section id="timeline" class="section content">
+      <div class="kicker">Layout 4 &middot; Timeline</div>
+      <h2>How It Unfolded</h2>
+      <p class="deck">The article re-ordered as a sequence of moments, each one a step in the story.</p>
+      <div class="event">
+        <time>10:00</time><h3>The blank page</h3><p>A single idea, untouched. The editorial column waits, empty, for the first word to justify its margins.</p>
+      </div>
+      <div class="event">
+        <time>14:30</time><h3>The grid appears</h3><p>Five layouts sketched at once. The same words, five containers&mdash;each one demanding a different rhythm.</p>
+      </div>
+      <div class="event">
+        <time>19:00</time><h3>Responsive proof</h3><p>Narrow the browser. Watch each layout reflow without breaking. A phone, a tablet, an ultrawide&mdash;all served from one source.</p>
+      </div>
+      <div class="event">
+        <time>23:00</time><h3>One file</h3><p>HTML, CSS and JavaScript inline. No external requests. Double-click to open, host anywhere.</p>
+      </div>
+    </section>
+
+    <section id="cardwall" class="section content">
+      <div class="kicker">Layout 5 &middot; Card Wall</div>
+      <h2>Modular Pieces</h2>
+      <p class="deck">The story broken into independent cards&mdash;each one self-contained, together forming a whole.</p>
+      <div class="wall-card">
+        <div class="figure-wrap"><div class="fig-cap">Editorial</div></div>
+        <div class="body">
+          <div class="kicker">Single column</div>
+          <h3>The long read</h3>
+          <p>One measure, generous whitespace, text as the hero.</p>
+          <div class="foot"><span>Best for: reading</span><span>&rarr;</span></div>
+        </div>
+      </div>
+      <div class="wall-card">
+        <div class="figure-wrap"><div class="fig-cap">Dashboard</div></div>
+        <div class="body">
+          <div class="kicker">Metrics</div>
+          <h3>At a glance</h3>
+          <p>Numbers, cards, rapid comparison.</p>
+          <div class="foot"><span>Best for: scanning</span><span>&rarr;</span></div>
+        </div>
+      </div>
+      <div class="wall-card">
+        <div class="figure-wrap"><div class="fig-cap">Poster</div></div>
+        <div class="body">
+          <div class="kicker">Scale</div>
+          <h3>Impact at distance</h3>
+          <p>Type as image, message in the margins.</p>
+          <div class="foot"><span>Best for: walls</span><span>&rarr;</span></div>
+        </div>
+      </div>
+      <div class="wall-card">
+        <div class="figure-wrap"><div class="fig-cap">Timeline</div></div>
+        <div class="body">
+          <div class="kicker">Sequence</div>
+          <h3>Step by step</h3>
+          <p>A story told in chronological beats.</p>
+          <div class="foot"><span>Best for: process</span><span>&rarr;</span></div>
+        </div>
+      </div>
+      <div class="wall-card">
+        <div class="figure-wrap"><div class="fig-cap">Wall</div></div>
+        <div class="body">
+          <div class="kicker">Modules</div>
+          <h3>Independent pieces</h3>
+          <p>Cards that stand alone or together.</p>
+          <div class="foot"><span>Best for: browsing</span><span>&rarr;</span></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      One Content, Five Ways &middot; Self-contained HTML &middot; No external assets
+    </footer>
+  </div>
+  <script>
+    const links = document.querySelectorAll('nav a');
+    const contents = document.querySelectorAll('.content');
+    links.forEach(a=>{
+      a.addEventListener('click',(e)=>{
+        e.preventDefault();
+        links.forEach(l=>l.classList.remove('active'));
+        a.classList.add('active');
+        contents.forEach(c=>c.classList.remove('active'));
+        document.getElementById(a.dataset.target).classList.add('active');
+        document.getElementById(a.dataset.target).scrollIntoView({behavior:'smooth'});
+      });
+    });
+  </script>
+</body>
+</html>

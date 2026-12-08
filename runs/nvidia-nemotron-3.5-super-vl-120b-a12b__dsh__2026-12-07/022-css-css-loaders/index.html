@@ -1,0 +1,381 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cog &amp; Coil — Twelve Pure CSS Loaders</title>
+<style>
+  :root {
+    --ink: #111827;
+    --paper: #f8fafc;
+    --muted: #64748b;
+    --accent: #0ea5e9;
+    --accent-2: #8b5cf6;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  header {
+    padding: 48px 24px;
+    text-align: center;
+    background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; }
+  header p { color: var(--muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
+  .family-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin-top: 16px; padding: 8px 16px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 999px; font-size: 0.875rem;
+    font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  main { max-width: 1000px; margin: 0 auto; padding: 40px 24px; }
+  .intro {
+    text-align: center; max-width: 650px; margin: 0 auto 48px; color: var(--muted);
+  }
+  .controls {
+    display: flex; gap: 12px; justify-content: center; margin-bottom: 48px; flex-wrap: wrap;
+  }
+  .size-btn {
+    padding: 8px 16px; border: 1px solid var(--border); background: var(--card);
+    color: var(--ink); border-radius: 8px; cursor: pointer; font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+  .size-btn:hover { border-color: var(--accent); background: #f0f9ff; }
+  .size-btn.active { border-color: var(--accent); background: var(--accent); color: #fff; }
+  .theme-toggle {
+    position: fixed; top: 24px; right: 24px;
+    width: 44px; height: 44px; border: 1px solid var(--border);
+    border-radius: 50%; background: var(--card); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font-size: 1.25rem;
+    transition: transform 0.2s, color 0.3s; z-index: 100;
+  }
+  .theme-toggle:hover { transform: rotate(15deg); }
+  body.dark {
+    --ink: #f1f5f9;
+    --paper: #0f172a;
+    --muted: #94a3b8;
+    --card: #1e293b;
+    --border: #334155;
+    background: #0f172a;
+    color: var(--ink);
+  }
+  body.dark header { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border-color: var(--border); }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 40px;
+  }
+  .loader-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 32px 24px;
+    box-shadow: var(--shadow); transition: transform 0.2s, box-shadow 0.2s;
+    display: flex; flex-direction: column; align-items: center; position: relative;
+  }
+  .loader-card:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+  .loader-name {
+    font-weight: 700; font-size: 1rem; margin-bottom: 4px; letter-spacing: -0.01em;
+  }
+  .loader-tag {
+    font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--accent); margin-bottom: 20px;
+  }
+  .loader-stage {
+    width: 100%; height: 140px; display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .size-s .loader-stage { height: 90px; }
+  .size-s .loader { transform: scale(0.7); }
+  .size-l .loader-stage { height: 200px; }
+  .size-l .loader { transform: scale(1.3); }
+
+  /* ---------- Loader family: Cog & Coil ---------- */
+  .loader { position: relative; width: 64px; height: 64px; }
+
+  /* 1. Pulse Ring — breathing circle */
+  .pulse-ring { position: absolute; inset: 0; border: 4px solid transparent;
+    border-top-color: var(--accent); border-right-color: var(--accent);
+    border-radius: 50%; animation: pulse-ring 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+  .pulse-ring::after { content: ''; position: absolute; inset: 6px;
+    border: 3px solid transparent; border-bottom-color: var(--accent-2);
+    border-radius: 50%; animation: pulse-ring 1.6s cubic-bezier(0, 0.5, 0.5, 1) infinite reverse; }
+
+  /* 2. Orbit Dot — single dot circling */
+  .orbit-track { position: absolute; inset: 6px; border: 2px dashed var(--border);
+    border-radius: 50%; animation: spin 3s linear infinite; }
+  .orbit-dot { position: absolute; top: -4px; left: 50%; width: 12px; height: 12px;
+    background: var(--accent); border-radius: 50%;
+    animation: orbit 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    box-shadow: 0 0 10px rgba(14,165,233,0.5); }
+
+  /* 3. Wave Bar — three bars rising */
+  .wave-bars { display: flex; gap: 6px; height: 100%; align-items: flex-end; }
+  .wave-bar { width: 8px; background: var(--accent); border-radius: 4px;
+    animation: wave 1.2s ease-in-out infinite; }
+  .wave-bar:nth-child(2) { animation-delay: 0.2s; background: var(--accent-2); }
+  .wave-bar:nth-child(3) { animation-delay: 0.4s; background: #10b981; }
+
+  /* 4. Flip Tile — rotating square */
+  .flip-tile { position: absolute; inset: 0; width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    animation: flip 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    transform-style: preserve-3d; }
+  .flip-tile::before, .flip-tile::after {
+    content: ''; position: absolute; inset: 0; background: inherit;
+    backface-visibility: hidden; border-radius: 6px;
+  }
+  .flip-tile::after { transform: rotateY(180deg); backface-visibility: hidden; }
+
+  /* 5. Breath Heart — pulsing dot */
+  .breath-dot { position: absolute; top: 50%; left: 50%; width: 20px; height: 20px;
+    background: var(--ink); border-radius: 50%;
+    transform: translate(-50%, -50%);
+    animation: breath 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+  .breath-ring { position: absolute; top: 50%; left: 50%; width: 44px; height: 44px;
+    border: 2px solid var(--accent); border-radius: 50%;
+    transform: translate(-50%, -50%);
+    animation: breath-ring 2s ease-out infinite; }
+
+  /* 6. Snake Path — winding line draw */
+  .snake { position: absolute; top: 50%; left: 50%; width: 40px; height: 40px;
+    transform: translate(-50%, -50%); }
+  .snake-line {
+    position: absolute; inset: 4px; border: 3px solid transparent;
+    border-top-color: var(--accent); border-right-color: var(--accent);
+    border-radius: 50%; animation: snake 1.5s linear infinite;
+  }
+
+  /* 7. Bounce Ball — squash and stretch */
+  .bounce-stage { position: absolute; inset: 0; display: flex;
+    align-items: flex-end; justify-content: center; }
+  .bounce-ball { width: 24px; height: 24px; background: var(--accent);
+    border-radius: 50%; animation: bounce 1s cubic-bezier(0.2, 0.4, 0.6, 1) infinite; }
+  .bounce-shadow { position: absolute; bottom: 8px; left: 50%;
+    width: 30px; height: 6px; background: rgba(0,0,0,0.15); border-radius: 50%;
+    transform: translateX(-50%); animation: bounce-shadow 1s infinite; }
+
+  /* 8. Morph Shape — shape transition */
+  .morph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .morph-blob { width: 34px; height: 34px; background: var(--accent-2);
+    border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+    animation: morph 4s ease-in-out infinite;
+    box-shadow: 0 0 20px rgba(139,92,246,0.4); }
+
+  /* 9. Spin Ring — segmented rotating ring */
+  .spin-ring { position: absolute; inset: 8px;
+    border: 5px solid #e2e8f0; border-top: 5px solid var(--accent);
+    border-left: 5px solid var(--accent-2); border-radius: 50%;
+    animation: spin 1.2s linear infinite; }
+
+  /* 10. Type Write — scanning line */
+  .typewrite { position: absolute; inset: 0; background: var(--accent); opacity: 0.9;
+    clip-path: polygon(0 0, 60% 0, 40% 100%, 0 100%);
+    animation: typewrite 2s ease-in-out infinite; }
+
+  /* 11. Fade Grid — dots fading in sequence */
+  .fade-grid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr); gap: 4px; }
+  .fade-dot { width: 10px; height: 10px; background: var(--ink); border-radius: 50%;
+    animation: fade 1.2s infinite; }
+  .fade-grid .fade-dot:nth-child(1){animation-delay:0s;background:var(--accent)}
+  .fade-grid .fade-dot:nth-child(2){animation-delay:0.15s;background:var(--accent-2)}
+  .fade-grid .fade-dot:nth-child(3){animation-delay:0.3s;background:#10b981}
+  .fade-grid .fade-dot:nth-child(4){animation-delay:0.45s;background:var(--accent)}
+  .fade-grid .fade-dot:nth-child(5){animation-delay:0.6s;background:var(--accent-2)}
+  .fade-grid .fade-dot:nth-child(6){animation-delay:0.75s;background:#10b981}
+  .fade-grid .fade-dot:nth-child(7){animation-delay:0.9s;background:var(--accent)}
+  .fade-grid .fade-dot:nth-child(8){animation-delay:1.05s;background:var(--accent-2)}
+  .fade-grid .fade-dot:nth-child(9){animation-delay:1.2s;background:#10b981}
+
+  /* 12. Elastic Coil — spring expand/contract */
+  .coil { position: absolute; top: 50%; left: 50%;
+    width: 6px; height: 24px; background: var(--accent);
+    transform: translate(-50%, -50%) scaleY(1);
+    transform-origin: center bottom;
+    animation: coil 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+  .coil::before { content: ''; position: absolute; inset: 0; background: var(--accent-2);
+    transform: scaleY(0.4); opacity: 0.6; border-radius: 50%; }
+
+  /* Keyframes */
+  @keyframes pulse-ring { 0% { transform: scale(0.8); opacity: 0.5; } 100% { transform: scale(1.2); opacity: 0; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes orbit { 0%, 100% { transform: rotate(0deg) translateY(-26px) rotate(0deg); } 50% { transform: rotate(180deg) translateY(-26px) rotate(-180deg); } }
+  @keyframes wave { 0%, 100% { height: 30%; } 50% { height: 100%; } }
+  @keyframes flip { 0% { transform: rotateY(0deg); } 50% { transform: rotateY(180deg); } 100% { transform: rotateY(360deg); } }
+  @keyframes breath { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.3); } }
+  @keyframes breath-ring { 0% { transform: translate(-50%, -50%) scale(0.8); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.4); opacity: 0; } }
+  @keyframes snake { to { transform: rotate(360deg); } }
+  @keyframes bounce { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-20px) scaleY(1.3); } }
+  @keyframes bounce-shadow { 0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.5; } 50% { transform: translateX(-50%) scale(1.4); opacity: 0.2; } }
+  @keyframes morph { 0%, 100% { border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; transform: scale(1); } 33% { border-radius: 70% 30% 50% 50% / 60% 40% 50% 60%; transform: scale(1.1); } 66% { border-radius: 30% 70% 30% 70% / 50% 60% 70% 40%; transform: scale(0.9); } }
+  @keyframes typewrite { 0% { clip-path: polygon(0 0, 0% 0, 0% 100%, 0 100%); } 50% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); } 100% { clip-path: polygon(0 0, 0% 0, 0% 100%, 0 100%); } }
+  @keyframes fade { 0%, 100% { opacity: 0.3; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.2); } }
+  @keyframes coil { 0%, 100% { transform: translate(-50%, -50%) scaleY(1); } 50% { transform: translate(-50%, -50%) scaleY(2.2); } }
+
+  @media (max-width: 640px) {
+    header h1 { font-size: 1.75rem; }
+    .grid { grid-template-columns: 1fr; gap: 28px; }
+    main { padding: 28px 16px; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Cog &amp; Coil</h1>
+    <p>A family of twelve distinct loading animations built entirely in CSS. Each loader shares the same timing logic and color DNA but carries its own character — none of them are the common spinner.</p>
+    <div class="family-badge">Cog &amp; Coil Loader Family &middot; Pure CSS</div>
+  </header>
+
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark theme">🌙</button>
+
+  <main>
+    <div class="intro">
+      Choose a size to see how each loader scales. Switch between light and dark themes to watch the palette adapt.
+    </div>
+    <div class="controls">
+      <button class="size-btn active" data-size="s" aria-label="Small size">Small</button>
+      <button class="size-btn" data-size="m" aria-label="Medium size">Medium</button>
+      <button class="size-btn" data-size="l" aria-label="Large size">Large</button>
+    </div>
+
+    <div class="grid" id="loaderGrid">
+      <div class="loader-card">
+        <div class="loader-tag">Pulse Ring</div>
+        <div class="loader-name">Breathing Circle</div>
+        <div class="loader-stage">
+          <div class="loader pulse-ring"></div>
+        </div>
+      </div>
+      <div class="loader-card">
+        <div class="loader-tag">Orbit Dot</div>
+        <div class="loader-name">Circling Point</div>
+        <div class="loader-stage">
+          <div class="loader">
+            <div class="orbit-track"></div>
+            <div class="orbit-dot"></div>
+          </div>
+        </div>
+      </div>
+      <div class="loader-card">
+        <div class="loader-tag">Wave Bar</div>
+        <div class="loader-name">Rising Bars</div>
+        <div class="loader-stage">
+          <div class="loader wave-bars">
+            <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+          </div>
+        </div>
+      </div>
+      <div class="loader-card">
+        <div class="loader-tag">Flip Tile</div>
+        <div class="loader-name">3D Rotating Square</div>
+        <div class="loader-stage">
+          <div class="loader flip-tile"></div>
+        </div>
+      </div>
+      <div class="loader-card">
+        <div class="loader-tag">Breath Heart</div>
+        <div class="loader-name">Pulsing Dot with Ring</div>
+        <div class="loader-stage">
+          <div class="loader">
+            <div class="breath-ring"></div>
+            <div class="breath-dot"></div>
+          </div>
+        </div>
+      </div>
+      <div class="loader-card">
+        <div class="loader-tag">Snake Path</div>
+        <div class="loader-name">Winding Ring Draw</div>
+        <div class="loader-stage">
+          <div class="loader snake"><div class="snake-line"></div></div>
+        </div>
+      </div>
+      <div class="loader-card">
+        <div class="loader-tag">Bounce Ball</div>
+        <div class="loader-name">Squash &amp; Stretch</div>
+        <div class="loader-stage">
+          <div class="loader">
+            <div class="bounce-stage"><div class="bounce-ball"></div></div>
+            <div class="bounce-shadow"></div>
+          </div>
+        </div>
+      </div>
+      <div class="loader-card">
+        <div class="loader-tag">Morph Shape</div>
+        <div class="loader-name">Organic Blob</div>
+        <div class="loader-stage">
+          <div class="loader morph"><div class="morph-blob"></div></div>
+        </div>
+      </div>
+      <div class="loader-card">
+        <div class="loader-tag">Spin Ring</div>
+        <div class="loader-name">Dual-Tone Rotator</div>
+        <div class="loader-stage">
+          <div class="loader spin-ring"></div>
+        </div>
+      </div>
+      <div class="loader-card">
+        <div class="loader-tag">Type Write</div>
+        <div class="loader-name">Scanning Band</div>
+        <div class="loader-stage">
+          <div class="loader typewrite"></div>
+        </div>
+      </div>
+      <div class="loader-card">
+        <div class="loader-tag">Fade Grid</div>
+        <div class="loader-name">Sequenced Dots</div>
+        <div class="loader-stage">
+          <div class="loader fade-grid">
+            <div class="fade-dot"></div><div class="fade-dot"></div><div class="fade-dot"></div>
+            <div class="fade-dot"></div><div class="fade-dot"></div><div class="fade-dot"></div>
+            <div class="fade-dot"></div><div class="fade-dot"></div><div class="fade-dot"></div>
+          </div>
+        </div>
+      </div>
+      <div class="loader-card">
+        <div class="loader-tag">Elastic Coil</div>
+        <div class="loader-name">Spring Compression</div>
+        <div class="loader-stage">
+          <div class="loader coil"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function() {
+      const toggle = document.getElementById('themeToggle');
+      const sizeBtns = document.querySelectorAll('.size-btn');
+      const grid = document.getElementById('loaderGrid');
+
+      // Theme persistence
+      const savedTheme = localStorage.getItem('cogcoil-theme');
+      if (savedTheme === 'dark') document.body.classList.add('dark');
+
+      toggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark');
+        localStorage.setItem('cogcoil-theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+        toggle.textContent = document.body.classList.contains('dark') ? '☀️' : '🌙';
+      });
+
+      // Size switching
+      sizeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          sizeBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          grid.className = 'grid size-' + btn.dataset.size;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

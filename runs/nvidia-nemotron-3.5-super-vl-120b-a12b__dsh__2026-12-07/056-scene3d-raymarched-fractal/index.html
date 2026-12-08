@@ -1,0 +1,343 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infinite Descent — A Monochrome Raymarched Fractal</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #050505; color: #e0e0e0; font-family: 'Courier New', Courier, monospace; }
+canvas { display: block; margin: 0 auto; }
+#ui { position: absolute; top: 16px; left: 16px; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; pointer-events: none; }
+#controls { position: absolute; bottom: 20px; left: 0; right: 0; text-align: center; font-size: 12px; color: #555; letter-spacing: 0.05em; pointer-events: none; }
+#overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.75); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 50; }
+h1 { font-size: 42px; margin-bottom: 8px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.2em; color: #fff; }
+.sub { font-size: 16px; color: #888; margin-bottom: 24px; letter-spacing: 0.15em; }
+.btn { padding: 12px 32px; font-size: 16px; font-family: inherit; background: #222; color: #fff; border: 1px solid #555; cursor: pointer; text-transform: uppercase; letter-spacing: 0.1em; transition: all 0.15s; }
+.btn:hover { background: #444; border-color: #fff; }
+.btn:active { transform: scale(0.96); }
+#panel { position: absolute; top: 16px; right: 16px; display: flex; flex-direction: column; gap: 10px; }
+.ctrl { background: #1a1a1a; border: 1px solid #555; color: #fff; padding: 10px 14px; font-family: inherit; font-size: 12px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; width: 170px; text-align: left; }
+.ctrl:hover { border-color: #fff; }
+.ctrl input { margin-right: 8px; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="glcanvas"></canvas>
+<div id="ui">
+  <div>INFINITE DESCENT</div>
+  <div style="margin-top:4px; font-size:11px; color:#666;">Raymarched Mandelbulb · adaptive quality · fly through</div>
+</div>
+<div id="panel">
+  <button class="ctrl" onclick="setQuality('low')">QUALITY: LOW (fast)</button>
+  <button class="ctrl" onclick="setQuality('high')">QUALITY: HIGH (detail)</button>
+  <button class="ctrl" onclick="setFractal('mandelbulb')">FRACTAL: MANDELBULB</button>
+  <button class="ctrl" onclick="setFractal('menger')">FRACTAL: MENGER SPONGE</button>
+</div>
+<div id="controls">MOUSE LOOK · WASD / ARROWS = FLY · SHIFT = FAST · SCROLL = SPEED</div>
+<div id="overlay">
+  <h1 id="oh">INFINITE DESCENT</h1>
+  <div id="os" class="sub">Fly into a monochrome fractal that never ends.</div>
+  <div id="obuttons"></div>
+</div>
+<script>
+const canvas = document.getElementById('glcanvas');
+let gl, program;
+let time = 0;
+let quality = 'high'; // low or high
+let fractal = 'mandelbulb'; // mandelbulb or menger
+let cam = {x:0, y:-2, z:-5, yaw:0, pitch:0};
+let keys = {};
+let mouse = {x:0, y:0, locked:false};
+
+const vsSource = `#version 300 es
+precision highp float;
+in vec2 aPosition;
+void main(){
+  gl_Position = vec4(aPosition, 0.0, 1.0);
+}
+`;
+
+const fsSource = `#version 300 es
+precision highp float;
+uniform float uTime;
+uniform int uQuality;
+uniform int uFractal;
+uniform vec3 uCamPos;
+uniform vec3 uCamFwd;
+uniform vec3 uCamRight;
+uniform vec3 uCamUp;
+out vec4 outColor;
+
+#define MAX_STEPS 100
+#define MAX_DIST 100.0
+#define SURF_DIST 0.001
+
+// ---------- SDF primitives ----------
+
+float opSphere(vec3 p, float s){
+  return length(p) - s;
+}
+
+float opBox(vec3 p, float s){
+  vec3 q = abs(p) - vec3(s);
+  return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0);
+}
+
+float opMandelbulb(vec3 p, int iterations){
+  vec3 z = p;
+  float dr = 1.0;
+  float r = 0.0;
+  for(int i = 0; i < iterations; i++){
+    r = length(z);
+    if(r > 2.0) break;
+    float theta = acos(z.y / r);
+    float phi = atan(z.z, z.x);
+    float powr = pow(r, 8.0);
+    dr = powr * 7.0 * dr + 1.0;
+    z = z * powr; // simplified
+    z.x = powr * sin(theta) * cos(phi) + p.x;
+    z.y = powr * sin(theta) * sin(phi) + p.y;
+    z.z = powr * cos(theta) + p.z;
+  }
+  return 0.5 * log(r) * r / dr;
+}
+
+float opMenger(vec3 p, int iterations){
+  vec3 q = abs(p);
+  float s = 1.0;
+  for(int i = 0; i < iterations; i++){
+    if(q.x > q.y) { float t = q.x; q.x = q.y; q.y = t; }
+    if(q.x > q.z) { float t = q.x; q.x = q.z; q.z = t; }
+    if(q.y > q.z) { float t = q.y; q.y = q.z; q.z = t; }
+    if(q.x > 0.55*s || q.y > 0.55*s || q.z > 0.55*s){
+      float dist = 0.0;
+      if(q.x > 0.55*s) dist = q.x - 0.55*s;
+      if(q.y > 0.55*s) dist = min(dist, q.y - 0.55*s);
+      if(q.z > 0.55*s) dist = min(dist, q.z - 0.55*s);
+      return dist;
+    }
+    q *= 3.0;
+    s *= 3.0;
+  }
+  return -s;
+}
+
+float map(vec3 p){
+  if(uFractal == 0){ // mandelbulb
+    return opMandelbulb(p, 6);
+  } else { // menger
+    return opMenger(p, 4);
+  }
+}
+
+vec3 getNormal(vec3 p){
+  float d = map(p);
+  vec2 e = vec2(0.01, 0);
+  vec3 n = d - vec3(
+    map(p - e.xyy),
+    map(p - e.yxy),
+    map(p - e.yyx));
+  return normalize(n);
+}
+
+void main(){
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uResolution) / uResolution.y;
+  
+  vec3 ro = uCamPos;
+  vec3 rd = normalize(uCamFwd + uv.x * uCamRight + uv.y * uCamUp);
+  
+  float t = 0.0;
+  bool hit = false;
+  vec3 p = ro;
+  int steps = uQuality == 0 ? 40 : 90;
+  
+  for(int i = 0; i < MAX_STEPS; i++){
+    if(i >= steps) break;
+    p = ro + rd * t;
+    float d = map(p);
+    if(d < SURF_DIST){ hit = true; break; }
+    t += d;
+    if(t > MAX_DIST) break;
+  }
+  
+  vec3 col = vec3(0.02);
+  if(hit){
+    vec3 n = getNormal(p);
+    vec3 light = normalize(vec3(-0.5, 0.8, -0.6));
+    float diff = max(dot(n, light), 0.0);
+    float spec = pow(max(dot(reflect(-light, n), -rd), 0.0), 32.0);
+    vec3 base = uFractal == 0 ? vec3(0.8) : vec3(0.6);
+    col = base * (0.3 + diff * 0.7) + vec3(spec * 0.8);
+    // distance-based fog
+    float fog = clamp(t / 40.0, 0.0, 1.0);
+    col = mix(col, vec3(0.02), fog);
+    // banding for fractal look
+    col = floor(col * 8.0) / 8.0;
+  }
+  
+  outColor = vec4(col, 1.0);
+}
+`;
+
+function createShader(type, source){
+  const s = gl.createShader(type);
+  gl.shaderSource(s, source);
+  gl.compileShader(s);
+  if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)){
+    console.error(gl.getShaderInfoLog(s));
+    return null;
+  }
+  return s;
+}
+
+function createProgram(vs, fs){
+  const p = gl.createProgram();
+  gl.attachShader(p, vs);
+  gl.attachShader(p, fs);
+  gl.linkProgram(p);
+  if(!gl.getProgramParameter(p, gl.LINK_STATUS)){
+    console.error(gl.getProgramInfoLog(p));
+    return null;
+  }
+  return p;
+}
+
+function initGL(){
+  gl = canvas.getContext('webgl2', {alpha:false, antialias:false});
+  if(!gl){ alert('WebGL2 not supported'); return false; }
+  const vs = createShader(gl.VERTEX_SHADER, vsSource);
+  const fs = createShader(gl.FRAGMENT_SHADER, fsSource);
+  program = createProgram(vs, fs);
+  gl.deleteShader(vs); gl.deleteShader(fs);
+
+  // Fullscreen quad
+  const posBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  return true;
+}
+
+function resize(){
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.width = w; canvas.height = h;
+  gl.viewport(0, 0, w, h);
+}
+
+function draw(){
+  gl.clearColor(0.02, 0.02, 0.02, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.useProgram(program);
+
+  const resLoc = gl.getUniformLocation(program, 'uResolution');
+  gl.uniform2f(resLoc, canvas.width, canvas.height);
+
+  const timeLoc = gl.getUniformLocation(program, 'uTime');
+  gl.uniform1f(timeLoc, time);
+
+  const qLoc = gl.getUniformLocation(program, 'uQuality');
+  gl.uniform1i(qLoc, quality === 'low' ? 0 : 1);
+
+  const fLoc = gl.getUniformLocation(program, 'uFractal');
+  gl.uniform1i(fLoc, fractal === 'mandelbulb' ? 0 : 1);
+
+  // Camera
+  const forward = [
+    Math.sin(cam.yaw) * Math.cos(cam.pitch),
+    Math.sin(cam.pitch),
+    -Math.cos(cam.yaw) * Math.cos(cam.pitch)
+  ];
+  const worldUp = [0, 1, 0];
+  const right = [
+    worldUp[1] * forward[2] - worldUp[2] * forward[1],
+    worldUp[2] * forward[0] - worldUp[0] * forward[2],
+    worldUp[0] * forward[1] - worldUp[1] * forward[0]
+  ];
+  const rLen = Math.hypot(right[0], right[1], right[2]);
+  const up = [
+    forward[1] * right[2] - forward[2] * right[1],
+    forward[2] * right[0] - forward[0] * right[2],
+    forward[0] * right[1] - forward[1] * right[0]
+  ];
+
+  gl.uniform3f(gl.getUniformLocation(program, 'uCamPos'), cam.x, cam.y, cam.z);
+  gl.uniform3f(gl.getUniformLocation(program, 'uCamFwd'), ...forward);
+  gl.uniform3f(gl.getUniformLocation(program, 'uCamRight'), ...right.map(v=>v/rLen));
+  gl.uniform3f(gl.getUniformLocation(program, 'uCamUp'), ...up);
+
+  gl.drawArrays(gl.TRIANGLES, 0, 6);
+}
+
+let last = 0;
+function loop(t){
+  if(!last) last = t;
+  time += (t - last) / 1000;
+  last = t;
+
+  // movement
+  const spd = (keys['Shift'] || keys['shift']) ? 0.15 : 0.05;
+  const forward = [
+    Math.sin(cam.yaw) * Math.cos(cam.pitch),
+    Math.sin(cam.pitch),
+    -Math.cos(cam.yaw) * Math.cos(cam.pitch)
+  ];
+  const worldUp = [0, 1, 0];
+  const right = [
+    worldUp[1] * forward[2] - worldUp[2] * forward[1],
+    worldUp[2] * forward[0] - worldUp[0] * forward[2],
+    worldUp[0] * forward[1] - worldUp[1] * forward[0]
+  ];
+
+  if(keys['w'] || keys['W'] || keys['ArrowUp']){
+    cam.x += forward[0] * spd; cam.y += forward[1] * spd; cam.z += forward[2] * spd;
+  }
+  if(keys['s'] || keys['S'] || keys['ArrowDown']){
+    cam.x -= forward[0] * spd; cam.y -= forward[1] * spd; cam.z -= forward[2] * spd;
+  }
+  if(keys['a'] || keys['A'] || keys['ArrowLeft']){
+    cam.x -= right[0] * spd; cam.y -= right[1] * spd; cam.z -= right[2] * spd;
+  }
+  if(keys['d'] || keys['D'] || keys['ArrowRight']){
+    cam.x += right[0] * spd; cam.y += right[1] * spd; cam.z += right[2] * spd;
+  }
+
+  draw();
+  requestAnimationFrame(loop);
+}
+
+canvas.addEventListener('mousedown', e=>{ mouse.locked = true; mouse.x = e.clientX; mouse.y = e.clientY; canvas.requestPointerLock?.(); });
+canvas.addEventListener('mousemove', e=>{
+  if(!mouse.locked) return;
+  cam.yaw += e.movementX * 0.002;
+  cam.pitch = Math.max(-Math.PI/2 + 0.01, Math.min(Math.PI/2 - 0.01, cam.pitch - e.movementY * 0.002));
+});
+canvas.addEventListener('mouseup', ()=>{ mouse.locked = false; });
+canvas.addEventListener('wheel', e=>{ cam.z += e.deltaY * 0.01; }, {passive:false});
+window.addEventListener('keydown', e=>{ keys[e.key] = true; });
+window.addEventListener('keyup', e=>{ keys[e.key] = false; });
+window.addEventListener('resize', resize);
+
+function setQuality(q){ quality = q; }
+function setFractal(f){ fractal = f; }
+
+// Overlay
+document.getElementById('obuttons').innerHTML = '';
+const stBtn = document.createElement('button'); stBtn.className = 'btn'; stBtn.textContent = 'ENTER';
+stBtn.onclick = () => { document.getElementById('overlay').classList.add('hidden'); start(); };
+document.getElementById('obuttons').appendChild(stBtn);
+
+function start(){
+  resize();
+  if(initGL()){
+    document.getElementById('overlay').classList.add('hidden');
+    requestAnimationFrame(loop);
+  }
+}
+setTimeout(start, 100);
+</script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cadence &mdash; A habit tracker that breathes</title>
+<style>
+:root{--bg:#f2f6f4;--ink:#2b3a36;--muted:#6b7a73;--border:#d1dad4;--panel:#ffffff;--accent:#4a7c59;--accent-hover:#3e6a4c;--forgive:#b26a45;--hover:#e9efea;--focus:#4a7c59;}
+*{box-sizing:border-box}html,body{margin:0;padding:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+#app{display:flex;flex-direction:column;height:100vh}
+header{background:var(--panel);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;justify-content:space-between;z-index:10}
+.brand{font-size:1.2rem;font-weight:800;letter-spacing:.02em;color:var(--accent);text-decoration:none}
+nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:0.875rem;padding:6px 10px;border-radius:4px}
+nav a:hover{background:var(--hover);color:var(--ink)}
+.wrap{display:flex;flex:1;overflow:hidden}
+.sidebar{width:340px;border-right:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
+.toolbar{display:flex;padding:14px 16px;gap:8px;border-bottom:1px solid var(--border)}
+.btn{background:#fff;border:1px solid var(--border);color:var(--ink);padding:7px 14px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:0.875rem}
+.btn:hover{background:var(--hover)}.btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-hover)}
+.btn.danger{background:transparent;color:#b24545;border-color:transparent}
+.btn.danger:hover{background:#fdecea}
+.input-wrap{position:relative;flex:1}
+.input-wrap input{width:100%;padding:8px 10px 8px 32px;border:1px solid var(--border);border-radius:6px;background:#fff;font-family:inherit;font-size:0.875rem}
+.input-wrap input:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-color:var(--focus)}
+.input-wrap::before{content:"\f002";position:absolute;left:9px;top:50%;transform:translateY(-50%);font-family:"Font Awesome 5 Free";font-weight:900;font-size:0.85rem;color:var(--muted)}
+.list{flex:1;overflow:auto;padding:8px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty h2{color:var(--ink);margin:0 0 8px}
+.habit{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);gap:12px;cursor:pointer}
+.habit:hover{background:var(--hover)}
+.habit .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.habit .info{flex:1}
+.habit .name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.habit .meta{font-size:0.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.habit .streak{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);white-space:nowrap}
+.editor{flex:1;display:flex;flex-direction:column;overflow:hidden;background:#fff}
+.editor-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.form{display:flex;gap:10px;flex:1;flex-wrap:wrap}
+.form input,.form select{padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:#fff;font-family:inherit;font-size:0.875rem;min-width:120px}
+.form input:focus-visible,.form select:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-color:var(--focus)}
+.calendar{padding:20px;overflow:auto}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-day{text-align:center;padding:6px 2px;font-size:0.7rem;color:var(--muted)}
+.cal-cell{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:6px;cursor:pointer;position:relative}
+.cal-cell.done{background:var(--accent);color:#fff}
+.cal-cell.done .dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.6);margin-top:4px}
+.cal-cell .n{font-size:0.8rem}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal .card{background:#fff;border-radius:10px;padding:24px;max-width:420px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.modal h3{margin:0 0 16px;font-size:1.1rem}
+.modal .row{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.modal input,.modal select{padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:0.875rem}
+.modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:6px;font-size:0.875rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+@media (max-width:768px){.sidebar{position:fixed;left:0;top:0;bottom:0;z-index:20;transform:translateX(-100%);transition:transform .2s}.sidebar.open{transform:translateX(0)}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<a href="#" class="brand" onclick="return false">Cadence</a>
+<nav>
+<a href="#" onclick="app.view('habits');return false">Habits</a>
+<a href="#" onclick="app.view('calendar');return false">Calendar</a>
+</nav>
+</header>
+<div class="wrap">
+<div class="sidebar">
+<div class="toolbar">
+<button class="btn primary" onclick="app.openAdd()">+ Habit</button>
+</div>
+<div class="input-wrap"><input type="text" id="search" placeholder="Search habits&hellip;" oninput="app.renderList()"></div>
+<div class="list" id="list"></div>
+<div class="empty" id="empty" style="display:none"><h2>No habits yet</h2><p>Add your first habit &mdash; keep it small, keep it kind.</p></div>
+</div>
+<div class="editor">
+<div class="editor-header" id="header" style="display:none">
+<h2 style="margin:0;font-size:1.1rem">New Habit</h2>
+</div>
+<div class="form" id="form" style="display:none">
+<input type="text" id="hName" placeholder="e.g. Morning walk">
+<select id="hFreq"><option value="daily">Daily</option><option value="weekdays">Weekdays</option><option value="weekly">Weekly</option></select>
+<button class="btn primary" onclick="app.addHabit()">Create</button>
+<button class="btn" onclick="app.closeAdd()">Cancel</button>
+</div>
+<div class="calendar" id="calendar" style="display:none"></div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" style="display:none">
+<div class="card">
+<h3 id="modalTitle">Delete Habit</h3>
+<p style="margin:0 0 16px;color:var(--muted);font-size:.9rem">This removes the habit and its history.</p>
+<div class="actions">
+<button class="btn" onclick="app.closeModal()">Cancel</button>
+<button class="btn danger" onclick="app.confirmDelete()">Delete</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+const KEY='cadence_habits';
+let habits=JSON.parse(localStorage.getItem(KEY)||'[]');
+let activeId=null,delId=null;
+function save(){localStorage.setItem(KEY,JSON.stringify(habits));}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function today(){return new Date().toISOString().slice(0,10);}
+function view(v){
+document.getElementById('header').style.display='none';
+document.getElementById('form').style.display='none';
+document.getElementById('calendar').style.display='none';
+if(v==='habits'){renderList();}
+else if(v==='calendar'){document.getElementById('calendar').style.display='block';renderCalendar();}
+}
+function openAdd(){document.getElementById('header').style.display='flex';document.getElementById('form').style.display='flex';document.getElementById('hName').value='';activeId=null;document.getElementById('hName').focus();}
+function closeAdd(){document.getElementById('header').style.display='none';document.getElementById('form').style.display='none';view('habits');}
+function addHabit(){
+const name=document.getElementById('hName').value.trim();const freq=document.getElementById('hFreq').value;
+if(!name){toast('Please give your habit a name');return;}
+const h={id:id(),name,freq,log:{},created:Date.now()};
+if(activeId){const i=habits.findIndex(x=>x.id===activeId);if(i>=0){habits[i]=h;activeId=null;}}else habits.push(h);
+save();closeAdd();toast('Habit saved');
+}
+function toggle(habitId,dateStr){
+const h=habits.find(x=>x.id===habitId);if(!h)return;
+if(!h.log)h.log={};
+if(h.log[dateStr]){delete h.log[dateStr];}else{h.log[dateStr]=true;}
+h.updated=Date.now();save();renderList();renderCalendar();toast(h.log[dateStr]?'Checked off':'Undone');
+}
+function del(hid){delId=hid;document.getElementById('modal').style.display='flex';}
+function closeModal(){document.getElementById('modal').style.display='none';delId=null;}
+function confirmDelete(){habits=habits.filter(x=>x.id!==delId);save();closeModal();view('habits');toast('Habit removed');}
+function streak(h){
+const log=h.log||{};const dates=Object.keys(log).sort();let s=0;
+const d=new Date();
+for(let i=0;i<365;i++){
+const ds=new Date(d.getFullYear(),d.getMonth(),d.getDate()-i).toISOString().slice(0,10);
+if(log[ds])s++;else break;
+}
+return s;
+}
+function renderList(){
+const el=document.getElementById('list');const empty=document.getElementById('empty');const q=document.getElementById('search').value.toLowerCase();
+el.innerHTML='';let shown=0;
+habits.filter(x=>!q||x.name.toLowerCase().includes(q)).forEach(h=>{
+const st=streak(h);const item=document.createElement('div');item.className='habit';
+item.innerHTML=`<div class="dot" style="background:${h.freq==='daily'?'#4a7c59':'#b26a45'}"></div><div class="info"><div class="name">${escapeHtml(h.name)}</div><div class="meta">${h.freq} \u00b7 streak ${st}</div></div><div class="streak">${st}</div><button class="btn danger" style="padding:4px 8px;font-size:.75rem" onclick="app.del('${h.id}')">&times;</button></div>`;
+item.onclick=()=>{const d=today();toggle(h.id,d);};
+el.appendChild(item);shown++;
+});
+empty.style.display=shown?'none':'block';
+}
+function renderCalendar(){
+const el=document.getElementById('calendar');
+const now=new Date();const year=now.getFullYear();const month=now.getMonth();
+const first=new Date(year,month,1).getDay();const daysInMonth=new Date(year,month+1,0).getDate();
+let html='<div class="cal-head"><h2 style="margin:0;font-size:1rem">'+now.toLocaleDateString(undefined,{month:'long',year:'numeric'})+'</h2></div>';
+html+='<div class="cal-grid">';
+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(d=>html+='<div class="cal-day">'+d+'</div>');
+for(let i=0;i<first;i++)html+='<div class="cal-cell"></div>';
+for(let d=1;d<=daysInMonth;d++){
+const ds=new Date(year,month,d).toISOString().slice(0,10);
+let done=false;let streakCount=0;
+habits.forEach(h=>{if(h.log&&h.log[ds]){done=true;streakCount++;}});
+html+=`<div class="cal-cell ${done?'done':''}" onclick="app.toggleDay('${ds}')"><div class="n">${d}</div>${done?'<div class="dot"></div>':''}</div>`;
+}
+html+='</div>';
+el.innerHTML=html;
+}
+function toggleDay(ds){
+habits.forEach(h=>{if(h.log&&h.log[ds]){delete h.log[ds];}});
+save();renderCalendar();renderList();toast('Cleared check-ins for '+ds);
+}
+function escapeHtml(t){return t.replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));}
+function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2000);}
+window.app={view,openAdd,closeAdd,addHabit,del,closeModal,confirmDelete,toggle,toggleDay,renderList,renderCalendar};
+view('habits');
+</script>
+</body>
+</html>

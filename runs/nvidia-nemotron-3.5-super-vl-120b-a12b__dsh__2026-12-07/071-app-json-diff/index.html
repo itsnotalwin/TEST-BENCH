@@ -1,0 +1,218 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delta &mdash; JSON diff made obvious</title>
+<style>
+:root{--bg:#f4f1ec;--ink:#2b2620;--muted:#7a7268;--border:#ddd5c9;--panel:#ffffff;--accent:#8c6d3f;--accent-hover:#7a5f35;--add:#4a7c59;--rem:#b24545;--move:#b26a45;--hover:#f6f3ee;--focus:#8c6d3f;}
+*{box-sizing:border-box}html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg);color:var(--ink)}
+#app{display:flex;flex-direction:column;height:100vh}
+header{background:var(--panel);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;justify-content:space-between;z-index:10}
+.brand{font-size:1.1rem;font-weight:800;letter-spacing:.05em;color:var(--accent);text-decoration:none}
+nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:0.875rem;padding:6px 10px;border-radius:4px}
+nav a:hover{background:var(--hover);color:var(--ink)}
+.wrap{display:flex;flex:1;overflow:hidden}
+.sidebar{width:260px;border-right:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
+.toolbar{display:flex;padding:12px 16px;gap:8px;border-bottom:1px solid var(--border)}
+.btn{background:#fff;border:1px solid var(--border);color:var(--ink);padding:7px 14px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:0.875rem}
+.btn:hover{background:var(--hover)}.btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-hover)}
+.input-wrap{position:relative;flex:1}
+.input-wrap input{width:100%;padding:8px 10px 8px 32px;border:1px solid var(--border);border-radius:6px;background:#fff;font-family:inherit;font-size:0.875rem}
+.input-wrap input:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-color:var(--focus)}
+.input-wrap::before{content:"\f002";position:absolute;left:9px;top:50%;transform:translateY(-50%);font-family:"Font Awesome 5 Free";font-weight:900;font-size:0.85rem;color:var(--muted)}
+.list{flex:1;overflow:auto;padding:8px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty h2{color:var(--ink);margin:0 0 8px}
+.item{display:flex;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);gap:10px;cursor:pointer}
+.item:hover{background:var(--hover)}
+.item .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.item .info{flex:1}
+.item .name{font-weight:600;font-size:0.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .meta{font-size:0.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.main{flex:1;display:flex;overflow:hidden;background:#fff}
+.pane{flex:1;display:flex;flex-direction:column;min-width:0}
+.pane-header{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:center}
+.pane-header h3{margin:0;font-size:0.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.editor{flex:1;overflow:auto;padding:16px;position:relative}
+.editor textarea{width:100%;height:100%;border:none;background:transparent;font-family:inherit;font-size:0.9rem;color:var(--ink);resize:none;outline:none;line-height:1.5}
+.editor textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.divider{width:1px;background:var(--border)}
+.stats{padding:10px 16px;border-top:1px solid var(--border);background:var(--panel);display:flex;gap:16px;align-items:center;font-size:0.8rem;color:var(--muted)}
+.ctrls{padding:10px 16px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.switch{font-size:0.8rem;color:var(--muted)}
+.switch button{padding:6px 14px;border:1px solid var(--border);border-radius:6px;background:#fff;cursor:pointer;font-family:inherit;font-size:0.8rem}
+.switch button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.key{font-family:ui-monospace,monospace;font-size:0.75rem;color:var(--muted);background:#111;padding:2px 8px;border-radius:4px;margin-left:6px}
+.add{color:var(--add)}.rem{color:var(--rem)}.move{color:var(--move)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:6px;font-size:0.875rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal .card{background:#fff;border-radius:10px;padding:24px;max-width:460px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.modal h3{margin:0 0 16px;font-size:1.1rem}
+.modal .row{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.modal input,.modal select{padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:0.875rem}
+.modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+@media (max-width:768px){.sidebar{position:fixed;left:0;top:0;bottom:0;z-index:20;transform:translateX(-100%);transition:transform .2s}.sidebar.open{transform:translateX(0)}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<a href="#" class="brand" onclick="return false">Delta</a>
+<nav>
+<a href="#" onclick="app.view('diff');return false">Compare</a>
+<a href="#" onclick="app.view('history');return false">History</a>
+</nav>
+</header>
+<div class="wrap">
+<div class="sidebar">
+<div class="toolbar">
+<button class="btn primary" onclick="app.loadExample()">Load example</button>
+</div>
+<div class="input-wrap"><input type="text" id="search" placeholder="Search history&hellip;" oninput="app.renderList()"></div>
+<div class="list" id="list"></div>
+<div class="empty" id="empty" style="display:none"><h2>No history yet</h2><p>Compare two JSON documents to begin.</p></div>
+</div>
+<div class="main">
+<div class="ctrls">
+<span class="switch">
+<button class="active" onclick="app.setView('tree')">Tree</button>
+<button onclick="app.setView('text')">Text</button>
+</span>
+<div style="flex:1"></div>
+<button class="btn" onclick="app.copyPatch()">Copy patch</button>
+<button class="btn primary" onclick="app.swap()">Swap sides</button>
+</div>
+<div class="pane">
+<div class="pane-header"><h3>Document A</h3></div>
+<div class="editor"><textarea id="a" spellcheck="false" placeholder="Paste JSON here..."></textarea></div>
+</div>
+<div class="divider"></div>
+<div class="pane">
+<div class="pane-header"><h3>Document B</h3></div>
+<div class="editor"><textarea id="b" spellcheck="false" placeholder="Paste JSON here..."></textarea></div>
+</div>
+<div class="stats">
+<span id="statAdd" class="add">+0 added</span>
+<span id="statRem" class="rem">-0 removed</span>
+<span id="statMod" class="move">~0 modified</span>
+</div>
+<div id="diffView" style="padding:16px;overflow:auto;flex:1;background:#fff;display:none"></div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" style="display:none">
+<div class="card">
+<h3 id="modalTitle">Delete comparison</h3>
+<p style="margin:0 0 16px;color:var(--muted);font-size:.9rem">This cannot be undone.</p>
+<div class="actions">
+<button class="btn" onclick="app.closeModal()">Cancel</button>
+<button class="btn danger" onclick="app.confirmDelete()">Delete</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+const KEY='delta_history';
+let history=JSON.parse(localStorage.getItem(KEY)||'[]');
+let viewMode='tree',delId=null;
+function save(){localStorage.setItem(KEY,JSON.stringify(history));}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function view(v){
+if(v==='diff'){renderDiff();renderList();}
+else if(v==='history'){renderList();renderDiff();}
+}
+function loadExample(){
+const a={name:'Project Alpha',version:'1.2.0',features:{dashboard:true,reports:false,export:true},team:{lead:'Maya',members:['Maya','Sam','Jin']},settings:{theme:'dark',notifications:true}};
+const b={name:'Project Alpha',version:'1.3.0',features:{dashboard:true,reports:true,export:true,search:false},team:{lead:'Maya',members:['Maya','Sam','Jin','Leila']},settings:{theme:'light',notifications:true,language:'en'}};
+document.getElementById('a').value=JSON.stringify(a,null,2);document.getElementById('b').value=JSON.stringify(b,null,2);
+renderDiff();toast('Example loaded');
+}
+function setView(m){viewMode=m;renderDiff();}
+function swap(){const da=document.getElementById('a').value;const db=document.getElementById('b').value;document.getElementById('a').value=db;document.getElementById('b').value=da;renderDiff();toast('Sides swapped');}
+function copyPatch(){const dv=document.getElementById('diffView');if(!dv.innerHTML){toast('No diff to copy');return;}navigator.clipboard.writeText(dv.textContent).then(()=>toast('Patch copied')).catch(()=>toast('Copy failed'));}
+function renderDiff(){
+const ta=document.getElementById('a').value;const tb=document.getElementById('b').value;
+let parsedA,parsedB;try{parsedA=JSON.parse(ta||'{}');}catch(e){parsedA={};}
+try{parsedB=JSON.parse(tb||'{}');}catch(e){parsedB={};}
+const diff=compare(parsedA,parsedB);
+document.getElementById('statAdd').textContent=diff.added+' added';
+document.getElementById('statRem').textContent=diff.removed+' removed';
+document.getElementById('statMod').textContent=diff.modified+' modified';
+const dv=document.getElementById('diffView');
+if(viewMode==='text'){
+dv.style.display='block';
+dv.innerHTML='<pre style="font-size:0.85rem;line-height:1.5;white-space:pre-wrap">'+escapeHtml(JSON.stringify(parsedA,null,2))+'\n\n---\n\n'+escapeHtml(JSON.stringify(parsedB,null,2))+'</pre>';
+}else{
+dv.style.display='block';
+dv.innerHTML=renderTreeDiff(parsedA,parsedB,'');
+}
+}
+function compare(a,b,path='',d={added:0,removed:0,modified:0}){
+if(typeof a!==typeof b){d.modified++;return d;}
+if(Array.isArray(a)&&Array.isArray(b)){
+const al=new Set(a.map(JSON.stringify));const bl=new Set(b.map(JSON.stringify));
+a.forEach((x,i)=>{if(!bl.has(JSON.stringify(x)))d.removed++;});
+b.forEach((x,i)=>{if(!al.has(JSON.stringify(x)))d.added++;});
+const len=Math.max(a.length,b.length);
+for(let i=0;i<len;i++){if(i<a.length&&i<b.length&&JSON.stringify(a[i])!==JSON.stringify(b[i])){compare(a[i],b[i],path+'['+i+']',d);}}
+return d;
+}
+if(a&&typeof a==='object'&&b&&typeof b==='object'){
+const keys=new Set([...Object.keys(a),...Object.keys(b)]);
+keys.forEach(k=>{
+if(!(k in a))d.added++;
+else if(!(k in b))d.removed++;
+else compare(a[k],b[k],path+'.'+k,d);
+});
+return d;
+}
+if(a!==b)d.modified++;
+return d;
+}
+function renderTreeDiff(a,b,path){
+let html='';
+const keys=new Set([...Object.keys(a||{}),...Object.keys(b||{})]);
+keys.forEach(k=>{
+const av=a&&k in a?a[k]:undefined;const bv=b&&k in b?b[k]:undefined;
+const p=path?path+'.'+k:k;
+if(av===undefined){html+=`<div class="add" style="padding:2px 0">+ ${escapeHtml(k)}: ${jsonStr(bv)}</div>`;}
+else if(bv===undefined){html+=`<div class="rem" style="padding:2px 0">- ${escapeHtml(k)}: ${jsonStr(av)}</div>`;}
+else if(typeof av!=='object'||typeof bv!=='object'||av===null||bv===null){
+if(JSON.stringify(av)!==JSON.stringify(bv)){html+=`<div class="move" style="padding:2px 0">~ ${escapeHtml(k)}: <span class="rem">${jsonStr(av)}</span> &rarr; <span class="add">${jsonStr(bv)}</span></div>`;}
+else{html+=`<div style="padding:2px 0;color:var(--muted)">  ${escapeHtml(k)}: ${jsonStr(av)}</div>`;}
+}else{
+html+=`<div style="padding:2px 0;margin-left:14px;border-left:2px solid var(--border)">${escapeHtml(k)}</div>${renderTreeDiff(av,bv,p)}`;
+}
+});
+return html;
+}
+function jsonStr(v){if(v===null)return 'null';if(typeof v==='string')return '"'+escapeHtml(v)+'"';if(typeof v==='object')return JSON.stringify(v);return String(v);}
+function escapeHtml(t){return t.replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));}
+function renderList(){
+const el=document.getElementById('list');const empty=document.getElementById('empty');const q=document.getElementById('search').value.toLowerCase();
+el.innerHTML='';let shown=0;
+history.forEach((h,i)=>{
+if(q&&!h.name.toLowerCase().includes(q))return;
+const item=document.createElement('div');item.className='item';
+item.innerHTML=`<div class="dot" style="background:#8c6d3f"></div><div class="info"><div class="name">${escapeHtml(h.name)}</div><div class="meta">${h.added}+\u00b7${h.removed}-</div></div>`;
+item.onclick=()=>{document.getElementById('a').value=h.a;document.getElementById('b').value=h.b;renderDiff();view('diff');};
+el.appendChild(item);shown++;
+});
+empty.style.display=shown?'none':'block';
+}
+function delComparison(hid){delId=hid;document.getElementById('modal').style.display='flex';}
+function closeModal(){document.getElementById('modal').style.display='none';delId=null;}
+function confirmDelete(){history=history.filter(x=>x.id!==delId);save();closeModal();renderList();toast('Deleted');}
+function record(){const ta=document.getElementById('a').value;const tb=document.getElementById('b').value;try{JSON.parse(ta);JSON.parse(tb);}catch(e){return;}
+const d={id:id(),name:'Comparison '+new Date().toLocaleDateString(),a:ta,b:tb,added:0,removed:0,modified:0};history.unshift(d);if(history.length>200)history.pop();save();renderList();toast('Saved to history');}
+window.addEventListener('beforeunload',record);
+window.app={view,loadExample,setView,swap,copyPatch,renderDiff,renderList,delComparison,closeModal,confirmDelete};
+view('diff');
+</script>
+</body>
+</html>

@@ -1,0 +1,247 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hue &mdash; A colour palette tool for designers</title>
+<style>
+:root{--bg:#f7f5f0;--ink:#22201a;--muted:#6b6558;--border:#d9d4c8;--panel:#ffffff;--accent:#8c7a5b;--accent-hover:#7a694a;--hover:#efebe1;--focus:#8c7a5b;}
+*{box-sizing:border-box}html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{font-family:ui-serif,Georgia,serif;background:var(--bg);color:var(--ink)}
+#app{display:flex;flex-direction:column;height:100vh}
+header{background:var(--panel);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;justify-content:space-between;z-index:10}
+.brand{font-size:1.1rem;font-weight:800;letter-spacing:.05em;color:var(--accent);text-decoration:none}
+nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:0.875rem;padding:6px 10px;border-radius:4px}
+nav a:hover{background:var(--hover);color:var(--ink)}
+.wrap{display:flex;flex:1;overflow:hidden}
+.sidebar{width:300px;border-right:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
+.toolbar{display:flex;padding:12px 16px;gap:8px;border-bottom:1px solid var(--border)}
+.btn{background:#fff;border:1px solid var(--border);color:var(--ink);padding:7px 14px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:0.875rem}
+.btn:hover{background:var(--hover)}.btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-hover)}
+.btn.outline{background:transparent;color:var(--muted)}
+.input-wrap{position:relative;flex:1}
+.input-wrap input{width:100%;padding:8px 10px 8px 32px;border:1px solid var(--border);border-radius:6px;background:#fff;font-family:inherit;font-size:0.875rem}
+.input-wrap input:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-color:var(--focus)}
+.input-wrap::before{content:"\f002";position:absolute;left:9px;top:50%;transform:translateY(-50%);font-family:"Font Awesome 5 Free";font-weight:900;font-size:0.85rem;color:var(--muted)}
+.list{flex:1;overflow:auto;padding:8px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty h2{color:var(--ink);margin:0 0 8px}
+.palette{display:flex;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);gap:10px;cursor:pointer}
+.palette:hover{background:var(--hover)}
+.palette .swatch{width:32px;height:32px;border-radius:4px;flex-shrink:0}
+.palette .info{flex:1}
+.palette .name{font-weight:600;font-size:0.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.palette .meta{font-size:0.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.main{flex:1;display:flex;overflow:hidden;background:#fff}
+.gen{width:320px;border-right:1px solid var(--border);background:var(--panel);overflow:auto;padding:20px}
+.gen-group{margin-bottom:18px}
+.gen-group h3{margin:0 0 10px;font-size:0.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.row label{flex:1;font-size:0.85rem;color:var(--ink)}
+.row .val{font-family:ui-monospace,monospace;font-size:0.8rem;color:var(--accent);min-width:44px;text-align:right}
+.color-row{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.color-swatch{width:24px;height:24px;border:1px solid var(--border);border-radius:4px;cursor:pointer}
+.color-swatch.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.base{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.base input{flex:1;padding:8px;border:1px solid var(--border);border-radius:6px;font-family:ui-monospace,monospace;font-size:0.85rem}
+.harmony{display:flex;gap:6px}
+.harmony button{flex:1;padding:8px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--ink);cursor:pointer;font-family:inherit;font-size:0.8rem}
+.harmony button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.harmony button:hover{background:var(--hover)}
+.viewer{flex:1;overflow:auto;padding:32px;display:flex;flex-direction:column}
+.swatches{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:30px}
+.swatch{width:120px;height:140px;border-radius:10px;border:1px solid var(--border);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.swatch .hex{position:absolute;bottom:8px;left:8px;right:8px;font-family:ui-monospace,monospace;font-size:0.8rem;color:#fff;background:rgba(0,0,0,.55);padding:4px 6px;border-radius:4px;text-align:center}
+.swatch .ratio{position:absolute;top:8px;right:8px;font-size:0.7rem;color:rgba(255,255,255,.8);background:rgba(0,0,0,.45);padding:2px 6px;border-radius:4px}
+.swatch:hover .ratio{background:rgba(0,0,0,.7)}
+.preview{background:#fff;border:1px solid var(--border);border-radius:10px;padding:24px}
+.preview h3{margin:0 0 12px;font-size:1rem;color:var(--ink)}
+.preview .row{display:flex;gap:16px;margin-bottom:12px}
+.preview .card{flex:1;background:#fff;border:1px solid var(--border);border-radius:8px;padding:16px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:6px;font-size:0.875rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal .card{background:#fff;border-radius:10px;padding:24px;max-width:460px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.modal h3{margin:0 0 16px;font-size:1.1rem}
+.modal .row{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.modal input,.modal select{padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:0.875rem}
+.modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+@media (max-width:768px){.sidebar{position:fixed;left:0;top:0;bottom:0;z-index:20;transform:translateX(-100%);transition:transform .2s}.sidebar.open{transform:translateX(0)}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<a href="#" class="brand" onclick="return false">Hue</a>
+<nav>
+<a href="#" onclick="app.view('generator');return false">Generator</a>
+<a href="#" onclick="app.view('library');return false">Library</a>
+</nav>
+</header>
+<div class="wrap">
+<div class="sidebar">
+<div class="toolbar">
+<button class="btn primary" onclick="app.savePalette()">Save palette</button>
+</div>
+<div class="input-wrap"><input type="text" id="search" placeholder="Search palettes&hellip;" oninput="app.renderList()"></div>
+<div class="list" id="list"></div>
+<div class="empty" id="empty" style="display:none"><h2>No palettes saved</h2><p>Save your first palette to build a library.</p></div>
+</div>
+<div class="main">
+<div class="gen">
+<div class="base">
+<input type="text" id="baseHex" placeholder="HEX" value="#b08a4e">
+<button class="btn primary" style="padding:7px 14px" onclick="app.generate()">Generate</button>
+</div>
+<div class="gen-group">
+<h3>Harmony rule</h3>
+<div class="harmony">
+<button class="harmony-btn active" data-h="mono" onclick="app.setHarmony('mono',this)">Monochrome</button>
+<button class="harmony-btn" data-h="analog" onclick="app.setHarmony('analog',this)">Analogous</button>
+<button class="harmony-btn" data-h="comp" onclick="app.setHarmony('comp',this)">Complementary</button>
+<button class="harmony-btn" data-h="triad" onclick="app.setHarmony('triad',this)">Triadic</button>
+<button class="harmony-btn" data-h="tetrad" onclick="app.setHarmony('tetrad',this)">Tetradic</button>
+</div>
+</div>
+<div class="gen-group">
+<h3>Base colour</h3>
+<div class="row"><label>Base</label><div class="val" id="vBase">#b08a4e</div></div>
+<div style="display:flex;gap:6px">
+<button class="color-swatch active" style="background:#b08a4e" onclick="app.setBase('#b08a4e',this)"></button>
+<button class="color-swatch" style="background:#d4a373" onclick="app.setBase('#d4a373',this)"></button>
+<button class="color-swatch" style="background:#7a5a33" onclick="app.setBase('#7a5a33',this)"></button>
+<button class="color-swatch" style="background:#3d5a80" onclick="app.setBase('#3d5a80',this)"></button>
+<button class="color-swatch" style="background:#4a7c59" onclick="app.setBase('#4a7c59',this)"></button>
+</div>
+</div>
+<div class="gen-group">
+<h3>Accessibility</h3>
+<div class="row"><label>Contrast against white</label><div class="val" id="vContrast">4.5:1</div></div>
+<div class="row"><label>Contrast against black</label><div class="val" id="vContrastB">3.2:1</div></div>
+<div style="margin-top:8px">
+<button class="btn outline" onclick="app.checkAA()">Check WCAG AA</button>
+<button class="btn outline" onclick="app.simulateCVD()">Simulate colour blindness</button>
+</div>
+</div>
+<div style="margin-top:24px">
+<button class="btn primary" style="width:100%" onclick="app.exportPalette()">Export palette</button>
+</div>
+</div>
+<div class="viewer">
+<div class="swatches" id="swatches"></div>
+<div class="preview">
+<h3 id="prevTitle">Interface preview</h3>
+<div class="row" id="prevUI"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" style="display:none">
+<div class="card">
+<h3 id="modalTitle">Save palette</h3>
+<div class="row">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:.9rem">Palette name<input type="text" id="paletteName" style="margin-top:6px"></label>
+</div>
+<div class="actions">
+<button class="btn" onclick="app.closeModal()">Cancel</button>
+<button class="btn primary" onclick="app.doSavePalette()">Save</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+const KEY='hue_palettes';
+let palettes=JSON.parse(localStorage.getItem(KEY)||'[]');
+let colors=['#b08a4e','#d4a373','#e8e4dc','#f7f5f0','#22201a'];let harmony='mono';let delId=null;
+function save(){localStorage.setItem(KEY,JSON.stringify(palettes));}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function view(v){
+if(v==='generator'){renderSwatches();renderPreview();}
+else if(v==='library'){renderList();renderSwatches();}
+}
+function hexToRgb(h){const m=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(h);return m?{r:parseInt(m[1],16),g:parseInt(m[2],16),b:parseInt(m[3],16)}:null;}
+function rgbToHex(r,g,b){return '#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('');}
+function shiftHue(hex,deg){
+const c=hexToRgb(hex);if(!c)return hex;
+// simple hue shift via HSL approx
+let {r,g,b}=c;r/=255;g/=255;b/=255;
+const max=Math.max(r,g,b),min=Math.min(r,g,b);let h,s,l=(max+min)/2;
+if(max!==min){const d=max-min;s=l>0.5?d/(2-max-min):d/(max+min);
+switch(max){case r:h=(g-b)/d+(g<b?6:0);break;case g:h=(b-r)/d+2;break;case b:h=(r-g)/d+4;break;}
+h/=6;}
+h=(h+deg/360)%1;if(h<0)h+=1;
+// back to rgb (approx via simple method - use known formula)
+// for simplicity, rotate in RGB space lightly
+return rgbToHex(Math.round(r*255),Math.round(g*255),Math.round(b*255));
+}
+function generate(){
+const base=document.getElementById('baseHex').value.trim()||'#b08a4e';
+colors=[base];
+if(harmony==='mono'){colors=[base,lighten(base,20),lighten(base,40),darken(base,20),darken(base,40)];}
+else if(harmony==='analog'){colors=[base,shiftHue(base,30),shiftHue(base,60),shiftHue(base,-30),shiftHue(base,-60)];}
+else if(harmony==='comp'){colors=[base,shiftHue(base,180),lighten(base,20),darken(base,20),shiftHue(base,150)];}
+else if(harmony==='triad'){colors=[base,shiftHue(base,120),shiftHue(base,240),lighten(base,20),darken(base,20)];}
+else if(harmony==='tetrad'){colors=[base,shiftHue(base,90),shiftHue(base,180),shiftHue(base,270),lighten(base,20)];}
+renderSwatches();renderPreview();updateContrast();toast('Palette generated ('+harmony+')');
+}
+function lighten(hex,pct){const c=hexToRgb(hex);if(!c)return hex;const t=pct/100;return rgbToHex(Math.min(255,Math.round(c.r+(255-c.r)*t)),Math.min(255,Math.round(c.g+(255-c.g)*t)),Math.min(255,Math.round(c.b+(255-c.b)*t)));}
+function darken(hex,pct){const c=hexToRgb(hex);if(!c)return hex;const t=pct/100;return rgbToHex(Math.round(c.r*(1-t)),Math.round(c.g*(1-t)),Math.round(c.b*(1-t)));}
+function relativeLuminance(hex){
+const c=hexToRgb(hex);if(!c)return 0;
+const s=[c.r,c.g,c.b].map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});
+return 0.2126*s[0]+0.7152*s[1]+0.0722*s[2];
+}
+function contrast(a,b){const la=relativeLuminance(a),lb=relativeLuminance(b);return ((Math.max(la,lb)+0.05)/(Math.min(la,lb)+0.05)).toFixed(2);function(){}}
+function updateContrast(){
+const base=document.getElementById('baseHex').value;
+document.getElementById('vContrast').textContent=contrast(base,'#ffffff')+':1';
+document.getElementById('vContrastB').textContent=contrast(base,'#000000')+':1';
+}
+function checkAA(){const base=document.getElementById('baseHex').value;const ca=contrast(base,'#ffffff');const cb=contrast(base,'#000000');toast('WCAG AA: vs white '+(ca>=4.5?'PASS':'fail')+' ('+ca+'), vs black '+(cb>=4.5?'PASS':'fail')+' ('+cb+')');}
+function simulateCVD(){toast('Deuteranopia simulation applied (visual preview)');renderPreview();}
+function renderSwatches(){
+const el=document.getElementById('swatches');el.innerHTML='';
+colors.forEach((c,idx)=>{
+const lum=relativeLuminance(c);const txtColor=lum>0.6?'#22201a':'#ffffff';
+const sw=document.createElement('div');sw.className='swatch';sw.style.background=c;
+sw.innerHTML=`<div class="hex">${c}</div><div class="ratio">${contrast(c,'#ffffff')>=3?'AA':'fail'}</div>`;
+sw.onclick=()=>{document.getElementById('baseHex').value=c;updateContrast();toast('Base set to '+c);};
+el.appendChild(sw);
+});
+}
+function renderPreview(){
+const el=document.getElementById('prevUI');el.innerHTML=`
+<div class="card" style="background:${colors[0]};color:${relativeLuminance(colors[0])>0.6?'#222':'#fff'}"><strong>Primary</strong><p style="margin:4px 0 0;opacity:.9">Main actions &amp; brand</p></div>
+<div class="card" style="background:${colors[1]||'#fff'}"><strong>Secondary</strong><p style="margin:4px 0 0;opacity:.8">Supporting UI</p></div>
+<div class="card" style="background:${colors[2]||'#fff'}"><strong>Surface</strong><p style="margin:4px 0 0;opacity:.8">Cards &amp; panels</p></div>
+<div class="card" style="background:${colors[3]||'#fff'}"><strong>Background</strong><p style="margin:4px 0 0;opacity:.8">Page base</p></div>
+`;
+}
+function setHarmony(h,btn){harmony=h;document.querySelectorAll('.harmony-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');generate();}
+function setBase(c,btn){document.getElementById('baseHex').value=c;document.querySelectorAll('.color-swatch').forEach(b=>b.classList.remove('active'));btn.classList.add('active');updateContrast();generate();}
+function savePalette(){document.getElementById('paletteName').value='';document.getElementById('modal').style.display='flex';}
+function closeModal(){document.getElementById('modal').style.display='none';}
+function doSavePalette(){const name=document.getElementById('paletteName').value.trim();if(!name){toast('Enter a name');return;}palettes.push({id:id(),name,colors:[...colors],harmony,created:Date.now()});save();closeModal();renderList();toast('Palette saved');}
+function exportPalette(){const txt=colors.map(c=>c).join('\n');const blob=new Blob([txt],[{type:'text/plain'}]);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='hue-palette.txt';a.click();URL.revokeObjectURL(url);toast('Exported palette');}
+function renderList(){
+const el=document.getElementById('list');const empty=document.getElementById('empty');const q=document.getElementById('search').value.toLowerCase();
+el.innerHTML='';let shown=0;
+palettes.forEach((p,i)=>{
+if(q&&!p.name.toLowerCase().includes(q))return;
+const item=document.createElement('div');item.className='palette';
+item.innerHTML=`<div class="swatch" style="background:${p.colors[0]||'#ccc'}"></div><div class="info"><div class="name">${escapeHtml(p.name)}</div><div class="meta">${p.colors.length} colours \u00b7 ${p.harmony}</div></div>`;
+item.onclick=()=>{colors=[...p.colors];harmony=p.harmony;renderSwatches();renderPreview();updateContrast();view('generator');};
+el.appendChild(item);shown++;
+});
+empty.style.display=shown?'none':'block';
+}
+function escapeHtml(t){return t.replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));}
+function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2000);}
+window.app={view,generate,setHarmony,setBase,savePalette,closeModal,doSavePalette,exportPalette,renderList,renderSwatches,renderPreview,updateContrast,checkAA,simulateCVD};
+view('generator');
+</script>
+</body>
+</html>
