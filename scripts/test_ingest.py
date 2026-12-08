@@ -2,7 +2,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
-from ingest import catalog, ingest_zip, build_index, write, ingest_scores, RUBRIC_IDS, normalize_score
+from ingest import catalog, ingest_zip, build_index, write, ingest_scores, RUBRIC_IDS, normalize_score, recover_rejected
 import json
 
 class Intake(unittest.TestCase):
@@ -122,6 +122,55 @@ class Intake(unittest.TestCase):
             write(legacy_scores, {"scores": {pid: {"subs":[2,2,2,2,2]}}})
             ingest_scores(legacy_scores, runs, {pid})
             self.assertEqual(build_index(runs,{pid})[0]["legacy_scored"], 1)
+
+    def test_bom_recovery_and_muse_workspace(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            runs = root / "runs"
+            runs.mkdir()
+            inbox = root / "inbox"
+            rejected = inbox / "rejected"
+            rejected.mkdir(parents=True)
+            ids = {"001-monochrome-photography-portfolio", "002-monochrome-architecture-studio"}
+            for i, encoding in enumerate(("utf-8-sig", "utf-16")):
+                pid = sorted(ids)[i]
+                meta = {"schema_version":1,"model":"test-model","harness":"dsh",
+                        "date":"2026-12-07","version":1,"entry":"index.html","prompt":pid}
+                archive = rejected / f"bom-{i}.zip"
+                with zipfile.ZipFile(archive, "w") as z:
+                    z.writestr("meta.json", json.dumps(meta).encode(encoding))
+                    z.writestr("index.html", "<title>Original</title>")
+                (rejected / (archive.name + ".errors.txt")).write_text(
+                    "Unexpected UTF-8 BOM" if i == 0 else "'utf-8' codec can't decode byte 0xff in position 0")
+            recover_rejected(inbox, runs, ids)
+            self.assertEqual(len(build_index(runs, ids)[0]["outputs"]), 2)
+            self.assertEqual(len(list((inbox / "recovered").glob("*.zip"))), 2)
+            pid = sorted(ids)[0]
+            meta.update(model="stealth-tinsel-alpha", prompt=pid)
+            workspace = root / "workspace.zip"
+            with zipfile.ZipFile(workspace, "w") as z:
+                z.writestr("workspace/meta.json", json.dumps({"promptId":pid}).encode("utf-8-sig"))
+                z.writestr("workspace/src/.gitkeep", "")
+                z.writestr("workspace/src/index.html", "NOT THE FINAL")
+                z.writestr("workspace/submission/.gitkeep", "")
+                z.writestr("workspace/submission/meta.json", json.dumps(meta))
+                z.writestr("workspace/submission/index.html", "<title>Final</title>")
+                z.writestr("workspace/submission/assets/style.css", "body{}")
+            self.assertTrue(ingest_zip(workspace, runs, ids))
+            project = runs / "muse-ember-1.1__dsh__2026-12-07" / pid
+            self.assertEqual((project / "index.html").read_text(), "<title>Final</title>")
+            self.assertEqual(json.loads((project / "meta.json").read_text())["model"], "muse-ember-1.1")
+            self.assertTrue((project / "assets/style.css").is_file())
+            self.assertFalse((project / ".gitkeep").exists())
+            with self.assertRaises(ValueError):
+                ingest_zip(workspace, runs, ids)
+            ambiguous = root / "ambiguous.zip"
+            with zipfile.ZipFile(ambiguous, "w") as z:
+                z.writestr("workspace/meta.json", json.dumps({"promptId":"wrong"}))
+                z.writestr("workspace/submission/meta.json", json.dumps(meta))
+                z.writestr("workspace/submission/index.html", "<title>Wrong</title>")
+            with self.assertRaises(ValueError):
+                ingest_zip(ambiguous, runs, ids)
 
     def test_traversal(self):
         with tempfile.TemporaryDirectory() as t:

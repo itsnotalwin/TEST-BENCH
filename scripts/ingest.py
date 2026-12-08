@@ -21,6 +21,10 @@ SKIP = {"__MACOSX", ".DS_Store"}
 def canonical_harness(value):
     return "gemini-web" if value == "gemini-chat" else value
 
+# Organizer-confirmed model identity, 2026-12-08.
+def canonical_model(value):
+    return "muse-ember-1.1" if value in ("stealth-tinsel-alpha", "tinsel-alpha") else value
+
 RUBRIC_IDS = tuple(a['id'] for a in json.loads((Path(__file__).resolve().parents[1] / 'data/rubric.json').read_text(encoding='utf-8'))['axes'])
 
 
@@ -28,7 +32,7 @@ def now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 def read(p):
-    return json.loads(p.read_text(encoding="utf-8"))
+    return json.loads(p.read_bytes())  # JSON supports UTF-8/UTF-16 BOMs; validation is unchanged.
 
 def write(p, obj):
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -63,7 +67,9 @@ def safe_extract(path, dest):
             name = entry.filename.replace("\\", "/")
             parts = name.rstrip("/").split("/")
             if (not name or any(x in ("", ".", "..") or ":" in x for x in parts)
-                or any(x.startswith(".") and x != ".DS_Store" for x in parts)
+                or any(x.startswith(".") and x != ".DS_Store" and not
+                       (x == ".gitkeep" and j == len(parts)-1 and entry.file_size == 0 and not name.endswith("/"))
+                       for j, x in enumerate(parts))
                 or any(x in ("node_modules", "__pycache__") for x in parts)
                 or stat.S_ISLNK(entry.external_attr >> 16) or entry.flag_bits & 1):
                 raise ValueError("unsafe ZIP entry: " + entry.filename)
@@ -98,6 +104,7 @@ def metadata(source, ids):
         raise ValueError("index.html must be at project root")
     if "scores" in m or (source / "scores.json").exists():
         raise ValueError("scores are organizer-owned")
+    model = canonical_model(model)
     harness = canonical_harness(harness)
     name = f"{model}__{harness}__{date}" + (f"__r{version}" if version > 1 else "")
     return name, pid, {"run": name, "model": model, "harness": harness, "date": date, "rep": version}
@@ -107,25 +114,43 @@ def ingest_zip(path, runs, ids):
         root = Path(temp)
         safe_extract(path, root)
         candidates = [p for p in root.rglob("meta.json") if not any(x in SKIP for x in p.relative_to(root).parts)]
-        if len(candidates) != 1:
-            raise ValueError("ZIP must contain exactly one project meta.json")
-        source = candidates[0].parent
-        if source != root and (source.parent != root or any(p != source and p.name not in SKIP for p in root.iterdir())):
-            raise ValueError("use a flat archive or one wrapper folder")
+        # The DSH workspace export has a prompt manifest plus one final submission.
+        # Accept only the verified Tinsel/Muse layout, never choose between arbitrary metadata.
+        wrapped = False
+        if len(candidates) == 2:
+            visible = [p for p in root.iterdir() if p.name not in SKIP]
+            if len(visible) == 1 and visible[0].is_dir():
+                workspace = visible[0]
+                source = workspace / "submission"
+                if set(candidates) == {workspace / "meta.json", source / "meta.json"}:
+                    manifest, final = read(workspace / "meta.json"), read(source / "meta.json")
+                    if (isinstance(manifest, dict) and isinstance(final, dict)
+                        and manifest.get("promptId") == final.get("prompt")
+                        and canonical_model(final.get("model")) == "muse-ember-1.1"
+                        and final.get("harness") == "dsh"):
+                        wrapped = True
+        if not wrapped:
+            if len(candidates) != 1:
+                raise ValueError("ZIP must contain exactly one project meta.json")
+            source = candidates[0].parent
+            if source != root and (source.parent != root or any(p != source and p.name not in SKIP for p in root.iterdir())):
+                raise ValueError("use a flat archive or one wrapper folder")
         name, pid, info = metadata(source, ids)
         run = runs / name
         dest = run / pid
         if dest.exists():
             raise ValueError("output already exists; choose a new version for a rerun")
         run.mkdir(exist_ok=True)
-        shutil.copytree(source, dest, ignore=shutil.ignore_patterns(*SKIP))
+        shutil.copytree(source, dest, ignore=shutil.ignore_patterns(*SKIP, ".gitkeep"))
         # Canonicalize metadata only; project code and assets remain byte-identical.
         saved_meta = read(dest / "meta.json")
-        if saved_meta["harness"] != info["harness"]:
+        if saved_meta["harness"] != info["harness"] or saved_meta["model"] != info["model"]:
             saved_meta["harness"] = info["harness"]
+            saved_meta["model"] = info["model"]
             write(dest / "meta.json", saved_meta)
         if not (run / "run.json").exists():
             write(run / "run.json", info)
+        return wrapped
 
 def normalize_score(score):
     if not isinstance(score, dict):
@@ -213,6 +238,40 @@ def reject(path, inbox, error):
     (dest / (target.name + ".errors.txt")).write_text(str(error) + "\n", encoding="utf-8")
     print("Rejected", path.name, ":", error)
 
+def archive_recovered(path, inbox):
+    dest = inbox / "recovered"
+    dest.mkdir(exist_ok=True)
+    target = dest / path.name
+    n = 2
+    while target.exists() or (dest / (target.name + ".errors.txt")).exists():
+        target = dest / (path.stem + "-" + str(n) + path.suffix)
+        n += 1
+    sidecar = path.with_name(path.name + ".errors.txt")
+    shutil.move(str(path), str(target))
+    if sidecar.exists():
+        shutil.move(str(sidecar), str(dest / (target.name + ".errors.txt")))
+
+def recover_rejected(inbox, runs, ids):
+    """Retry only known recoverable encoding and placeholder rejections.
+    Retain original archives and rejection evidence; leave failures untouched.
+    """
+    for path in sorted((inbox / "rejected").glob("*.zip")):
+        sidecar = path.with_name(path.name + ".errors.txt")
+        if not sidecar.is_file():
+            continue
+        error = sidecar.read_text(encoding="utf-8")
+        if not ("Unexpected UTF-8 BOM" in error or
+                "'utf-8' codec can't decode byte 0xff in position 0" in error or
+                (error.startswith("unsafe ZIP entry: ") and error.rstrip().endswith("/.gitkeep"))):
+            continue
+        try:
+            ingest_zip(path, runs, ids)
+        except (ValueError, KeyError, TypeError, OSError, RuntimeError, zipfile.BadZipFile, NotImplementedError) as exc:
+            print("Still rejected", path.name, ":", exc)
+        else:
+            archive_recovered(path, inbox)
+            print("Recovered", path.name)
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--inbox", default="inbox")
@@ -231,12 +290,16 @@ def main():
     jobs += [(p, ingest_scores) for p in files if p.name.endswith(".scores.json")]
     for path, fn in jobs:
         try:
-            fn(path, runs, ids)
+            wrapped = fn(path, runs, ids)
         except (ValueError, KeyError, TypeError, OSError, RuntimeError, zipfile.BadZipFile, NotImplementedError) as e:
             reject(path, inbox, e)
         else:
-            path.unlink()
+            if wrapped:
+                archive_recovered(path, inbox)
+            else:
+                path.unlink()
             print("Imported", path.name)
+    recover_rejected(inbox, runs, ids)
     rows = build_index(runs, ids)
     index = runs / "index.json"
     if not index.exists() or read(index).get("runs") != rows:
